@@ -14,7 +14,6 @@ Works on: Apple Silicon Macs (M1/M2/M3/M4) with macOS 12+
 import os
 import struct
 import numpy as np
-import torch
 
 _metal_state = None  # Lazy-init singleton
 
@@ -234,6 +233,60 @@ def metal_available():
         return False
 
 
+def rasterize_image_metal_numpy(
+    V_np,
+    F_np,
+    width,
+    height,
+    D_np=None,
+    occlusion_truncation=1e-6,
+    use_depth_prior=0,
+    sanitize=True,
+):
+    """Torch-free Metal GPU rasterizer operating purely on NumPy arrays.
+
+    Args:
+        V_np: (N, 4) or (1, N, 4) float32 clip-space vertices
+        F_np: (M, 3) int32 face indices
+        width, height: output dimensions
+        D_np: optional (H, W) float32 depth prior
+        occlusion_truncation: float
+        use_depth_prior: int (0 or 1)
+        sanitize: if True, replace non-finite barycentrics with 0 and clear their face IDs
+
+    Returns:
+        (findices, barycentric): (H, W) int32 and (H, W, 3) float32 NumPy arrays
+    """
+    metal = _get_metal()
+    v = np.asarray(V_np, dtype=np.float32)
+    if v.ndim == 3:
+        v = v[0]
+    f = np.asarray(F_np, dtype=np.int32)
+    d = np.zeros(0, dtype=np.float32) if D_np is None else np.asarray(D_np, dtype=np.float32)
+    fi_np, bc_np = metal.rasterize_image(
+        v, f, d, int(width), int(height), float(occlusion_truncation), int(use_depth_prior)
+    )
+    if sanitize and not np.isfinite(bc_np).all():
+        bc_np = np.nan_to_num(bc_np, nan=0.0, posinf=0.0, neginf=0.0)
+        bad_pixels = (bc_np == 0).all(axis=-1)
+        fi_np[bad_pixels] = 0
+    return fi_np, bc_np
+
+
+def interpolate_numpy(col, findices, barycentric, tri):
+    """Torch-free triangle attribute interpolation matching custom_rasterizer.render.interpolate."""
+    c = np.asarray(col, dtype=np.float32)
+    if c.ndim == 2:
+        c = c[None, ...]
+    fi = np.asarray(findices, dtype=np.int64)
+    bc = np.asarray(barycentric, dtype=np.float32)
+    t = np.asarray(tri, dtype=np.int64)
+    f = fi - 1 + (fi == 0)
+    vcol = c[0, t[f]]
+    result = np.sum(bc[..., None] * vcol, axis=-2)
+    return result[None, ...]
+
+
 def rasterize_image_metal(V, F, D, width, height, occlusion_truncation, use_depth_prior):
     """
     PyTorch-compatible wrapper. Accepts and returns torch tensors.
@@ -249,6 +302,8 @@ def rasterize_image_metal(V, F, D, width, height, occlusion_truncation, use_dept
     Returns:
         (findices, barycentric) as torch tensors on CPU
     """
+    import torch
+
     metal = _get_metal()
 
     V_np = V.detach().cpu().float().numpy()
