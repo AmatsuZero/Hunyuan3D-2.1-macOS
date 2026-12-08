@@ -756,3 +756,7 @@ kernel 或最终图像因果。既有探针输出每侧 52/52 exact，全量测�
 ## 34. R3 reference384 图 11 的分组 cache 对照（2026-12-08）
 
 固定默认 Winograd 的 MLX fp16 generation，只将 down+mid 的 7 层换成 Torch 后，图 11 峰值从 140 降至 63/255，整批超限像素从 121 降至 8；只将 up 的 9 层换成 Torch 后，峰值为 93/255，整批超限 111 个像素，最大逐步 latent NRMSE 为 0.013496。两组替换都缓解原热点，最终像素上两组作用的交互峰值达 143/255。全 16 层 Torch 回填精确复现 12 张 PNG 和全部 45 个去噪 trace。下一步冻结 Torch 第 4 步 latent 与第 5 步 timestep 732，比较四组 cache 的同输入 UNet 预测与 CFG。宿主测试 93/93 通过。[阶段交接](HANDOFF-r3-reference384-cache-groups-20261208.md)
+
+## 35. R3 reference384 第 5 步的同输入重放（2026-12-08）
+
+冻结全 Torch cache 轨迹的第 4 步 latent 与 UniPC 历史，四组 cache 重放 timestep 732。图 11 只换成「仅 up 用 Torch」的 cache，更新后 latent NRMSE 为 0.000697；只带入这条轨迹的前序 latent 与历史，当步仍用全 Torch cache，结果为 0.016694，原轨迹为 0.016811。只把该轨迹第 5 步的 CFG 输出送入全 Torch 轨迹的 UniPC，结果已达 0.017543。四组自身的 12 个第 5 步输出精确匹配原 capture，独立复跑的 32 项输入输出哈希一致。下一步在全 Torch cache 下，用两份已冻结输入追踪图 11 无条件分支的 UNet 激活。[阶段交接](HANDOFF-r3-reference384-step5-20261208.md)
