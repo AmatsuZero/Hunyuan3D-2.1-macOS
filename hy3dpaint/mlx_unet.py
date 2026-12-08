@@ -90,6 +90,7 @@ class TimestepEmbedding(nn.Module):
         super().__init__()
         self.linear_1 = nn.Linear(in_ch, out_ch)
         self.linear_2 = nn.Linear(out_ch, out_ch)
+        self.rowwise_linear_2 = False
 
     def __call__(self, x):
         debug_trace = getattr(self, "_reference_debug_trace", None)
@@ -101,7 +102,11 @@ class TimestepEmbedding(nn.Module):
         x = nn.silu(x)
         if debug_trace is not None:
             debug_trace("time_embedding.linear_2.input", x)
-        x = self.linear_2(x)
+        if self.rowwise_linear_2:
+            # A vector per dispatch avoids reduced-precision batched GEMM on M5.
+            x = mx.stack([self.linear_2(x[i]) for i in range(x.shape[0])])
+        else:
+            x = self.linear_2(x)
         if debug_trace is not None:
             debug_trace("time_embedding.linear_2", x)
         return x

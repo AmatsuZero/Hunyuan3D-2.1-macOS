@@ -1,6 +1,6 @@
 # Hunyuan3D macOS：Torch/MPS 升级与颜色诊断交接
 
-更新日期：2026-10-29。本文是该分支继续工作的唯一权威交接；历史失败与当前修复状态在下文明确区分。
+更新日期为 2026-12-08。当前隔离 worktree 是 `~/Github/hy3d-torch-upgrade`，主 checkout 是 `main@82920d6`。本机 `origin` 指向用户 fork `AmatsuZero/Hunyuan3D-2.1-macOS`。下文 §1–31 保留 10 月实验的目录和 remote 名。最新结果和接续位置见 §32 及[遮挡 reference 的 Metal 精度复验](HANDOFF-r3-occluded512-metal-precision-20261208.md)。
 
 ## 1. 接手结论
 
@@ -740,3 +740,11 @@ kernel 或最终图像因果。既有探针输出每侧 52/52 exact，全量测�
 131 项证据 manifest SHA256：`873d1cfbf5616f427016a470e6639441b612888281a5369a03f2de5831ce17d0`。
 下一步冻结输入/权重做两个 Linear 的直接调用及 CPU 对照，核对参数后再调查执行路径；
 默认路径和交付 GLB 保持不变。
+
+## 32. R3 遮挡 reference 的 Metal 精度与 15 步复验（2026-12-08）
+
+真实 checkpoint、三份 reference 输入和扩散初始噪声 SHA256 与历史相符。两个直接 Linear 的 MLX CPU 对 Torch CPU fp32 精确一致。Metal 上重现历史 NRMSE `2.7296e-4 / 3.7445e-4`。只将 fp32 MLX reference 的 `time_embedding.linear_2` 按行执行后，遮挡组最差 cache / write NRMSE 为 `0.003628 / 0.011812`，同一实例两次请求的 12 张图完全一致。
+
+以可恢复白模建立的新几何配对上，遮挡峰值从 26 降至 23/255（图 5/11 为 13/23）。fixed512 和 reference384 的原批量峰值为 89 和 180/255，按行后为 109 和 133/255，两组均超过 32/255。历史 43/255 仍对应旧白模。保留显式开关 `HUNYUAN_MLX_REFERENCE_ROWWISE_LINEAR2=1`。下一步先对 reference384 补 Torch reference 与关闭 Winograd 的 generation 对照，检查图 11。全量宿主测试 93/93 通过。
+
+阶段文档含单因素对照、各样本门槛、输入恢复方法和重放命令。实测摘要在 `~/Github/hy3d-upgrade-evidence/20261208/stage-summary.json`。[阶段交接](HANDOFF-r3-occluded512-metal-precision-20261208.md)

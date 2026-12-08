@@ -841,6 +841,13 @@ def setup_mlx_dispatch(pipeline) -> Optional[MLXDispatchUNet]:
     Returns:
         MLXDispatchUNet instance, or None if setup fails
     """
+    use_fp32 = os.environ.get("HUNYUAN_MLX_FP32", "0") == "1"
+    reference_forward = os.environ.get("HUNYUAN_MLX_REFERENCE_FORWARD") == "1"
+    reference_use_fp32 = use_fp32 or os.environ.get("HUNYUAN_MLX_REFERENCE_FP32") == "1"
+    rowwise_linear_2 = os.environ.get("HUNYUAN_MLX_REFERENCE_ROWWISE_LINEAR2") == "1"
+    if reference_forward and rowwise_linear_2 and not reference_use_fp32:
+        raise ValueError("rowwise reference linear_2 requires fp32 reference weights")
+
     conv_policy = _configure_mlx_conv_policy()
     if conv_policy["disable_winograd"]:
         print("  [MLX] Winograd disabled (implicit GEMM fallback opt-in)")
@@ -875,7 +882,6 @@ def setup_mlx_dispatch(pipeline) -> Optional[MLXDispatchUNet]:
 
     # Precision: fp16 (default) or fp32 (HUNYUAN_MLX_FP32=1)
     # The GEGLU bug was the real quality issue, not precision. fp16 should work fine.
-    use_fp32 = os.environ.get("HUNYUAN_MLX_FP32", "0") == "1"
     if use_fp32:
         print("  [MLX] Converting to float32 (HUNYUAN_MLX_FP32=1)...")
         params = mlx_model.parameters()
@@ -899,7 +905,7 @@ def setup_mlx_dispatch(pipeline) -> Optional[MLXDispatchUNet]:
     projector_installed = install_mlx_dino_projector(outer_unet, ckpt_path)
     outer_unet.unet = dispatch
 
-    if os.environ.get("HUNYUAN_MLX_REFERENCE_FORWARD") == "1":
+    if reference_forward:
         if ckpt_path is None:
             raise FileNotFoundError("MLX dual reference requires the source checkpoint")
         print("  [MLX] Building dual reference UNet...")
@@ -907,7 +913,7 @@ def setup_mlx_dispatch(pipeline) -> Optional[MLXDispatchUNet]:
         # to the opt-in reference producer; generation keeps its prior value.
         reference_model = HunyuanInnerUNet(input_channels=4, transformer_norm_eps=1e-6)
         loaded = load_reference_weights_from_pytorch(reference_model, ckpt_path)
-        reference_use_fp32 = use_fp32 or os.environ.get("HUNYUAN_MLX_REFERENCE_FP32") == "1"
+        reference_model.time_embedding.rowwise_linear_2 = rowwise_linear_2
         if reference_use_fp32:
             reference_model.update(_tree_map_to_f32(reference_model.parameters()))
         mx.eval(reference_model.parameters())

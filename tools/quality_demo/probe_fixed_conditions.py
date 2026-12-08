@@ -532,6 +532,10 @@ def stage_capture(args):
             "first_step_mlx": os.environ.get("HUNYUAN_MLX_FIRST_STEP") == "1",
             "reference_forward_mlx": os.environ.get("HUNYUAN_MLX_REFERENCE_FORWARD") == "1",
             "reference_dtype": str(mlx_dispatch._reference_dtype),
+            "reference_rowwise_linear_2": (
+                mlx_dispatch._reference_model is not None
+                and mlx_dispatch._reference_model.time_embedding.rowwise_linear_2
+            ),
             "reference_transformer_norm_eps": (
                 mlx_dispatch._reference_model.mid_attn.norm.eps
                 if mlx_dispatch._reference_model is not None else None
