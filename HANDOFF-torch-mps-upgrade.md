@@ -1,6 +1,6 @@
 # Hunyuan3D macOS：Torch/MPS 升级与颜色诊断交接
 
-更新日期为 2026-12-08。当前隔离 worktree 是 `~/Github/hy3d-torch-upgrade`，主 checkout 是 `main@82920d6`。本机 `origin` 指向用户 fork `AmatsuZero/Hunyuan3D-2.1-macOS`。下文 §1–31 保留 10 月实验的目录和 remote 名。最新结果和接续位置见 §32 及[遮挡 reference 的 Metal 精度复验](HANDOFF-r3-occluded512-metal-precision-20261208.md)。
+更新日期为 2026-12-08。当前隔离 worktree 是 `~/Github/hy3d-torch-upgrade`，主 checkout 是 `main@82920d6`。本机 `origin` 指向用户 fork `AmatsuZero/Hunyuan3D-2.1-macOS`。下文 §1–31 保留 10 月实验的目录和 remote 名。最新结果和接续位置见 §33 及[reference cache 与 generation Winograd 的交叉对照](HANDOFF-r3-reference-winograd-controls-20261208.md)。
 
 ## 1. 接手结论
 
@@ -748,3 +748,7 @@ kernel 或最终图像因果。既有探针输出每侧 52/52 exact，全量测�
 以可恢复白模建立的新几何配对上，遮挡峰值从 26 降至 23/255（图 5/11 为 13/23）。fixed512 和 reference384 的原批量峰值为 89 和 180/255，按行后为 109 和 133/255，两组均超过 32/255。历史 43/255 仍对应旧白模。保留显式开关 `HUNYUAN_MLX_REFERENCE_ROWWISE_LINEAR2=1`。下一步先对 reference384 补 Torch reference 与关闭 Winograd 的 generation 对照，检查图 11。全量宿主测试 93/93 通过。
 
 阶段文档含单因素对照、各样本门槛、输入恢复方法和重放命令。实测摘要在 `~/Github/hy3d-upgrade-evidence/20261208/stage-summary.json`。[阶段交接](HANDOFF-r3-occluded512-metal-precision-20261208.md)
+
+## 33. R3 reference cache 与 generation Winograd 的交叉对照（2026-12-08）
+
+补齐 reference384、fixed512 的 Torch reference 关闭 Winograd 对照，两种 generation 设置下的 16 层 Torch cache 和 write 完全相同。持同一份按行 MLX cache 驱动默认 Winograd 的 generation，occluded512/fixed512/reference384 相对各自默认 Torch reference 的峰值分别为 27/28/140，前两组通过 32/255。reference384 图 11 在两端均关闭 Winograd 时仍达 114。用冻结的最终 latent 重放 fp16 VAE，48 张图逐像素一致，只提高解码精度后，两组超限配对峰值仍为 114/72。下一步分组交换 reference384 的 down+mid 与 up cache 层，先查图 11。[阶段交接](HANDOFF-r3-reference-winograd-controls-20261208.md)
