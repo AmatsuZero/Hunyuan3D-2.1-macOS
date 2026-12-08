@@ -752,3 +752,7 @@ kernel 或最终图像因果。既有探针输出每侧 52/52 exact，全量测�
 ## 33. R3 reference cache 与 generation Winograd 的交叉对照（2026-12-08）
 
 补齐 reference384、fixed512 的 Torch reference 关闭 Winograd 对照，两种 generation 设置下的 16 层 Torch cache 和 write 完全相同。持同一份按行 MLX cache 驱动默认 Winograd 的 generation，occluded512/fixed512/reference384 相对各自默认 Torch reference 的峰值分别为 27/28/140，前两组通过 32/255。reference384 图 11 在两端均关闭 Winograd 时仍达 114。用冻结的最终 latent 重放 fp16 VAE，48 张图逐像素一致，只提高解码精度后，两组超限配对峰值仍为 114/72。下一步分组交换 reference384 的 down+mid 与 up cache 层，先查图 11。[阶段交接](HANDOFF-r3-reference-winograd-controls-20261208.md)
+
+## 34. R3 reference384 图 11 的分组 cache 对照（2026-12-08）
+
+固定默认 Winograd 的 MLX fp16 generation，只将 down+mid 的 7 层换成 Torch 后，图 11 峰值从 140 降至 63/255，整批超限像素从 121 降至 8；只将 up 的 9 层换成 Torch 后，峰值为 93/255，整批超限 111 个像素，最大逐步 latent NRMSE 为 0.013496。两组替换都缓解原热点，最终像素上两组作用的交互峰值达 143/255。全 16 层 Torch 回填精确复现 12 张 PNG 和全部 45 个去噪 trace。下一步冻结 Torch 第 4 步 latent 与第 5 步 timestep 732，比较四组 cache 的同输入 UNet 预测与 CFG。宿主测试 93/93 通过。[阶段交接](HANDOFF-r3-reference384-cache-groups-20261208.md)
