@@ -877,17 +877,27 @@ class HunyuanInnerUNet(nn.Module):
 
         # Up
         x = self.up_block_0(x, temb, residuals=residuals)
+        if debug_trace is not None:
+            debug_trace("up_0", x)
         reference_debug_trace = getattr(self, "_reference_debug_trace", None)
         if reference_debug_trace is not None:
             reference_debug_trace("up_0.output", x)
         x = self.up_block_1(x, temb, **attn_kwargs, residuals=residuals)
+        if debug_trace is not None:
+            debug_trace("up_1", x)
         x = self.up_block_2(x, temb, **attn_kwargs, residuals=residuals)
+        if debug_trace is not None:
+            debug_trace("up_2", x)
         x = self.up_block_3(x, temb, **attn_kwargs, residuals=residuals)
+        if debug_trace is not None:
+            debug_trace("up_3", x)
 
         # Output
         x = self.conv_norm_out(x)
         x = nn.silu(x)
         x = self.conv_out(x)
+        if debug_trace is not None:
+            debug_trace("output", x)
 
         # Convert back NHWC → NCHW
         return x.transpose(0, 3, 1, 2)
