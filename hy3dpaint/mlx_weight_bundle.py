@@ -7,14 +7,16 @@ import mlx.core as mx
 
 
 BUNDLE_SCHEMA = "hy3d-inner-unet-mlx-v1"
+REFERENCE_BUNDLE_SCHEMA = "hy3d-reference-unet-mlx-v1"
 LAYOUT = "conv2d=OHWI;linear=OI;norm=channels"
 _DTYPES = {"float16", "float32"}
 
 
-def build_metadata(source_sha256: str, dtype: str, parameter_count: int) -> dict[str, str]:
+def build_metadata(source_sha256: str, dtype: str, parameter_count: int,
+                   schema: str = BUNDLE_SCHEMA) -> dict[str, str]:
     """Describe the exact source and tensor contract of a converted bundle."""
     return {
-        "schema": BUNDLE_SCHEMA,
+        "schema": schema,
         "source_sha256": source_sha256,
         "mlx_version": version("mlx"),
         "dtype": dtype,
@@ -25,9 +27,10 @@ def build_metadata(source_sha256: str, dtype: str, parameter_count: int) -> dict
 
 def validate_metadata(metadata: dict[str, str], expected_source_sha256: str | None = None,
                       expected_dtype: str | None = None,
-                      expected_config_sha256: str | None = None) -> None:
+                      expected_config_sha256: str | None = None,
+                      expected_schema: str = BUNDLE_SCHEMA) -> None:
     """Fail closed on a bundle from another architecture, source, or precision."""
-    if metadata.get("schema") != BUNDLE_SCHEMA:
+    if metadata.get("schema") != expected_schema:
         raise ValueError("bundle schema mismatch")
     if metadata.get("layout") != LAYOUT:
         raise ValueError("bundle layout mismatch")
@@ -53,13 +56,15 @@ def validate_metadata(metadata: dict[str, str], expected_source_sha256: str | No
 
 def load_bundle(path: str | Path, expected_source_sha256: str | None = None,
                 expected_dtype: str | None = None,
-                expected_config_sha256: str | None = None) -> tuple[dict[str, mx.array], dict[str, str]]:
+                expected_config_sha256: str | None = None,
+                expected_schema: str = BUNDLE_SCHEMA) -> tuple[dict[str, mx.array], dict[str, str]]:
     """Load and validate the tensor set; keep MLX as the only tensor runtime."""
     path = Path(path)
     if path.suffix != ".safetensors":
         raise ValueError("bundle must be .safetensors")
     arrays, metadata = mx.load(str(path), return_metadata=True)
-    validate_metadata(metadata, expected_source_sha256, expected_dtype, expected_config_sha256)
+    validate_metadata(metadata, expected_source_sha256, expected_dtype, expected_config_sha256,
+                      expected_schema=expected_schema)
     if len(arrays) != int(metadata["parameter_count"]):
         raise ValueError("bundle parameter_count mismatch")
     for name, array in arrays.items():
@@ -74,5 +79,19 @@ def load_model_weights(model, path: str | Path, expected_source_sha256: str | No
     """Strictly install a validated bundle into a matching MLX model."""
     arrays, _ = load_bundle(path, expected_source_sha256, expected_dtype, expected_config_sha256)
     model.load_weights(list(arrays.items()), strict=True)
+    mx.eval(model.parameters())
+    return model
+
+
+def load_reference_model_weights(model, path: str | Path, expected_source_sha256: str | None = None,
+                                 expected_dtype: str | None = None,
+                                 expected_config_sha256: str | None = None):
+    """Load a validated unet_dual reference bundle into a HunyuanInnerUNet without Torch."""
+    arrays, _ = load_bundle(
+        path, expected_source_sha256, expected_dtype, expected_config_sha256,
+        expected_schema=REFERENCE_BUNDLE_SCHEMA,
+    )
+    # Reference UNet maps the 686 unet_dual parameters (a subset of HunyuanInnerUNet).
+    model.load_weights(list(arrays.items()), strict=False)
     mx.eval(model.parameters())
     return model

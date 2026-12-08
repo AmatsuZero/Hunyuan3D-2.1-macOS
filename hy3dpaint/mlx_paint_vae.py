@@ -16,6 +16,9 @@ import mlx.core as mx
 import numpy as np
 
 BUNDLE_SCHEMA = "hy3d-paint-vae-decoder-mlx-v1"
+ENCODER_BUNDLE_SCHEMA = "hy3d-paint-vae-encoder-mlx-v1"
+FULL_BUNDLE_SCHEMA = "hy3d-paint-vae-mlx-v1"
+DEFAULT_SCALING_FACTOR = 0.18215
 LAYOUT = "conv2d=OHWI;linear=OI;norm=channels;activation=silu"
 _REQUIRED_CONFIG = {
     "in_channels": 3, "out_channels": 3, "latent_channels": 4,
@@ -72,22 +75,57 @@ def _expected_names() -> set[str]:
     return names
 
 
+def _expected_encoder_names() -> set[str]:
+    names = {"quant_conv.weight", "quant_conv.bias",
+             "encoder.conv_in.weight", "encoder.conv_in.bias",
+             "encoder.conv_norm_out.weight", "encoder.conv_norm_out.bias",
+             "encoder.conv_out.weight", "encoder.conv_out.bias"}
+    for block in range(4):
+        for resnet in range(2):
+            base = f"encoder.down_blocks.{block}.resnets.{resnet}"
+            names.update(f"{base}.{part}.{field}" for part in ("norm1", "norm2")
+                         for field in ("weight", "bias"))
+            names.update(f"{base}.{part}.{field}" for part in ("conv1", "conv2")
+                         for field in ("weight", "bias"))
+        if block in (1, 2):
+            base = f"encoder.down_blocks.{block}.resnets.0"
+            names.update(f"{base}.conv_shortcut.{field}" for field in ("weight", "bias"))
+        if block < 3:
+            names.update(f"encoder.down_blocks.{block}.downsamplers.0.conv.{field}"
+                         for field in ("weight", "bias"))
+    for resnet in range(2):
+        base = f"encoder.mid_block.resnets.{resnet}"
+        names.update(f"{base}.{part}.{field}" for part in ("norm1", "norm2")
+                     for field in ("weight", "bias"))
+        names.update(f"{base}.{part}.{field}" for part in ("conv1", "conv2")
+                     for field in ("weight", "bias"))
+    base = "encoder.mid_block.attentions.0"
+    names.update(f"{base}.{part}.{field}" for part in ("group_norm",)
+                 for field in ("weight", "bias"))
+    names.update(f"{base}.{part}.{field}" for part in ("query", "key", "value", "proj_attn")
+                 for field in ("weight", "bias"))
+    return names
+
+
 EXPECTED_NAMES = frozenset(_expected_names())
+EXPECTED_ENCODER_NAMES = frozenset(_expected_encoder_names())
+EXPECTED_ALL_NAMES = frozenset(EXPECTED_NAMES | EXPECTED_ENCODER_NAMES)
 
 
 def _dtype_name(value: mx.array) -> str:
     return str(value.dtype).removeprefix("mlx.core.")
 
 
-def _metadata(source_sha256: str, config_sha256: str, dtype: str, count: int) -> dict[str, str]:
-    return {"schema": BUNDLE_SCHEMA, "source_sha256": source_sha256,
+def _metadata(source_sha256: str, config_sha256: str, dtype: str, count: int,
+              schema: str = BUNDLE_SCHEMA) -> dict[str, str]:
+    return {"schema": schema, "source_sha256": source_sha256,
             "config_sha256": config_sha256, "mlx_version": version("mlx"),
             "dtype": dtype, "parameter_count": str(count), "layout": LAYOUT}
 
 
 def _validate_metadata(metadata: dict[str, str], source_sha256=None, config_sha256=None,
-                       expected_dtype=None) -> None:
-    if metadata.get("schema") != BUNDLE_SCHEMA or metadata.get("layout") != LAYOUT:
+                       expected_dtype=None, expected_schema: str = BUNDLE_SCHEMA) -> None:
+    if metadata.get("schema") != expected_schema or metadata.get("layout") != LAYOUT:
         raise ValueError("paint VAE bundle schema/layout mismatch")
     if metadata.get("mlx_version") != version("mlx"):
         raise ValueError("paint VAE bundle mlx_version mismatch")
@@ -107,9 +145,9 @@ def _validate_metadata(metadata: dict[str, str], source_sha256=None, config_sha2
         raise ValueError("invalid parameter_count")
 
 
-def convert_checkpoint(checkpoint: str | Path, config_path: str | Path, bundle: str | Path,
-                       dtype: str = "float32") -> dict[str, str]:
-    """Offline conversion. This is the only function in this module that imports Torch."""
+def _convert_subset(checkpoint: str | Path, config_path: str | Path, bundle: str | Path,
+                    expected_names: frozenset[str], schema: str, dtype: str = "float32") -> dict[str, str]:
+    """Offline conversion helper. Only offline conversion imports Torch."""
     if dtype not in {"float16", "float32"}:
         raise ValueError("dtype must be float16 or float32")
     import torch
@@ -119,11 +157,11 @@ def convert_checkpoint(checkpoint: str | Path, config_path: str | Path, bundle: 
         raise FileExistsError(f"refusing to overwrite {bundle}")
     _, config_sha = _config(config_path)
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    source = {name: value for name, value in state.items() if name in EXPECTED_NAMES}
-    if set(source) != EXPECTED_NAMES:
-        missing = sorted(EXPECTED_NAMES - set(source))
-        unexpected = sorted(set(source) - EXPECTED_NAMES)
-        raise ValueError(f"paint VAE decoder keys differ, missing={missing[:3]}, unexpected={unexpected[:3]}")
+    source = {name: value for name, value in state.items() if name in expected_names}
+    if set(source) != expected_names:
+        missing = sorted(expected_names - set(source))
+        unexpected = sorted(set(source) - expected_names)
+        raise ValueError(f"paint VAE keys differ, missing={missing[:3]}, unexpected={unexpected[:3]}")
     converted = {}
     for name, value in source.items():
         array = value.detach().cpu().numpy()
@@ -133,7 +171,7 @@ def convert_checkpoint(checkpoint: str | Path, config_path: str | Path, bundle: 
     actual_dtypes = {_dtype_name(value) for value in converted.values()}
     if actual_dtypes != {dtype}:
         raise ValueError(f"conversion dtype mismatch: {actual_dtypes}")
-    metadata = _metadata(_sha256(checkpoint), config_sha, dtype, len(converted))
+    metadata = _metadata(_sha256(checkpoint), config_sha, dtype, len(converted), schema=schema)
     bundle.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
@@ -149,16 +187,61 @@ def convert_checkpoint(checkpoint: str | Path, config_path: str | Path, bundle: 
     return metadata
 
 
-def load_decoder(bundle: str | Path, config_path: str | Path, *, source_sha256=None,
-                 expected_dtype=None) -> "PaintVAEDecoder":
+def convert_checkpoint(checkpoint: str | Path, config_path: str | Path, bundle: str | Path,
+                       dtype: str = "float32") -> dict[str, str]:
+    """Offline decoder conversion."""
+    return _convert_subset(checkpoint, config_path, bundle, EXPECTED_NAMES, BUNDLE_SCHEMA, dtype=dtype)
+
+
+def convert_encoder_checkpoint(checkpoint: str | Path, config_path: str | Path, bundle: str | Path,
+                               dtype: str = "float32") -> dict[str, str]:
+    """Offline encoder conversion."""
+    return _convert_subset(checkpoint, config_path, bundle, EXPECTED_ENCODER_NAMES, ENCODER_BUNDLE_SCHEMA, dtype=dtype)
+
+
+def convert_full_checkpoint(checkpoint: str | Path, config_path: str | Path, bundle: str | Path,
+                            dtype: str = "float32") -> dict[str, str]:
+    """Offline full encoder+decoder conversion (all 248 parameters)."""
+    return _convert_subset(checkpoint, config_path, bundle, EXPECTED_ALL_NAMES, FULL_BUNDLE_SCHEMA, dtype=dtype)
+
+
+def _load_checked_arrays(bundle: str | Path, config_path: str | Path, expected_names: frozenset[str],
+                         expected_schema: str, *, source_sha256=None, expected_dtype=None):
     config, config_sha = _config(config_path)
     arrays, metadata = mx.load(str(bundle), return_metadata=True)
-    _validate_metadata(metadata, source_sha256, config_sha, expected_dtype)
-    if set(arrays) != EXPECTED_NAMES or len(arrays) != int(metadata["parameter_count"]):
+    _validate_metadata(metadata, source_sha256, config_sha, expected_dtype, expected_schema=expected_schema)
+    if set(arrays) != expected_names or len(arrays) != int(metadata["parameter_count"]):
         raise ValueError("paint VAE bundle tensor names/count mismatch")
     if {_dtype_name(value) for value in arrays.values()} != {metadata["dtype"]}:
         raise ValueError("paint VAE bundle tensor dtype mismatch")
+    return arrays, config, metadata
+
+
+def load_decoder(bundle: str | Path, config_path: str | Path, *, source_sha256=None,
+                 expected_dtype=None) -> "PaintVAEDecoder":
+    arrays, config, metadata = _load_checked_arrays(
+        bundle, config_path, EXPECTED_NAMES, BUNDLE_SCHEMA,
+        source_sha256=source_sha256, expected_dtype=expected_dtype,
+    )
     return PaintVAEDecoder(arrays, config, metadata)
+
+
+def load_encoder(bundle: str | Path, config_path: str | Path, *, source_sha256=None,
+                 expected_dtype=None) -> "PaintVAEEncoder":
+    arrays, config, metadata = _load_checked_arrays(
+        bundle, config_path, EXPECTED_ENCODER_NAMES, ENCODER_BUNDLE_SCHEMA,
+        source_sha256=source_sha256, expected_dtype=expected_dtype,
+    )
+    return PaintVAEEncoder(arrays, config, metadata)
+
+
+def load_vae(bundle: str | Path, config_path: str | Path, *, source_sha256=None,
+             expected_dtype=None) -> "PaintVAE":
+    arrays, config, metadata = _load_checked_arrays(
+        bundle, config_path, EXPECTED_ALL_NAMES, FULL_BUNDLE_SCHEMA,
+        source_sha256=source_sha256, expected_dtype=expected_dtype,
+    )
+    return PaintVAE(arrays, config, metadata)
 
 
 def _silu(value: mx.array) -> mx.array:
@@ -196,8 +279,13 @@ def _resnet(weights: dict[str, mx.array], base: str, value: mx.array) -> mx.arra
     return hidden + shortcut
 
 
-def _attention(weights: dict[str, mx.array], value: mx.array) -> mx.array:
-    base = "decoder.mid_block.attentions.0"
+def _downsample(value: mx.array, weight: mx.array, bias: mx.array) -> mx.array:
+    padded = mx.pad(value, [(0, 0), (0, 1), (0, 1), (0, 0)])
+    return mx.conv2d(padded, weight, stride=2, padding=0) + bias.reshape(1, 1, 1, -1)
+
+
+def _attention(weights: dict[str, mx.array], value: mx.array,
+               base: str = "decoder.mid_block.attentions.0") -> mx.array:
     residual = value
     value = _group_norm(value, weights[base + ".group_norm.weight"], weights[base + ".group_norm.bias"])
     batch, height, width, channels = value.shape
@@ -211,6 +299,62 @@ def _attention(weights: dict[str, mx.array], value: mx.array) -> mx.array:
     return residual + output.reshape(batch, height, width, channels)
 
 
+class PaintVAEEncoder:
+    """A frozen MLX encoder matching the paint AutoencoderKL encoder contract."""
+
+    def __init__(self, weights: dict[str, mx.array], config: dict, metadata: dict[str, str]):
+        self.weights = weights
+        self.config = config
+        self.metadata = metadata
+        self.scaling_factor = float(config.get("scaling_factor", DEFAULT_SCALING_FACTOR))
+
+    def encode_moments(self, images_nhwc: mx.array | np.ndarray) -> mx.array:
+        value = mx.array(images_nhwc)
+        if value.ndim != 4 or value.shape[-1] != self.config["in_channels"]:
+            raise ValueError("images must be NHWC with three channels")
+        if _dtype_name(value) != self.metadata["dtype"]:
+            value = value.astype(getattr(mx, self.metadata["dtype"]))
+        w = self.weights
+        value = _conv(value, w["encoder.conv_in.weight"], w["encoder.conv_in.bias"])
+        for block in range(4):
+            for resnet in range(2):
+                value = _resnet(w, f"encoder.down_blocks.{block}.resnets.{resnet}", value)
+            if block < 3:
+                base = f"encoder.down_blocks.{block}.downsamplers.0.conv"
+                value = _downsample(value, w[base + ".weight"], w[base + ".bias"])
+        value = _resnet(w, "encoder.mid_block.resnets.0", value)
+        value = _attention(w, value, base="encoder.mid_block.attentions.0")
+        value = _resnet(w, "encoder.mid_block.resnets.1", value)
+        value = _group_norm(value, w["encoder.conv_norm_out.weight"], w["encoder.conv_norm_out.bias"])
+        value = _conv(_silu(value), w["encoder.conv_out.weight"], w["encoder.conv_out.bias"])
+        return _conv1(value, w["quant_conv.weight"], w["quant_conv.bias"])
+
+    def encode_distribution(self, images_nhwc: mx.array | np.ndarray) -> tuple[mx.array, mx.array, mx.array]:
+        moments = self.encode_moments(images_nhwc)
+        latent_ch = self.config["latent_channels"]
+        mean = moments[..., :latent_ch]
+        logvar = mx.clip(moments[..., latent_ch:], -30.0, 20.0)
+        std = mx.exp(0.5 * logvar)
+        return mean, logvar, std
+
+    def encode(self, images_nhwc: mx.array | np.ndarray, *, noise_nhwc: mx.array | np.ndarray | None = None,
+               deterministic: bool = False, scale: bool = True) -> mx.array:
+        mean, _, std = self.encode_distribution(images_nhwc)
+        if deterministic:
+            latents = mean
+        else:
+            if noise_nhwc is None:
+                noise = mx.random.normal(mean.shape, dtype=mean.dtype)
+            else:
+                noise = mx.array(noise_nhwc).astype(mean.dtype)
+            latents = mean + std * noise
+        if scale:
+            latents = latents * self.scaling_factor
+        return latents
+
+    __call__ = encode
+
+
 class PaintVAEDecoder:
     """A frozen MLX decoder matching the paint AutoencoderKL decoder contract."""
 
@@ -218,18 +362,29 @@ class PaintVAEDecoder:
         self.weights = weights
         self.config = config
         self.metadata = metadata
+        self.scaling_factor = float(config.get("scaling_factor", DEFAULT_SCALING_FACTOR))
 
-    def decode(self, latents: mx.array | np.ndarray) -> mx.array:
+    def decode(self, latents: mx.array | np.ndarray, *, chunk_size: int = 0) -> mx.array:
         value = mx.array(latents)
         if value.ndim != 4 or value.shape[-1] != self.config["latent_channels"]:
             raise ValueError("latents must be NHWC with four channels")
         if _dtype_name(value) != self.metadata["dtype"]:
             value = value.astype(getattr(mx, self.metadata["dtype"]))
+        if chunk_size and chunk_size < value.shape[0]:
+            chunks = []
+            for start in range(0, value.shape[0], chunk_size):
+                chunk = self._decode_batch(value[start:start + chunk_size])
+                mx.eval(chunk)
+                chunks.append(chunk)
+            return mx.concatenate(chunks, axis=0)
+        return self._decode_batch(value)
+
+    def _decode_batch(self, value: mx.array) -> mx.array:
         w = self.weights
         value = _conv1(value, w["post_quant_conv.weight"], w["post_quant_conv.bias"])
         value = _conv(value, w["decoder.conv_in.weight"], w["decoder.conv_in.bias"])
         value = _resnet(w, "decoder.mid_block.resnets.0", value)
-        value = _attention(w, value)
+        value = _attention(w, value, base="decoder.mid_block.attentions.0")
         value = _resnet(w, "decoder.mid_block.resnets.1", value)
         for block in range(4):
             for resnet in range(3):
@@ -242,3 +397,23 @@ class PaintVAEDecoder:
         return _conv(_silu(value), w["decoder.conv_out.weight"], w["decoder.conv_out.bias"])
 
     __call__ = decode
+
+
+class PaintVAE:
+    """Full Torch-free MLX AutoencoderKL (encoder + decoder) for paint."""
+
+    def __init__(self, weights: dict[str, mx.array], config: dict, metadata: dict[str, str]):
+        self.weights = weights
+        self.config = config
+        self.metadata = metadata
+        self.scaling_factor = float(config.get("scaling_factor", DEFAULT_SCALING_FACTOR))
+        enc_weights = {k: weights[k] for k in EXPECTED_ENCODER_NAMES}
+        dec_weights = {k: weights[k] for k in EXPECTED_NAMES}
+        self.encoder = PaintVAEEncoder(enc_weights, config, metadata)
+        self.decoder = PaintVAEDecoder(dec_weights, config, metadata)
+
+    def encode(self, images_nhwc: mx.array | np.ndarray, **kwargs) -> mx.array:
+        return self.encoder.encode(images_nhwc, **kwargs)
+
+    def decode(self, latents_nhwc: mx.array | np.ndarray, **kwargs) -> mx.array:
+        return self.decoder.decode(latents_nhwc, **kwargs)

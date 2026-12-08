@@ -12,7 +12,11 @@ import tempfile
 import mlx.core as mx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from hy3dpaint.mlx_paint_vae import convert_checkpoint
+from hy3dpaint.mlx_paint_vae import (
+    convert_checkpoint,
+    convert_encoder_checkpoint,
+    convert_full_checkpoint,
+)
 
 
 def sha256_file(path: Path) -> str:
@@ -20,14 +24,20 @@ def sha256_file(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def convert(checkpoint: Path, config: Path, bundle: Path, manifest: Path, *, dtype: str) -> dict:
+def convert(checkpoint: Path, config: Path, bundle: Path, manifest: Path, *,
+            dtype: str, part: str = "decoder") -> dict:
     checkpoint, config, bundle, manifest = map(Path, (checkpoint, config, bundle, manifest))
     if bundle.exists() or manifest.exists():
         raise FileExistsError("refusing to overwrite a paint VAE bundle or manifest")
     if not checkpoint.is_file() or not config.is_file():
         raise FileNotFoundError("paint VAE checkpoint and config must exist")
     mx.set_default_device(mx.cpu)
-    metadata = convert_checkpoint(checkpoint, config, bundle, dtype=dtype)
+    converters = {
+        "decoder": convert_checkpoint,
+        "encoder": convert_encoder_checkpoint,
+        "full": convert_full_checkpoint,
+    }
+    metadata = converters[part](checkpoint, config, bundle, dtype=dtype)
     report = {
         **metadata,
         "source_checkpoint": str(checkpoint.resolve()),
@@ -59,9 +69,10 @@ def main() -> None:
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--dtype", choices=("float16", "float32"), default="float32")
+    parser.add_argument("--part", choices=("decoder", "encoder", "full"), default="decoder")
     args = parser.parse_args()
     print(json.dumps(convert(args.checkpoint, args.config, args.bundle, args.manifest,
-                             dtype=args.dtype), indent=2, sort_keys=True))
+                             dtype=args.dtype, part=args.part), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
