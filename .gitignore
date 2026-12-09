@@ -186,3 +186,5 @@ hy3dpaint/ckpt/
 ckpt/
 hy3dpaint/DifferentiableRenderer/mesh_inpaint_processor
 
+# Optional training examples (tools/fetch_mini_trainset.py)
+/hy3dshape/tools/mini_trainset/preprocessed/

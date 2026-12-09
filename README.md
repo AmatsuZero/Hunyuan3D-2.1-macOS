@@ -19,6 +19,25 @@ On an M5 Pro (48 GB), the standalone runtime took **154–178 s** on three input
 
 Standalone Metal resolves overlapping faces at equal depth [consistently](docs/mlx-productization-plan.md#standalone-metal-depth-ties). The standalone textured GLB omits the local source OBJ path. Exporting the same robot mesh and textures to two different directories produced [byte-identical GLBs](docs/mlx-productization-plan.md#portable-standalone-glb).
 
+## Optional training data
+
+The CLI and Gradio demos do not need the eight Shape training examples. To install them for [DiT training](hy3dshape/README.md#data-preprocessing), run this from the repository root with the Hugging Face CLI (`hf`) on your PATH:
+
+```bash
+python3 tools/fetch_mini_trainset.py
+```
+
+The helper downloads only the training samples from Tencent’s pinned Hugging Face **Space**, verifies their contents, and leaves any existing modified dataset untouched. For a smaller new clone, use `git clone --depth 1 --single-branch --branch main --no-tags https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS.git`. Full clones retain the historical sample files.
+
+**Model weights** are in Tencent’s Hugging Face **model repository** of the same name. To fetch the original model snapshot for conversion:
+
+```bash
+hf download tencent/Hunyuan3D-2.1 --revision 0b94677654c57bb9a6b6845cd7b704ccf551d327 \
+  --local-dir "${HUNYUAN3D_ARTIFACTS_ROOT:-$HOME/Github/hunyuan3d-artifacts}/Hunyuan3D-2.1-modelscope"
+```
+
+The [standalone MLX guide](docs/mlx-torch-free-runtime.md) explains how to convert those weights or reuse existing MLX bundles.
+
 ## Hybrid texture paint benchmarks (M4 Max, 128 GB)
 
 These earlier measurements cover the paint stage of the hybrid pipeline; they exclude shape generation.

@@ -32,7 +32,22 @@ dataset/preprocessed/{uid}
     └── transforms.json
 ```
 
-We provide a preprocessed mini_dataset containing 8 cases (all sourced from Objaverse-XL) as `tools/mini_trainset`, which can be used directly for DiT overfitting training experiments.
+The DiT training configs use eight preprocessed Objaverse-XL examples. From this directory (`hy3dshape/`), fetch them before starting a training run:
+
+```bash
+python3 ../tools/fetch_mini_trainset.py
+```
+
+This restores `tools/mini_trainset/preprocessed/`, the path already used by the training configs. The helper uses Python 3 and the Hugging Face CLI (`hf`); inference needs neither the samples nor this download step. It verifies all 224 files (about 92 MiB) against [the original source tree](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/tree/82920d643c0dc2f7bfd7255f45f62d386edfe60c/hy3dshape/tools/mini_trainset/preprocessed). An existing verified copy works offline. An incomplete or modified copy is left untouched; to install elsewhere, use `--output-dir /path/to/preprocessed` and update the training config.
+
+To use `hf` directly **from the repository root in a fresh checkout**, fetch only the sample directory from the [pinned Tencent Space](https://huggingface.co/spaces/tencent/Hunyuan3D-2.1/tree/61d23d8ce7d066d418ed501df7c3ee4329817f14/hy3dshape/tools/mini_trainset/preprocessed):
+
+```bash
+hf download tencent/Hunyuan3D-2.1 --repo-type space \
+  --revision 61d23d8ce7d066d418ed501df7c3ee4329817f14 \
+  --include 'hy3dshape/tools/mini_trainset/preprocessed/*' --local-dir .
+python3 tools/fetch_mini_trainset.py  # verify the downloaded files
+```
 
 ## Launching Training
 
@@ -40,7 +55,7 @@ We provide example configuration files and launch scripts for reference. By defa
 
 Configuration File
 ```
-configs/hunyuandit-mini-overfitting-flowmatching-dinog518-bf16-lr1e4-512.yaml
+configs/hunyuandit-mini-overfitting-flowmatching-dinol518-bf16-lr1e4-4096.yaml
 ```
 Launch Script
 
