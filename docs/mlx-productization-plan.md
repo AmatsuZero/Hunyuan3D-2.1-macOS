@@ -10,29 +10,55 @@ Worktree: `~/Github/hy3d-mlx-productization`, branch `codex/mlx-runtime-producti
 - All GPU execution, including GPU-dependent tests, uses the existing `20261208/run_checked.py` and its `.gpu.lock`; never run competing GPU jobs.
 - Preserve existing parity gates (cache NRMSE <=0.01, write <=0.03, per-step latent <=0.01, PNG mean <=0.25/255 and peak <=32/255). Generalization measurements describe end-to-end differences separately; do not relabel them operator parity or relax a failed gate.
 - Report process RSS and framework GPU allocations separately. Capture actual settings, input/model hashes and raw logs. Never claim visual quality from successful export alone.
-- Implementation candidates come from free CBC `hy4flash-free`; primary agent reviews, integrates and runs acceptance. Native assistance, if used, is limited to read-only code/evidence review.
+- CBC returned HTTP401 without a candidate; the user explicitly selected native Codex subagents for implementation in this continuation. Primary agent owns integration and acceptance. No CBC retry, paid fallback or credential changes.
 
 ## 1. Long-term model storage and discovery
 
-- [ ] Verify and relocate seven required safetensors plus associated conversion manifests into `~/Github/hunyuan3d-artifacts/mlx-bundles/`, using `shape/` and `paint/` subdirectories.
-- [ ] Hash before/after relocation; retain old evidence paths as symlinks and save a migration manifest outside the repository.
-- [ ] Add a standard-library-only resolver: explicit CLI path > explicit environment root > default `~/Github/hunyuan3d-artifacts`; validate required paths before GPU work and give actionable missing-file errors.
-- [ ] Add targeted tests for defaults, explicit overrides, invalid/missing files and paths containing spaces. Run focused runtime tests and full host regression, then update the original handoff.
+- [x] Verify and relocate seven required safetensors plus associated conversion manifests into `~/Github/hunyuan3d-artifacts/mlx-bundles/`, using `shape/` and `paint/` subdirectories.
+- [x] Hash before/after relocation; retain old evidence paths as symlinks and save a migration manifest outside the repository.
+- [x] Add a standard-library-only resolver: explicit CLI path > explicit environment root > default `~/Github/hunyuan3d-artifacts`; validate required paths before GPU work and give actionable missing-file errors.
+- [x] Add targeted tests for defaults, explicit overrides, invalid/missing files and paths containing spaces. Run focused runtime tests and full host regression, then update the original handoff.
 
 ## 2. Paired generalization measurements
 
-- [ ] Select 2–3 existing, distinct images (include nonwhite photographic background and complex geometry/material); save input identity and label provenance honestly.
-- [ ] Use the same foreground, inference settings and frozen random inputs where supported, one backend at a time. Run complete MLX and Torch/MPS image-to-textured-GLB paths, or record a concrete failure with partial evidence.
-- [ ] Record load/inference/export/wall time, process max RSS, MLX/MPS memory, geometry statistics, multiview previews and paired image/mesh quality measurements. Review actual images and preserve failures.
-- [ ] Run regression and update the original handoff before product integration.
+- [x] Save image provenance and hashes for coffee (scikit-image photograph), aloe (white-background repository photograph), and robot (complex metallic repository example with alpha).
+- [x] Run all three original inputs through both backends, with foreground removal off, paired NumPy initial noise, deterministic Paint VAE posterior mode, and matching production resolution/step settings.
+- [x] Record wall/stage times, process RSS, framework memory, mesh/PBR checks and four-view comparisons. Preserve failed harness attempts and GPU lock receipts.
+- [x] Verify regressions and record the paired comparison in the original handoff before final product integration.
 
 ## 3. Explicit opt-in product entrypoints and setup
 
-- [ ] Add lazy ONNX CPU foreground removal (`auto` preserves meaningful alpha, `always`, `never`), apply the same RGBA image to shape and paint, and record preprocessing in report.json.
-- [ ] Dispatch an explicit standalone MLX backend before importing the Torch stack in the CLI and Gradio entrypoint. Run inference in the dedicated interpreter; expose supported controls and reject unsupported combinations.
-- [ ] Add idempotent environment/native-extension setup, preserve an existing venv, validate platform/ABI and audit zero libtorch. Keep rembg and UI dependencies in the standalone environment only.
-- [ ] Test no-Torch imports/dispatch, foreground modes, subprocess failure propagation, asset preflight and setup behavior; run full host regression and fresh standalone E2E smoke. Update the original handoff with evidence and remaining boundaries.
+- [x] Add lazy ONNX CPU foreground removal (`auto` preserves meaningful alpha, `always`, `never`), share the prepared RGBA image between shape and paint, and record preprocessing in `report.json`.
+- [x] Dispatch `--backend mlx-standalone` before the default Torch stack in the CLI and Gradio. Run in the dedicated interpreter and reject contamination before generation.
+- [x] Add idempotent uv/native-extension setup. Default to a new project-local environment, validate the platform and ABI, and verify zero libtorch links.
+- [x] Run the host and standalone regressions, a full CLI generation on an opaque photograph, and a queued Gradio generation using a transparent reference. Update the original handoff.
 
 ## Shared execution pitfalls
 
 Before work and on errors, consult `docs/agent-pitfalls.md` in the starting ondevice-ai-kit checkout. Candidate-only helpers receive the relevant excerpts in their prompt: preserve other edits; do not recursively delegate; do not retry known quota failures; exit zero is not proof of candidate delivery; inspect complete result/error events and real file bytes; create task TMPDIR before CBC launch. No credentials, signing material, provider changes or paid fallback.
+
+## Step 1 evidence
+
+Commit `de40548`; standalone 14 tests and host 115 tests passed under GPU lock. Relocation manifest: `~/Github/hy3d-upgrade-evidence/20261209/productization/bundle-relocation.json`. Migrated-bundle E2E `relocation-smoke/report.json`: 163.95 seconds, zero forbidden installs/imports, shape GLB SHA256 identical to R7.
+
+## Step 2 evidence
+
+Evidence root: `~/Github/hy3d-upgrade-evidence/20261209/productization/`. See `inputs/manifest.json`, `paired-summary.json`, the three `*-paired-review.png` sheets, and each backend's `report.json`. Torch reports are under `robot-torch-raw-03/`, `coffee-torch-raw-02/` and `aloe-torch-raw-02/`. The completed runs include shape/load/remesh/UV, six views, paint/load, bake/inpaint, PBR export and preview. The comparison is against pure Torch/MPS fp16 with MLX disabled and MPS CPU fallback disabled; both use the Metal rasterizer. It is not a benchmark of the default hybrid dispatch. Times are one run per pair, excluding lock wait.
+
+| Input | Wall s, MLX / Torch | Process max RSS GiB, MLX / Torch | Four-view silhouette IoU proxy | Quality observation |
+| --- | ---: | ---: | ---: | --- |
+| Robot | 154.26 / 317.88 | 7.91 / 17.59 | 0.983–0.987 | Both capture the shield, segmented body and oxidized metal; local texture details differ. |
+| Coffee | 178.12 / 318.98 | 7.91 / 16.46 | 0.9990–0.9993 | Both capture the cup and saucer and include a flat patch of tabletop. Spoon detail is incomplete. |
+| Aloe | 175.01 / 319.20 | 7.94 / 17.95 | 0.858–0.895 | Both capture the pot and thin leaves. Leaf/pot contours differ, and the MLX shape fails the watertightness check. |
+
+Each exported PBR GLB contains 1024×1024 base color and metallic/roughness textures. MLX shape/paint allocator peaks were 8,208.5 / 17,435.1 MiB; Torch/MPS driver memory maxima sampled after stages were 19.35, 18.34 and 19.28 GiB (robot, coffee, aloe). RSS, allocator peaks and driver samples are different measurements. The silhouette proxy uses non-gray pixels from the four rendered views. Preview color differences include changes in shape, UV and material; these comparisons do not measure or replace the existing cache/write/step/image parity gates.
+
+GPU preflight receipts are `20261208/product-generalization-*.run.json`. The post-comparison host and standalone regressions passed 129 and 28 tests respectively in the locked uv environments.
+
+## Step 3 and repository maintenance evidence
+
+- `b256616` adds the explicit standalone CLI/UI, ONNX foreground preparation, setup tool and uv project. `958fc65` moves 59 historical handoffs to `docs/handoffs/`; the index and local links pass the layout check.
+- Python 3.11.16 and the 148-package uv lock produce separate Apple Silicon environments. Verified the default Torch group with UI and a locally built editable rasterizer, and the standalone group with UI in both an isolated validation venv and a new checkout-local `.venv-mlx-runtime`. Both passed `uv pip check`. The standalone setup ran again against the existing validation venv without pruning, and audited the rebuilt native extension with `otool -L` and a real import. Existing runtime directories were retained; the earlier ONNX probe added its needed packages to the original standalone venv.
+- Stock full settings via `demo.py --backend mlx-standalone` on coffee: **165.30 s** total, **0.92 s** foreground time, 7.96 GiB process RSS, no Torch stack installs/imports and no libtorch dependencies. Evidence: `coffee-mlx-auto-uv-final/`. Visual review of the ONNX run shows that removing the background prevents the large flat tabletop geometry seen in both raw-input comparisons; the generated spoon still differs from the input.
+- The Gradio `/generate` queue accepted the RGBA robot and used the auto-discovered project-local venv. It preserved the alpha matte and returned the 3D model, four-view preview, downloadable GLB and report. Runner time **68.02 s** using smoke settings (12/5 steps, octree 128), so this is functional acceptance and does not belong in the performance comparison. See `gradio-queue-result-final.json`.
+- Final locked regressions: 129 host tests and 28 standalone tests; logs are `20261208/productization-uv-*-regression-final.log`. Both explicit standalone launchers reject the uv Torch environment before generation (`productization-uv-torch-contamination-final.log`). The original R7 delivered shape and textured GLBs match their recorded SHA-256 digests. Original main remains at `7e06d62`; the product changes are local to this worktree's branch.
