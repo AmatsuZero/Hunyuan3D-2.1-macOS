@@ -101,9 +101,10 @@ Check task status and retrieve results.
 
 ### Interactive Documentation
 
-1. Start the API server:
+1. Activate your existing CUDA/Torch environment with the model and API dependencies installed. From the repository root, create the log directory and start the service on localhost:
    ```bash
-   python api_server.py
+   mkdir -p gradio_cache
+   python api_server.py --host 127.0.0.1 --port 8081 --device cuda
    ```
 
 2. Open your browser to:
@@ -167,10 +168,10 @@ if status["status"] == "completed":
 
 ## Testing
 
-Use the provided test script to verify the API:
+With the server running, run the manual client from the repository root:
 
 ```bash
-python test_api_docs.py
+python examples/api_client.py
 ```
 
 This script demonstrates:
@@ -202,8 +203,9 @@ This script demonstrates:
 
 ### File Structure
 ```
-api_server.py          # Main API server with Pydantic models
-test_api_docs.py       # Test script demonstrating usage
+api_server.py          # Main API server entrypoint
+hy3d_api/              # Private API models, constants, logging, and worker
+examples/api_client.py  # Manual HTTP client demonstrating usage
 API_DOCUMENTATION.md   # This documentation file
 ```
 
@@ -240,7 +242,7 @@ To add new parameters or endpoints:
 ### Getting Help
 
 - Check the interactive documentation at `/docs`
-- Review the test script for working examples
+- Run `python examples/api_client.py` for a working manual client
 - Examine the Pydantic models for parameter details
 
 ## Conclusion

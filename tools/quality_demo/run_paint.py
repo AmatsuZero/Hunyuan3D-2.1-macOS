@@ -11,7 +11,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 PAINT_ROOT = str(REPO_ROOT / "hy3dpaint")
 REALESRGAN_CKPT = str(REPO_ROOT / "ckpt/RealESRGAN_x4plus.pth")
 RASTER_ROOT = os.path.join(PAINT_ROOT, "custom_rasterizer")

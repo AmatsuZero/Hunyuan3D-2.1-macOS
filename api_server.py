@@ -32,14 +32,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse
 
-# Import from root-level modules
-from api_models import GenerationRequest, GenerationResponse, StatusResponse, HealthResponse
-from logger_utils import build_logger
-from constants import (
+# API implementation remains private to the root entrypoint.
+from hy3d_api.api_models import GenerationRequest, GenerationResponse, StatusResponse, HealthResponse
+from hy3d_api.logger_utils import build_logger
+from hy3d_api.constants import (
     SERVER_ERROR_MSG, DEFAULT_SAVE_DIR, API_TITLE, API_DESCRIPTION, 
     API_VERSION, API_CONTACT, API_LICENSE_INFO, API_TAGS_METADATA
 )
-from model_worker import ModelWorker
+from hy3d_api.model_worker import ModelWorker
 
 # Global variables
 SAVE_DIR = DEFAULT_SAVE_DIR

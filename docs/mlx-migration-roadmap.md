@@ -95,7 +95,7 @@ venv/原 checkout 的扩展。以下每个阶段都可独立回退到上一通�
 - **交付**：baseline manifest、stage-ledger JSON、设备/trace、未经修色的输出。
 - **顺序调整点**：R2 是低耦合试点的默认顺序；若 R0 明确证明首步/bridge
   主导耗时，则在 R1 后直接优先 R3。调整以实测占比和工作量为依据。
-- 代码位置：`run_paint.py:58`，`textureGenPipeline.py:156`，`mlx_utils.py:254`。
+- 代码位置：`tools/quality_demo/run_paint.py:58`，`textureGenPipeline.py:156`，`mlx_utils.py:254`。
 
 ### R1 — 一次性转换权重，独立模块测试不加载 Torch
 
@@ -193,7 +193,7 @@ venv/原 checkout 的扩展。以下每个阶段都可独立回退到上一通�
 - 默认切换依据相同输入/配置下的全流程结果。全 MLX 更慢时保留实验后端，
   继续使用更优的已验证路径，明确记录性能假设未成立。
 - 发布前为每个阶段保留可回退 commit、依赖锁、原始资产及证据索引。
-- 依据：`run_paint.py:28`；`hy3dshape/hy3dshape/pipelines.py:141`；上述各接口。
+- 依据：`tools/quality_demo/run_paint.py:28`；`hy3dshape/hy3dshape/pipelines.py:141`；上述各接口。
 
 ## 5. 每步报告格式与停止条件
 

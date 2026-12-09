@@ -4,7 +4,10 @@ import subprocess
 import sys
 import time
 
-from quality_shape import ATTEMPTS, attempt_for_resolution, mesh_is_acceptable
+if __package__:
+    from .quality_shape import ATTEMPTS, attempt_for_resolution, mesh_is_acceptable
+else:  # Direct script execution adds this directory to sys.path.
+    from quality_shape import ATTEMPTS, attempt_for_resolution, mesh_is_acceptable
 
 
 ROOT = Path("/Users/daubert/Github/hy3d-mlx-eval")

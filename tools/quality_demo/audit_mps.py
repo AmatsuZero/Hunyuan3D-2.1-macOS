@@ -74,6 +74,26 @@ def runtime_sources(pipe, model_dir=None):
     return sources
 
 
+def load_run_paint(checkout: Path):
+    """Load the selected checkout's quality entrypoint without namespace lookup."""
+    checkout = Path(checkout).resolve()
+    candidates = (
+        checkout / "tools" / "quality_demo" / "run_paint.py",
+        checkout / "run_paint.py",
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            spec = importlib.util.spec_from_file_location("run_paint", candidate)
+            if spec is None or spec.loader is None:
+                raise RuntimeError(f"unable to load paint entrypoint: {candidate}")
+            module = importlib.util.module_from_spec(spec)
+            sys.modules["run_paint"] = module
+            spec.loader.exec_module(module)
+            return module
+    checked = ", ".join(str(candidate) for candidate in candidates)
+    raise FileNotFoundError(f"paint entrypoint not found; checked: {checked}")
+
+
 def install_initial_noise(pipe, fixture_path, capture_path):
     """Replay raw noise before the scheduler's scale; capture actual prepared latents."""
     import inspect
@@ -135,8 +155,10 @@ def main():
     shutil.copy2(args.mesh, out / "input.glb")
     # The pipeline writes white_mesh_remesh.obj beside its input mesh.
     # Copying the mesh prevents any write into the delivered assets directory.
-    sys.path.insert(0, str(args.checkout.resolve()))
-    import run_paint
+    checkout = str(args.checkout.resolve())
+    if checkout not in sys.path:
+        sys.path.insert(0, checkout)
+    run_paint = load_run_paint(args.checkout)
     import torch
     import numpy as np
     import psutil

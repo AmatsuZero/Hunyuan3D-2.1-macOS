@@ -50,14 +50,14 @@ DLPack/零拷贝改造、提高视角数/分辨率均不纳入本轮。
 - 保存原 venv 的包版本、Python/macOS/Xcode、相关源码 SHA/diff、模型与输入
   文件 SHA；记录模型实际导入路径。相关本地 dirty 修改以独立补丁/快照保存，
   不将无关资源改动或缺失文件混入升级分支。
-- 盘点 `run_paint.py` 的绝对路径与外部 shape PYTHONPATH；隔离运行必须显式
+- 盘点 `tools/quality_demo/run_paint.py` 的绝对路径与外部 shape PYTHONPATH；隔离运行必须显式
   使用候选 checkout，拒绝混入原 checkout/旧 venv 模块。形状扩展验收需要独立
   副本的 eval 补丁，不能修改原 eval 路径。
 - 固定已有原始白模、参考图和未修色贴图作为基线输入；手工红 3 修正版仅作
   对照，不能代表原始管线正确性。
 - **交付/门槛**：baseline manifest、任务相关 overlay、输入/产物哈希清单；
   旧环境可定位恢复，所有 dirty 状态被保留。
-- 依据：`run_paint.py:18`、`:58`；`docs/pytorch-mlx-assessment.md`。
+- 依据：`tools/quality_demo/run_paint.py:18`、`:58`；`docs/pytorch-mlx-assessment.md`。
 
 ### P1 — 独立 checkout、venv 与依赖候选
 
@@ -77,7 +77,7 @@ DLPack/零拷贝改造、提高视角数/分辨率均不纳入本轮。
 ### P2 — MPS 强制执行与可观测性
 
 拟新增 `hy3dpaint/utils/execution_audit.py`、`tools/quality_demo/audit_mps.py`
-和 `tests/test_execution_audit.py`；在 `run_paint.py` 暴露显式审计/严格运行选项。
+和 `tests/test_execution_audit.py`；在 `tools/quality_demo/run_paint.py` 暴露显式审计/严格运行选项。
 
 - 只在严格验收入口要求 MPS 与预期 MLX 可用；不可用即失败。保留普通 CPU/CUDA
   入口的原行为，避免破坏跨平台支持。混合基准若 MLX 初始化失败也必须失败。
@@ -143,7 +143,7 @@ DLPack/零拷贝改造、提高视角数/分辨率均不纳入本轮。
   回归。结果分别标记“升级兼容”“设备覆盖”“颜色还原”；旧版已有红 3 缺陷
   不冒充升级引入的故障，但未修复时颜色检查必须保持 FAIL/已知问题，不能
   用局部重染后产物将原始管线质量检查标绿。
-- 依据：`run_paint.py:58`；`textureGenPipeline.py:156`；
+- 依据：`tools/quality_demo/run_paint.py:58`；`textureGenPipeline.py:156`；
   `utils/multiview_utils.py:75`；`docs/quality-texture-validation.md`。
 
 ### P5 — 性能、48GB 内存与切换

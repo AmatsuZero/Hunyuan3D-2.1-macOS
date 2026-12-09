@@ -55,6 +55,27 @@ class AuditEntryTests(unittest.TestCase):
         self.assertTrue(sources["reference_processor"]["class"].endswith("._FakeProcessor"))
         self.assertEqual(sources["reference_processor"]["module_file"], __file__)
 
+    def test_load_run_paint_prefers_selected_new_layout_then_legacy_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp) / "checkout"
+            new_entry = checkout / "tools" / "quality_demo" / "run_paint.py"
+            new_entry.parent.mkdir(parents=True)
+            new_entry.write_text('MARKER = "new"\n')
+            legacy_entry = checkout / "run_paint.py"
+            legacy_entry.write_text('MARKER = "legacy"\n')
+            self.assertEqual(AUDIT_ENTRY.load_run_paint(checkout).MARKER, "new")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp) / "checkout"
+            checkout.mkdir()
+            (checkout / "run_paint.py").write_text('MARKER = "legacy"\n')
+            self.assertEqual(AUDIT_ENTRY.load_run_paint(checkout).MARKER, "legacy")
+
+    def test_load_run_paint_fails_closed_when_checkout_has_no_entrypoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError):
+                AUDIT_ENTRY.load_run_paint(Path(tmp))
+
     def test_rejects_negative_cache_limit_before_creating_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "new-output"

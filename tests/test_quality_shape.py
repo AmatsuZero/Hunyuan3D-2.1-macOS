@@ -1,6 +1,6 @@
 import unittest
 
-from quality_shape import ATTEMPTS, attempt_for_resolution, mesh_is_acceptable
+from tools.quality_demo.quality_shape import ATTEMPTS, attempt_for_resolution, mesh_is_acceptable
 
 
 class Mesh:
@@ -34,7 +34,7 @@ class QualityShapeTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
-from run_shape_quality import build_parser
+from tools.quality_demo.run_shape_quality import build_parser
 
 
 class ArgumentTests(unittest.TestCase):

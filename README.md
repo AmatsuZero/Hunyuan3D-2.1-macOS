@@ -52,6 +52,27 @@ uv run --isolated --locked --only-group asset-tools huggingface-cli download \
 
 The [standalone MLX guide](docs/mlx-torch-free-runtime.md) explains how to convert those weights or reuse existing MLX bundles.
 
+## HTTP API
+
+The HTTP API uses the CUDA/Torch backend. In an activated CUDA environment with the project's model and API dependencies installed, run the following from the repository root to serve the API locally:
+
+```bash
+mkdir -p gradio_cache
+python api_server.py --host 127.0.0.1 --port 8081 --device cuda
+```
+
+The interactive API documentation is available at `http://localhost:8081/docs`; [API_DOCUMENTATION.md](API_DOCUMENTATION.md) describes the endpoints, and `python examples/api_client.py` is a manual HTTP client.
+
+## Quality tools
+
+The Torch quality scripts now live in `tools/quality_demo/`. Some defaults point to local evaluation files; check the paths before running a generation. To inspect the commands:
+
+```bash
+.venv/bin/python tools/quality_demo/run_shape_quality.py --help
+.venv/bin/python tools/quality_demo/run_paint.py --help
+.venv/bin/python tools/quality_demo/audit_mps.py --help
+```
+
 ## Hybrid texture paint benchmarks (M4 Max, 128 GB)
 
 These earlier measurements cover the paint stage of the hybrid pipeline; they exclude shape generation.
