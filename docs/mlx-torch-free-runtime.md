@@ -64,17 +64,23 @@ otool -L mesh_inpaint_processor*.so
 
 ## Step 3: End-to-End Inference (Image → Shape GLB → Textured PBR GLB)
 
+The runner now discovers the long-lived local models automatically. Its default
+artifact root is `~/Github/hunyuan3d-artifacts`, with MLX bundles expected at
+`mlx-bundles/shape/` and `mlx-bundles/paint/`. Override the whole artifact root
+with `HUNYUAN3D_ARTIFACTS_ROOT`, or only the `mlx-bundles` root with
+`HUNYUAN3D_MLX_BUNDLES`. Each of the path flags below is still supported and
+takes precedence over those environment variables. Before creating an output
+directory or loading a model, the runner validates all required safetensors and
+configuration files and reports every missing path together.
+
 ```sh
 ~/Github/.venvs/hunyuan3d-mlx-runtime/bin/python tools/quality_demo/run_mlx_end_to_end.py \
   --image assets/demo.png \
-  --output-dir "$OUT_DIR" \
-  --shape-bundles-dir "$SHAPE_BUNDLES" \
-  --paint-bundles-dir "$BUNDLES" \
-  --paint-vae-bundle "$BUNDLES/paint-vae-full-fp16.safetensors" \
-  --paint-condition-bundle "$COND_BUNDLE" \
-  --paint-model-dir "$MODELS/hunyuan3d-paintpbr-v2-1" \
-  --dino-dir "$DINO_DIR"
+  --output-dir "$OUT_DIR"
 ```
+
+For a nonstandard layout, supply the explicit flags shown by
+`tools/quality_demo/run_mlx_end_to_end.py --help`.
 
 The runner installs a `sys.meta_path` import blocker rejecting `torch`, `torchvision`, `diffusers`, `transformers`, and `custom_rasterizer_kernel`, and records full package, module, `otool -L`, timing, memory, and SHA256 audit data to `report.json`.
 

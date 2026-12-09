@@ -52,6 +52,7 @@ for _p in (
         sys.path.insert(0, _p)
 
 import mlx.core as mx  # noqa: E402
+from mlx_runtime_paths import add_model_path_arguments, resolve_model_paths  # noqa: E402
 from DifferentiableRenderer.mesh_utils import convert_obj_to_glb  # noqa: E402
 from DifferentiableRenderer.mlx_mesh_render import MLXMeshRender, MLXViewProcessor  # noqa: E402
 from hy3dpaint.mlx_paint_pipeline import MLXPaintPipeline  # noqa: E402
@@ -127,12 +128,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--shape-bundles-dir", type=Path, required=True)
-    parser.add_argument("--paint-bundles-dir", type=Path, required=True)
-    parser.add_argument("--paint-vae-bundle", type=Path, required=True)
-    parser.add_argument("--paint-condition-bundle", type=Path, required=True)
-    parser.add_argument("--paint-model-dir", type=Path, required=True)
-    parser.add_argument("--dino-dir", type=Path, required=True)
+    add_model_path_arguments(parser)
     parser.add_argument("--shape-steps", type=int, default=30)
     parser.add_argument("--shape-guidance", type=float, default=5.0)
     parser.add_argument("--octree-resolution", type=int, default=256)
@@ -142,7 +138,7 @@ def main() -> None:
     parser.add_argument("--texture-size", type=int, default=2048)
     parser.add_argument("--remesh-faces", type=int, default=40000)
     parser.add_argument("--seed", type=int, default=42)
-    args = parser.parse_args()
+    args = resolve_model_paths(parser.parse_args())
 
     out_dir = args.output_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=False)
