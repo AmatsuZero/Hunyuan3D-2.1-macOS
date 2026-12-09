@@ -7,6 +7,12 @@ not current product acceptance claims.
 Start with [HANDOFF-torch-mps-upgrade.md](HANDOFF-torch-mps-upgrade.md), then follow the
 linked stage handoffs for the relevant experiment.
 
+## Early Shape demos (October–November 2026)
+
+- October 26: [Torch CPU/MPS Shape baseline](2026-shape-demos/shape_baseline_notes.md) and [measurements](2026-shape-demos/shape_baseline_results.json). The matching GLBs and Blender project are in the Git tag `archive/macos-shape-baseline`, under `artifacts/`.
+- October 26: [MLX acceleration evaluation](2026-shape-demos/HANDOFF-mlx-evaluation.md) and [textured Shape demo](2026-shape-demos/HANDOFF-quality-texture.md).
+- November 20: [Local asset recovery notes](2026-shape-demos/RESTORE-local-artifacts.md). Paths, branches and download instructions in these notes describe the original machine. To set up the current runtime, use the [standalone MLX guide](../mlx-torch-free-runtime.md).
+
 ## P2, P3, P5, R1, and R2
 
 - [HANDOFF-p2-metal-trace-20261027.md](HANDOFF-p2-metal-trace-20261027.md)
