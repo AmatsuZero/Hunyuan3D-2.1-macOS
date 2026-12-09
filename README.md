@@ -46,7 +46,7 @@ Use a new output directory for each standalone run. The UI listens on `http://12
 
 In standalone mode, Shape and Paint neural inference run on the Apple GPU via MLX/Metal. Mesh remeshing and UV unwrapping run on the CPU.
 
-On macOS, foreground removal uses Vision and the foreground-only group does not install OpenCV. The full standalone runtime keeps headless OpenCV for resizing, depth edges and UV texture repair. An [isolated native depth-edge detector](docs/macos-native-image-operations.md#native-depth-edge-replay) reproduced all three meshes' baked textures with the existing hole fill. Replacing the hole fill itself still changes material values on visible surfaces.
+On macOS, foreground removal uses Vision and the foreground-only group does not install OpenCV. The full standalone runtime still installs headless OpenCV. In isolated tests, a [native depth-edge detector](docs/macos-native-image-operations.md#native-depth-edge-replay) and a [native UV hole fill](docs/macos-native-image-operations.md#native-uv-hole-fill) reproduced the original results on three meshes. These tools are not used by the CLI or UI; resizing and texture export also still use OpenCV.
 
 On an M5 Pro (48 GB), the standalone runtime took **154–178 s** on three inputs; pure Torch/MPS took **318–319 s** on the same inputs with background removal off. All six runs exported PBR textures. After a [Shape export fix](docs/mlx-productization-plan.md#standalone-shape-export), all three standalone Shape meshes passed the watertightness check. The aloe leaf contours still differ between backends. See the [paired measurements and quality observations](docs/mlx-productization-plan.md#step-2-evidence).
 

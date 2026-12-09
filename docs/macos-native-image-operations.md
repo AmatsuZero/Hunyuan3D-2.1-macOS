@@ -9,7 +9,7 @@
 | Recenter and resize Shape input | Accelerate/vImage or an explicit vDSP interpolation | The standard vImage scaling filter differs from OpenCV area and cubic. On six red-channel comparisons the mean absolute difference was 0.233–0.685 levels out of 255; single-pixel differences reached 81. A custom vDSP bilinear probe matching pixel centres, coordinate rounding and edge clamping came within **1.2e-7** of OpenCV for the DINO 512 → 518 float32 step on all three images (input range 0–1). This does not validate the other kernels. |
 | Grow binary visibility/edge masks | Accelerate `vImageMax_Planar8` | Matched OpenCV dilation at every pixel for 15 cases: five binary masks including borders, empty/full and sparse masks, each at kernel sizes 3, 5 and 9. |
 | Detect depth edges before projecting texture | Core Image `CICannyEdgeDetector` (macOS 14+) | On two synthetic 8-bit depth fixtures, default settings gave edge-mask IoU 0.447 and 0.060 versus OpenCV thresholds 30/80. With sigma 0 and thresholds divided by 255, IoU was 0.287 and 0.935. Both settings also changed which texels received paint on real meshes; see the replay below. |
-| Fill remaining UV texture holes after vertex inpaint | No verified direct Apple API for OpenCV `INPAINT_NS` | The public SDKs checked did not expose the same masked Navier–Stokes operation. The existing C++ vertex repair runs first; the 2D UV repair still works on remaining holes. A system-backed implementation or replacement algorithm needs baked PBR material comparisons, especially at UV seams. |
+| Fill remaining UV texture holes after vertex inpaint | Standalone C++ adaptation of the OpenCV 4.11 RGB radius-3 NS fill | No direct Apple SDK equivalent was identified. The [native fill](#native-uv-hole-fill) matched the six full albedo and material atlases. The earlier nearest-texel substitute did not. |
 
 **Dependency impact.** The isolated macOS standalone group has one OpenCV distribution, `opencv-python-headless==4.11.0.86`. Its locked arm64 wheel is 37,326,460 bytes (35.6 MiB), and its installed files total 102,364,031 bytes (97.6 MiB) on the test machine. Neither number is Git clone size, and the latter is not net APFS space reclaimed. The hybrid environment also has third-party requirements: BasicSR, Real-ESRGAN and facexlib request `opencv-python`, and rembg requests the headless distribution. Deleting a project pin does not remove those dependencies.
 
@@ -45,7 +45,23 @@ uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_d
 
 Add `--archive /path/to/native-bake-TDZEO7` to include the 18 saved buffers. Without it, the verifier generates all 801 synthetic inputs locally. It compiles the candidate into a temporary directory; OpenCV is the test oracle. The full replay receipts are in `~/Github/hy3d-upgrade-evidence/20261209/canny-parity-3FTV1A/`.
 
-**Remaining before removing OpenCV:** validate a separate post-vertex UV fill against the saved surface holes, especially the robot's metallic and roughness maps. A different fill needs a lit, mipmapped comparison as well. Other resize and export calls still need replacements; final acceptance requires both CLI and UI to generate accepted GLBs in a clean environment without `cv2`.
+## Native UV hole fill
+
+The [isolated C++ fill](../tools/quality_demo/native_uv_inpaint/uv_inpaint.cpp) takes the RGB texture and missing-texel mask **after** the existing vertex repair. It adapts the three-channel, radius-3 `INPAINT_NS` branch of [OpenCV 4.11.0](https://github.com/opencv/opencv/blob/4.11.0/modules/photo/src/inpaint.cpp). It keeps that algorithm and its upstream notices, but links only the system C++ and System libraries. It is a CPU image operation; it does not use Vision or replace MLX inference.
+
+On the robot, aloe and coffee, each 2048×2048 albedo and material atlas matched the archived OpenCV result in **all 75,497,472 channel values** across six maps. This includes known pixels, the holes on UV triangles, and the padding outside triangles. Each native call also ran in an isolated interpreter that could not import `cv2` or Torch. A separate verifier compares 612 synthetic cases with a live OpenCV oracle, including masks touching borders, disconnected holes, and fully known or fully masked images. The candidate accepts only packed RGB8 and a same-size uint8 mask, with width and height at least two; nonzero mask values mark holes.
+
+In the full bake replay the previously verified native Canny stayed fixed. The renderer called it 36 times and called the candidate fill six times; the test made any call to `cv2.inpaint` fail. The trust masks and post-vertex inputs matched the references before filling. All nine exported JPEGs matched byte for byte and all three four-view previews matched pixel for pixel. Other operations, including dilation, export resize and JPEG encoding, still used OpenCV. This replay did not run diffusion, export new GLBs or test a lit, mipmapped viewer.
+
+To verify the operator on macOS using Xcode tools and the initialized standalone environment:
+
+```sh
+uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_demo/native_uv_inpaint/verify.py
+```
+
+Add `--archive /path/to/native-bake-TDZEO7` to compare the six saved atlases as well. The verifier uses OpenCV as its oracle. It compiles to a temporary directory and does not install the operator. Local evidence for this stage is under `~/Github/hy3d-upgrade-evidence/20261209/uv-fill-GPFGc3/`.
+
+**Remaining before removing the wheel:** compare Shape's area/cubic resize and the DINO input against their saved tensors, then verify bake dilation, export downsampling, color conversion and JPEG encoding in the runtime. Both native bake operators are validation tools only. Removing the wheel still requires an isolated install without `cv2` and accepted GLBs from both CLI and Gradio.
 
 **Earlier CPU probe.** Apple Silicon, macOS 27.2.1, SDK 27.2, OpenCV 4.11.0. Inputs: `assets/demo.png`, `assets/test_inputs/aloe_plant.png`, `assets/example_images/004.png`, plus synthetic masks/depth. PNG round trips used Image I/O source/destination; both JPEG results used the same decoder; vImage/vDSP were called directly; Core Image used its software renderer with color management disabled. Results cover these fixtures, not runtime speed, oldest supported OS behavior, complete tensor parity or final GLB quality.
 
