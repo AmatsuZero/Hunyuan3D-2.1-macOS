@@ -28,6 +28,7 @@ import numpy as np
 from PIL import Image
 import trimesh
 from mlx_entrypoint import FORBIDDEN_MODULES, require_torch_free, torch_stack_audit
+from mlx_native_image_ops import NativeImageOps
 
 
 class _ForbidTorchStack:
@@ -53,11 +54,13 @@ import mlx.core as mx  # noqa: E402
 from mlx_runtime_paths import add_model_path_arguments, resolve_model_paths  # noqa: E402
 from mlx_foreground import DEFAULT_MODEL, SUPPORTED_MODELS, SUPPORTED_MODES, prepare_foreground  # noqa: E402
 from DifferentiableRenderer.mesh_utils import convert_obj_to_glb  # noqa: E402
-from DifferentiableRenderer.mlx_mesh_render import MLXMeshRender, MLXViewProcessor  # noqa: E402
+from DifferentiableRenderer.mlx_mesh_render import MLXMeshRender, MLXViewProcessor, meshVerticeInpaint  # noqa: E402
 from hy3dpaint.mlx_paint_pipeline import MLXPaintPipeline  # noqa: E402
 from hy3dshape.mlx_shape_pipeline import MLXShapePipeline  # noqa: E402
 from utils.simplify_mesh_utils import remesh_mesh  # noqa: E402
 from utils.uvwrap_utils import mesh_uv_wrap  # noqa: E402
+
+NATIVE_IMAGE_OPS_BACKEND = "macos-native"
 
 
 def sha256_file(path: Path) -> str:
@@ -91,10 +94,18 @@ def render_4view_contact_sheet(mesh_obj_or_trimesh: trimesh.Trimesh, tex_albedo:
     Image.fromarray(sheet, mode="RGB").save(out_path)
 
 
-def audit_runtime_environment() -> dict:
+def audit_runtime_environment(
+    *,
+    image_ops_backend: str | None = None,
+    image_ops_library_path: Path | str | None = None,
+    rembg_compatibility_requested: bool = False,
+) -> dict:
     installed, forbidden_pkgs, loaded_forbidden = torch_stack_audit()
     native_audit = {}
     so_candidates = list((CHECKOUT / "hy3dpaint" / "DifferentiableRenderer").glob("mesh_inpaint_processor*.so"))
+    lib_path = Path(image_ops_library_path) if image_ops_library_path is not None else None
+    if lib_path is not None and lib_path.is_file():
+        so_candidates.append(lib_path)
     for so in so_candidates:
         out = subprocess.check_output(["otool", "-L", str(so)], text=True)
         libs = [line.strip().split()[0] for line in out.splitlines()[1:] if line.strip()]
@@ -102,6 +113,7 @@ def audit_runtime_environment() -> dict:
             "libs": libs,
             "links_libtorch": any("torch" in lib.lower() or "c10" in lib.lower() or "aten" in lib.lower() for lib in libs),
         }
+    cv2_loaded = "cv2" in sys.modules or any(mod.startswith("cv2.") for mod in sys.modules)
     return {
         "python": sys.version,
         "executable": sys.executable,
@@ -111,6 +123,10 @@ def audit_runtime_environment() -> dict:
         "installed_packages": installed,
         "forbidden_packages_installed": forbidden_pkgs,
         "forbidden_modules_loaded": loaded_forbidden,
+        "image_ops_backend": image_ops_backend,
+        "image_ops_library_path": str(lib_path) if lib_path is not None else None,
+        "cv2_loaded": cv2_loaded,
+        "rembg_compatibility_requested": rembg_compatibility_requested,
         "native_extension_audit": native_audit,
     }
 
@@ -137,7 +153,13 @@ def main() -> None:
     try:
         require_torch_free()
         args = resolve_model_paths(args)
-    except (RuntimeError, argparse.ArgumentTypeError) as exc:
+        image_ops = NativeImageOps()
+        if meshVerticeInpaint is None:
+            raise RuntimeError(
+                "Missing native vertex repair extension (DifferentiableRenderer.mesh_inpaint_processor). "
+                f"Build it with: python tools/setup_mlx_runtime.py --env {sys.prefix} --build-only"
+            )
+    except (RuntimeError, OSError, argparse.ArgumentTypeError) as exc:
         parser.error(str(exc))
 
     out_dir = args.output_dir.resolve()
@@ -161,9 +183,10 @@ def main() -> None:
         vae_bundle=args.shape_bundles_dir / "shape-vae-decoder-float16.safetensors",
         dtype="float16",
         cache_limit_mib=1024,
+        image_ops=image_ops,
     )
     shape_res = shape_pipe.generate(
-        foreground_path,
+        foreground_image,
         num_inference_steps=args.shape_steps,
         guidance_scale=args.shape_guidance,
         octree_resolution=args.octree_resolution,
@@ -197,6 +220,7 @@ def main() -> None:
         default_resolution=args.render_size,
         texture_size=args.texture_size,
         bake_mode="back_sample",
+        image_ops=image_ops,
     )
     render.load_mesh(mesh=mesh)
     vp = MLXViewProcessor(render, bake_exp=4.0)
@@ -268,11 +292,18 @@ def main() -> None:
     render_4view_contact_sheet(mesh, inpainted_alb, preview_path, size=512)
 
     total_wall_s = time.perf_counter() - t_all0
-    audit = audit_runtime_environment()
+    rembg_requested = args.foreground_model in ("u2net", "u2netp")
+    audit = audit_runtime_environment(
+        image_ops_backend=NATIVE_IMAGE_OPS_BACKEND,
+        image_ops_library_path=image_ops.library_path,
+        rembg_compatibility_requested=rembg_requested,
+    )
     if audit["forbidden_modules_loaded"]:
         raise RuntimeError(f"Forbidden modules loaded: {audit['forbidden_modules_loaded']}")
     if audit["forbidden_packages_installed"]:
         raise RuntimeError(f"Forbidden packages installed in Torch-free runtime: {audit['forbidden_packages_installed']}")
+    if audit["cv2_loaded"] and foreground.get("action") != "rembg":
+        raise RuntimeError("cv2 was unexpectedly loaded on the macos-native path")
     for name, info in audit["native_extension_audit"].items():
         if info["links_libtorch"]:
             raise RuntimeError(f"Native extension links libtorch: {name}")
@@ -337,6 +368,8 @@ def main() -> None:
         "paint_peak_mib": paint_peak_mib,
         "bake_glb_s": round(t_bake, 2),
         "textured_glb_bytes": textured_glb.stat().st_size,
+        "image_ops_backend": audit["image_ops_backend"],
+        "cv2_loaded": audit["cv2_loaded"],
         "forbidden_pkgs": audit["forbidden_packages_installed"],
         "forbidden_loaded": audit["forbidden_modules_loaded"],
     }, indent=2))

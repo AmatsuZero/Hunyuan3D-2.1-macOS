@@ -41,7 +41,7 @@
 //
 //M*/
 
-// Validation-only standalone C++17 adaptation of OpenCV 4.11 CPU resize
+// Standalone C++17 adaptation of OpenCV 4.11 CPU resize
 // (modules/imgproc/src/resize.cpp; original notice above) for macOS ARM64.
 // Fixed formats only: RGBA8 INTER_AREA, RGB8 INTER_CUBIC, RGB32F INTER_LINEAR.
 // No OpenCV headers or linkage; standard C++17 library (+ ARM64 NEON intrinsics

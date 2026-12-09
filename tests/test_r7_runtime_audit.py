@@ -19,6 +19,7 @@ from pathlib import Path
 root = Path.cwd()
 sys.path.insert(0, str(root / 'tools' / 'quality_demo'))
 import run_mlx_end_to_end as mod
+assert 'cv2' not in sys.modules
 assert 'torch' not in sys.modules
 assert 'torchvision' not in sys.modules
 assert 'diffusers' not in sys.modules

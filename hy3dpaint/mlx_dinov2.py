@@ -120,14 +120,13 @@ def preprocess_for_shape(
     image_size: int = 518,
     mean: Sequence[float] = IMAGENET_MEAN,
     std: Sequence[float] = IMAGENET_STD,
+    image_ops=None,
 ) -> np.ndarray:
     """Torch-free image preprocessing for Shape DinoImageEncoder (float32 bilinear resize + normalize).
 
     Matches torchvision.transforms.Resize(image_size, BILINEAR) on float32 [0, 1] tensors.
     Returns float32 NCHW array [B, 3, image_size, image_size].
     """
-    import cv2
-
     if isinstance(images, Image.Image):
         img_list = [images]
     else:
@@ -146,7 +145,12 @@ def preprocess_for_shape(
             new_h = image_size
             new_w = int(round(image_size * w / h))
         if (new_w, new_h) != (w, h):
-            arr = cv2.resize(arr, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+            if image_ops is None:
+                import cv2
+
+                arr = cv2.resize(arr, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+            else:
+                arr = image_ops.resize_linear_rgb(arr, (new_w, new_h))
         top = (new_h - image_size) // 2
         left = (new_w - image_size) // 2
         arr = arr[top:top + image_size, left:left + image_size]
@@ -273,9 +277,10 @@ class MLXDinoV2:
         return states.reshape(1, -1, self.hidden_size)
 
     def encode_shape_images(self, images: Image.Image | Sequence[Image.Image], *,
-                            image_size: int = 518, use_cls_token: bool = True) -> mx.array:
+                            image_size: int = 518, use_cls_token: bool = True,
+                            image_ops=None) -> mx.array:
         """Encode PIL image(s) for shape conditioning -> [B, N_tokens, C]."""
-        pixel_values = preprocess_for_shape(images, image_size=image_size)
+        pixel_values = preprocess_for_shape(images, image_size=image_size, image_ops=image_ops)
         states = self.forward_pixel_values(pixel_values)
         if not use_cls_token:
             states = states[:, 1:, :]

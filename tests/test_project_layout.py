@@ -59,8 +59,20 @@ class ProjectLayoutTests(unittest.TestCase):
             return result
 
         mac = packages("mlx-runtime", "darwin", "arm64")
-        self.assertTrue({"mlx", "pyobjc-framework-vision", "opencv-python-headless"} <= mac)
-        self.assertFalse({"torch", "torchvision", "diffusers", "transformers", "onnxruntime", "rembg"} & mac)
+        self.assertTrue({"mlx", "pyobjc-framework-vision"} <= mac)
+        self.assertFalse(
+            {
+                "torch",
+                "torchvision",
+                "diffusers",
+                "transformers",
+                "onnxruntime",
+                "rembg",
+                "opencv-python",
+                "opencv-python-headless",
+            }
+            & mac
+        )
         torch = packages("torch", "darwin", "arm64")
         self.assertTrue({"torch", "torchvision", "diffusers", "opencv-python", "transformers", "basicsr", "realesrgan"} <= torch)
         self.assertEqual(packages("foreground-onnx", "darwin", "arm64"), {"onnxruntime", "rembg"})

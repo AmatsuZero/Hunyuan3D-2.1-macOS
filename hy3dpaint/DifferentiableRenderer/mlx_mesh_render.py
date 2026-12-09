@@ -11,7 +11,6 @@ from __future__ import annotations
 import math
 from typing import List, Optional, Sequence, Tuple, Union
 
-import cv2
 import mlx.core as mx
 import numpy as np
 from PIL import Image
@@ -113,12 +112,17 @@ def _ensure_resolution(resolution, default: Tuple[int, int]) -> Tuple[int, int]:
     return (int(resolution[0]), int(resolution[1]))
 
 
-def _dilate_binary_2d(mask_hw: np.ndarray, kernel_size: int) -> np.ndarray:
+def _dilate_binary_2d(mask_hw: np.ndarray, kernel_size: int, image_ops=None) -> np.ndarray:
     """Match F.conv2d(mask, ones(k, k), padding=k//2) > 0."""
-    kernel = np.ones((kernel_size, kernel_size), dtype=np.uint8)
     src = (mask_hw > 0).astype(np.uint8)
-    dilated = cv2.dilate(src, kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0)
-    return dilated.astype(np.float32)
+    if image_ops is not None:
+        dilated = image_ops.dilate_binary(src, kernel_size)
+    else:
+        import cv2
+
+        kernel = np.ones((kernel_size, kernel_size), dtype=np.uint8)
+        dilated = cv2.dilate(src, kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0)
+    return np.asarray(dilated, dtype=np.float32)
 
 
 class MLXMeshRender:
@@ -132,7 +136,9 @@ class MLXMeshRender:
         texture_size: Union[int, Tuple[int, int]] = 1024,
         bake_mode: str = "back_sample",
         shader_type: str = "face",
+        image_ops=None,
     ):
+        self.image_ops = image_ops
         self._rasterize_fn, self._interp_fn = _get_metal_rasterizer()
         self.set_default_render_resolution(default_resolution)
         self.set_default_texture_resolution(texture_size)
@@ -406,7 +412,13 @@ class MLXMeshRender:
         depth_image = ((depth - depth_min) / (depth_max - depth_min)) * visible_mask
 
         depth_u8 = (depth_image * 255.0).astype(np.uint8)
-        depth_edges = cv2.Canny(depth_u8, 30, 80)
+        if self.image_ops is not None:
+            depth_src = depth_u8[..., 0] if depth_u8.ndim == 3 else depth_u8
+            depth_edges = self.image_ops.depth_edges(depth_src)
+        else:
+            import cv2
+
+            depth_edges = cv2.Canny(depth_u8, 30, 80)
         sketch_image = (depth_edges.astype(np.float32) / 255.0)[..., None]
 
         # Cosine similarity with lookat = [0, 0, -1]
@@ -417,9 +429,9 @@ class MLXMeshRender:
 
         if self.bake_unreliable_kernel_size > 0:
             ksize = self.bake_unreliable_kernel_size * 2 + 1
-            inv_dil = _dilate_binary_2d(1.0 - visible_mask[..., 0], ksize)
+            inv_dil = _dilate_binary_2d(1.0 - visible_mask[..., 0], ksize, image_ops=self.image_ops)
             visible_mask = (1.0 - inv_dil)[..., None]
-            sketch_dil = _dilate_binary_2d(sketch_image[..., 0], ksize)[..., None]
+            sketch_dil = _dilate_binary_2d(sketch_image[..., 0], ksize, image_ops=self.image_ops)[..., None]
             sketch_image = sketch_dil
             visible_mask = visible_mask * (sketch_image < 0.5)
 
@@ -531,6 +543,10 @@ class MLXMeshRender:
             )
         if method == "NS":
             texture_u8 = np.clip(texture_np * 255.0, 0, 255).astype(np.uint8)
+            if self.image_ops is not None:
+                return self.image_ops.inpaint_rgb(texture_u8, 255 - mask_u8)
+            import cv2
+
             return cv2.inpaint(texture_u8, 255 - mask_u8, 3, cv2.INPAINT_NS)
         return np.clip(texture_np * 255.0, 0, 255).astype(np.uint8)
 
@@ -566,19 +582,27 @@ class MLXMeshRender:
     def get_texture_normal(self):
         return self.tex_normalMap
 
+    def _downsample_rgb(self, arr: np.ndarray) -> np.ndarray:
+        size = (arr.shape[1] // 2, arr.shape[0] // 2)
+        if self.image_ops is not None:
+            return self.image_ops.resize_linear_rgb(arr, size)
+        import cv2
+
+        return cv2.resize(arr, size)
+
     def save_mesh(self, mesh_path: str, downsample: bool = False) -> None:
         vtx_pos, pos_idx, vtx_uv, uv_idx = self.get_mesh(normalize=False)
         texture_data = self.get_texture()
         texture_metallic, texture_roughness = self.get_texture_mr()
         texture_normal = self.get_texture_normal()
         if downsample:
-            texture_data = cv2.resize(texture_data, (texture_data.shape[1] // 2, texture_data.shape[0] // 2))
+            texture_data = self._downsample_rgb(texture_data)
             if texture_metallic is not None:
-                texture_metallic = cv2.resize(texture_metallic, (texture_metallic.shape[1] // 2, texture_metallic.shape[0] // 2))
+                texture_metallic = self._downsample_rgb(texture_metallic)
             if texture_roughness is not None:
-                texture_roughness = cv2.resize(texture_roughness, (texture_roughness.shape[1] // 2, texture_roughness.shape[0] // 2))
+                texture_roughness = self._downsample_rgb(texture_roughness)
             if texture_normal is not None:
-                texture_normal = cv2.resize(texture_normal, (texture_normal.shape[1] // 2, texture_normal.shape[0] // 2))
+                texture_normal = self._downsample_rgb(texture_normal)
         save_mesh(
             mesh_path,
             vtx_pos,
@@ -589,6 +613,7 @@ class MLXMeshRender:
             metallic=texture_metallic,
             roughness=texture_roughness,
             normal=texture_normal,
+            image_ops=self.image_ops,
         )
 
 

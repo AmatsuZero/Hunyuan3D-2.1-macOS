@@ -14,7 +14,6 @@ import json
 from pathlib import Path
 import time
 
-import cv2
 import mlx.core as mx
 import numpy as np
 from PIL import Image
@@ -25,18 +24,33 @@ from .mlx_dit import MLXHunYuanDiTPlain
 from .mlx_shape_vae import MLXShapeVAE
 
 
-def recenter_image_v2(image: Image.Image | str | Path, *, size: int = 512, border_ratio: float = 0.15) -> Image.Image:
+def recenter_image_v2(
+    image: Image.Image | str | Path,
+    *,
+    size: int = 512,
+    border_ratio: float = 0.15,
+    image_ops=None,
+) -> Image.Image:
     """Torch-free equivalent of hy3dshape.preprocessors.ImageProcessorV2."""
-    if isinstance(image, (str, Path)):
-        img = cv2.imread(str(image), cv2.IMREAD_UNCHANGED)
-        if img is None:
-            raise FileNotFoundError(f"Could not read image: {image}")
-        if img.shape[-1] == 4:
-            img = cv2.cvtColor(img, cv2.COLOR_BGRA2RGBA)
-        elif img.shape[-1] == 3:
-            img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    if image_ops is None:
+        import cv2
+
+        if isinstance(image, (str, Path)):
+            img = cv2.imread(str(image), cv2.IMREAD_UNCHANGED)
+            if img is None:
+                raise FileNotFoundError(f"Could not read image: {image}")
+            if img.shape[-1] == 4:
+                img = cv2.cvtColor(img, cv2.COLOR_BGRA2RGBA)
+            elif img.shape[-1] == 3:
+                img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+        else:
+            img = np.asarray(image.convert("RGBA"))
     else:
-        img = np.asarray(image.convert("RGBA"))
+        if isinstance(image, (str, Path)):
+            with Image.open(image) as pil_img:
+                img = np.asarray(pil_img.convert("RGBA"))
+        else:
+            img = np.asarray(image.convert("RGBA"))
 
     if img.shape[-1] == 4:
         mask = img[..., 3]
@@ -64,14 +78,23 @@ def recenter_image_v2(image: Image.Image | str | Path, *, size: int = 512, borde
     w2 = int(w * scale)
     x2_min = (canvas_size - h2) // 2
     y2_min = (canvas_size - w2) // 2
-    result[x2_min:x2_min + h2, y2_min:y2_min + w2] = cv2.resize(
-        img[x_min:x_max, y_min:y_max], (w2, h2), interpolation=cv2.INTER_AREA
-    )
+    crop = img[x_min:x_max, y_min:y_max]
+    if image_ops is None:
+        result[x2_min:x2_min + h2, y2_min:y2_min + w2] = cv2.resize(
+            crop, (w2, h2), interpolation=cv2.INTER_AREA
+        )
+    else:
+        result[x2_min:x2_min + h2, y2_min:y2_min + w2] = image_ops.resize_area_rgba(
+            crop, (w2, h2)
+        )
 
     bg = np.full((canvas_size, canvas_size, 3), 255, dtype=np.uint8)
     alpha = result[..., 3:4].astype(np.float32) / 255.0
     rgb = np.clip(result[..., :3] * alpha + bg * (1.0 - alpha), 0, 255).astype(np.uint8)
-    rgb_resized = cv2.resize(rgb, (size, size), interpolation=cv2.INTER_CUBIC)
+    if image_ops is None:
+        rgb_resized = cv2.resize(rgb, (size, size), interpolation=cv2.INTER_CUBIC)
+    else:
+        rgb_resized = image_ops.resize_cubic_rgb(rgb, (size, size))
     return Image.fromarray(rgb_resized, mode="RGB")
 
 
@@ -115,10 +138,12 @@ class MLXShapePipeline:
         vae_bundle: str | Path,
         dtype: str = "float16",
         cache_limit_mib: int = 1024,
+        image_ops=None,
     ):
         mx.set_default_device(mx.gpu)
         mx.set_cache_limit(cache_limit_mib * 1024 * 1024)
         self.dtype = getattr(mx, dtype)
+        self.image_ops = image_ops
 
         t0 = time.perf_counter()
         cond_arrays, cond_meta = mx.load(str(conditioner_bundle), return_metadata=True)
@@ -172,8 +197,10 @@ class MLXShapePipeline:
         }
 
     def encode_image(self, image: Image.Image | str | Path, *, border_ratio: float = 0.15) -> mx.array:
-        pil_recentered = recenter_image_v2(image, size=512, border_ratio=border_ratio)
-        pv = preprocess_for_shape(pil_recentered, image_size=518)
+        pil_recentered = recenter_image_v2(
+            image, size=512, border_ratio=border_ratio, image_ops=self.image_ops
+        )
+        pv = preprocess_for_shape(pil_recentered, image_size=518, image_ops=self.image_ops)
         return self.conditioner.forward_pixel_values(pv)
 
     def generate(
@@ -198,7 +225,7 @@ class MLXShapePipeline:
         # 1. Image conditioning
         t0 = time.perf_counter()
         if skip_recenter and isinstance(image, Image.Image):
-            pv = preprocess_for_shape(image, image_size=518)
+            pv = preprocess_for_shape(image, image_size=518, image_ops=self.image_ops)
             cond_main = self.conditioner.forward_pixel_values(pv)
         else:
             cond_main = self.encode_image(image)

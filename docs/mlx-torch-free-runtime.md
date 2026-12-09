@@ -9,7 +9,7 @@ The default repository hybrid Torch/MPS entrypoints remain untouched; this runti
 - **Models**:
   - Shape: `hunyuan3d-dit-v2-1` (DINOv2-Large 518px conditioner + 21-block/6-MoE DiT + FlowMatch Euler) and `hunyuan3d-vae-v2-1` (post_kl + 16-layer Transformer + KV-cached CrossAttentionDecoder + hierarchical octree Marching Cubes).
   - Paint: `hunyuan3d-paintpbr-v2-1` (AutoencoderKL encoder/decoder + learned text CLIP embeddings + dual-stream reference UNet fp32 + inner 2.5D UNet fp16 + 3-branch camera-scaled CFG + 15-step UniPC) and `facebook/dinov2-giant`.
-  - Renderer / Baker: Native Metal compute shader rasterizer (`custom_rasterizer/metal_rasterizer.py`, `rasterizer.metal`) + `MLXMeshRender` + pure C++/pybind11 `mesh_inpaint_processor` (zero `libtorch` link) + OpenCV Navier-Stokes UV inpaint + trimesh glTF PBR GLB export.
+  - Renderer / Baker: Native Metal compute shader rasterizer (`custom_rasterizer/metal_rasterizer.py`, `rasterizer.metal`) + `MLXMeshRender` + pure C++/pybind11 `mesh_inpaint_processor` (zero `libtorch` link) + standalone C++ Navier-Stokes UV inpaint + trimesh glTF PBR GLB export.
 - **Verified Configuration**: Single reference image → Shape (30 FlowMatch steps, guidance 5.0, octree 128/256) → Remesh 40k + xatlas UV → 6 orthographic views (`azims=[0,90,180,270,0,180]`, `elevs=[0,0,0,0,90,-90]`, 512px diffusion, 15 UniPC steps, guidance 3.0) → 1024px render / 2048px UV bake (downsampled to 1024px PBR maps).
 - **Unsupported / Unclaimed**: Multi-view shape conditioning, FlashVDM top-k adaptive KV selection, `diso` DMC extraction, CUDA/Linux execution, and RealESRGAN default switching (R2 MLX RealESRGAN remains opt-in at ~2.3–2.5x slower than Torch/MPS).
 
@@ -67,7 +67,15 @@ audits Python 3.11/macOS arm64 and rejects any existing environment containing T
 Diffusers, or Transformers. It does not prune existing packages, touch legacy `hunyuan3d-*` venvs,
 download model weights, or convert checkpoints.
 
-It checks the long-lived artifact root before syncing and atomically builds the pure C++/pybind11
+A fresh default install (including `--with-ui`) does not install OpenCV. The setup requires the Xcode Command Line Tools to compile the C and C++ image operators. It installs `lib/hunyuan3d_mlx_image_ops.dylib` in the selected environment after checking its system linkage and six entry points. Shape and Paint inference still use the Apple GPU; the image operators use the CPU and Accelerate. The native kernels accept dimensions up to 8192 pixels per side; resize larger source images first. To upgrade an existing dedicated environment without syncing or removing packages:
+
+```sh
+uv run --no-project --python 3.11.16 tools/setup_mlx_runtime.py --env .venv-mlx-runtime --build-only
+```
+
+Choose the actual environment path for `--env`. To keep an older install intact and verify a fresh one, use `--env /path/to/new-venv --with-ui` during setup and `--mlx-env /path/to/new-venv` on the CLI or app. Optional ONNX/rembg dependencies can bring OpenCV back into that environment.
+
+Setup checks the long-lived artifact root before syncing and atomically builds the pure C++/pybind11
 `mesh_inpaint_processor` only after `otool -L` confirms the candidate has no libtorch/c10/ATen
 link. A different-extension-ABI binary is preserved and causes a fail-closed error. Useful explicit
 options are `--with-ui`, `--skip-model-check`, `--skip-sync`, and `--build-only`. The default macOS environment uses Apple's Vision framework and does not install rembg, ONNX Runtime, or U2NET weights. Existing environments synced with `--inexact` retain previously installed packages. To reproduce an ONNX run, add `--with-onnx`; `--download-foreground-model u2net` (or `u2netp`) also selects this group and pre-caches the model with rembg's checksum verification.

@@ -13,7 +13,6 @@
 # by Tencent in accordance with TENCENT HUNYUAN COMMUNITY LICENSE AGREEMENT.
 
 import os
-import cv2
 import trimesh
 import math
 import numpy as np
@@ -71,10 +70,25 @@ def _save_texture_map(
     suffix: str = "",
     image_format: str = ".jpg",
     color_convert: Optional[int] = None,
+    *,
+    gray: bool = False,
+    image_ops=None,
 ) -> str:
     """Save texture map with optional color conversion."""
+    if image_ops is not None:
+        if image_format != ".jpg" or color_convert is not None:
+            raise ValueError(
+                "Native image_ops texture writer only supports default .jpg output without cv2 color_convert"
+            )
+        return image_ops.save_texture(texture, base_path, suffix, gray=gray)
+
+    import cv2
+
     path = f"{base_path}{suffix}{image_format}"
     processed_texture = (texture * 255).astype(np.uint8)
+
+    if gray and color_convert is None:
+        color_convert = cv2.COLOR_RGB2GRAY
 
     if color_convert is not None:
         processed_texture = cv2.cvtColor(processed_texture, color_convert)
@@ -117,7 +131,18 @@ def _create_obj_content(
     return buffer.getvalue()
 
 
-def save_obj_mesh(mesh_path, vtx_pos, pos_idx, vtx_uv, uv_idx, texture, metallic=None, roughness=None, normal=None):
+def save_obj_mesh(
+    mesh_path,
+    vtx_pos,
+    pos_idx,
+    vtx_uv,
+    uv_idx,
+    texture,
+    metallic=None,
+    roughness=None,
+    normal=None,
+    image_ops=None,
+):
     """Save mesh as OBJ file with textures and material."""
     # Convert inputs to numpy arrays
     vtx_pos = _convert_to_numpy(vtx_pos, np.float32)
@@ -134,16 +159,18 @@ def save_obj_mesh(mesh_path, vtx_pos, pos_idx, vtx_uv, uv_idx, texture, metallic
 
     # Save texture maps
     texture_maps = {}
-    texture_maps["diffuse"] = _save_texture_map(texture, base_path)
+    texture_maps["diffuse"] = _save_texture_map(texture, base_path, image_ops=image_ops)
 
     if metallic is not None:
-        texture_maps["metallic"] = _save_texture_map(metallic, base_path, "_metallic", color_convert=cv2.COLOR_RGB2GRAY)
+        texture_maps["metallic"] = _save_texture_map(
+            metallic, base_path, "_metallic", gray=True, image_ops=image_ops
+        )
     if roughness is not None:
         texture_maps["roughness"] = _save_texture_map(
-            roughness, base_path, "_roughness", color_convert=cv2.COLOR_RGB2GRAY
+            roughness, base_path, "_roughness", gray=True, image_ops=image_ops
         )
     if normal is not None:
-        texture_maps["normal"] = _save_texture_map(normal, base_path, "_normal")
+        texture_maps["normal"] = _save_texture_map(normal, base_path, "_normal", image_ops=image_ops)
 
     # Create MTL file
     _create_mtl_file(base_path, texture_maps, metallic is not None)
@@ -190,10 +217,30 @@ def _create_mtl_file(base_path: str, texture_maps: Dict[str, str], is_pbr: bool)
             _write_mtl_properties(f, properties)
 
 
-def save_mesh(mesh_path, vtx_pos, pos_idx, vtx_uv, uv_idx, texture, metallic=None, roughness=None, normal=None):
+def save_mesh(
+    mesh_path,
+    vtx_pos,
+    pos_idx,
+    vtx_uv,
+    uv_idx,
+    texture,
+    metallic=None,
+    roughness=None,
+    normal=None,
+    image_ops=None,
+):
     """Save mesh using OBJ format."""
     save_obj_mesh(
-        mesh_path, vtx_pos, pos_idx, vtx_uv, uv_idx, texture, metallic=metallic, roughness=roughness, normal=normal
+        mesh_path,
+        vtx_pos,
+        pos_idx,
+        vtx_uv,
+        uv_idx,
+        texture,
+        metallic=metallic,
+        roughness=roughness,
+        normal=normal,
+        image_ops=image_ops,
     )
 
 

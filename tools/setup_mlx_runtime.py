@@ -73,6 +73,25 @@ def check_models(artifacts_root: Path) -> None:
         raise FileNotFoundError(f"{exc}\nThis setup does not download or convert model weights.") from exc
 
 
+NATIVE_IMAGE_LIB_NAME = "hunyuan3d_mlx_image_ops.dylib"
+NATIVE_IMAGE_SYMBOLS = (
+    "area_rgba8",
+    "cubic_rgb8",
+    "linear_rgb32",
+    "maximum8",
+    "depth_canny_u8",
+    "uv_inpaint_ns3_u8",
+)
+NATIVE_IMAGE_C_SOURCES = (
+    ROOT / "tools" / "quality_demo" / "native_bake_export" / "mask_dilate.c",
+)
+NATIVE_IMAGE_CPP_SOURCES = (
+    ROOT / "tools" / "quality_demo" / "native_depth_canny" / "depth_canny.cpp",
+    ROOT / "tools" / "quality_demo" / "native_uv_inpaint" / "uv_inpaint.cpp",
+    ROOT / "tools" / "quality_demo" / "native_shape_input" / "resize.cpp",
+)
+
+
 def audit_libtorch(path: Path) -> list[str]:
     completed = run(["otool", "-L", str(path)])
     libraries = [line.strip().split()[0] for line in completed.stdout.splitlines()[1:] if line.strip()]
@@ -80,6 +99,64 @@ def audit_libtorch(path: Path) -> list[str]:
     if offenders:
         raise RuntimeError(f"Native extension links Torch libraries: {offenders}")
     return libraries
+
+
+def audit_native_image_library(path: Path) -> list[str]:
+    completed = run(["otool", "-L", str(path)])
+    libraries = [line.strip().split()[0] for line in completed.stdout.splitlines()[1:] if line.strip()]
+    forbidden_tokens = ("torch", "c10", "aten", "opencv", "cv2", "libcv")
+    offenders = [lib for lib in libraries if any(token in lib.lower() for token in forbidden_tokens)]
+    if offenders:
+        raise RuntimeError(f"Native image ops library links forbidden Torch/OpenCV libraries: {offenders}")
+    expected_self = f"@loader_path/{NATIVE_IMAGE_LIB_NAME}"
+    non_system = [
+        lib for lib in libraries
+        if lib != expected_self and not lib.startswith(("/System/Library/", "/usr/lib/"))
+    ]
+    if non_system:
+        raise RuntimeError(f"Native image ops library links non-system libraries: {non_system}")
+    return libraries
+
+
+def build_native_image_ops(python: Path) -> Path:
+    for source in (*NATIVE_IMAGE_C_SOURCES, *NATIVE_IMAGE_CPP_SOURCES):
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing native image ops source: {source}")
+
+    prefix = Path(run([str(python), "-I", "-c", "import sys; print(sys.prefix)"]).stdout.strip())
+    lib_dir = prefix / "lib"
+    lib_dir.mkdir(parents=True, exist_ok=True)
+    destination = lib_dir / NATIVE_IMAGE_LIB_NAME
+    common_flags = ["-O3", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fPIC"]
+    verify_script = (
+        "import ctypes, sys; "
+        "lib = ctypes.CDLL(sys.argv[1]); "
+        "[getattr(lib, name) for name in sys.argv[2:]]"
+    )
+
+    with tempfile.TemporaryDirectory(dir=lib_dir, prefix="native-image-ops-build-") as temp_dir:
+        build_dir = Path(temp_dir)
+        objects: list[Path] = []
+        for source in NATIVE_IMAGE_C_SOURCES:
+            obj = build_dir / f"{source.stem}.o"
+            run(["xcrun", "clang", "-std=c11", *common_flags, "-c", str(source), "-o", str(obj)])
+            objects.append(obj)
+        for source in NATIVE_IMAGE_CPP_SOURCES:
+            obj = build_dir / f"{source.stem}.o"
+            run(["xcrun", "clang++", "-std=c++17", *common_flags, "-c", str(source), "-o", str(obj)])
+            objects.append(obj)
+        candidate = build_dir / NATIVE_IMAGE_LIB_NAME
+        run([
+            "xcrun", "clang++", "-dynamiclib",
+            f"-Wl,-install_name,@loader_path/{NATIVE_IMAGE_LIB_NAME}",
+            *(str(obj) for obj in objects),
+            "-framework", "Accelerate",
+            "-o", str(candidate),
+        ])
+        audit_native_image_library(candidate)
+        run([str(python), "-I", "-c", verify_script, str(candidate), *NATIVE_IMAGE_SYMBOLS])
+        os.replace(candidate, destination)
+    return destination
 
 
 def build_mesh_inpaint_processor(python: Path, *, force: bool = False) -> Path:
@@ -170,11 +247,13 @@ def main() -> None:
     interpreter = runtime_python(environment)
     validate_runtime_python(interpreter)
     extension = build_mesh_inpaint_processor(interpreter, force=args.force_rebuild)
+    native_image_library = build_native_image_ops(interpreter)
     if args.download_foreground_model:
         download_foreground_model(interpreter, args.download_foreground_model, foreground_home)
     print(json.dumps({
         "environment": str(environment),
         "extension": str(extension),
+        "native_image_library": str(native_image_library),
         "artifact_root": str(artifacts_root),
         "foreground_home": str(foreground_home),
         "models_checked": not args.skip_model_check,

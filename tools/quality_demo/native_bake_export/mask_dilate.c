@@ -1,4 +1,4 @@
-/* Validation only: packed uint8 masks and odd square kernels. */
+/* Packed uint8 masks and odd square kernels. */
 #include <Accelerate/Accelerate.h>
 
 int maximum8(const void *p, size_t w, size_t h, void *q, size_t k) {

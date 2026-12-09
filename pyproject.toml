@@ -84,7 +84,6 @@ foreground = [
 mlx-runtime = [
     { include-group = "foreground" },
     "mlx==0.32.4 ; sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "opencv-python-headless==4.11.0.86 ; sys_platform == 'darwin'",
 ]
 # Optional Mac compatibility with the previously measured rembg backend.
 foreground-onnx = [

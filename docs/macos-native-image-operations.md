@@ -1,6 +1,6 @@
-# Can the macOS MLX runtime drop OpenCV?
+# Image operations in the macOS MLX runtime
 
-**Apple Silicon, 2026-12-09:** A standalone foreground tool can already run without OpenCV. The full 3D runtime still needs it for model input, texture baking and export. An Apple-native port is realistic for several operations; the current evidence does not establish an equivalent for the whole pipeline.
+**Apple Silicon, 2026-12-09:** The explicit standalone MLX backend uses Vision for foreground selection, Accelerate for mask dilation, C++ kernels for resize, depth edges and UV repair, and Pillow for JPEG output. A fresh locked CLI/UI environment has no OpenCV distribution. The comparisons below explain why stock Core Image and vImage filters were not used for every operation.
 
 | Current operation | macOS candidate | What the comparison established |
 | --- | --- | --- |
@@ -11,11 +11,24 @@
 | Detect depth edges before projecting texture | Core Image `CICannyEdgeDetector` (macOS 14+) | On two synthetic 8-bit depth fixtures, default settings gave edge-mask IoU 0.447 and 0.060 versus OpenCV thresholds 30/80. With sigma 0 and thresholds divided by 255, IoU was 0.287 and 0.935. Both settings also changed which texels received paint on real meshes; see the replay below. |
 | Fill remaining UV texture holes after vertex inpaint | Standalone C++ adaptation of the OpenCV 4.11 RGB radius-3 NS fill | No direct Apple SDK equivalent was identified. The [native fill](#native-uv-hole-fill) matched the six full albedo and material atlases. The earlier nearest-texel substitute did not. |
 
-**Dependency impact.** The isolated macOS standalone group has one OpenCV distribution, `opencv-python-headless==4.11.0.86`. Its locked arm64 wheel is 37,326,460 bytes (35.6 MiB), and its installed files total 102,364,031 bytes (97.6 MiB) on the test machine. Neither number is Git clone size, and the latter is not net APFS space reclaimed. The hybrid environment also has third-party requirements: BasicSR, Real-ESRGAN and facexlib request `opencv-python`, and rembg requests the headless distribution. Deleting a project pin does not remove those dependencies.
+**Dependency impact.** The old arm64 OpenCV wheel was 35.6 MiB to download and its installed files totaled 97.6 MiB. The new image library built locally was 69,616 bytes on the test machine. These are installation sizes, not Git clone size or net APFS savings. BasicSR, Real-ESRGAN and facexlib still request OpenCV in the hybrid environment. Explicit rembg compatibility can also install the headless distribution.
+
+## Standalone CLI and Gradio acceptance
+
+We installed the locked `mlx-runtime` and `ui` groups in an empty Python 3.11.16 environment on an M5 Pro. Neither the OpenCV wheels nor the Torch stack, rembg or ONNX Runtime were present. Both generation reports recorded `Device(gpu, 0)`, the native image library and no loaded `cv2`. The library linked only Accelerate, libc++ and libSystem.
+
+| Entry point and input | OpenCV reference | Textured GLB |
+| --- | --- | --- |
+| CLI, archived RGBA robot, foreground off | Previously delivered portable robot GLB | 3,032,316 bytes; SHA-256 `cb0b4324bf88a3aeea01c8573c0c4a0e324ce0285879e5261026fa6f5abb4932` |
+| Queued Gradio upload, opaque coffee photograph, automatic Vision mask | Same input and settings on the unmodified previous main (`9ff72aa`) with OpenCV 4.11 | 1,495,992 bytes; SHA-256 `c7c5f6b16fd93e6312439457d5753930aeab9d061f60365f02a54a9fb668fc9e` |
+
+Both entire GLBs matched their references byte for byte, as did each foreground PNG, Shape GLB, all 12 Paint views, the three material JPEGs and the four-view preview. Both used seed 42, 30 Shape and 15 Paint steps, octree 256, 1024 render, 2048 atlas and 40,000 remeshed faces. The older Vision coffee archive predates the Metal depth-tie fix: its foreground and Shape matched, but its Paint views did not, so we generated the OpenCV reference again on the same renderer revision. The CLI also generated a GLB from the default `assets/demo.png`; that image is different from the archived robot.
+
+To reproduce the setup, see the [standalone guide](mlx-torch-free-runtime.md#step-2-standalone-torch-free-environment-setup). Local receipts and per-file hashes are under `~/Github/hy3d-upgrade-evidence/20261209/standalone-native-wKZkS5/`. This comparison measures output parity; it does not establish a speedup or validate CUDA, training or other exporters.
 
 ## Replay on three generated meshes
 
-**Keep OpenCV in the standalone macOS MLX install.** The two Core Image settings changed which model surfaces received paint. Replacing only the last UV repair step with a nearest-known-texel fill also changed material values on camera-visible surfaces. The coffee case alone would have understated the effect on the metallic robot.
+**Earlier decision: reject the Core Image / nearest-fill combination.** The two Core Image settings changed which model surfaces received paint. Replacing only the last UV repair step with a nearest-known-texel fill also changed material values on camera-visible surfaces. The coffee case alone would have understated the effect on the metallic robot.
 
 The reference replay used each archived remeshed OBJ and its 12 original 512×512 paint views. It repeated the production bicubic upsample, six 1024×1024 views, 2048×2048 atlas, Metal rasterizer, MLX GPU bake and verified C++ vertex repair. **All nine exported JPEGs** (base color, metallic and roughness for each mesh) matched the archive byte for byte. The three reference four-view previews also matched every decoded pixel. Diffusion and foreground selection were not rerun.
 
@@ -35,12 +48,12 @@ Local reproduction evidence: `~/Github/hy3d-upgrade-evidence/20261209/native-bak
 
 An isolated [C++17 CPU depth-edge detector](../tools/quality_demo/native_depth_canny/depth_canny.cpp) reproduced the original masks on **18 real depth buffers** (six per mesh) and **801 synthetic cases**. Across 19,332,414 compared pixels, none differed. The scope is tightly packed single-channel uint8 depth, a 3×3 Sobel filter, L1 gradient magnitude and thresholds 30/80. The candidate library links only the system C++ and System libraries; it does not call OpenCV. Shape and Paint inference still run on the GPU.
 
-Only Canny was substituted for the bake test. Each mesh made 12 native edge calls (six albedo, six material) and two original OpenCV NS calls. The six trust masks, six post-vertex repair inputs and hole masks, and all six final texture maps matched the reference pixels. All nine exported material JPEGs matched byte for byte and all three unlit four-view previews matched pixel for pixel. These were replays on saved model outputs, not new diffusion runs or a benchmark. The runtime default and dependency pins are unchanged.
+Only Canny was substituted for the bake test. Each mesh made 12 native edge calls (six albedo, six material) and two original OpenCV NS calls. The six trust masks, six post-vertex repair inputs and hole masks, and all six final texture maps matched the reference pixels. All nine exported material JPEGs matched byte for byte and all three unlit four-view previews matched pixel for pixel. These were replays on saved model outputs, not new diffusion runs or a benchmark. That replay did not change the runtime default or dependency pins.
 
 To run the operator-only comparison on macOS with the initialized standalone environment and Xcode tools, from the repository root:
 
 ```sh
-uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_demo/native_depth_canny/verify.py
+uv run --isolated --no-project --python 3.11 --with numpy==1.24.4 --with pillow==11.3.0 --with opencv-python-headless==4.11.0.86 python tools/quality_demo/native_depth_canny/verify.py
 ```
 
 Add `--archive /path/to/native-bake-TDZEO7` to include the 18 saved buffers. Without it, the verifier generates all 801 synthetic inputs locally. It compiles the candidate into a temporary directory; OpenCV is the test oracle. The full replay receipts are in `~/Github/hy3d-upgrade-evidence/20261209/canny-parity-3FTV1A/`.
@@ -56,14 +69,14 @@ In the full bake replay the previously verified native Canny stayed fixed. The r
 To verify the operator on macOS using Xcode tools and the initialized standalone environment:
 
 ```sh
-uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_demo/native_uv_inpaint/verify.py
+uv run --isolated --no-project --python 3.11 --with numpy==1.24.4 --with pillow==11.3.0 --with opencv-python-headless==4.11.0.86 python tools/quality_demo/native_uv_inpaint/verify.py
 ```
 
 Add `--archive /path/to/native-bake-TDZEO7` to compare the six saved atlases as well. The verifier uses OpenCV as its oracle. It compiles to a temporary directory and does not install the operator. Local evidence for this stage is under `~/Github/hy3d-upgrade-evidence/20261209/uv-fill-GPFGc3/`.
 
 ## Native Shape input
 
-The [C++17 resize kernels](../tools/quality_demo/native_shape_input/resize.cpp) reproduce three operations used by the standalone Shape conditioner on this Apple Silicon build: area resize of a packed RGBA8 foreground crop, cubic resize of the white RGB8 canvas to 512×512, and float32 RGB bilinear resize to 518×518. They adapt [OpenCV 4.11.0 resize](https://github.com/opencv/opencv/blob/4.11.0/modules/imgproc/src/resize.cpp), retain its notices and link only system libraries. They are validation tools. The CLI and Gradio still run the original code.
+The [C++17 resize kernels](../tools/quality_demo/native_shape_input/resize.cpp) reproduce three operations used by the standalone Shape conditioner on this Apple Silicon build: area resize of a packed RGBA8 foreground crop, cubic resize of the white RGB8 canvas to 512×512, and float32 RGB bilinear resize to 518×518. They adapt [OpenCV 4.11.0 resize](https://github.com/opencv/opencv/blob/4.11.0/modules/imgproc/src/resize.cpp), retain its notices and link only system libraries. The standalone CLI and Gradio now use these same sources.
 
 Four archived 8-bit foreground PNGs from three objects exercised distinct scaling and alpha cases. The original path-based loader and Pillow RGBA decode matched. The replay preserved the existing crop convention (the maximum nonzero alpha coordinate is excluded), white compositing and quantization before cubic resize.
 
@@ -81,7 +94,7 @@ Apple's stock vImage scaler on the same saved crops and canvases differed by up 
 To compare the native kernels with the standalone OpenCV oracle, on Apple Silicon with Xcode tools:
 
 ```sh
-uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_demo/native_shape_input/verify.py
+uv run --isolated --no-project --python 3.11 --with numpy==1.24.4 --with pillow==11.3.0 --with opencv-python-headless==4.11.0.86 python tools/quality_demo/native_shape_input/verify.py
 ```
 
 The verifier compiles to a temporary directory and checks 1,260 inputs per kernel (3,780 total). Add `--archive /path/to/shape-input-u386e7` to replay the captured inputs for each operator. Local evidence: `~/Github/hy3d-upgrade-evidence/20261209/shape-input-u386e7/`, including the original mismatches, raw stage tensors, GPU conditioning comparisons and reproduction notes.
@@ -104,12 +117,12 @@ A fresh Python environment containing **only NumPy and Pillow** reproduced the 7
 Run the public [verifier](../tools/quality_demo/native_bake_export/verify.py) on Apple Silicon with Xcode tools. By default it generates synthetic fixtures and compares against the installed OpenCV:
 
 ```sh
-uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_demo/native_bake_export/verify.py
+uv run --isolated --no-project --python 3.11 --with numpy==1.24.4 --with pillow==11.3.0 --with opencv-python-headless==4.11.0.86 python tools/quality_demo/native_bake_export/verify.py
 ```
 
 For the saved inputs, add `--replay /path/to/bake-export-CRV6ZM --atlases /path/to/native-bake-TDZEO7`. This mode does not import OpenCV. Local evidence: `~/Github/hy3d-upgrade-evidence/20261209/bake-export-CRV6ZM/`.
 
-**Remaining before removing the wheel:** wire these validated operations into the standalone macOS runtime, check its import and installation paths, and generate accepted CLI and Gradio GLBs in a clean install without OpenCV. Keep the default Torch/MPS backend and its dependencies separate. The measurements above cover the default albedo/metallic/roughness export, not arbitrary normal maps, alternative render settings, or another JPEG codec version.
+The isolated replay scripts still need an OpenCV oracle for live reference comparisons; use a separate comparison environment. The standalone runtime compiles the same kernels at setup without that oracle. The measurements cover the default albedo/metallic/roughness output and the locked Pillow codec, not arbitrary normal maps or alternative encoders.
 
 **Earlier CPU probe.** Apple Silicon, macOS 27.2.1, SDK 27.2, OpenCV 4.11.0. Inputs: `assets/demo.png`, `assets/test_inputs/aloe_plant.png`, `assets/example_images/004.png`, plus synthetic masks/depth. PNG round trips used Image I/O source/destination; both JPEG results used the same decoder; vImage/vDSP were called directly; Core Image used its software renderer with color management disabled. Results cover these fixtures, not runtime speed, oldest supported OS behavior, complete tensor parity or final GLB quality.
 
