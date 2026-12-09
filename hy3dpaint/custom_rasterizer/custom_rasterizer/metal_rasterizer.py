@@ -4,7 +4,7 @@ Drop-in replacement for the C++ custom_rasterizer_kernel.rasterize_image functio
 
 Three-pass approach (avoids Metal's lack of 64-bit atomics):
   Pass 1: depth-only rasterization with 32-bit atomic min (full precision)
-  Pass 2: face assignment — write face_id where depth matches z-buffer
+  Pass 2: face assignment — standalone NumPy uses atomic min face-ID ties
   Pass 3: per-pixel barycentric computation with perspective correction
 
 Requires: pyobjc-framework-Metal (pip install pyobjc-framework-Metal)
@@ -46,12 +46,20 @@ class MetalRasterizer:
         # Create compute pipelines for all 3 passes
         depth_fn = library.newFunctionWithName_("rasterize_depth")
         assign_fn = library.newFunctionWithName_("assign_faces")
+        assign_tiebreak_fn = library.newFunctionWithName_("assign_faces_tiebreak")
         bary_fn = library.newFunctionWithName_("compute_barycentric")
-        if depth_fn is None or assign_fn is None or bary_fn is None:
+        if (depth_fn is None or assign_fn is None or
+                assign_tiebreak_fn is None or bary_fn is None):
             raise RuntimeError("Metal function not found in compiled library")
 
         self.depth_pipeline, error = (
             self.device.newComputePipelineStateWithFunction_error_(depth_fn, None)
+        )
+        if error:
+            raise RuntimeError(f"Metal pipeline creation failed: {error}")
+
+        self.assign_tiebreak_pipeline, error = (
+            self.device.newComputePipelineStateWithFunction_error_(assign_tiebreak_fn, None)
         )
         if error:
             raise RuntimeError(f"Metal pipeline creation failed: {error}")
@@ -71,6 +79,9 @@ class MetalRasterizer:
         self.command_queue = self.device.newCommandQueue()
         self._max_tg_depth = self.depth_pipeline.maxTotalThreadsPerThreadgroup()
         self._max_tg_assign = self.assign_pipeline.maxTotalThreadsPerThreadgroup()
+        self._max_tg_assign_tiebreak = (
+            self.assign_tiebreak_pipeline.maxTotalThreadsPerThreadgroup()
+        )
         self._max_tg_bary = self.barycentric_pipeline.maxTotalThreadsPerThreadgroup()
 
     def _buf_from_numpy(self, arr):
@@ -88,7 +99,7 @@ class MetalRasterizer:
         )
 
     def rasterize_image(self, V_np, F_np, D_np, width, height,
-                        occlusion_truncation, use_depth_prior):
+                        occlusion_truncation, use_depth_prior, deterministic_ties=False):
         """
         Metal GPU rasterization.
 
@@ -99,6 +110,8 @@ class MetalRasterizer:
             width, height: image dimensions
             occlusion_truncation: float
             use_depth_prior: int (0 or 1)
+            deterministic_ties: select the smallest 1-based face ID when the
+                standalone NumPy/MLX path has equal quantized closest depths
 
         Returns:
             (findices, barycentric) as numpy arrays:
@@ -127,8 +140,13 @@ class MetalRasterizer:
         depth_np = np.full(total_pixels, 0xFFFFFFFF, dtype=np.uint32)
         depth_buf = self._buf_from_numpy(depth_np)
 
-        # Face ID buffer: init to 0 (background)
-        face_np = np.zeros(total_pixels, dtype=np.int32)
+        # The standalone path atomically minimizes matching face IDs. UINT_MAX
+        # reserves a background sentinel; the barycentric pass emits 0 for it.
+        face_np = np.full(
+            total_pixels,
+            np.iinfo(np.uint32).max if deterministic_ties else 0,
+            dtype=np.uint32,
+        )
         face_buf = self._buf_from_numpy(face_np)
 
         params_buf = self.device.newBufferWithBytes_length_options_(
@@ -162,14 +180,20 @@ class MetalRasterizer:
         # --- Pass 2: face assignment ---
         cmd2 = self.command_queue.commandBuffer()
         enc2 = cmd2.computeCommandEncoder()
-        enc2.setComputePipelineState_(self.assign_pipeline)
+        assign_pipeline = (
+            self.assign_tiebreak_pipeline if deterministic_ties else self.assign_pipeline
+        )
+        enc2.setComputePipelineState_(assign_pipeline)
         enc2.setBuffer_offset_atIndex_(V_buf, 0, 0)
         enc2.setBuffer_offset_atIndex_(F_buf, 0, 1)
         enc2.setBuffer_offset_atIndex_(D_buf, 0, 2)
         enc2.setBuffer_offset_atIndex_(depth_buf, 0, 3)  # read-only now
         enc2.setBuffer_offset_atIndex_(face_buf, 0, 4)
         enc2.setBuffer_offset_atIndex_(params_buf, 0, 5)
-        tg2 = min(256, self._max_tg_assign)
+        max_tg_assign = (
+            self._max_tg_assign_tiebreak if deterministic_ties else self._max_tg_assign
+        )
+        tg2 = min(256, max_tg_assign)
         enc2.dispatchThreads_threadsPerThreadgroup_(
             self.Metal.MTLSizeMake(num_faces, 1, 1),
             self.Metal.MTLSizeMake(tg2, 1, 1),
@@ -264,7 +288,8 @@ def rasterize_image_metal_numpy(
     f = np.asarray(F_np, dtype=np.int32)
     d = np.zeros(0, dtype=np.float32) if D_np is None else np.asarray(D_np, dtype=np.float32)
     fi_np, bc_np = metal.rasterize_image(
-        v, f, d, int(width), int(height), float(occlusion_truncation), int(use_depth_prior)
+        v, f, d, int(width), int(height), float(occlusion_truncation), int(use_depth_prior),
+        deterministic_ties=True,
     )
     if sanitize and not np.isfinite(bc_np).all():
         bc_np = np.nan_to_num(bc_np, nan=0.0, posinf=0.0, neginf=0.0)

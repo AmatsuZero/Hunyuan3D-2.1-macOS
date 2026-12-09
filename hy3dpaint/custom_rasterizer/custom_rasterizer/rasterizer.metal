@@ -1,8 +1,8 @@
 // Metal compute shader rasterizer — drop-in replacement for CUDA/CPU rasterizer
 // Three-pass approach:
 //   Pass 1 (per-face): rasterize depth only, atomic_min into 32-bit depth buffer
-//   Pass 2 (per-face): compare depth, write face_id where depth matches (any face at
-//                       winning depth is acceptable — same as z-fighting behavior)
+//   Pass 2 (per-face): assign a face at the winning depth. Standalone picks
+//                       the lowest 1-based ID; the legacy Torch wrapper may pick any tie.
 //   Pass 3 (per-pixel): read face_id, compute perspective-corrected barycentric
 //
 // This avoids the 16-bit face_id limit of the packed 32-bit approach and works within
@@ -101,9 +101,9 @@ kernel void rasterize_depth(
     }
 }
 
-// Pass 2: Face assignment — one thread per face
+// Pass 2: Legacy face assignment — one thread per face.
 // For each pixel where this face's depth matches the z-buffer, write face_id.
-// Race: multiple faces at same depth may write — any winner is acceptable.
+// This entry point preserves the historical Torch-wrapper z-fighting behavior.
 kernel void assign_faces(
     device const float4* vertices  [[buffer(0)]],
     device const int*    faces     [[buffer(1)]],
@@ -155,11 +155,68 @@ kernel void assign_faces(
     }
 }
 
+// Pass 2 for the standalone NumPy/MLX path. Once pass 1 has selected the
+// closest quantized depth, atomically minimize the matching 1-based face ID.
+// The buffer starts at UINT_MAX so an uncovered pixel remains distinguishable
+// from a real face ID during the barycentric pass.
+kernel void assign_faces_tiebreak(
+    device const float4* vertices  [[buffer(0)]],
+    device const int*    faces     [[buffer(1)]],
+    device const float*  depth_prior [[buffer(2)]],
+    device const uint*   depth_buf  [[buffer(3)]],
+    device atomic_uint*  face_buf   [[buffer(4)]],
+    constant RasterParams& params  [[buffer(5)]],
+    uint face_id [[thread_position_in_grid]])
+{
+    if (face_id >= uint(params.num_faces)) return;
+
+    int width  = params.width;
+    int height = params.height;
+
+    float4 v0 = vertices[faces[face_id * 3]];
+    float4 v1 = vertices[faces[face_id * 3 + 1]];
+    float4 v2 = vertices[faces[face_id * 3 + 2]];
+
+    float3 s0 = clip_to_screen(v0, width, height);
+    float3 s1 = clip_to_screen(v1, width, height);
+    float3 s2 = clip_to_screen(v2, width, height);
+
+    int x_min = max(0, int(floor(min(s0.x, min(s1.x, s2.x)))));
+    int x_max = min(width - 1, int(floor(max(s0.x, max(s1.x, s2.x)))) + 1);
+    int y_min = max(0, int(floor(min(s0.y, min(s1.y, s2.y)))));
+    int y_max = min(height - 1, int(floor(max(s0.y, max(s1.y, s2.y)))) + 1);
+
+    for (int px = x_min; px <= x_max; ++px) {
+        for (int py = y_min; py <= y_max; ++py) {
+            float2 p = float2(float(px) + 0.5f, float(py) + 0.5f);
+            float3 bary = compute_barycentric_coords(s0.xy, s1.xy, s2.xy, p);
+
+            if (bary_in_bounds(bary)) {
+                int pixel = py * width + px;
+                float depth = bary.x * s0.z + bary.y * s1.z + bary.z * s2.z;
+
+                if (params.use_depth_prior) {
+                    float depth_thres = depth_prior[pixel] * 0.49999f + 0.5f
+                                      + params.occlusion_truncation;
+                    if (depth < depth_thres) continue;
+                }
+
+                uint z_u32 = uint(clamp(depth * 4294967295.0f, 0.0f, 4294967295.0f));
+                if (depth_buf[pixel] == z_u32) {
+                    atomic_fetch_min_explicit(
+                        &face_buf[pixel], face_id + 1, memory_order_relaxed
+                    );
+                }
+            }
+        }
+    }
+}
+
 // Pass 3: Per-pixel barycentric with perspective correction — one thread per pixel
 kernel void compute_barycentric(
     device const float4* vertices      [[buffer(0)]],
     device const int*    faces         [[buffer(1)]],
-    device const int*    face_buf      [[buffer(2)]],
+    device const uint*   face_buf      [[buffer(2)]],
     device int*          findices      [[buffer(3)]],
     device float*        barycentric_map [[buffer(4)]],
     constant RasterParams& params      [[buffer(5)]],
@@ -169,9 +226,9 @@ kernel void compute_barycentric(
     int height = params.height;
     if (pixel_id >= uint(width * height)) return;
 
-    int face_1based = face_buf[pixel_id];
+    uint face_1based = face_buf[pixel_id];
 
-    if (face_1based == 0) {
+    if (face_1based == 0 || face_1based == 0xffffffffu) {
         findices[pixel_id] = 0;
         barycentric_map[pixel_id * 3]     = 0.0f;
         barycentric_map[pixel_id * 3 + 1] = 0.0f;
@@ -180,7 +237,7 @@ kernel void compute_barycentric(
     }
 
     findices[pixel_id] = face_1based;
-    int f = face_1based - 1;
+    int f = int(face_1based - 1);
 
     float2 p = float2(float(int(pixel_id) % width) + 0.5f,
                        float(int(pixel_id) / width) + 0.5f);

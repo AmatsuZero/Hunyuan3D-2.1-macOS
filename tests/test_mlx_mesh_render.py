@@ -78,6 +78,46 @@ print('r6_torch_free_import_ok', metal_available())
         interp_z = interpolate_numpy(z_attr, fi, bc, faces)[0, ..., 0]
         self.assertAlmostEqual(float(interp_z[32, 32]), 0.2, places=4)
 
+    def test_numpy_metal_rasterizer_breaks_quantized_depth_ties_by_smallest_face_id(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        rasterizer_path = str(root / "hy3dpaint" / "custom_rasterizer")
+        if rasterizer_path not in sys.path:
+            sys.path.insert(0, rasterizer_path)
+        from custom_rasterizer.metal_rasterizer import (
+            metal_available,
+            rasterize_image_metal_numpy,
+        )
+        if not metal_available():
+            self.skipTest("Metal unavailable")
+
+        triangle = np.array([
+            [-0.6, -0.6, 0.2, 1.0],
+            [ 0.6, -0.6, 0.2, 1.0],
+            [ 0.0,  0.6, 0.2, 1.0],
+        ], dtype=np.float32)
+
+        # 513 identical coplanar faces force more than one 256-thread dispatch
+        # group. Their equal 32-bit quantized depths must resolve to face ID 1.
+        tie_faces = np.tile(np.array([[0, 1, 2]], dtype=np.int32), (513, 1))
+        fi, bc = rasterize_image_metal_numpy(triangle, tie_faces, 64, 64)
+        self.assertEqual(int(fi[32, 32]), 1)
+        self.assertAlmostEqual(float(bc[32, 32].sum()), 1.0, places=4)
+        self.assertEqual(int(fi[0, 0]), 0)
+
+        # Depth remains the primary ordering: the later, closer face beats ID 1.
+        depth_verts = np.array([
+            [-0.6, -0.6, 0.8, 1.0],
+            [ 0.6, -0.6, 0.8, 1.0],
+            [ 0.0,  0.6, 0.8, 1.0],
+            [-0.6, -0.6, 0.2, 1.0],
+            [ 0.6, -0.6, 0.2, 1.0],
+            [ 0.0,  0.6, 0.2, 1.0],
+        ], dtype=np.float32)
+        depth_faces = np.array([[0, 1, 2], [3, 4, 5]], dtype=np.int32)
+        depth_fi, _ = rasterize_image_metal_numpy(depth_verts, depth_faces, 64, 64)
+        self.assertEqual(int(depth_fi[32, 32]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

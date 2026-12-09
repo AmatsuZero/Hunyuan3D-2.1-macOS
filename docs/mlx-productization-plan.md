@@ -100,6 +100,23 @@ All three raw meshes are watertight: every edge has exactly two incident faces. 
 
 **Paint reproducibility:** The decoded previews and both embedded textures for aloe and coffee matched the archived MLX runs pixel for pixel. For the robot, a fresh run of pre-fix `d5ca315` and the fixed version in the same interpreter produced identical Shape GLBs, remeshed geometry and UVs, but their previews differed (mean 0.241/255; peak 87/255). Repeatedly rendering the **same in-memory robot mesh on pre-fix main**, without running Shape or Paint, yielded two sets of conditioning images over 12 trials. They differed in three pixels of the rear normal map (maximum channel difference 2/255). All six position images matched. The historical 32/255 PNG peak limit was not relaxed; the Shape acceptance here does not establish pixel-exact Paint parity.
 
-Replaying those two saved inputs through **pre-fix Paint** with identical weights, seed and settings reproduced all 12 generated images from the pre-fix run with one input, and all 12 from the fixed run with the other (exact decoded RGB). This isolates the observed robot variation to the conditioning render, independently of Shape export. A follow-up can test deterministic face selection for equal-depth Metal fragments against these fixtures and the existing parity gates.
+Replaying those two saved inputs through **pre-fix Paint** with identical weights, seed and settings reproduced all 12 generated images from the pre-fix run with one input, and all 12 from the fixed run with the other (exact decoded RGB). This isolates the observed robot variation to the conditioning render, independently of Shape export. See the [Metal fix and repeatability checks](#standalone-metal-depth-ties) below.
 
 Evidence: `~/Github/hy3d-upgrade-evidence/20261209/shape-topology-ofSVr6/` contains the GLBs, per-input `comparison.json`, decoded texture comparison, `aloe-raw-silhouettes.{json,png}` and `robot-condition-replay.json`. Guard receipts and logs are under `20261208/topology-ofSVr6-*`.
+
+## Standalone Metal depth ties
+
+When several triangles cover a pixel at the same nearest quantized depth, standalone Metal now uses a 32-bit atomic minimum to select the lowest 1-based face ID. Previously the result depended on which GPU thread wrote last. The Torch wrapper keeps its original assignment kernel. A depth-prior fixture exercised both public wrappers and produced the same face IDs and barycentrics where the winning depth was unique.
+
+| Check | Result on the M5 Pro |
+| --- | --- |
+| 513 coplanar triangles, eight runs | Old main selected IDs 193, 225 or 449 at the center. Standalone now selects ID 1 for all 288 covered pixels every time. Moving face 513 closer makes it win all 288 pixels. Background and barycentrics passed. |
+| Conditioning images from frozen meshes | On old main the robot yielded two sets over 12 runs; with the fix all 12 matched the same archived set. Only three pixels in the rear normal map differed from the other set (peak 2/255). Coffee and aloe each matched the old render in three of three runs. |
+| Coffee and aloe texture export | Replaying their saved Paint views through the new bake and export reproduced both embedded textures and the four-view preview pixel for pixel. These were bake replays, not new diffusion runs. |
+| Archived Torch renderer fixture (R6) | All six normal and position images matched exactly; alpha coverage matched and bake-mask IoU was 1.0. Baked albedo / metallic-roughness NRMSE was 4.60e-8 / 5.30e-8; after inpaint it was 0.00631 / 0.00967. |
+
+Two separate standalone CLI processes generated the robot from the original input (seed 42, 30 Shape / 15 Paint steps, foreground off) in **155.33 s** and **161.22 s**, with peak process RSS **6.69 GiB** and **7.58 GiB**. Both reported `Device(gpu, 0)`, with no Torch packages, imports or libtorch linkage. Their Shape files and the binary chunks of the textured GLBs matched byte for byte. All 12 decoded Paint views, both embedded 1024×1024 textures and the four-view preview matched pixel for pixel. The only difference between the final GLBs was the output-specific source OBJ path in `meshes[0].extras.file_path`.
+
+The resulting views and materials also match the archived `robot-before` variant exactly. The other historical variant still differs (preview peak 87/255). This test establishes reproducibility for this input, configuration and machine; it does not establish pixel parity between the two backends or change the existing operator gates.
+
+The GPU preflight and exclusive lock covered the hardware comparisons and both test suites (139 host, 37 standalone). Evidence: `~/Github/hy3d-upgrade-evidence/20261209/metal-ties-Q5rvRG/`; guard receipts and logs: `20261208/metal-ties-Q5rvRG-*`.
