@@ -26,23 +26,28 @@ To fetch the full gallery later, run `git sparse-checkout disable`. If you want 
 | Torch/MPS hybrid (default) | Use the existing pipeline and its automatic MLX acceleration. | See [macOS installation](#install-requirements-macos----apple-silicon). |
 | Standalone MLX (opt-in) | Generate a shape and textured PBR GLB from one image, without installing or importing Torch in the inference environment. | Follow the [standalone setup and CLI/UI guide](docs/mlx-torch-free-runtime.md) and pass `--backend mlx-standalone`. Converting the original weights once still needs Torch. |
 
-After completing the [macOS installation](#install-requirements-macos----apple-silicon), run these commands from the checkout:
+Run these commands from the repository root. For the **default Torch/MPS backend**, first complete the [hybrid installation](#install-requirements-macos----apple-silicon) in `.venv`:
 
 ```bash
-uv run cli --help
-uv run cli                    # hybrid Shape + Paint demo
-uv run app                    # hybrid Gradio UI; requires the ui group
+uv run --locked cli                          # Shape + Paint demo; add --help for options
+uv run --locked --group ui app               # Gradio UI
 ```
 
-To use the dedicated Torch-free environment prepared by `tools/setup_mlx_runtime.py --with-ui`:
+For **standalone MLX** you can skip the hybrid installation. Prepare the [model bundles](docs/mlx-torch-free-runtime.md#step-1-offline-weight-conversion-uses-torch-venv-once), then initialize a dedicated environment once (omit `--with-ui` for CLI only):
 
 ```bash
-uv run --no-default-groups app --backend mlx-standalone
-uv run --no-default-groups cli --backend mlx-standalone \
+uv run --no-project --python 3.11.16 tools/setup_mlx_runtime.py --with-ui
+```
+
+Launch either entry point in that environment:
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv-mlx-runtime uv run --no-sync cli --backend mlx-standalone \
   --image assets/demo.png --output-dir outputs/first-run
+UV_PROJECT_ENVIRONMENT=.venv-mlx-runtime uv run --no-sync app --backend mlx-standalone
 ```
 
-Use a new output directory for each standalone run. The UI listens on `http://127.0.0.1:8080` by default. `--no-default-groups` keeps uv from installing the default Torch group in the launcher environment; `--backend mlx-standalone` selects the separate inference interpreter.
+Use a new output directory for each CLI run. The UI listens on `http://127.0.0.1:8080`. The variable selects the environment for that command only; `--no-sync` runs its installed launcher without syncing the default Torch group. To remove leftover packages from an older install, see [updating a dedicated environment](docs/mlx-torch-free-runtime.md#update-an-existing-standalone-environment).
 
 In standalone mode, Shape and Paint neural inference run on the Apple GPU via MLX/Metal. Mesh remeshing and UV unwrapping run on the CPU.
 
@@ -85,12 +90,12 @@ The interactive API documentation is available at `http://localhost:8081/docs`; 
 
 ## Quality tools
 
-The Torch quality scripts now live in `tools/quality_demo/`. Some defaults point to local evaluation files; check the paths before running a generation. To inspect the commands:
+After the hybrid installation, inspect the Torch quality tools with uv. Some defaults point to local evaluation files; check the paths before running a generation.
 
 ```bash
-.venv/bin/python tools/quality_demo/run_shape_quality.py --help
-.venv/bin/python tools/quality_demo/run_paint.py --help
-.venv/bin/python tools/quality_demo/audit_mps.py --help
+uv run --no-sync python tools/quality_demo/run_shape_quality.py --help
+uv run --no-sync python tools/quality_demo/run_paint.py --help
+uv run --no-sync python tools/quality_demo/audit_mps.py --help
 ```
 
 ## Hybrid texture paint benchmarks (M4 Max, 128 GB)
@@ -264,7 +269,11 @@ cd ../..
 wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth -P ckpt
 ```
 
-`requirements/cuda.txt` is the CUDA pip manifest; root `requirements.txt` only includes it for existing commands. The two `requirements/macos-*.txt` files record earlier validation environments. Current macOS installs use `pyproject.toml` and `uv.lock`.
+`requirements/cuda.txt` is the CUDA pip manifest; root `requirements.txt` includes it for compatibility. The commands above apply to CUDA, including its native extensions.
+
+### Install Requirements (macOS -- Apple Silicon)
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Xcode for the native builds. The root `pyproject.toml`, `.python-version` and `uv.lock` define the macOS Python 3.11 environment. The `requirements/macos-*.txt` files record earlier validation environments; `hy3dshape/requirements.txt` remains an upstream pip compatibility list.
 
 | Root uv group | What it installs |
 | --- | --- |
@@ -273,11 +282,7 @@ wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_
 | `api` / `ui` | The FastAPI web stack / Gradio including that web stack. `uv sync --locked --only-group api` installs just the HTTP dependencies, without a model worker. |
 | `mlx-runtime` | The independent Apple Silicon runtime. The setup script selects this group, checks the weights, and builds its native extension. |
 
-`hy3dshape/requirements.txt` remains the upstream pip compatibility list. Use the root lock for macOS. The standalone MLX model worker is available through the CLI and Gradio. The HTTP server (`api_server.py`) still loads a Torch model worker; selecting the `api` group only supplies its web dependencies. The Linux / Windows CUDA installation above and distributed training are separate from these macOS inference commands.
-
-### Install Requirements (macOS -- Apple Silicon)
-
-Requires Apple Silicon, [uv](https://docs.astral.sh/uv/getting-started/installation/), and full Xcode for the native rasterizer build. `pyproject.toml`, `.python-version`, and `uv.lock` define the Python 3.11 macOS environment. Plain `uv sync` selects the default Torch/MPS hybrid environment, including MLX and rembg/ONNX, without the Gradio UI. For Torch-free MLX with Apple Vision, use the standalone setup below. To install the hybrid backend with its UI, run from the repository root:
+Plain `uv sync` selects the Torch/MPS hybrid dependencies in `.venv`, including MLX and rembg/ONNX. For **standalone MLX** use the [separate setup above](#choose-a-macos-backend). For **hybrid inference**, install the dependencies and native extensions from the repository root:
 
 ```bash
 uv sync --locked --inexact --group ui  # omit --group ui for CLI only
@@ -285,9 +290,9 @@ uv pip install --python .venv/bin/python --no-build-isolation -e ./hy3dpaint/cus
 
 # Build the standalone C++ mesh inpaint extension used by both backends.
 renderer=hy3dpaint/DifferentiableRenderer
-suffix=$( .venv/bin/python -c "import sysconfig; print(sysconfig.get_config_var('EXT_SUFFIX'))" )
+suffix=$(uv run --no-sync python -c "import sysconfig; print(sysconfig.get_config_var('EXT_SUFFIX'))")
 c++ -O3 -std=c++11 -shared -undefined dynamic_lookup -fPIC \
-  $( .venv/bin/python -m pybind11 --includes ) \
+  $(uv run --no-sync python -m pybind11 --includes) \
   "$renderer/mesh_inpaint_processor.cpp" -o "$renderer/mesh_inpaint_processor$suffix"
 
 mkdir -p ckpt
@@ -295,15 +300,7 @@ curl -fL -o ckpt/RealESRGAN_x4plus.pth \
   https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
 ```
 
-Run `uv run cli` for the demo, or `uv run --group ui app` for Gradio. On Apple Silicon these shortcuts select MPS for Shape; the UI binds to localhost by default. Use `--inexact` on subsequent `uv sync` runs to retain the editable rasterizer installed in the build step. Linux/Windows continue to use the CUDA instructions above.
-
-For the optional Torch-free backend, the setup script creates a separate `.venv-mlx-runtime`, validates local model assets, and builds the inpaint extension:
-
-```bash
-uv run --python 3.11.16 --no-project tools/setup_mlx_runtime.py --with-ui
-uv run --no-default-groups cli --backend mlx-standalone --image assets/demo.png --output-dir ./mlx-output
-uv run --no-default-groups app --backend mlx-standalone
-```
+Use `--inexact` on subsequent hybrid `uv sync` runs to retain the editable rasterizer. See [the CLI and Gradio commands](#choose-a-macos-backend) to launch either backend.
 
 On macOS 14+, standalone MLX uses Apple Vision for opaque images and keeps an existing alpha matte. A fresh standalone install needs neither ONNX Runtime nor a segmentation-model download. The shared `foreground` uv group selects rembg/ONNX on Windows x64; Windows 3D generation still uses the CUDA instructions. See the [standalone runtime guide](docs/mlx-torch-free-runtime.md) for conversion, optional ONNX compatibility and environment overrides. Migration history and session handoffs are indexed in [docs/handoffs/](docs/handoffs/README.md).
 
@@ -331,15 +328,10 @@ mesh_textured = paint_pipeline(mesh_path, image_path='assets/demo.png')
 
 ### Gradio App
 
-You could also host a [Gradio](https://www.gradio.app/) App in your own computer via:
-
+For the macOS hybrid UI, pass Gradio options after `app`. For example:
 
 ```bash
-python3 gradio_app.py \
-  --model_path tencent/Hunyuan3D-2.1 \
-  --subfolder hunyuan3d-dit-v2-1 \
-  --texgen_model_path tencent/Hunyuan3D-2.1 \
-  --low_vram_mode
+uv run --locked --group ui app --low_vram_mode
 ```
 
 
