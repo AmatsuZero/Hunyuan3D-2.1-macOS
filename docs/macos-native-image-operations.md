@@ -29,9 +29,23 @@ The two comparisons isolate different causes. For the depth test, only Canny cha
 
 **What reached the camera:** across the robot's four fixed views, 2,093 of 346,608 foreground samples differed by more than 32 levels in metallic or roughness with nearest fill alone; the peak differences were 238 and 251, respectively. With only Canny changed, the count was 8,172 at defaults and 6,433 at sigma 0. These are sampled material values, not lit PBR renders, distinct surface texels, or a new release threshold. A boundary band in a flat atlas does not establish seam quality across mip levels.
 
-**Next experiment:** match OpenCV's 8-bit depth-edge decisions on the 18 saved depth buffers before changing UV fill. Reuse the same trust masks and 3D views to decide whether a candidate merits a lit, mipmapped PBR comparison. Keep the wheel until a clean environment without `cv2` can also produce accepted GLBs through both CLI and UI. Neither the Torch backend nor Windows needs to change for this experiment.
-
 Local reproduction evidence: `~/Github/hy3d-upgrade-evidence/20261209/native-bake-TDZEO7/` contains the frozen method, replay scripts, per-case inputs to the two operators and JSON measurements, four-view comparisons and independent review. The guard receipts are in the sibling `20261208/` directory under `native-bake-TDZEO7-*`; all GPU replays used the existing shared lock.
+
+## Native depth-edge replay
+
+An isolated [C++17 CPU depth-edge detector](../tools/quality_demo/native_depth_canny/depth_canny.cpp) reproduced the original masks on **18 real depth buffers** (six per mesh) and **801 synthetic cases**. Across 19,332,414 compared pixels, none differed. The scope is tightly packed single-channel uint8 depth, a 3×3 Sobel filter, L1 gradient magnitude and thresholds 30/80. The candidate library links only the system C++ and System libraries; it does not call OpenCV. Shape and Paint inference still run on the GPU.
+
+Only Canny was substituted for the bake test. Each mesh made 12 native edge calls (six albedo, six material) and two original OpenCV NS calls. The six trust masks, six post-vertex repair inputs and hole masks, and all six final texture maps matched the reference pixels. All nine exported material JPEGs matched byte for byte and all three unlit four-view previews matched pixel for pixel. These were replays on saved model outputs, not new diffusion runs or a benchmark. The runtime default and dependency pins are unchanged.
+
+To run the operator-only comparison on macOS with the initialized standalone environment and Xcode tools, from the repository root:
+
+```sh
+uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_demo/native_depth_canny/verify.py
+```
+
+Add `--archive /path/to/native-bake-TDZEO7` to include the 18 saved buffers. Without it, the verifier generates all 801 synthetic inputs locally. It compiles the candidate into a temporary directory; OpenCV is the test oracle. The full replay receipts are in `~/Github/hy3d-upgrade-evidence/20261209/canny-parity-3FTV1A/`.
+
+**Remaining before removing OpenCV:** validate a separate post-vertex UV fill against the saved surface holes, especially the robot's metallic and roughness maps. A different fill needs a lit, mipmapped comparison as well. Other resize and export calls still need replacements; final acceptance requires both CLI and UI to generate accepted GLBs in a clean environment without `cv2`.
 
 **Earlier CPU probe.** Apple Silicon, macOS 27.2.1, SDK 27.2, OpenCV 4.11.0. Inputs: `assets/demo.png`, `assets/test_inputs/aloe_plant.png`, `assets/example_images/004.png`, plus synthetic masks/depth. PNG round trips used Image I/O source/destination; both JPEG results used the same decoder; vImage/vDSP were called directly; Core Image used its software renderer with color management disabled. Results cover these fixtures, not runtime speed, oldest supported OS behavior, complete tensor parity or final GLB quality.
 

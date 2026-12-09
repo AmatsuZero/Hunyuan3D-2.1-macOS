@@ -46,7 +46,7 @@ Use a new output directory for each standalone run. The UI listens on `http://12
 
 In standalone mode, Shape and Paint neural inference run on the Apple GPU via MLX/Metal. Mesh remeshing and UV unwrapping run on the CPU.
 
-On macOS, foreground removal uses Vision and the foreground-only group does not install OpenCV. The full standalone runtime keeps headless OpenCV for resizing, depth edges and UV texture repair. In [replays on three generated meshes](docs/macos-native-image-operations.md#replay-on-three-generated-meshes), replacing the edge detector or the final hole fill changed texture values on visible surfaces.
+On macOS, foreground removal uses Vision and the foreground-only group does not install OpenCV. The full standalone runtime keeps headless OpenCV for resizing, depth edges and UV texture repair. An [isolated native depth-edge detector](docs/macos-native-image-operations.md#native-depth-edge-replay) reproduced all three meshes' baked textures with the existing hole fill. Replacing the hole fill itself still changes material values on visible surfaces.
 
 On an M5 Pro (48 GB), the standalone runtime took **154–178 s** on three inputs; pure Torch/MPS took **318–319 s** on the same inputs with background removal off. All six runs exported PBR textures. After a [Shape export fix](docs/mlx-productization-plan.md#standalone-shape-export), all three standalone Shape meshes passed the watertightness check. The aloe leaf contours still differ between backends. See the [paired measurements and quality observations](docs/mlx-productization-plan.md#step-2-evidence).
 
@@ -273,7 +273,7 @@ wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_
 | `api` / `ui` | The FastAPI web stack / Gradio including that web stack. `uv sync --locked --only-group api` installs just the HTTP dependencies, without a model worker. |
 | `mlx-runtime` | The independent Apple Silicon runtime. The setup script selects this group, checks the weights, and builds its native extension. |
 
-`hy3dshape/requirements.txt` remains the upstream pip compatibility list. Use the root lock for macOS. The Linux / Windows CUDA installation above and distributed training are separate from these macOS inference commands.
+`hy3dshape/requirements.txt` remains the upstream pip compatibility list. Use the root lock for macOS. The standalone MLX model worker is available through the CLI and Gradio. The HTTP server (`api_server.py`) still loads a Torch model worker; selecting the `api` group only supplies its web dependencies. The Linux / Windows CUDA installation above and distributed training are separate from these macOS inference commands.
 
 ### Install Requirements (macOS -- Apple Silicon)
 
