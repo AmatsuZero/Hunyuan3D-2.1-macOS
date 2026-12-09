@@ -121,10 +121,13 @@ def preprocess_for_shape(
     mean: Sequence[float] = IMAGENET_MEAN,
     std: Sequence[float] = IMAGENET_STD,
 ) -> np.ndarray:
-    """Torch-free image preprocessing for Shape DinoImageEncoder (bilinear resize + center crop + normalize).
+    """Torch-free image preprocessing for Shape DinoImageEncoder (float32 bilinear resize + normalize).
 
+    Matches torchvision.transforms.Resize(image_size, BILINEAR) on float32 [0, 1] tensors.
     Returns float32 NCHW array [B, 3, image_size, image_size].
     """
+    import cv2
+
     if isinstance(images, Image.Image):
         img_list = [images]
     else:
@@ -134,9 +137,19 @@ def preprocess_for_shape(
     batch = []
     for img in img_list:
         rgb = img.convert("RGB")
-        resized = _resize_shortest_edge(rgb, image_size, Image.Resampling.BILINEAR)
-        cropped = _center_crop(resized, image_size, image_size)
-        arr = np.asarray(cropped, dtype=np.float32) * (1.0 / 255.0)
+        arr = np.asarray(rgb, dtype=np.float32) * (1.0 / 255.0)
+        h, w = arr.shape[:2]
+        if w <= h:
+            new_w = image_size
+            new_h = int(round(image_size * h / w))
+        else:
+            new_h = image_size
+            new_w = int(round(image_size * w / h))
+        if (new_w, new_h) != (w, h):
+            arr = cv2.resize(arr, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+        top = (new_h - image_size) // 2
+        left = (new_w - image_size) // 2
+        arr = arr[top:top + image_size, left:left + image_size]
         arr = (arr - mean_arr) / std_arr
         batch.append(np.transpose(arr, (2, 0, 1)))
     return np.ascontiguousarray(np.stack(batch, axis=0), dtype=np.float32)

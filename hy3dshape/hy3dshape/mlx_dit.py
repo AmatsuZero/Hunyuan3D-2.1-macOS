@@ -51,7 +51,7 @@ class TimestepEmbedder(nn.Module):
         self.time_embed = Timesteps(hidden_size)
 
     def __call__(self, t: mx.array) -> mx.array:
-        t_freq = self.time_embed(t)
+        t_freq = self.time_embed(t).astype(self.mlp_0.weight.dtype)
         t_emb = self.mlp_2(nn.gelu(self.mlp_0(t_freq)))
         return t_emb[:, None, :]  # (B, 1, D)
 

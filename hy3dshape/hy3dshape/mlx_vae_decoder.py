@@ -158,8 +158,8 @@ class MLXCrossAttentionDecoder(nn.Module):
         B, N, _ = queries.shape
         H, D = self.heads, self.head_dim
 
-        # Fourier embed + project queries
-        query_emb = self.fourier_embedder(queries)
+        # Fourier embed + project queries (preserve query dtype so fp16 weights stay fp16)
+        query_emb = self.fourier_embedder(queries).astype(queries.dtype)
         x = self.query_proj(query_emb)
 
         # --- Cross-attention ---
