@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Select foreground on an opaque image | Vision foreground instance mask | Already the standalone default on macOS 14+. The isolated `foreground` group imported Vision without cv2, rembg, ONNX or Torch. An existing useful alpha mask is kept. |
 | Read images and write texture maps | Image I/O, Core Graphics | Three PNG source → PNG round trips preserved every decoded RGBA pixel. But encoding the same opaque pixels as JPEG at nominal quality 95 gave different bytes **and** pixels: mean absolute difference 0.359–0.441 per 8-bit channel, maximum 16. The exporter writes JPEG. These are separate acceptance tests. |
-| Recenter and resize Shape input | Accelerate/vImage or an explicit vDSP interpolation | The standard vImage scaling filter differs from OpenCV area and cubic. On six red-channel comparisons the mean absolute difference was 0.233–0.685 levels out of 255; single-pixel differences reached 81. A custom vDSP bilinear probe matching pixel centres, coordinate rounding and edge clamping came within **1.2e-7** of OpenCV for the DINO 512 → 518 float32 step on all three images (input range 0–1). This does not validate the other kernels. |
+| Recenter and resize Shape input | Accelerate or standalone C++ resize | Stock vImage scaling changed pixels on all four real inputs. The [three native Shape kernels](#native-shape-input) matched OpenCV through the MLX GPU conditioner; the vDSP-only bilinear substitute did not. |
 | Grow binary visibility/edge masks | Accelerate `vImageMax_Planar8` | Matched OpenCV dilation at every pixel for 15 cases: five binary masks including borders, empty/full and sparse masks, each at kernel sizes 3, 5 and 9. |
 | Detect depth edges before projecting texture | Core Image `CICannyEdgeDetector` (macOS 14+) | On two synthetic 8-bit depth fixtures, default settings gave edge-mask IoU 0.447 and 0.060 versus OpenCV thresholds 30/80. With sigma 0 and thresholds divided by 255, IoU was 0.287 and 0.935. Both settings also changed which texels received paint on real meshes; see the replay below. |
 | Fill remaining UV texture holes after vertex inpaint | Standalone C++ adaptation of the OpenCV 4.11 RGB radius-3 NS fill | No direct Apple SDK equivalent was identified. The [native fill](#native-uv-hole-fill) matched the six full albedo and material atlases. The earlier nearest-texel substitute did not. |
@@ -61,7 +61,32 @@ uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_d
 
 Add `--archive /path/to/native-bake-TDZEO7` to compare the six saved atlases as well. The verifier uses OpenCV as its oracle. It compiles to a temporary directory and does not install the operator. Local evidence for this stage is under `~/Github/hy3d-upgrade-evidence/20261209/uv-fill-GPFGc3/`.
 
-**Remaining before removing the wheel:** compare Shape's area/cubic resize and the DINO input against their saved tensors, then verify bake dilation, export downsampling, color conversion and JPEG encoding in the runtime. Both native bake operators are validation tools only. Removing the wheel still requires an isolated install without `cv2` and accepted GLBs from both CLI and Gradio.
+## Native Shape input
+
+The [C++17 resize kernels](../tools/quality_demo/native_shape_input/resize.cpp) reproduce three operations used by the standalone Shape conditioner on this Apple Silicon build: area resize of a packed RGBA8 foreground crop, cubic resize of the white RGB8 canvas to 512×512, and float32 RGB bilinear resize to 518×518. They adapt [OpenCV 4.11.0 resize](https://github.com/opencv/opencv/blob/4.11.0/modules/imgproc/src/resize.cpp), retain its notices and link only system libraries. They are validation tools. The CLI and Gradio still run the original code.
+
+Four archived 8-bit foreground PNGs from three objects exercised distinct scaling and alpha cases. The original path-based loader and Pillow RGBA decode matched. The replay preserved the existing crop convention (the maximum nonzero alpha coordinate is excluded), white compositing and quantization before cubic resize.
+
+| Archived foreground | Cropped RGBA → area output (width × height) | FP16 model input / DINO output |
+| --- | --- | --- |
+| Robot, existing alpha | 769×869 → 769×870 | Both byte-identical |
+| Aloe, opaque control | 1023×1023 → 870×870 | Both byte-identical |
+| Coffee, opaque control | 599×399 → 510×339 | Both byte-identical |
+| Coffee, Vision foreground | 408×376 → 510×470 | Both byte-identical |
+
+The saved crop, area output, composited RGB, 512 RGB, 518 float32 RGB and normalized NCHW tensors matched the production reference. A separate process blocked real imports of OpenCV and the Torch stack, decoded the same files with Pillow, ran the three kernels and evaluated the actual DINOv2-L weights on the MLX GPU. All 5,611,520 FP16 conditioning values across the four images matched; repeating the oracle was also byte-identical. This tests image-to-conditioning, not diffusion, other input formats, the Paint model, runtime speed, or a clean package install. Paint's separate DINO image preprocessing already uses Pillow.
+
+Apple's stock vImage scaler on the same saved crops and canvases differed by up to 51/255 (area) and 59/255 (cubic). Replacing **only** the 512→518 bilinear step with the earlier vDSP implementation changed 49–168 FP16 input values per image, even though the pre-normalization peak error was only 1.19e-7. DINO output NRMSE was 0.00234–0.00323 relative to the unchanged reference. Those figures measure conditioning, not visible changes in a mesh.
+
+To compare the native kernels with the standalone OpenCV oracle, on Apple Silicon with Xcode tools:
+
+```sh
+uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_demo/native_shape_input/verify.py
+```
+
+The verifier compiles to a temporary directory and checks 1,260 inputs per kernel (3,780 total). Add `--archive /path/to/shape-input-u386e7` to replay the captured inputs for each operator. Local evidence: `~/Github/hy3d-upgrade-evidence/20261209/shape-input-u386e7/`, including the original mismatches, raw stage tensors, GPU conditioning comparisons and reproduction notes.
+
+**Remaining before removing the wheel:** validate the runtime's bake dilation, texture export downsampling, color conversion and JPEG encoding; then integrate the verified operations and generate accepted CLI and Gradio GLBs in a clean install without OpenCV. The default hybrid environment has separate third-party OpenCV dependencies.
 
 **Earlier CPU probe.** Apple Silicon, macOS 27.2.1, SDK 27.2, OpenCV 4.11.0. Inputs: `assets/demo.png`, `assets/test_inputs/aloe_plant.png`, `assets/example_images/004.png`, plus synthetic masks/depth. PNG round trips used Image I/O source/destination; both JPEG results used the same decoder; vImage/vDSP were called directly; Core Image used its software renderer with color management disabled. Results cover these fixtures, not runtime speed, oldest supported OS behavior, complete tensor parity or final GLB quality.
 
