@@ -79,7 +79,7 @@ Evidence was collected sequentially with Torch 2.14.1 and `PYTORCH_ENABLE_MPS_FA
 
 The production smoke returned finite texture `[4096,4096,3]`, cosine `[4096,4096,1]` and flat boundary `[16777216]` outputs without writing a GLB. The strict audit in `/private/tmp/hy3d-p3-bake-audit-01/` exited 0 with fallback 0, 15 steps, two bake calls, and `18.383 / 115.243 / 133.640 s` load/inference/total. The compact external evidence is `p3-bake-mps-01/{summary.json,audit.json,events.jsonl,timings.jsonl}`. Compared with `candidate-audit-09-up0-loaded`, multiview, enhance, inpaint, OBJ/MTL/JPG and metallic/roughness outputs were byte-identical. Bake albedo/MR arrays differed by at most `0.000448`/`0.000638` (19 values above `1e-5`, none above `1e-3`); boundary arrays were identical. The GLB container hash changed, but vertices, faces, UVs, material and embedded textures matched.
 
-This closes the real-size bake CPU workaround for the candidate path. It does not prove that mesh/UV/native work, `.cpu().numpy()` bridges or inpaint are GPU-only, and it is not a matched old/new performance result. The stage handoff is [`HANDOFF-p3-bake-mps-20261027.md`](../HANDOFF-p3-bake-mps-20261027.md).
+This closes the real-size bake CPU workaround for the candidate path. It does not prove that mesh/UV/native work, `.cpu().numpy()` bridges or inpaint are GPU-only, and it is not a matched old/new performance result. The stage handoff is [`HANDOFF-p3-bake-mps-20261027.md`](handoffs/HANDOFF-p3-bake-mps-20261027.md).
 
 ## P5 serialized performance and memory samples (2026-10-28)
 
@@ -94,7 +94,7 @@ The current-stack median difference is about 40.2% total and 41.8% inference. Th
 
 Memory samples are overlapping counters and must not be summed. Candidate versus old median RSS / sampled MPS driver peak / MLX peak were approximately `8.20 / 26.46 / 5.64 GiB` versus `11.02 / 36.67 / 8.98 GiB`. Candidate swap deltas ranged `−0.65–+3.32 GiB`; old ranged `+6.97–+9.06 GiB`. Swap is system-wide and counters depend on sampling; this is not a safe 48 GiB memory acceptance or a default-switch decision.
 
-The P5 handoff is [`HANDOFF-p5-performance-memory-20261028.md`](../HANDOFF-p5-performance-memory-20261028.md). New-session creation was attempted again and failed at the local Codex transport (`http://127.0.0.1:54618/mcp` send error); no bypass was used.
+The P5 handoff is [`HANDOFF-p5-performance-memory-20261028.md`](handoffs/HANDOFF-p5-performance-memory-20261028.md). New-session creation was attempted again and failed at the local Codex transport (`http://127.0.0.1:54618/mcp` send error); no bypass was used.
 
 ## Completed cache-budget experiment and final checkpoint
 

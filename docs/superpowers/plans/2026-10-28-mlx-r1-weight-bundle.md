@@ -4,7 +4,7 @@
 
 **Goal:** Convert the inner UNet checkpoint once offline and load the resulting MLX-native bundle without importing PyTorch at inference time.
 
-**Status:** Completed on 2026-10-28. The implementation and evidence are summarized in `HANDOFF-r1-mlx-weight-bundle-20261028.md`.
+**Status:** Completed on 2026-10-28. The implementation and evidence are summarized in `../../handoffs/HANDOFF-r1-mlx-weight-bundle-20261028.md`.
 
 **Architecture:** Keep the existing Torch-backed loader as the offline conversion source of truth. Add a focused Torch-free MLX bundle module that validates metadata and loads exact MLX parameter names with strict key/shape checks. Add a converter that writes `.safetensors` plus a JSON manifest; do not change the default hybrid dispatch until the bundle has an independent smoke and parity evidence.
 
@@ -69,7 +69,7 @@
 **Files:**
 - Create: `tools/quality_demo/check_mlx_weight_bundle.py`
 - Modify: `docs/mlx-migration-roadmap.md`
-- Create: `HANDOFF-r1-mlx-weight-bundle-20261028.md`
+- Create: `../../handoffs/HANDOFF-r1-mlx-weight-bundle-20261028.md`
 
 - [x] **Step 1:** Add a subprocess smoke that imports only the pure MLX loader/model, loads a test bundle, checks exact key/shape/dtype metadata, and fails if `torch` appears in `sys.modules`.
 - [x] **Step 2:** Run the smoke and capture output plus source/config hashes in external evidence; keep the production bundle outside Git.

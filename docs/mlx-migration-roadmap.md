@@ -215,38 +215,38 @@ venv/原 checkout 的扩展。以下每个阶段都可独立回退到上一通�
 R0 混合基线、P2/P3 设备与 bake 门槛以及 P5 栈级性能账本已完成；R1 的 inner
 UNet 权重 bundle 已通过 Torch-free strict load。R2 RealESRGAN/RRDB 独立 MLX
 试点已通过真实尺寸数值对照，但稳态约慢 2.3–2.5 倍，未切换默认超分路径；证据见
-`HANDOFF-r2-realesrgan-20261028.md`。R1/R2 的 `.safetensors` bundle、manifest
+`handoffs/HANDOFF-r2-realesrgan-20261028.md`。R1/R2 的 `.safetensors` bundle、manifest
 和原始输出保留在外部 evidence，不进入 Git。当前默认 hybrid dispatch 仍从
 PyTorch checkpoint 加载。R3 已有 opt-in inner UNet bundle dispatch，两步 fresh
-checkpoint 对照逐元素一致（见 `HANDOFF-r3-bundle-dispatch-20261028.md`）；
+checkpoint 对照逐元素一致（见 `handoffs/HANDOFF-r3-bundle-dispatch-20261028.md`）；
 UniPC scheduler 已对真实 15 步张量做独立 MLX replay（见
-`HANDOFF-r3-unipc-scheduler-20261028.md`）；外层 DINO projector 已通过真实权重
-Torch/MPS 与 MLX/GPU 数值对照（见 `HANDOFF-r3-dino-projector-20261028.md`）；
+`handoffs/HANDOFF-r3-unipc-scheduler-20261028.md`）；外层 DINO projector 已通过真实权重
+Torch/MPS 与 MLX/GPU 数值对照（见 `handoffs/HANDOFF-r3-dino-projector-20261028.md`）；
 7 组 outer condition 权重已独立打包并通过 Torch-free load（见
-`HANDOFF-r3-condition-bundle-20261028.md`）。真实 reference/cache 合同已捕获（见
-`HANDOFF-r3-cache-contract-20261028.md`），但尚未由 MLX outer loop 消费。
+`handoffs/HANDOFF-r3-condition-bundle-20261028.md`）。真实 reference/cache 合同已捕获（见
+`handoffs/HANDOFF-r3-cache-contract-20261028.md`），但尚未由 MLX outer loop 消费。
 opt-in 首步 inner UNet 已用 MLX 运行完整 15 步并做固定条件对照（见
-`HANDOFF-r3-first-step-20261028.md`）。CFG + UniPC 已对真实 15 步张量做组合 replay
-（见 `HANDOFF-r3-cfg-scheduler-20261028.md`）。opt-in resident loop 已让第 2–15 步
+`handoffs/HANDOFF-r3-first-step-20261028.md`）。CFG + UniPC 已对真实 15 步张量做组合 replay
+（见 `handoffs/HANDOFF-r3-cfg-scheduler-20261028.md`）。opt-in resident loop 已让第 2–15 步
 MLX latent、CFG、UniPC 和 inner UNet 直接连接，并完成真实 15 步固定条件对照
-（见 `HANDOFF-r3-resident-loop-20261028.md`）。首步 inner UNet 的 MLX output
+（见 `handoffs/HANDOFF-r3-resident-loop-20261028.md`）。首步 inner UNet 的 MLX output
 现已直接进入 resident loop，真实 15 步固定条件输出与桥接版逐元素相同（见
-`HANDOFF-r3-direct-first-output-20261028.md`）。outer reference/条件生产、
+`handoffs/HANDOFF-r3-direct-first-output-20261028.md`）。outer reference/条件生产、
 首步 sample 输入及最终 VAE 仍依赖 Torch，因此“全 MLX 推理”仍未完成。上面的性能
 收益均为待证假设，不能据现有代码注释的 SDPA 倍数推算最终速度。
 outer DINO projector 已通过 opt-in bundle-backed MLX adapter 接入并完成单步和
-15 步原图对照（见 `HANDOFF-r3-dino-projector-consumer-20261028.md`）；outer Torch
+15 步原图对照（见 `handoffs/HANDOFF-r3-dino-projector-consumer-20261028.md`）；outer Torch
 接口仍需两次 NumPy 同步，不能把该切片写成 Torch-free outer 条件生产。
 position voxel indices 的 opt-in MLX producer/consumer 已通过四分辨率数值、首步
-输出及 12 张原图逐元素对照（见 `HANDOFF-r3-position-indices-20261028.md`）；
+输出及 12 张原图逐元素对照（见 `handoffs/HANDOFF-r3-position-indices-20261028.md`）；
 dynamic reference-write 和外层条件 embedding 仍使用 Torch。
 动态 reference cache 已有 opt-in MLX 转换与 reset 边界，16 层 cache 和 15 步
 固定条件原图保持逐元素/逐字节一致（见
-`HANDOFF-r3-reference-cache-boundary-20261028.md`）。该边界阶段仍由 Torch
+`handoffs/HANDOFF-r3-reference-cache-boundary-20261028.md`）。该边界阶段仍由 Torch
 `unet_dual` 生成 reference states；后续 MLX forward 见下段。
 opt-in MLX `unet_dual` reference forward 现已完成权重映射、逐层 replay、15 步
 集成和同实例 reset；误差与边界见
-`HANDOFF-r3-mlx-dual-reference-forward-20261028.md`。该路径仍是 fp16 近似、
+`handoffs/HANDOFF-r3-mlx-dual-reference-forward-20261028.md`。该路径仍是 fp16 近似、
 未切默认，且 outer Torch 条件合同尚未移除。
 当前固定条件的首版工程门槛为 cache 最大 NRMSE `0.01`、reference write NRMSE
 `0.03`，由 `tools/quality_demo/validate_mlx_reference_report.py` 执行；它不替代
@@ -256,14 +256,14 @@ opt-in MLX `unet_dual` reference forward 现已完成权重映射、逐层 repla
 和逐层 stage 诊断。
 两组失败输入随后在 MLX reference fp32 参数 replay 中均通过原门槛；下一步验证
 独立 reference fp32 opt-in 的 cache dtype、15 步图像、reset 与内存性能合同，见
-`HANDOFF-r3-reference-fp32-diagnostic-20261028.md`。
+`handoffs/HANDOFF-r3-reference-fp32-diagnostic-20261028.md`。
 独立 reference fp32 已完成两组超限输入的 fp16 consumer replay 与 reset 对照，
-实现见 `HANDOFF-r3-reference-fp32-consumer-20261028.md`；完整 15 步和性能仍未验收。
+实现见 `handoffs/HANDOFF-r3-reference-fp32-consumer-20261028.md`；完整 15 步和性能仍未验收。
 真实 resident 后续验证已发现固定 posterior 的遮挡 512px 输入在 reference fp32 下仍
 超过原 cache 门槛（`0.014330 > 0.01`），完整 15 步 latent/图像筛查也失败。旧 coverage
 使用注入非 reference 条件和 ambient reference sampling，本轮无注入且固定 posterior；
 先前 replay PASS 不覆盖新输入。暂停扩大 outer condition/VAE 边界，先冻结新旧输入并
-逐层定位，见 `HANDOFF-r3-reference-fp32-resident-20261028.md`。默认 Torch reference 不变。
+逐层定位，见 `handoffs/HANDOFF-r3-reference-fp32-resident-20261028.md`。默认 Torch reference 不变。
 框架转换与同步边界参考
 [MLX 官方文档](https://ml-explore.github.io/mlx/build/html/usage/numpy.html)。
 当前已验收代码、Torch 升级风险和颜色缺陷分别见同目录的

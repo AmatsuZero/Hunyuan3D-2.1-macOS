@@ -51,7 +51,7 @@
 
 ## 代码变化与验证
 
-- [capture_occluded512_local_layers.py](tools/quality_demo/capture_occluded512_local_layers.py)
+- [capture_occluded512_local_layers.py](../../tools/quality_demo/capture_occluded512_local_layers.py)
   新增 `--full-down0`；它必须与 `--detailed-down0` 同时使用，只保存首个分叉所需
   的完整 `norm1`/`conv1`，旧默认行为不变。
 - `python3 -m py_compile tools/quality_demo/capture_occluded512_local_layers.py`：通过。
