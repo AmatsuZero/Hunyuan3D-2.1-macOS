@@ -1,0 +1,90 @@
+# macOS Standalone Torch-Free MLX Runtime (Hunyuan3D-2.1)
+
+This guide documents the standalone macOS Apple Silicon MLX runtime delivered across stages R1–R7.
+The default repository hybrid Torch/MPS entrypoints remain untouched; this runtime is an explicit opt-in path that executes end-to-end Image → Shape GLB → Textured PBR GLB without PyTorch, Torchvision, Diffusers, Transformers, or `libtorch`-linked extensions.
+
+## Supported Scope
+
+- **Hardware / OS**: Apple Silicon macOS with Metal (`mlx==0.32.4`, verified on Apple M5 Pro / 48 GB unified memory, macOS 27.2.1).
+- **Models**:
+  - Shape: `hunyuan3d-dit-v2-1` (DINOv2-Large 518px conditioner + 21-block/6-MoE DiT + FlowMatch Euler) and `hunyuan3d-vae-v2-1` (post_kl + 16-layer Transformer + KV-cached CrossAttentionDecoder + hierarchical octree Marching Cubes).
+  - Paint: `hunyuan3d-paintpbr-v2-1` (AutoencoderKL encoder/decoder + learned text CLIP embeddings + dual-stream reference UNet fp32 + inner 2.5D UNet fp16 + 3-branch camera-scaled CFG + 15-step UniPC) and `facebook/dinov2-giant`.
+  - Renderer / Baker: Native Metal compute shader rasterizer (`custom_rasterizer/metal_rasterizer.py`, `rasterizer.metal`) + `MLXMeshRender` + pure C++/pybind11 `mesh_inpaint_processor` (zero `libtorch` link) + OpenCV Navier-Stokes UV inpaint + trimesh glTF PBR GLB export.
+- **Verified Configuration**: Single reference image → Shape (30 FlowMatch steps, guidance 5.0, octree 128/256) → Remesh 40k + xatlas UV → 6 orthographic views (`azims=[0,90,180,270,0,180]`, `elevs=[0,0,0,0,90,-90]`, 512px diffusion, 15 UniPC steps, guidance 3.0) → 1024px render / 2048px UV bake (downsampled to 1024px PBR maps).
+- **Unsupported / Unclaimed**: Multi-view shape conditioning, FlashVDM top-k adaptive KV selection, `diso` DMC extraction, CUDA/Linux execution, and RealESRGAN default switching (R2 MLX RealESRGAN remains opt-in at ~2.3–2.5x slower than Torch/MPS).
+
+## Step 1: Offline Weight Conversion (uses Torch venv once)
+
+Convert official checkpoints offline using the existing Torch environment (`hunyuan3d-torch-upgrade`):
+
+```sh
+# 1. Paint inner UNet (1054 params, fp16) & reference UNet (686 params, fp32)
+python tools/quality_demo/convert_mlx_weight_bundle.py \
+  --checkpoint "$MODELS/hunyuan3d-paintpbr-v2-1/unet/diffusion_pytorch_model.bin" \
+  --config "$MODELS/hunyuan3d-paintpbr-v2-1/unet/config.json" \
+  --output "$BUNDLES/paint-inner-unet-fp16.safetensors" \
+  --manifest "$BUNDLES/paint-inner-unet-fp16.json" --dtype float16
+
+python tools/quality_demo/convert_mlx_reference_bundle.py \
+  --checkpoint "$MODELS/hunyuan3d-paintpbr-v2-1/unet/diffusion_pytorch_model.bin" \
+  --config "$MODELS/hunyuan3d-paintpbr-v2-1/unet/config.json" \
+  --output "$BUNDLES/paint-reference-unet-fp32.safetensors" \
+  --manifest "$BUNDLES/paint-reference-unet-fp32.json" --dtype float32
+
+# 2. Paint condition bundle (7 outer tensors) & full Paint VAE (248 params, fp16)
+python tools/quality_demo/convert_mlx_condition_bundle.py ...
+python tools/quality_demo/convert_mlx_paint_vae.py \
+  --checkpoint "$MODELS/hunyuan3d-paintpbr-v2-1/vae/diffusion_pytorch_model.bin" \
+  --config "$MODELS/hunyuan3d-paintpbr-v2-1/vae/config.json" \
+  --bundle "$BUNDLES/paint-vae-full-fp16.safetensors" \
+  --manifest "$BUNDLES/paint-vae-full-fp16.json" --dtype float16 --part full
+
+# 3. Shape conditioner (439 params), DiT (752 params), and VAE decoder (266 params)
+python tools/quality_demo/convert_mlx_shape_bundles.py \
+  --models-root "$MODELS" --output-dir "$SHAPE_BUNDLES" --dtype float16
+```
+
+`dinov2-giant/model.safetensors` is loaded directly by `hy3dpaint/mlx_dinov2.py` without offline conversion.
+
+## Step 2: Standalone Torch-Free Environment Setup
+
+```sh
+uv venv --python 3.11.16 ~/Github/.venvs/hunyuan3d-mlx-runtime
+uv pip install --python ~/Github/.venvs/hunyuan3d-mlx-runtime/bin/python \
+  -r requirements/macos-mlx-runtime.txt
+
+# Build pure C++/pybind11 vertex inpaint extension (links only libc++ and libSystem)
+cd hy3dpaint/DifferentiableRenderer
+c++ -O3 -Wall -shared -std=c++11 -undefined dynamic_lookup -fPIC \
+  $(~/Github/.venvs/hunyuan3d-mlx-runtime/bin/python -m pybind11 --includes) \
+  mesh_inpaint_processor.cpp \
+  -o mesh_inpaint_processor$(~/Github/.venvs/hunyuan3d-mlx-runtime/bin/python -c "import sysconfig; print(sysconfig.get_config_var('EXT_SUFFIX'))")
+otool -L mesh_inpaint_processor*.so
+```
+
+## Step 3: End-to-End Inference (Image → Shape GLB → Textured PBR GLB)
+
+```sh
+~/Github/.venvs/hunyuan3d-mlx-runtime/bin/python tools/quality_demo/run_mlx_end_to_end.py \
+  --image assets/demo.png \
+  --output-dir "$OUT_DIR" \
+  --shape-bundles-dir "$SHAPE_BUNDLES" \
+  --paint-bundles-dir "$BUNDLES" \
+  --paint-vae-bundle "$BUNDLES/paint-vae-full-fp16.safetensors" \
+  --paint-condition-bundle "$COND_BUNDLE" \
+  --paint-model-dir "$MODELS/hunyuan3d-paintpbr-v2-1" \
+  --dino-dir "$DINO_DIR"
+```
+
+The runner installs a `sys.meta_path` import blocker rejecting `torch`, `torchvision`, `diffusers`, `transformers`, and `custom_rasterizer_kernel`, and records full package, module, `otool -L`, timing, memory, and SHA256 audit data to `report.json`.
+
+## Verified End-to-End Run (R7)
+
+Measured on Apple Silicon (`mlx==0.32.4`, `Device(gpu, 0)`, Python 3.11.16, 21 installed packages, `forbidden_packages_installed=[]`, `forbidden_modules_loaded=[]`, `mesh_inpaint_processor*.so` `links_libtorch=false`) on `assets/demo.png` (`octree=256`, `shape_steps=30`, `paint_steps=15`, `render_size=1024`, `texture_size=2048`):
+
+- **Shape stage**: load `0.20 s`, inference `61.75 s` (conditioner `0.08 s`, DiT `58.53 s`, VAE+MC `3.14 s`), MLX peak `8,208.5 MiB` → `shape_mlx_torchfree.glb` (`5,386,032` bytes, `149,588` verts / `299,180` faces, watertight).
+- **Remesh / UV / 6-view Metal render**: remesh+UV `4.33 s` (`23,807` verts / `40,000` faces), 6-view render `1.76 s`.
+- **Paint stage**: load `0.83 s`, inference `63.76 s` (VAE encode `3.12 s`, DINOv2-giant `0.06 s`, reference UNet `0.68 s`, 15-step UniPC `55.76 s`, chunk-2 VAE decode `4.12 s`), MLX peak `17,435.1 MiB`.
+- **Bake / Inpaint / PBR GLB export**: `3.69 s` → `textured_mlx_torchfree.glb` (`1,728,440` bytes, `trimesh` PBRMaterial `baseColorTexture` + `metallicRoughnessTexture` 1024×1024).
+- **Total wall time**: `137.53 s` (~2 min 18 s); process `max_rss`: `8,153.9 MiB` (`8,549,974,016` bytes, reported separately from MLX GPU peak).
+- **Default backend decision**: Default repository hybrid Torch/MPS entrypoints remain unchanged; this standalone Torch-free MLX runtime is opt-in and can be rolled back cleanly per-stage via git history.
