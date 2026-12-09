@@ -123,6 +123,8 @@ For a nonstandard layout, supply the explicit flags shown by
 
 The runner installs a `sys.meta_path` import blocker rejecting `torch`, `torchvision`, `diffusers`, `transformers`, and `custom_rasterizer_kernel`, and records full package, module, `otool -L`, timing, memory, and SHA256 audit data to `report.json`.
 
+The shareable model is `textured_mlx_torchfree.glb`. It keeps the OBJ filename and embedded PBR textures but omits the absolute path to the source OBJ. The separate `report.json` retains local paths for diagnostics. See the [cross-directory export check](mlx-productization-plan.md#portable-standalone-glb).
+
 See the [productization measurements](mlx-productization-plan.md#step-2-evidence) for the three paired inputs and the limits of the comparison.
 
 ## Verified End-to-End Run (R7)

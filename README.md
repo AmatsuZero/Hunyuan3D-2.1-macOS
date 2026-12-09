@@ -17,7 +17,7 @@ In standalone mode, Shape and Paint neural inference run on the Apple GPU via ML
 
 On an M5 Pro (48 GB), the standalone runtime took **154–178 s** on three inputs; pure Torch/MPS took **318–319 s** on the same inputs with background removal off. All six runs exported PBR textures. After a [Shape export fix](docs/mlx-productization-plan.md#standalone-shape-export), all three standalone Shape meshes passed the watertightness check. The aloe leaf contours still differ between backends. See the [paired measurements and quality observations](docs/mlx-productization-plan.md#step-2-evidence).
 
-Standalone Metal now resolves overlapping faces at equal depth consistently. In two independent runs of the robot example at seed 42, the Shape GLB, all 12 Paint views, both embedded textures and the four-view preview matched. The textured GLB records its output path, so exporting to different folders changes the file hash. See the [repeatability checks](docs/mlx-productization-plan.md#standalone-metal-depth-ties).
+Standalone Metal resolves overlapping faces at equal depth [consistently](docs/mlx-productization-plan.md#standalone-metal-depth-ties). The standalone textured GLB omits the local source OBJ path. Exporting the same robot mesh and textures to two different directories produced [byte-identical GLBs](docs/mlx-productization-plan.md#portable-standalone-glb).
 
 ## Hybrid texture paint benchmarks (M4 Max, 128 GB)
 

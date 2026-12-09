@@ -120,3 +120,13 @@ Two separate standalone CLI processes generated the robot from the original inpu
 The resulting views and materials also match the archived `robot-before` variant exactly. The other historical variant still differs (preview peak 87/255). This test establishes reproducibility for this input, configuration and machine; it does not establish pixel parity between the two backends or change the existing operator gates.
 
 The GPU preflight and exclusive lock covered the hardware comparisons and both test suites (139 host, 37 standalone). Evidence: `~/Github/hy3d-upgrade-evidence/20261209/metal-ties-Q5rvRG/`; guard receipts and logs: `20261208/metal-ties-Q5rvRG-*`.
+
+## Portable standalone GLB
+
+The standalone exporter removes the source OBJ's absolute `file_path` from scene and mesh metadata immediately before writing the textured GLB. It retains the filename, other metadata, geometry and PBR materials. The default Torch exporter still emits its original metadata.
+
+Two independent processes re-exported the robot OBJ, MTL and three texture files from the preceding runs under different directories. With the previous exporter the GLB hashes differed. With the portable exporter both **3,032,316-byte** files had SHA-256 `cb0b4324bf88a3aeea01c8573c0c4a0e324ce0285879e5261026fa6f5abb4932`. Compared with the archived GLBs, the binary chunks and every JSON field other than the source path matched. The default exporter also reproduced the old file byte for byte when given the same source path.
+
+A fresh standalone CLI run from the original robot image (seed 42, 30 Shape / 15 Paint steps, no cutout) produced the same whole-file hash as both re-exports. The Shape GLB, all 12 decoded Paint views and four-view preview also matched the previous run. Wall time was 144.71 s and peak process RSS was 6.51 GiB on the M5 Pro. The runtime reported `Device(gpu, 0)`, no Torch packages or imports and no libtorch linkage.
+
+The R6 renderer run retained the same parity metrics and identical geometry and texture bytes as the previous phase. The original R7 Shape and textured GLBs still match their delivery hashes. Regression tests passed: 143 in the host environment and 41 in the standalone environment. Evidence: `~/Github/hy3d-upgrade-evidence/20261209/portable-glb-P8pWYU/` (`baseline.json`, `fixed.json`, `legacy-default.json`, `r6-and-originals.json`, `cli-verified.json`); GPU preflight receipts are under `20261208/portable-glb-P8pWYU-*`.

@@ -268,12 +268,29 @@ def _build_pbr_material(obj_path: str, mesh):
     return pbr_mat, uv
 
 
+def _strip_source_obj_path_metadata(scene, obj_path: str) -> None:
+    """Remove Trimesh's source-OBJ ``file_path`` metadata from GLB extras."""
+    source_path = os.path.abspath(os.path.expanduser(os.fspath(obj_path)))
+
+    def strip(metadata: Dict[str, Any]) -> None:
+        value = metadata.get("file_path")
+        if isinstance(value, (str, os.PathLike)) and (
+            os.path.abspath(os.path.expanduser(os.fspath(value))) == source_path
+        ):
+            del metadata["file_path"]
+
+    strip(scene.metadata)
+    for geometry in scene.geometry.values():
+        strip(geometry.metadata)
+
+
 def convert_obj_to_glb(
     obj_path: str,
     glb_path: str,
     shade_type: str = "SMOOTH",
     auto_smooth_angle: float = 60,
     merge_vertices: bool = False,
+    portable: bool = False,
 ) -> bool:
     """Convert OBJ file to GLB format using trimesh (replaces bpy-based version).
 
@@ -282,6 +299,9 @@ def convert_obj_to_glb(
 
     Loads PBR sidecar textures (metallic, roughness) that trimesh's OBJ
     loader misses, and packs them into the GLB material.
+
+    When ``portable`` is true, removes source-OBJ absolute-path metadata that
+    trimesh would otherwise serialize into GLB extras. Other metadata remains.
     """
     try:
         # Force the resolver to look in the same directory as the OBJ for textures/MTL
@@ -310,11 +330,13 @@ def convert_obj_to_glb(
         if isinstance(scene, trimesh.Scene):
             for name, geom in list(scene.geometry.items()):
                 scene.geometry[name] = _process_mesh(geom)
-            scene.export(glb_path, file_type='glb')
         else:
             scene = _process_mesh(scene)
-            scene_out = trimesh.Scene(geometry={'mesh': scene})
-            scene_out.export(glb_path, file_type='glb')
+            scene = trimesh.Scene(geometry={'mesh': scene})
+
+        if portable:
+            _strip_source_obj_path_metadata(scene, obj_path)
+        scene.export(glb_path, file_type='glb')
 
         return True
     except Exception as e:

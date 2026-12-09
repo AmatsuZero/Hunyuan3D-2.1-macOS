@@ -245,7 +245,7 @@ def run_mlx_phase(args) -> dict:
     obj_path = mdir / "textured_mesh.obj"
     glb_path = mdir / "textured_mesh.glb"
     render.save_mesh(str(obj_path), downsample=True)
-    convert_obj_to_glb(str(obj_path), str(glb_path))
+    convert_obj_to_glb(str(obj_path), str(glb_path), portable=True)
     t_inpaint_save = time.perf_counter() - t2
 
     # Compare every artifact against Torch baseline

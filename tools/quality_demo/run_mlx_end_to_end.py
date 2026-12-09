@@ -261,7 +261,7 @@ def main() -> None:
     textured_obj = out_dir / "textured_mlx_torchfree.obj"
     textured_glb = out_dir / "textured_mlx_torchfree.glb"
     render.save_mesh(str(textured_obj), downsample=True)
-    convert_obj_to_glb(str(textured_obj), str(textured_glb))
+    convert_obj_to_glb(str(textured_obj), str(textured_glb), portable=True)
     t_bake = time.perf_counter() - t_bake0
 
     preview_path = out_dir / "textured_4view_preview.png"
