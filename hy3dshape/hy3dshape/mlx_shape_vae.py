@@ -105,6 +105,22 @@ def _generate_dense_grid_points(bbox_min: np.ndarray, bbox_max: np.ndarray, octr
     return xyz, grid_size
 
 
+def _drop_postmerge_repeated_index_faces(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """Remove only triangles collapsed by Trimesh's default vertex merge.
+
+    ``Trimesh(..., process=True)`` may merge coincident Marching Cubes vertices.
+    A face that then repeats an index has no surface, and can make an otherwise
+    closed mesh fail topology checks.  Do not call Trimesh's generic degenerate
+    face removal here: this narrow repair keeps valid thin triangles, vertex
+    order, face order, and winding unchanged.
+    """
+    faces = np.asarray(mesh.faces)
+    keep = (faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])
+    if not np.all(keep):
+        mesh.faces = faces[keep].copy()
+    return mesh
+
+
 class MLXShapeVAE(nn.Module):
     """Torch-free MLX ShapeVAE decoder (post_kl + Transformer + geo_decoder + octree MC)."""
 
@@ -253,4 +269,5 @@ class MLXShapeVAE(nn.Module):
         grid_size = np.array([actual_res + 1] * 3, dtype=np.float32)
         vertices = (vertices / grid_size * bbox_size + bbox_min).astype(np.float32)
         faces = np.ascontiguousarray(faces[:, ::-1])
-        return trimesh.Trimesh(vertices=vertices, faces=faces)
+        mesh = trimesh.Trimesh(vertices=vertices, faces=faces)
+        return _drop_postmerge_repeated_index_faces(mesh)
