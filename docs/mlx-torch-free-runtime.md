@@ -49,18 +49,21 @@ python tools/quality_demo/convert_mlx_shape_bundles.py \
 ## Step 2: Standalone Torch-Free Environment Setup
 
 ```sh
-uv venv --python 3.11.16 ~/Github/.venvs/hunyuan3d-mlx-runtime
-uv pip install --python ~/Github/.venvs/hunyuan3d-mlx-runtime/bin/python \
-  -r requirements/macos-mlx-runtime.txt
-
-# Build pure C++/pybind11 vertex inpaint extension (links only libc++ and libSystem)
-cd hy3dpaint/DifferentiableRenderer
-c++ -O3 -Wall -shared -std=c++11 -undefined dynamic_lookup -fPIC \
-  $(~/Github/.venvs/hunyuan3d-mlx-runtime/bin/python -m pybind11 --includes) \
-  mesh_inpaint_processor.cpp \
-  -o mesh_inpaint_processor$(~/Github/.venvs/hunyuan3d-mlx-runtime/bin/python -c "import sysconfig; print(sysconfig.get_config_var('EXT_SUFFIX'))")
-otool -L mesh_inpaint_processor*.so
+uv run --python 3.11.16 --no-project tools/setup_mlx_runtime.py
 ```
+
+The setup tool creates or refreshes `.venv-mlx-runtime` in this checkout by default.
+It installs the `mlx-runtime` group with `uv sync --locked --no-default-groups --group mlx-runtime --inexact`,
+audits Python 3.11/macOS arm64 and rejects any existing environment containing Torch, Torchvision,
+Diffusers, or Transformers. It does not prune existing packages, touch legacy `hunyuan3d-*` venvs,
+download model weights, or convert checkpoints.
+
+It checks the long-lived artifact root before syncing and atomically builds the pure C++/pybind11
+`mesh_inpaint_processor` only after `otool -L` confirms the candidate has no libtorch/c10/ATen
+link. A different-extension-ABI binary is preserved and causes a fail-closed error. Useful explicit
+options are `--with-ui`, `--skip-model-check`, `--skip-sync`, and `--build-only`. To pre-cache a
+foreground model deliberately, use `--download-foreground-model u2net` (or `u2netp`); rembg keeps
+its normal official download and checksum behavior.
 
 ## Step 3: End-to-End Inference (Image → Shape GLB → Textured PBR GLB)
 
@@ -74,15 +77,44 @@ directory or loading a model, the runner validates all required safetensors and
 configuration files and reports every missing path together.
 
 ```sh
-~/Github/.venvs/hunyuan3d-mlx-runtime/bin/python tools/quality_demo/run_mlx_end_to_end.py \
+.venv-mlx-runtime/bin/python tools/quality_demo/run_mlx_end_to_end.py \
   --image assets/demo.png \
   --output-dir "$OUT_DIR"
 ```
+
+Foreground processing is lazy and ONNX CPU-only. `--foreground auto` (the default) preserves a
+meaningful existing alpha matte and otherwise runs rembg `u2net`; `--foreground always` always
+removes the background and `--foreground never` retains the image. Select the smaller model only
+explicitly with `--foreground-model u2netp`; no automatic model fallback occurs. The normalized
+RGBA foreground is saved as `foreground.png`, is shared by both shape and paint stages, and its
+hash, provider, model, mode, and timing are recorded in `report.json`. `U2NET_HOME` is respected;
+otherwise it defaults to `rembg/` under the artifact root. A fully transparent input or result fails
+before inference.
+
+For a browser UI, first set up the optional group and then use the explicit backend switch:
+
+```sh
+uv run --python 3.11.16 --no-project tools/setup_mlx_runtime.py --with-ui
+.venv-mlx-runtime/bin/python gradio_app.py --backend mlx-standalone --port 8080
+```
+
+`demo.py --backend mlx-standalone --image INPUT --output-dir OUT` launches the same runner in the
+dedicated interpreter. Both entrypoints accept `--mlx-python PATH` or `--mlx-env PATH` to select a
+different standalone environment; `HUNYUAN3D_MLX_PYTHON` supplies a process-level default. Without
+an override the launcher looks for `.venv-mlx-runtime`, then the established
+`~/Github/.venvs/hunyuan3d-mlx-runtime`. The
+launcher preserves the venv `bin/python` symlink instead of resolving it to its base interpreter.
+The normal entrypoints keep their existing Torch/MPS behavior
+unless this backend is named; standalone-only entrypoints reject unsupported legacy Torch options
+instead of ignoring them.
+The standalone CLI and UI reject an interpreter with Torch stack packages before generation.
 
 For a nonstandard layout, supply the explicit flags shown by
 `tools/quality_demo/run_mlx_end_to_end.py --help`.
 
 The runner installs a `sys.meta_path` import blocker rejecting `torch`, `torchvision`, `diffusers`, `transformers`, and `custom_rasterizer_kernel`, and records full package, module, `otool -L`, timing, memory, and SHA256 audit data to `report.json`.
+
+See the [productization measurements](mlx-productization-plan.md#step-2-evidence) for the three paired inputs and the limits of the comparison.
 
 ## Verified End-to-End Run (R7)
 

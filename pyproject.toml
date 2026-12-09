@@ -1,0 +1,73 @@
+[project]
+name = "hunyuan3d-2-1-macos"
+version = "0.0.0"
+description = "macOS Apple Silicon runtime environment for Hunyuan3D-2.1"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "numpy==1.24.4",
+    "pillow==11.3.0",
+    "pyyaml==6.0.4",
+    "safetensors==0.8.0",
+    "trimesh==4.4.7",
+    "scikit-image==0.24.0",
+    "scipy==1.15.3",
+    "pymeshlab==2025.7.post1",
+    "xatlas==0.0.11",
+    "pybind11==3.1.0",
+    "pyobjc-framework-Metal==13.1",
+]
+
+[dependency-groups]
+torch = [
+    "torch==2.14.1",
+    "torchvision==0.29.1",
+    "accelerate==1.1.1",
+    "basicsr==1.4.2",
+    "configargparse==1.7.1",
+    "diffusers==0.30.0",
+    "einops==0.8.0",
+    "huggingface-hub==0.30.2",
+    "imageio==2.36.0",
+    "mlx==0.32.4 ; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "ninja==1.11.1.1",
+    "omegaconf==2.3.0",
+    "onnxruntime==1.16.3",
+    "opencv-python==4.10.0.84",
+    "psutil==6.0.0",
+    "pygltflib==1.16.3",
+    "pytorch-lightning==1.9.5",
+    "realesrgan==0.3.0",
+    "rembg==2.0.65",
+    "setuptools==80.10.2",
+    "timm",
+    "torchdiffeq",
+    "torchmetrics==1.6.0",
+    "tqdm==4.66.5",
+    "transformers==4.46.3",
+]
+mlx-runtime = [
+    "mlx==0.32.4",
+    "opencv-python-headless==4.11.0.86",
+    "rembg==2.0.59",
+    "onnxruntime==1.20.1",
+]
+ui = [
+    "fastapi==0.115.12",
+    "gradio==5.33.0",
+    "httpx[socks]",
+    "pydantic==2.10.6",
+    "uvicorn==0.34.3",
+]
+
+[tool.uv]
+package = false
+default-groups = ["torch"]
+# BasicSR's legacy build requests Torch even when CUDA extensions are disabled.
+build-constraint-dependencies = ["torch==2.14.1", "numpy==1.24.4", "setuptools==80.10.2"]
+conflicts = [
+    [
+        { group = "torch" },
+        { group = "mlx-runtime" },
+    ],
+]
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]

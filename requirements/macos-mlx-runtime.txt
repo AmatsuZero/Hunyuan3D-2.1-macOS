@@ -1,9 +1,10 @@
 # Standalone macOS Apple Silicon MLX runtime for Hunyuan3D-2.1 (R7)
 # Strictly Torch-free: no torch, torchvision, diffusers, transformers, or libtorch extensions.
+# For new environments, use the locked uv setup in docs/mlx-torch-free-runtime.md.
 mlx==0.32.4
 numpy==1.24.4
 pillow>=10.0.0
-opencv-python-headless>=4.9.0
+opencv-python-headless==4.11.0.86
 trimesh==4.4.7
 scikit-image==0.24.0
 scipy>=1.11.0
@@ -13,3 +14,5 @@ pyobjc-framework-Metal>=10.0
 PyYAML>=6.0
 safetensors>=0.4.0
 pybind11>=2.11.0
+rembg==2.0.59
+onnxruntime==1.20.1

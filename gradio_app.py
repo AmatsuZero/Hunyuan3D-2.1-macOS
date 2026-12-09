@@ -12,9 +12,21 @@
 # fine-tuning enabling code and other elements of the foregoing made publicly available
 # by Tencent in accordance with TENCENT HUNYUAN COMMUNITY LICENSE AGREEMENT.
 
+import sys
+from pathlib import Path
+
+from tools.quality_demo.mlx_entrypoint import launch_if_requested
+
+if __name__ == "__main__":
+    _mlx_exit = launch_if_requested(
+        sys.argv[1:],
+        target=Path(__file__).resolve().parent / "tools" / "quality_demo" / "mlx_gradio_app.py",
+    )
+    if _mlx_exit is not None:
+        raise SystemExit(_mlx_exit)
+
 # Apply torchvision compatibility fix before other imports
 
-import sys
 sys.path.insert(0, './hy3dshape')
 sys.path.insert(0, './hy3dpaint')
 
@@ -34,7 +46,6 @@ import shutil
 import subprocess
 import time
 from glob import glob
-from pathlib import Path
 
 import gradio as gr
 import torch

@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import gc
 import hashlib
-from importlib.metadata import distributions, version
+from importlib.metadata import version
 import json
 from pathlib import Path
 import resource
@@ -27,15 +27,13 @@ import time
 import numpy as np
 from PIL import Image
 import trimesh
+from mlx_entrypoint import FORBIDDEN_MODULES, require_torch_free, torch_stack_audit
 
 
 class _ForbidTorchStack:
-    _BLOCKED = ("torch", "torchvision", "diffusers", "transformers", "custom_rasterizer_kernel")
-
     def find_spec(self, fullname, path, target=None):
-        for bad in self._BLOCKED:
-            if fullname == bad or fullname.startswith(bad + "."):
-                raise ImportError(f"Forbidden Torch-stack import in R7 runtime: {fullname}")
+        if fullname.partition(".")[0] in FORBIDDEN_MODULES:
+            raise ImportError(f"Forbidden Torch-stack import in R7 runtime: {fullname}")
         return None
 
 
@@ -53,6 +51,7 @@ for _p in (
 
 import mlx.core as mx  # noqa: E402
 from mlx_runtime_paths import add_model_path_arguments, resolve_model_paths  # noqa: E402
+from mlx_foreground import DEFAULT_MODEL, SUPPORTED_MODELS, SUPPORTED_MODES, prepare_foreground  # noqa: E402
 from DifferentiableRenderer.mesh_utils import convert_obj_to_glb  # noqa: E402
 from DifferentiableRenderer.mlx_mesh_render import MLXMeshRender, MLXViewProcessor  # noqa: E402
 from hy3dpaint.mlx_paint_pipeline import MLXPaintPipeline  # noqa: E402
@@ -93,15 +92,7 @@ def render_4view_contact_sheet(mesh_obj_or_trimesh: trimesh.Trimesh, tex_albedo:
 
 
 def audit_runtime_environment() -> dict:
-    installed = sorted(f"{d.metadata['Name']}=={d.version}" for d in distributions() if d.metadata.get("Name"))
-    forbidden_pkgs = [
-        p for p in installed
-        if p.lower().startswith(("torch==", "torchvision==", "torchaudio==", "diffusers==", "transformers=="))
-    ]
-    loaded_forbidden = [
-        m for m in ("torch", "torchvision", "diffusers", "transformers", "custom_rasterizer_kernel")
-        if m in sys.modules
-    ]
+    installed, forbidden_pkgs, loaded_forbidden = torch_stack_audit()
     native_audit = {}
     so_candidates = list((CHECKOUT / "hy3dpaint" / "DifferentiableRenderer").glob("mesh_inpaint_processor*.so"))
     for so in so_candidates:
@@ -128,6 +119,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--foreground", choices=SUPPORTED_MODES, default="auto",
+                        help="Foreground handling: auto preserves meaningful alpha; always uses rembg; never keeps input.")
+    parser.add_argument("--foreground-model", choices=SUPPORTED_MODELS, default=DEFAULT_MODEL,
+                        help="rembg model used by --foreground auto/always; no automatic model fallback.")
     add_model_path_arguments(parser)
     parser.add_argument("--shape-steps", type=int, default=30)
     parser.add_argument("--shape-guidance", type=float, default=5.0)
@@ -138,11 +133,26 @@ def main() -> None:
     parser.add_argument("--texture-size", type=int, default=2048)
     parser.add_argument("--remesh-faces", type=int, default=40000)
     parser.add_argument("--seed", type=int, default=42)
-    args = resolve_model_paths(parser.parse_args())
+    args = parser.parse_args()
+    try:
+        require_torch_free()
+        args = resolve_model_paths(args)
+    except (RuntimeError, argparse.ArgumentTypeError) as exc:
+        parser.error(str(exc))
 
     out_dir = args.output_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=False)
     t_all0 = time.perf_counter()
+
+    foreground_image, foreground = prepare_foreground(
+        args.image,
+        mode=args.foreground,
+        model=args.foreground_model,
+    )
+    foreground_path = out_dir / "foreground.png"
+    foreground_image.save(foreground_path)
+    foreground["path"] = str(foreground_path)
+    foreground["file_sha256"] = sha256_file(foreground_path)
 
     # ── Stage 1: Shape Generation (R5, Torch-free MLX) ──
     shape_pipe = MLXShapePipeline(
@@ -153,7 +163,7 @@ def main() -> None:
         cache_limit_mib=1024,
     )
     shape_res = shape_pipe.generate(
-        args.image,
+        foreground_path,
         num_inference_steps=args.shape_steps,
         guidance_scale=args.shape_guidance,
         octree_resolution=args.octree_resolution,
@@ -195,13 +205,9 @@ def main() -> None:
     t_ren = time.perf_counter() - t_ren0
 
     # ── Stage 4: Multiview PBR Paint Diffusion (R4, Torch-free MLX) ──
-    ref_img = Image.open(args.image)
-    if ref_img.mode == "RGBA":
-        white = Image.new("RGB", ref_img.size, (255, 255, 255))
-        white.paste(ref_img, mask=ref_img.getchannel("A"))
-        ref_rgb = white.resize((512, 512))
-    else:
-        ref_rgb = ref_img.convert("RGB").resize((512, 512))
+    white = Image.new("RGB", foreground_image.size, (255, 255, 255))
+    white.paste(foreground_image, mask=foreground_image.getchannel("A"))
+    ref_rgb = white.resize((512, 512))
 
     paint_pipe = MLXPaintPipeline(
         vae_bundle=args.paint_vae_bundle,
@@ -275,6 +281,7 @@ def main() -> None:
         "stage": "R7-torch-free-end-to-end",
         "input_image": str(args.image.resolve()),
         "input_image_sha256": sha256_file(args.image),
+        "foreground": foreground,
         "config": {
             "shape_steps": args.shape_steps,
             "shape_guidance": args.shape_guidance,
@@ -285,6 +292,8 @@ def main() -> None:
             "texture_size": args.texture_size,
             "remesh_faces": args.remesh_faces,
             "seed": args.seed,
+            "foreground": args.foreground,
+            "foreground_model": args.foreground_model,
         },
         "shape": {
             "load_timings_s": shape_load_s,

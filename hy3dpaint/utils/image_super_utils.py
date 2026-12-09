@@ -16,10 +16,13 @@ import torch
 import numpy as np
 from PIL import Image
 from utils.device_utils import get_device
+from utils.torchvision_fix import fix_torchvision_functional_tensor
 
 
 class imageSuperNet:
     def __init__(self, config) -> None:
+        # BasicSR still imports the functional_tensor module removed by modern torchvision.
+        fix_torchvision_functional_tensor()
         from realesrgan import RealESRGANer
         from basicsr.archs.rrdbnet_arch import RRDBNet
 

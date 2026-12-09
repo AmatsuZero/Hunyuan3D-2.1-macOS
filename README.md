@@ -61,13 +61,7 @@ All upstream files are unchanged unless listed here. Per Section 3.b of the [Ten
 | `notebooks/colab_cuda_test.ipynb` | Colab notebook verifying CUDA still works with fork changes |
 | `NOTICE` | Required license notice per Section 3.d |
 
-### Requirements (additional for MLX acceleration)
-
-```bash
-pip install mlx
-```
-
-MLX requires Apple Silicon (M1+). If not installed, the fork falls back to PyTorch MPS automatically.
+See [macOS installation](#install-requirements-macos----apple-silicon) to set up the default hybrid backend with uv, or the [standalone MLX guide](docs/mlx-torch-free-runtime.md) for the explicit Torch-free backend.
 
 ---
 
@@ -185,32 +179,35 @@ wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_
 
 ### Install Requirements (macOS -- Apple Silicon)
 
-Requires macOS with Apple Silicon (M1/M2/M3/M4), Python 3.11+, and **full Xcode** (not just Command Line Tools -- Xcode provides the complete C++ standard library headers needed to compile the rasterizer extension).
+Requires Apple Silicon, [uv](https://docs.astral.sh/uv/getting-started/installation/), and full Xcode for the native rasterizer build. `pyproject.toml`, `.python-version`, and `uv.lock` define the Python 3.11 macOS environment. From the repository root, install the default Torch/MPS hybrid backend:
 
 ```bash
-# Install PyTorch with MPS support
-pip install torch torchvision torchaudio
-pip install -r requirements.txt
+uv sync --locked --inexact --group ui  # omit --group ui for CLI only
+uv pip install --python .venv/bin/python --no-build-isolation -e ./hy3dpaint/custom_rasterizer
 
-# Install MLX for accelerated diffusion (optional, ~2x speedup)
-pip install mlx
+# Build the standalone C++ mesh inpaint extension used by both backends.
+renderer=hy3dpaint/DifferentiableRenderer
+suffix=$( .venv/bin/python -c "import sysconfig; print(sysconfig.get_config_var('EXT_SUFFIX'))" )
+c++ -O3 -std=c++11 -shared -undefined dynamic_lookup -fPIC \
+  $( .venv/bin/python -m pybind11 --includes ) \
+  "$renderer/mesh_inpaint_processor.cpp" -o "$renderer/mesh_inpaint_processor$suffix"
 
-# Build the custom rasterizer (CPU kernel + Metal GPU rasterizer)
-cd hy3dpaint/custom_rasterizer
-pip install -e .
-cd ../..
-
-# Build the mesh painter
-cd hy3dpaint/DifferentiableRenderer
-bash compile_mesh_painter.sh
-cd ../..
-
-# Download RealESRGAN weights for texture super-resolution
-curl -L -o ckpt/RealESRGAN_x4plus.pth \
+mkdir -p ckpt
+curl -fL -o ckpt/RealESRGAN_x4plus.pth \
   https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
 ```
 
-On macOS, GPU acceleration uses MLX Metal for diffusion (if installed), MPS for super-resolution, and a Metal compute shader for rasterization. The C++ rasterizer extension builds a CPU-only kernel (no CUDA required). All device selection is automatic -- no configuration needed.
+Run the default CLI with `.venv/bin/python demo.py`, or launch the web UI with `.venv/bin/python gradio_app.py`. Use `--inexact` on subsequent `uv sync` runs to retain the editable rasterizer installed in the build step. Linux/Windows continue to use the CUDA instructions above.
+
+For the optional Torch-free backend, the setup script creates a separate `.venv-mlx-runtime`, validates local model assets, and builds the inpaint extension:
+
+```bash
+uv run --python 3.11.16 --no-project tools/setup_mlx_runtime.py --with-ui
+.venv-mlx-runtime/bin/python demo.py --backend mlx-standalone --image assets/demo.png --output-dir ./mlx-output
+.venv-mlx-runtime/bin/python gradio_app.py --backend mlx-standalone
+```
+
+See the [standalone runtime guide](docs/mlx-torch-free-runtime.md) for model conversion, background removal, and environment overrides. Migration history and session handoffs are indexed in [docs/handoffs/](docs/handoffs/README.md).
 
 ### Code Usage
 

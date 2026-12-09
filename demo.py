@@ -1,4 +1,16 @@
 import sys
+from pathlib import Path
+
+from tools.quality_demo.mlx_entrypoint import launch_if_requested
+
+if __name__ == "__main__":
+    _mlx_exit = launch_if_requested(
+        sys.argv[1:],
+        target=Path(__file__).resolve().parent / "tools" / "quality_demo" / "run_mlx_end_to_end.py",
+    )
+    if _mlx_exit is not None:
+        raise SystemExit(_mlx_exit)
+
 sys.path.insert(0, './hy3dshape')
 sys.path.insert(0, './hy3dpaint')
 
