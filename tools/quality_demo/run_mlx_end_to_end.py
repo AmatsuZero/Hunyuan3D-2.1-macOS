@@ -120,9 +120,9 @@ def main() -> None:
     parser.add_argument("--image", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--foreground", choices=SUPPORTED_MODES, default="auto",
-                        help="Foreground handling: auto preserves meaningful alpha; always uses rembg; never keeps input.")
+                        help="Foreground handling: auto preserves meaningful alpha; otherwise removes the background; never keeps input.")
     parser.add_argument("--foreground-model", choices=SUPPORTED_MODELS, default=DEFAULT_MODEL,
-                        help="rembg model used by --foreground auto/always; no automatic model fallback.")
+                        help="Foreground engine: auto uses Vision on macOS and U2NET elsewhere; u2net/u2netp force ONNX CPU.")
     add_model_path_arguments(parser)
     parser.add_argument("--shape-steps", type=int, default=30)
     parser.add_argument("--shape-guidance", type=float, default=5.0)

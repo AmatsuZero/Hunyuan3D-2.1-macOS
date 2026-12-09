@@ -216,7 +216,7 @@ uv run --python 3.11.16 --no-project tools/setup_mlx_runtime.py --with-ui
 .venv-mlx-runtime/bin/python gradio_app.py --backend mlx-standalone
 ```
 
-See the [standalone runtime guide](docs/mlx-torch-free-runtime.md) for model conversion, background removal, and environment overrides. Migration history and session handoffs are indexed in [docs/handoffs/](docs/handoffs/README.md).
+On macOS 14+, standalone MLX uses Apple Vision for opaque images and keeps an existing alpha matte. A fresh standalone install needs neither ONNX Runtime nor a segmentation-model download. The shared `foreground` uv group selects rembg/ONNX on Windows x64; Windows 3D generation still uses the CUDA instructions. See the [standalone runtime guide](docs/mlx-torch-free-runtime.md) for conversion, optional ONNX compatibility and environment overrides. Migration history and session handoffs are indexed in [docs/handoffs/](docs/handoffs/README.md).
 
 ### Code Usage
 

@@ -111,7 +111,7 @@ def build_mesh_inpaint_processor(python: Path, *, force: bool = False) -> Path:
     return destination
 
 
-def sync_environment(environment: Path, python_spec: str, *, include_ui: bool) -> None:
+def sync_environment(environment: Path, python_spec: str, *, include_ui: bool, include_onnx: bool = False) -> None:
     if not environment.exists():
         run(["uv", "venv", "--python", python_spec, str(environment)])
     interpreter = runtime_python(environment)
@@ -120,6 +120,8 @@ def sync_environment(environment: Path, python_spec: str, *, include_ui: bool) -
         "uv", "sync", "--locked", "--project", str(ROOT), "--python", str(interpreter),
         "--no-default-groups", "--group", "mlx-runtime", "--inexact",
     ]
+    if include_onnx:
+        command.extend(["--group", "foreground-onnx"])
     if include_ui:
         command.extend(["--group", "ui"])
     run(command, env={**os.environ, "UV_PROJECT_ENVIRONMENT": str(environment)})
@@ -147,6 +149,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--skip-sync", action="store_true")
     parser.add_argument("--build-only", action="store_true", help="Only validate and build the native extension in an existing runtime.")
     parser.add_argument("--force-rebuild", action="store_true")
+    parser.add_argument("--with-onnx", action="store_true",
+                        help="Install the optional rembg/ONNX backend for u2net and u2netp.")
     parser.add_argument("--download-foreground-model", choices=("u2net", "u2netp"),
                         help="Explicitly cache the official rembg model; checksums remain rembg-managed.")
     return parser.parse_args()
@@ -160,7 +164,8 @@ def main() -> None:
     if not args.skip_model_check:
         check_models(artifacts_root)
     if not (args.skip_sync or args.build_only):
-        sync_environment(environment, args.python, include_ui=args.with_ui)
+        sync_environment(environment, args.python, include_ui=args.with_ui,
+                         include_onnx=args.with_onnx or bool(args.download_foreground_model))
 
     interpreter = runtime_python(environment)
     validate_runtime_python(interpreter)

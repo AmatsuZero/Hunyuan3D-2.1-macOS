@@ -45,6 +45,7 @@ class SetupMLXRuntimeTests(unittest.TestCase):
         self.assertIn("mlx-runtime", sync)
         self.assertIn("ui", sync)
         self.assertIn("--inexact", sync)
+        self.assertNotIn("foreground-onnx", sync)
         self.assertIn("--locked", sync)
         self.assertEqual(kwargs["env"]["UV_PROJECT_ENVIRONMENT"], str(environment))
 

@@ -74,7 +74,7 @@ def build_app() -> gr.Blocks:
             with gr.Column():
                 image = gr.Image(label="Reference image", type="pil", image_mode="RGBA")
                 foreground = gr.Radio(SUPPORTED_MODES, value="auto", label="Foreground")
-                foreground_model = gr.Radio(SUPPORTED_MODELS, value=DEFAULT_MODEL, label="Foreground model")
+                foreground_model = gr.Radio(SUPPORTED_MODELS, value=DEFAULT_MODEL, label="Foreground engine")
                 with gr.Accordion("Generation settings", open=False):
                     shape_steps = gr.Slider(1, 60, value=30, step=1, label="Shape steps")
                     paint_steps = gr.Slider(1, 30, value=15, step=1, label="Paint steps")

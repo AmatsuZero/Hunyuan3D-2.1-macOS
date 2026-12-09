@@ -27,18 +27,32 @@ class ProjectLayoutTests(unittest.TestCase):
             uv["conflicts"],
         )
 
-        runtime = config["dependency-groups"]["mlx-runtime"]
-        for requirement in (
-            "mlx==0.32.4",
-            "rembg==2.0.59",
-            "onnxruntime==1.20.1",
-            "opencv-python-headless==4.11.0.86",
-        ):
-            self.assertIn(requirement, runtime)
-        forbidden = ("torch", "torchvision", "diffusers", "transformers", "cupy", "bpy", "deepspeed")
-        for requirement in runtime:
-            package = requirement.split(";", 1)[0].split("==", 1)[0].lower()
-            self.assertNotIn(package, forbidden)
+        groups = config["dependency-groups"]
+        self.assertIn({"include-group": "foreground"}, groups["mlx-runtime"])
+        self.assertNotIn({"include-group": "foreground-onnx"}, groups["mlx-runtime"])
+
+        from packaging.markers import default_environment
+        from packaging.requirements import Requirement
+
+        def packages(group, system, machine):
+            env = dict(default_environment(), sys_platform=system, platform_machine=machine)
+            result = set()
+            for item in groups[group]:
+                if isinstance(item, dict):
+                    result.update(packages(item["include-group"], system, machine))
+                    continue
+                requirement = Requirement(item)
+                if not requirement.marker or requirement.marker.evaluate(env):
+                    result.add(requirement.name.lower())
+            return result
+
+        mac = packages("mlx-runtime", "darwin", "arm64")
+        self.assertTrue({"mlx", "pyobjc-framework-vision", "opencv-python-headless"} <= mac)
+        self.assertFalse({"torch", "torchvision", "diffusers", "transformers", "onnxruntime", "rembg"} & mac)
+        self.assertEqual(packages("foreground-onnx", "darwin", "arm64"), {"onnxruntime", "rembg"})
+        win = packages("foreground", "win32", "AMD64")
+        self.assertTrue({"onnxruntime", "rembg", "pillow"} <= win)
+        self.assertFalse({"mlx", "pyobjc-framework-vision"} & win)
 
     def test_handoffs_are_archived_and_relative_links_resolve(self):
         self.assertFalse(list(ROOT.glob("HANDOFF*.md")))

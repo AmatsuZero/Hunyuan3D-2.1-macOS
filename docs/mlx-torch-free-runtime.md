@@ -70,9 +70,7 @@ download model weights, or convert checkpoints.
 It checks the long-lived artifact root before syncing and atomically builds the pure C++/pybind11
 `mesh_inpaint_processor` only after `otool -L` confirms the candidate has no libtorch/c10/ATen
 link. A different-extension-ABI binary is preserved and causes a fail-closed error. Useful explicit
-options are `--with-ui`, `--skip-model-check`, `--skip-sync`, and `--build-only`. To pre-cache a
-foreground model deliberately, use `--download-foreground-model u2net` (or `u2netp`); rembg keeps
-its normal official download and checksum behavior.
+options are `--with-ui`, `--skip-model-check`, `--skip-sync`, and `--build-only`. The default macOS environment uses Apple's Vision framework and does not install rembg, ONNX Runtime, or U2NET weights. Existing environments synced with `--inexact` retain previously installed packages. To reproduce an ONNX run, add `--with-onnx`; `--download-foreground-model u2net` (or `u2netp`) also selects this group and pre-caches the model with rembg's checksum verification.
 
 ## Step 3: End-to-End Inference (Image → Shape GLB → Textured PBR GLB)
 
@@ -91,14 +89,16 @@ configuration files and reports every missing path together.
   --output-dir ./mlx-output  # choose a new directory for each run
 ```
 
-Foreground processing is lazy and ONNX CPU-only. `--foreground auto` (the default) preserves a
-meaningful existing alpha matte and otherwise runs rembg `u2net`; `--foreground always` always
-removes the background and `--foreground never` retains the image. Select the smaller model only
-explicitly with `--foreground-model u2netp`; no automatic model fallback occurs. The normalized
-RGBA foreground is saved as `foreground.png`, is shared by both shape and paint stages, and its
-hash, provider, model, mode, and timing are recorded in `report.json`. `U2NET_HOME` is respected;
-otherwise it defaults to `rembg/` under the artifact root. A fully transparent input or result fails
-before inference.
+Foreground processing runs once. Shape and paint consume the same EXIF-normalized RGBA image, saved as `foreground.png`. With `--foreground auto`, a meaningful alpha matte is kept; an opaque input goes through subject extraction. Use `always` to regenerate the matte or `never` to keep the input. The report records the action, provider, timing and image hash. An empty result is an error.
+
+| Foreground engine | Availability | Dependencies |
+| --- | --- | --- |
+| `--foreground-model auto` or `vision` on macOS | Vision foreground instance masks on macOS 14+. The system chooses the compute device. | PyObjC Vision bridge; no separate segmentation weights. |
+| `--foreground-model u2net` or `u2netp` on macOS | Explicit compatibility option for reproducing earlier runs. | Install with `tools/setup_mlx_runtime.py --with-onnx`; rembg uses ONNX Runtime CPU and caches weights under `U2NET_HOME` or the artifact root's `rembg/`. |
+
+Vision selects all detected foreground instances. If it finds no subject, supply a cutout, use `--foreground never`, or explicitly select an installed ONNX model. There is no silent engine change.
+
+The shared `foreground` uv group selects rembg and ONNX Runtime on Windows x64. Use `uv sync --locked --only-group foreground --inexact` for **foreground processing alone**. The standalone 3D generator requires Apple Silicon; for Windows 3D generation follow the CUDA installation in the README. The default macOS Torch hybrid also retains its original rembg dependencies.
 
 For a browser UI, first set up the optional group and then use the explicit backend switch:
 

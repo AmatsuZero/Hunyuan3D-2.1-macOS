@@ -14,7 +14,7 @@ dependencies = [
     "pymeshlab==2025.7.post1",
     "xatlas==0.0.11",
     "pybind11==3.1.0",
-    "pyobjc-framework-Metal==13.1",
+    "pyobjc-framework-Metal==13.1 ; sys_platform == 'darwin'",
 ]
 
 [dependency-groups]
@@ -45,11 +45,24 @@ torch = [
     "tqdm==4.66.5",
     "transformers==4.46.3",
 ]
+# This group also installs on its own for foreground-only tools on Windows x64.
+foreground = [
+    "pillow==11.3.0",
+    "pyobjc-framework-Vision==13.1 ; sys_platform == 'darwin'",
+    "rembg==2.0.65 ; sys_platform == 'win32'",
+    "onnxruntime==1.16.3 ; sys_platform == 'win32'",
+    # Vision mask conversion also uses NumPy; Windows ONNX requires its 1.x ABI.
+    "numpy==1.24.4",
+]
 mlx-runtime = [
-    "mlx==0.32.4",
-    "opencv-python-headless==4.11.0.86",
-    "rembg==2.0.59",
-    "onnxruntime==1.20.1",
+    { include-group = "foreground" },
+    "mlx==0.32.4 ; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "opencv-python-headless==4.11.0.86 ; sys_platform == 'darwin'",
+]
+# Optional Mac compatibility with the previously measured rembg backend.
+foreground-onnx = [
+    "rembg==2.0.59 ; sys_platform == 'darwin'",
+    "onnxruntime==1.20.1 ; sys_platform == 'darwin'",
 ]
 ui = [
     "fastapi==0.115.12",
@@ -69,5 +82,12 @@ conflicts = [
         { group = "torch" },
         { group = "mlx-runtime" },
     ],
+    [
+        { group = "torch" },
+        { group = "foreground-onnx" },
+    ],
 ]
-environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'win32' and (platform_machine == 'AMD64' or platform_machine == 'x86_64')",
+]
