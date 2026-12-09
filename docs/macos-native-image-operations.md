@@ -5,9 +5,9 @@
 | Current operation | macOS candidate | What the comparison established |
 | --- | --- | --- |
 | Select foreground on an opaque image | Vision foreground instance mask | Already the standalone default on macOS 14+. The isolated `foreground` group imported Vision without cv2, rembg, ONNX or Torch. An existing useful alpha mask is kept. |
-| Read images and write texture maps | Image I/O, Core Graphics | Three PNG source → PNG round trips preserved every decoded RGBA pixel. But encoding the same opaque pixels as JPEG at nominal quality 95 gave different bytes **and** pixels: mean absolute difference 0.359–0.441 per 8-bit channel, maximum 16. The exporter writes JPEG. These are separate acceptance tests. |
+| Read images and write texture maps | Image I/O, Core Graphics, or the existing Pillow codec | Image I/O preserved decoded PNGs, but its quality-95 JPEGs differed on the actual material maps. Pillow at quality 95 [matched all nine archived JPEGs](#native-bake-and-material-export). |
 | Recenter and resize Shape input | Accelerate or standalone C++ resize | Stock vImage scaling changed pixels on all four real inputs. The [three native Shape kernels](#native-shape-input) matched OpenCV through the MLX GPU conditioner; the vDSP-only bilinear substitute did not. |
-| Grow binary visibility/edge masks | Accelerate `vImageMax_Planar8` | Matched OpenCV dilation at every pixel for 15 cases: five binary masks including borders, empty/full and sparse masks, each at kernel sizes 3, 5 and 9. |
+| Grow binary visibility/edge masks | Accelerate `vImageMax_Planar8` | Matched on 72 actual bake calls, including visibility and depth-edge masks, as well as synthetic masks touching borders. |
 | Detect depth edges before projecting texture | Core Image `CICannyEdgeDetector` (macOS 14+) | On two synthetic 8-bit depth fixtures, default settings gave edge-mask IoU 0.447 and 0.060 versus OpenCV thresholds 30/80. With sigma 0 and thresholds divided by 255, IoU was 0.287 and 0.935. Both settings also changed which texels received paint on real meshes; see the replay below. |
 | Fill remaining UV texture holes after vertex inpaint | Standalone C++ adaptation of the OpenCV 4.11 RGB radius-3 NS fill | No direct Apple SDK equivalent was identified. The [native fill](#native-uv-hole-fill) matched the six full albedo and material atlases. The earlier nearest-texel substitute did not. |
 
@@ -86,7 +86,30 @@ uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_d
 
 The verifier compiles to a temporary directory and checks 1,260 inputs per kernel (3,780 total). Add `--archive /path/to/shape-input-u386e7` to replay the captured inputs for each operator. Local evidence: `~/Github/hy3d-upgrade-evidence/20261209/shape-input-u386e7/`, including the original mismatches, raw stage tensors, GPU conditioning comparisons and reproduction notes.
 
-**Remaining before removing the wheel:** validate the runtime's bake dilation, texture export downsampling, color conversion and JPEG encoding; then integrate the verified operations and generate accepted CLI and Gradio GLBs in a clean install without OpenCV. The default hybrid environment has separate third-party OpenCV dependencies.
+## Native bake and material export
+
+The robot, aloe and coffee replays used their archived remeshed geometry and original paint views. Native Canny and UV fill stayed fixed; the Metal rasterizer, MLX GPU bake and existing vertex repair ran as before. We substituted the following operations in the real renderer and exporter:
+
+| Substitution | What was compared | Result on the three meshes |
+| --- | --- | --- |
+| Accelerate `vImageMax_Planar8` for dilation | Binary 1024×1024 visibility and depth-edge masks, square 9×9 kernel; six views per mesh, repeated for albedo and material | All 72 invocations matched OpenCV exactly. The trust masks, repaired 2048² atlases and unlit four-view previews remained exact. |
+| Native float32 linear resize | 2048² → 1024², on albedo, metallic and roughness before quantization | All nine output tensors matched byte for byte. |
+| A single channel for metallic/roughness | The exporter expands each scalar to three identical RGB values. The replay checked that property, then compared selecting one channel with the original gray conversion. | All six grayscale maps matched; this does not implement arbitrary RGB-to-gray conversion. |
+| Pillow JPEG | Quality 95, baseline, no optimization; RGB with 4:2:0 subsampling or single-channel grayscale | All nine files matched the archived JPEGs byte for byte with the locked Pillow build. Apple's Image I/O at quality 0.95 produced different bytes and decoded pixels on all nine (peak 7–15/255 per map). |
+
+All three newly exported **portable GLBs** matched fresh reference exports of the archived OBJs byte for byte. The robot also matched its historical GLB exactly. The older aloe and coffee GLBs contain a source OBJ path: their binary chunks matched, and the only JSON difference was `/meshes/0/extras/file_path`. The original files were not overwritten.
+
+A fresh Python environment containing **only NumPy and Pillow** reproduced the 72 dilation results, nine downsampled textures and nine encoded JPEGs from the saved masks/atlases without OpenCV, Torch or MLX installed. That is a CPU image-operation check. The three full bake/GLB replays used the existing MLX environment and an OpenCV oracle; they did not rerun Shape/Paint diffusion or exercise the CLI or UI in a clean install.
+
+Run the public [verifier](../tools/quality_demo/native_bake_export/verify.py) on Apple Silicon with Xcode tools. By default it generates synthetic fixtures and compares against the installed OpenCV:
+
+```sh
+uv run --no-project --python .venv-mlx-runtime/bin/python python tools/quality_demo/native_bake_export/verify.py
+```
+
+For the saved inputs, add `--replay /path/to/bake-export-CRV6ZM --atlases /path/to/native-bake-TDZEO7`. This mode does not import OpenCV. Local evidence: `~/Github/hy3d-upgrade-evidence/20261209/bake-export-CRV6ZM/`.
+
+**Remaining before removing the wheel:** wire these validated operations into the standalone macOS runtime, check its import and installation paths, and generate accepted CLI and Gradio GLBs in a clean install without OpenCV. Keep the default Torch/MPS backend and its dependencies separate. The measurements above cover the default albedo/metallic/roughness export, not arbitrary normal maps, alternative render settings, or another JPEG codec version.
 
 **Earlier CPU probe.** Apple Silicon, macOS 27.2.1, SDK 27.2, OpenCV 4.11.0. Inputs: `assets/demo.png`, `assets/test_inputs/aloe_plant.png`, `assets/example_images/004.png`, plus synthetic masks/depth. PNG round trips used Image I/O source/destination; both JPEG results used the same decoder; vImage/vDSP were called directly; Core Image used its software renderer with color management disabled. Results cover these fixtures, not runtime speed, oldest supported OS behavior, complete tensor parity or final GLB quality.
 
