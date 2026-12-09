@@ -49,7 +49,7 @@ Evidence root: `~/Github/hy3d-upgrade-evidence/20261209/productization/`. See `i
 | --- | ---: | ---: | ---: | --- |
 | Robot | 154.26 / 317.88 | 7.91 / 17.59 | 0.983–0.987 | Both capture the shield, segmented body and oxidized metal; local texture details differ. |
 | Coffee | 178.12 / 318.98 | 7.91 / 16.46 | 0.9990–0.9993 | Both capture the cup and saucer and include a flat patch of tabletop. Spoon detail is incomplete. |
-| Aloe | 175.01 / 319.20 | 7.94 / 17.95 | 0.858–0.895 | Both capture the pot and thin leaves. Leaf/pot contours differ, and the MLX shape fails the watertightness check. |
+| Aloe | 175.01 / 319.20 | 7.94 / 17.95 | 0.858–0.895 | Both captured the pot and thin leaves with different contours. The original MLX shape failed the watertightness check; see the [export fix and rerun](#standalone-shape-export). |
 
 Each exported PBR GLB contains 1024×1024 base color and metallic/roughness textures. MLX shape/paint allocator peaks were 8,208.5 / 17,435.1 MiB; Torch/MPS driver memory maxima sampled after stages were 19.35, 18.34 and 19.28 GiB (robot, coffee, aloe). RSS, allocator peaks and driver samples are different measurements. The silhouette proxy uses non-gray pixels from the four rendered views. Preview color differences include changes in shape, UV and material; these comparisons do not measure or replace the existing cache/write/step/image parity gates.
 
@@ -78,6 +78,28 @@ The standalone coffee report records `Device(gpu, 0)`, no Torch imports, and MLX
 
 - **Torch DiT (`0144bc0`):** generation now sets the denoiser to eval; the MoE route adds weighted expert results by row. Compared with the previous constructor on MPS (Torch 2.14.1, fp16, CPU fallback off, same aloe image and initial noise), the conditioner, 30-step final latents, decoded latents, and Shape GLB all matched byte for byte. GLB SHA-256: `93a356ef643fd171c9c42e0e60b3b8044ac1df3e9df9c2e049aa74b50dd9ec03`. This is inference correctness evidence, not a speedup or CUDA acceptance claim. Tests: 136 host and 34 standalone.
 - **Historical branches:** `macos-shape-baseline@0277381` contains early Torch CPU/MPS GLBs, Blender files, and the earlier `macos-baseline@b0507d6` planning commit. `quality-shape-demo@698ef84` contains a recovery guide and historical notes, including two not present by name in the current handoff archive. Its full merge would conflict with two current roadmaps and empty an example PNG. Keep these archives separate from the runtime.
-- **Next MLX quality check:** On the original aloe MLX Shape GLB, there were no open boundary edges; two edges had four incident faces. Two triangles each referenced one vertex twice. Excluding only those triangles in memory restored watertightness with the same vertices; the robot and coffee had no such triangles. The delivered GLBs are untouched. Validate the removal at the Shape export boundary on fresh runs before changing shipped geometry. This finding does not explain the broader leaf silhouette difference.
+- **Original aloe diagnosis:** Two triangles each referenced one vertex twice. Two edges had four incident faces, with no open boundary edges. Excluding those triangles in memory restored watertightness; neither control had repeated-index triangles.
 
 Raw comparison, mesh counts and guarded run outputs: `~/Github/hy3d-upgrade-evidence/20261209/branch-disposition-xKvtkd/` (measurement receipts in the sibling `20261208/` directory).
+
+## Standalone Shape export
+
+`dab7757` filters triangles that reference the same vertex twice after Trimesh merges coincident vertices. The export keeps the vertex buffer and all other face indices in order, including thin triangles. This happens after Shape inference and before remeshing. The historical GLBs and Torch path are unchanged.
+
+The standalone CLI regenerated all three inputs at the original settings (background removal off, seed 42, 30 Shape and 15 Paint steps, octree 256). Reloading the exported Shape GLBs with mesh processing disabled gave:
+
+| Input | Vertices | Faces, original → new | New Shape vs original | Wall time | Peak process RSS |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Aloe | 143,455 | 286,920 → 286,918 | Only the two collapsed triangles were removed. | 169.98 s | 7.10 GiB |
+| Robot | 277,668 | 555,568 → 555,568 | Byte-identical Shape GLB. | 172.03 s | 6.89 GiB |
+| Coffee | 238,381 | 476,770 → 476,770 | Byte-identical Shape GLB. | 172.47 s | 6.85 GiB |
+
+All three raw meshes are watertight: every edge has exactly two incident faces. Each final GLB includes 1024×1024 base-color and metallic/roughness textures. Each run recorded `Device(gpu, 0)`, MLX allocator peaks of 8,208.5 / 17,435.1 MiB (Shape / Paint), no Torch packages or imports, and no libtorch linkage. The guarded host suite passed 138 tests; the standalone suite passed 36.
+
+**Aloe contours:** The raw Shape silhouette before and after the fix matches pixel for pixel at four fixed orthographic views (512×512). Comparing the fresh MLX and archived Torch raw shapes in the same coordinate frame gives IoU 0.964–0.990, with visible differences along several leaf edges. This measures geometry before remeshing and texturing. It is a separate measure from the colored preview IoU above and has no ground-truth shape.
+
+**Paint reproducibility:** The decoded previews and both embedded textures for aloe and coffee matched the archived MLX runs pixel for pixel. For the robot, a fresh run of pre-fix `d5ca315` and the fixed version in the same interpreter produced identical Shape GLBs, remeshed geometry and UVs, but their previews differed (mean 0.241/255; peak 87/255). Repeatedly rendering the **same in-memory robot mesh on pre-fix main**, without running Shape or Paint, yielded two sets of conditioning images over 12 trials. They differed in three pixels of the rear normal map (maximum channel difference 2/255). All six position images matched. The historical 32/255 PNG peak limit was not relaxed; the Shape acceptance here does not establish pixel-exact Paint parity.
+
+Replaying those two saved inputs through **pre-fix Paint** with identical weights, seed and settings reproduced all 12 generated images from the pre-fix run with one input, and all 12 from the fixed run with the other (exact decoded RGB). This isolates the observed robot variation to the conditioning render, independently of Shape export. A follow-up can test deterministic face selection for equal-depth Metal fragments against these fixtures and the existing parity gates.
+
+Evidence: `~/Github/hy3d-upgrade-evidence/20261209/shape-topology-ofSVr6/` contains the GLBs, per-input `comparison.json`, decoded texture comparison, `aloe-raw-silhouettes.{json,png}` and `robot-condition-replay.json`. Guard receipts and logs are under `20261208/topology-ofSVr6-*`.

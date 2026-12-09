@@ -15,7 +15,7 @@
 
 In standalone mode, Shape and Paint neural inference run on the Apple GPU via MLX/Metal. Mesh remeshing and UV unwrapping run on the CPU.
 
-On an M5 Pro (48 GB), the standalone runtime took **154–178 s** on three inputs; pure Torch/MPS took **318–319 s** on the same inputs with background removal off. All six runs exported PBR textures. The aloe shape was not watertight on MLX. See the [paired measurements, memory and quality observations](docs/mlx-productization-plan.md#step-2-evidence) before choosing a backend.
+On an M5 Pro (48 GB), the standalone runtime took **154–178 s** on three inputs; pure Torch/MPS took **318–319 s** on the same inputs with background removal off. All six runs exported PBR textures. After a [Shape export fix](docs/mlx-productization-plan.md#standalone-shape-export), all three standalone Shape meshes passed the watertightness check. The aloe leaf contours still differ between backends. See the [paired measurements and quality observations](docs/mlx-productization-plan.md#step-2-evidence).
 
 ## Hybrid texture paint benchmarks (M4 Max, 128 GB)
 
