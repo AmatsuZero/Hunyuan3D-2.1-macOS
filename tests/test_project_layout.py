@@ -20,14 +20,26 @@ class ProjectLayoutTests(unittest.TestCase):
 
         self.assertEqual(config["project"]["requires-python"], ">=3.11,<3.12")
         uv = config["tool"]["uv"]
-        self.assertIs(uv["package"], False)
         self.assertIn("torch", uv["default-groups"])
         self.assertIn(
             [{"group": "torch"}, {"group": "mlx-runtime"}],
             uv["conflicts"],
         )
+        self.assertIn(
+            [{"group": "shape"}, {"group": "mlx-runtime"}],
+            uv["conflicts"],
+        )
+        self.assertIn(
+            [{"group": "paint"}, {"group": "mlx-runtime"}],
+            uv["conflicts"],
+        )
 
         groups = config["dependency-groups"]
+        self.assertIn({"include-group": "torch-common"}, groups["shape"])
+        self.assertIn({"include-group": "torch-common"}, groups["paint"])
+        self.assertIn({"include-group": "api"}, groups["ui"])
+        self.assertIn({"include-group": "shape"}, groups["torch"])
+        self.assertIn({"include-group": "paint"}, groups["torch"])
         self.assertIn({"include-group": "foreground"}, groups["mlx-runtime"])
         self.assertNotIn({"include-group": "foreground-onnx"}, groups["mlx-runtime"])
 
@@ -49,6 +61,8 @@ class ProjectLayoutTests(unittest.TestCase):
         mac = packages("mlx-runtime", "darwin", "arm64")
         self.assertTrue({"mlx", "pyobjc-framework-vision", "opencv-python-headless"} <= mac)
         self.assertFalse({"torch", "torchvision", "diffusers", "transformers", "onnxruntime", "rembg"} & mac)
+        torch = packages("torch", "darwin", "arm64")
+        self.assertTrue({"torch", "torchvision", "diffusers", "opencv-python", "transformers", "basicsr", "realesrgan"} <= torch)
         self.assertEqual(packages("foreground-onnx", "darwin", "arm64"), {"onnxruntime", "rembg"})
         win = packages("foreground", "win32", "AMD64")
         self.assertTrue({"onnxruntime", "rembg", "pillow"} <= win)

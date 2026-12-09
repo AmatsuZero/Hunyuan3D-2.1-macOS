@@ -1,3 +1,5 @@
+# Legacy unpinned pip list for standalone upstream checkouts.
+# In this fork, macOS Shape inference uses the root pyproject.toml and uv.lock.
 ninja
 pybind11
 

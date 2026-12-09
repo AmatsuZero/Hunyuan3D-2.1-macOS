@@ -2,6 +2,8 @@
 
 ## Quick Inference
 
+For Apple Silicon inference in this checkout, use the [root uv setup and CLI](../README.md#choose-a-macos-backend). The local `requirements.txt` is the legacy pip list; it is not the macOS lockfile. The CUDA/DeepSpeed training workflow below is separate.
+
 Given a reference image `image.png`, you can run inference using the following code. The result will be saved as `demo.glb`.
 
 ```bash

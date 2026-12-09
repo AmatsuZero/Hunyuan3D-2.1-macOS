@@ -742,22 +742,9 @@ Fast for very complex cases, Standard seldom use.',
 
 
 if __name__ == '__main__':
-    import argparse
+    from hunyuan3d_launcher.launcher import build_app_parser
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--model_path", type=str, default='tencent/Hunyuan3D-2.1')
-    parser.add_argument("--subfolder", type=str, default='hunyuan3d-dit-v2-1')
-    parser.add_argument("--texgen_model_path", type=str, default='tencent/Hunyuan3D-2.1')
-    parser.add_argument('--port', type=int, default=8080)
-    parser.add_argument('--host', type=str, default='0.0.0.0')
-    parser.add_argument('--device', type=str, default='cuda')
-    parser.add_argument('--mc_algo', type=str, default='mc')
-    parser.add_argument('--cache-path', type=str, default='./save_dir')
-    parser.add_argument('--enable_t23d', action='store_true')
-    parser.add_argument('--disable_tex', action='store_true')
-    parser.add_argument('--enable_flashvdm', action='store_true')
-    parser.add_argument('--compile', action='store_true')
-    parser.add_argument('--low_vram_mode', action='store_true')
+    parser = build_app_parser(default_device='cuda', default_host='0.0.0.0')
     args = parser.parse_args()
     
     SAVE_DIR = args.cache_path
@@ -807,10 +794,8 @@ if __name__ == '__main__':
             #     texgen_worker.enable_model_cpu_offload()
 
             from hy3dpaint.textureGenPipeline import Hunyuan3DPaintPipeline, Hunyuan3DPaintConfig
-            conf = Hunyuan3DPaintConfig(max_num_view=8, resolution=768)
-            conf.realesrgan_ckpt_path = "hy3dpaint/ckpt/RealESRGAN_x4plus.pth"
-            conf.multiview_cfg_path = "hy3dpaint/cfgs/hunyuan-paint-pbr.yaml"
-            conf.custom_pipeline = "hy3dpaint/hunyuanpaintpbr"
+            from hunyuan3d_launcher.hybrid_runtime import configure_paint_config
+            conf = configure_paint_config(Hunyuan3DPaintConfig(max_num_view=8, resolution=768), Path(__file__).resolve().parent)
             tex_pipeline = Hunyuan3DPaintPipeline(conf)
         
             # Not help much, ignore for now.

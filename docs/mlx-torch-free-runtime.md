@@ -104,7 +104,7 @@ For a browser UI, first set up the optional group and then use the explicit back
 
 ```sh
 uv run --python 3.11.16 --no-project tools/setup_mlx_runtime.py --with-ui
-.venv-mlx-runtime/bin/python gradio_app.py --backend mlx-standalone --port 8080
+uv run --no-default-groups app --backend mlx-standalone --port 8080
 ```
 
 `demo.py --backend mlx-standalone --image INPUT --output-dir OUT` launches the same runner in the

@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools==80.10.2"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "hunyuan3d-2-1-macos"
 version = "0.0.0"
@@ -17,6 +21,13 @@ dependencies = [
     "pyobjc-framework-Metal==13.1 ; sys_platform == 'darwin'",
 ]
 
+[project.scripts]
+cli = "hunyuan3d_launcher.launcher:cli_main"
+app = "hunyuan3d_launcher.launcher:app_main"
+
+[tool.setuptools]
+packages = ["hunyuan3d_launcher"]
+
 [dependency-groups]
 # Kept separate so fetching training samples does not install the Torch runtime.
 # requests[socks] honors SOCKS proxy environment variables used by requests.
@@ -24,41 +35,51 @@ asset-tools = [
     "huggingface-hub==0.30.2",
     "requests[socks]==2.34.2",
 ]
-torch = [
+torch-common = [
     "torch==2.14.1",
     "torchvision==0.29.1",
     "accelerate==1.1.1",
-    "basicsr==1.4.2",
     "configargparse==1.7.1",
     "diffusers==0.30.0",
     "einops==0.8.0",
     "huggingface-hub==0.30.2",
-    "imageio==2.36.0",
-    "mlx==0.32.4 ; sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "ninja==1.11.1.1",
     "omegaconf==2.3.0",
-    "onnxruntime==1.16.3",
     "opencv-python==4.10.0.84",
-    "psutil==6.0.0",
-    "pygltflib==1.16.3",
     "pytorch-lightning==1.9.5",
-    "realesrgan==0.3.0",
+    "tqdm==4.66.5",
+    "transformers==4.46.3",
+]
+shape = [
+    { include-group = "torch-common" },
+    "imageio==2.36.0",
+    "ninja==1.11.1.1",
+    "onnxruntime==1.16.3",
+    "psutil==6.0.0",
     "rembg==2.0.65",
     "setuptools==80.10.2",
     "timm",
     "torchdiffeq",
     "torchmetrics==1.6.0",
-    "tqdm==4.66.5",
-    "transformers==4.46.3",
+]
+paint = [
+    { include-group = "torch-common" },
+    "basicsr==1.4.2",
+    "pygltflib==1.16.3",
+    "realesrgan==0.3.0",
+]
+torch = [
+    { include-group = "shape" },
+    { include-group = "paint" },
+    "mlx==0.32.4 ; sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
 # This group also installs on its own for foreground-only tools on Windows x64.
 foreground = [
+    # --only-group foreground omits root project requirements.
+    "numpy==1.24.4",
     "pillow==11.3.0",
     "pyobjc-framework-Vision==13.1 ; sys_platform == 'darwin'",
     "rembg==2.0.65 ; sys_platform == 'win32'",
     "onnxruntime==1.16.3 ; sys_platform == 'win32'",
-    # Vision mask conversion also uses NumPy; Windows ONNX requires its 1.x ABI.
-    "numpy==1.24.4",
 ]
 mlx-runtime = [
     { include-group = "foreground" },
@@ -70,28 +91,28 @@ foreground-onnx = [
     "rembg==2.0.59 ; sys_platform == 'darwin'",
     "onnxruntime==1.20.1 ; sys_platform == 'darwin'",
 ]
-ui = [
+api = [
     "fastapi==0.115.12",
-    "gradio==5.33.0",
     "httpx[socks]",
     "pydantic==2.10.6",
     "uvicorn==0.34.3",
 ]
+ui = [
+    { include-group = "api" },
+    "gradio==5.33.0",
+]
 
 [tool.uv]
-package = false
 default-groups = ["torch"]
 # BasicSR's legacy build requests Torch even when CUDA extensions are disabled.
 build-constraint-dependencies = ["torch==2.14.1", "numpy==1.24.4", "setuptools==80.10.2"]
 conflicts = [
-    [
-        { group = "torch" },
-        { group = "mlx-runtime" },
-    ],
-    [
-        { group = "torch" },
-        { group = "foreground-onnx" },
-    ],
+    [{ group = "torch" }, { group = "mlx-runtime" }],
+    [{ group = "torch-common" }, { group = "mlx-runtime" }],
+    [{ group = "shape" }, { group = "mlx-runtime" }],
+    [{ group = "paint" }, { group = "mlx-runtime" }],
+    [{ group = "torch" }, { group = "foreground-onnx" }],
+    [{ group = "shape" }, { group = "foreground-onnx" }],
 ]
 environments = [
     "sys_platform == 'darwin' and platform_machine == 'arm64'",

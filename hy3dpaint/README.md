@@ -4,6 +4,9 @@ Hunyuan3D-Paint 2.1 is a high quality PBR texture generation model for 3D meshes
 
 
 ## Quick Inference
+
+On Apple Silicon, follow the [root installation guide](../README.md#choose-a-macos-backend) for the locked Torch/MPS or standalone MLX environment. Native extensions and model weights have separate setup steps. The training example below uses its own workflow.
+
 You need to manually download the RealESRGAN weight to the `ckpt` folder using the following command:
 ```bash
 wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth -P ckpt

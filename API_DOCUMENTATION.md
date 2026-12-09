@@ -101,6 +101,8 @@ Check task status and retrieve results.
 
 ### Interactive Documentation
 
+The root uv project groups the FastAPI dependencies separately from Gradio. The HTTP model worker still needs the CUDA/Torch inference environment; installing the web dependencies alone does not start a working generator.
+
 1. Activate your existing CUDA/Torch environment with the model and API dependencies installed. From the repository root, create the log directory and start the service on localhost:
    ```bash
    mkdir -p gradio_cache
