@@ -31,3 +31,4 @@ You can find the demo link showing in terminal, such as `http://0.0.0.0:7860`, t
 Some notes:
 1. the total built time might take more than one hour.
 2. the total size of the built image will be more than 70GB.
+3. The Docker build clones Tencent's upstream repository and installs that clone's `requirements.txt`; it does not consume this fork's `requirements/cuda.txt`.

@@ -232,7 +232,7 @@ Hunyuan3D 2.1 supports Macos, Windows, Linux. You may follow the next steps to u
 We test our model with Python 3.10 and PyTorch 2.5.1+cu124.
 ```bash
 pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu124
-pip install -r requirements.txt
+pip install -r requirements/cuda.txt
 
 cd hy3dpaint/custom_rasterizer
 pip install -e .
@@ -244,9 +244,11 @@ cd ../..
 wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth -P ckpt
 ```
 
+`requirements/cuda.txt` is the CUDA pip manifest; root `requirements.txt` only includes it for existing commands. The two `requirements/macos-*.txt` files record earlier validation environments. Current macOS installs use `pyproject.toml` and `uv.lock`.
+
 ### Install Requirements (macOS -- Apple Silicon)
 
-Requires Apple Silicon, [uv](https://docs.astral.sh/uv/getting-started/installation/), and full Xcode for the native rasterizer build. `pyproject.toml`, `.python-version`, and `uv.lock` define the Python 3.11 macOS environment. From the repository root, install the default Torch/MPS hybrid backend:
+Requires Apple Silicon, [uv](https://docs.astral.sh/uv/getting-started/installation/), and full Xcode for the native rasterizer build. `pyproject.toml`, `.python-version`, and `uv.lock` define the Python 3.11 macOS environment. Plain `uv sync` selects the default Torch/MPS hybrid environment, including MLX and rembg/ONNX, without the Gradio UI. For Torch-free MLX with Apple Vision, use the standalone setup below. To install the hybrid backend with its UI, run from the repository root:
 
 ```bash
 uv sync --locked --inexact --group ui  # omit --group ui for CLI only
