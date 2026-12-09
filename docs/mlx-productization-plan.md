@@ -2,7 +2,7 @@
 
 Source of requirements: `/Users/daubert/Downloads/Hunyuan3D-MLX-交接-2026-12-08.md`, latest-status section dated 2026-12-09, and the user's ordered execution request.
 
-Worktree: `~/Github/hy3d-mlx-productization`, branch `codex/mlx-runtime-productization`, base `main@7e06d62`.
+Implementation and initial validation used worktree `~/Github/hy3d-mlx-productization`, branch `codex/mlx-runtime-productization`, base `main@7e06d62`.
 
 ## Constraints and verification
 
@@ -61,4 +61,4 @@ GPU preflight receipts are `20261208/product-generalization-*.run.json`. The pos
 - Python 3.11.16 and the 148-package uv lock produce separate Apple Silicon environments. Verified the default Torch group with UI and a locally built editable rasterizer, and the standalone group with UI in both an isolated validation venv and a new checkout-local `.venv-mlx-runtime`. Both passed `uv pip check`. The standalone setup ran again against the existing validation venv without pruning, and audited the rebuilt native extension with `otool -L` and a real import. Existing runtime directories were retained; the earlier ONNX probe added its needed packages to the original standalone venv.
 - Stock full settings via `demo.py --backend mlx-standalone` on coffee: **165.30 s** total, **0.92 s** foreground time, 7.96 GiB process RSS, no Torch stack installs/imports and no libtorch dependencies. Evidence: `coffee-mlx-auto-uv-final/`. Visual review of the ONNX run shows that removing the background prevents the large flat tabletop geometry seen in both raw-input comparisons; the generated spoon still differs from the input.
 - The Gradio `/generate` queue accepted the RGBA robot and used the auto-discovered project-local venv. It preserved the alpha matte and returned the 3D model, four-view preview, downloadable GLB and report. Runner time **68.02 s** using smoke settings (12/5 steps, octree 128), so this is functional acceptance and does not belong in the performance comparison. See `gradio-queue-result-final.json`.
-- Final locked regressions: 129 host tests and 28 standalone tests; logs are `20261208/productization-uv-*-regression-final.log`. Both explicit standalone launchers reject the uv Torch environment before generation (`productization-uv-torch-contamination-final.log`). The original R7 delivered shape and textured GLBs match their recorded SHA-256 digests. Original main remains at `7e06d62`; the product changes are local to this worktree's branch.
+- Final locked regressions: 129 host tests and 28 standalone tests; logs are `20261208/productization-uv-*-regression-final.log`. Both explicit standalone launchers reject the uv Torch environment before generation (`productization-uv-torch-contamination-final.log`). The original R7 delivered shape and textured GLBs match their recorded SHA-256 digests.

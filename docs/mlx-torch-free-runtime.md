@@ -15,9 +15,15 @@ The default repository hybrid Torch/MPS entrypoints remain untouched; this runti
 
 ## Step 1: Offline Weight Conversion (uses Torch venv once)
 
-Convert official checkpoints offline using the existing Torch environment (`hunyuan3d-torch-upgrade`):
+If the bundles are already installed, skip to [environment setup](#step-2-standalone-torch-free-environment-setup). Otherwise, from the repository root, activate the existing conversion environment (`hunyuan3d-torch-upgrade`) and run the following once. The converters refuse to overwrite an existing output.
 
 ```sh
+ARTIFACTS="${HUNYUAN3D_ARTIFACTS_ROOT:-$HOME/Github/hunyuan3d-artifacts}"
+MODELS="$ARTIFACTS/Hunyuan3D-2.1-modelscope"
+BUNDLE_ROOT="${HUNYUAN3D_MLX_BUNDLES:-$ARTIFACTS/mlx-bundles}"
+BUNDLES="$BUNDLE_ROOT/paint"
+SHAPE_BUNDLES="$BUNDLE_ROOT/shape"
+
 # 1. Paint inner UNet (1054 params, fp16) & reference UNet (686 params, fp32)
 python tools/quality_demo/convert_mlx_weight_bundle.py \
   --checkpoint "$MODELS/hunyuan3d-paintpbr-v2-1/unet/diffusion_pytorch_model.bin" \
@@ -32,7 +38,10 @@ python tools/quality_demo/convert_mlx_reference_bundle.py \
   --manifest "$BUNDLES/paint-reference-unet-fp32.json" --dtype float32
 
 # 2. Paint condition bundle (7 outer tensors) & full Paint VAE (248 params, fp16)
-python tools/quality_demo/convert_mlx_condition_bundle.py ...
+python tools/quality_demo/convert_mlx_condition_bundle.py \
+  --checkpoint "$MODELS/hunyuan3d-paintpbr-v2-1/unet/diffusion_pytorch_model.bin" \
+  --config "$MODELS/hunyuan3d-paintpbr-v2-1/unet/config.json" \
+  --output "$BUNDLES/conditions.safetensors" --manifest "$BUNDLES/conditions.json"
 python tools/quality_demo/convert_mlx_paint_vae.py \
   --checkpoint "$MODELS/hunyuan3d-paintpbr-v2-1/vae/diffusion_pytorch_model.bin" \
   --config "$MODELS/hunyuan3d-paintpbr-v2-1/vae/config.json" \
@@ -79,7 +88,7 @@ configuration files and reports every missing path together.
 ```sh
 .venv-mlx-runtime/bin/python tools/quality_demo/run_mlx_end_to_end.py \
   --image assets/demo.png \
-  --output-dir "$OUT_DIR"
+  --output-dir ./mlx-output  # choose a new directory for each run
 ```
 
 Foreground processing is lazy and ONNX CPU-only. `--foreground auto` (the default) preserves a

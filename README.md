@@ -2,15 +2,24 @@
 # Hunyuan3D-2.1-macOS
 
 > **Fork of [Tencent/Hunyuan3D-2.1](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1) optimized for Apple Silicon.**
-> This fork adds native macOS support and [Apple MLX](https://github.com/ml-explore/mlx) acceleration for both the **shape** (DiT + VAE decoder) and **texture paint** (inner UNet) pipelines. MLX activates automatically on Apple Silicon — on CUDA, all MLX codepaths are skipped and behavior is identical to upstream.
+> On Apple Silicon, choose the default Torch/MPS pipeline with MLX acceleration or an explicit standalone MLX runtime.
 >
 > Tencent is not affiliated with, associated with, sponsoring, or endorsing this fork.
 
-## Apple Silicon Performance (M4 Max, 128 GB)
+## Choose a macOS backend
 
-### Texture Paint Benchmarks
+| Backend | When to use it | How to run it |
+| --- | --- | --- |
+| Torch/MPS hybrid (default) | Use the existing pipeline and its automatic MLX acceleration. | See [macOS installation](#install-requirements-macos----apple-silicon). |
+| Standalone MLX (opt-in) | Generate a shape and textured PBR GLB from one image, without installing or importing Torch in the inference environment. | Follow the [standalone setup and CLI/UI guide](docs/mlx-torch-free-runtime.md) and pass `--backend mlx-standalone`. Converting the original weights once still needs Torch. |
 
-| Metric | Upstream MPS | This Fork (MLX) | Speedup |
+On an M5 Pro (48 GB), the standalone runtime took **154–178 s** on three inputs; pure Torch/MPS took **318–319 s** on the same inputs with background removal off. All six runs exported PBR textures. The aloe shape was not watertight on MLX. See the [paired measurements, memory and quality observations](docs/mlx-productization-plan.md#step-2-evidence) before choosing a backend.
+
+## Hybrid texture paint benchmarks (M4 Max, 128 GB)
+
+These earlier measurements cover the paint stage of the hybrid pipeline; they exclude shape generation.
+
+| Metric | Upstream MPS | This Fork (hybrid MLX) | Speedup |
 |--------|-------------|-----------------|---------|
 | Total paint time (6 views, 40K faces) | ~387s (6.5 min) | **184s (3.1 min)** | **2.1x** |
 | Diffusion only (15 steps) | ~330s | **~112s** | **2.9x** |

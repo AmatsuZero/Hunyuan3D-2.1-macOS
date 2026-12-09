@@ -1,7 +1,8 @@
 # macOS MLX 推理迁移 Roadmap
 
-日期：2026-10-27。状态：待实施；本轮仅制定路线与验证门槛。
-当前版本：`quality-shape-demo` / `5b0070e`，已知成功运行还依赖本地补丁和外部资产。
+**2026-12-09 验收状态**：Apple Silicon 的单图 → Shape → PBR GLB 已能在独立无 Torch 环境中完成，CLI 与 Gradio 均须显式选择该后端。见[运行指南](mlx-torch-free-runtime.md)和[三图配对实测与质量边界](mlx-productization-plan.md#step-2-evidence)。默认仍为 Torch/MPS 混合路径。
+
+以下为 2026-10-27 的原始路线图和当时的阶段记录。起点：`quality-shape-demo` / `5b0070e`，已知成功运行还依赖本地补丁和外部资产。
 
 ## 1. 目标及与 Torch 升级的关系
 
@@ -210,7 +211,7 @@ venv/原 checkout 的扩展。以下每个阶段都可独立回退到上一通�
 排查到小用例后再修复，不同时引入第二个模型后端变化。不能用“已全 MLX”
 替代质量或性能结论。时间估计需 R0/R1 完成后据实际瓶颈与接口复杂度给出。
 
-## 6. 证据与计划状态
+## 6. 历史阶段记录（2026-10-27 至 2026-10-28）
 
 R0 混合基线、P2/P3 设备与 bake 门槛以及 P5 栈级性能账本已完成；R1 的 inner
 UNet 权重 bundle 已通过 Torch-free strict load。R2 RealESRGAN/RRDB 独立 MLX
