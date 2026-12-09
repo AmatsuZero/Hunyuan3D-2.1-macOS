@@ -243,6 +243,8 @@ class Hunyuan3DDiTPipeline:
         self.conditioner = conditioner
         self.image_processor = image_processor
         self.kwargs = kwargs
+        # Generation should use the inference MoE route, without training-only auxiliary loss.
+        self.model.eval()
         self.to(device, dtype)
 
         # Auto-setup MLX on Apple Silicon (MPS device)

@@ -171,7 +171,6 @@ class MoEBlock(nn.Module):
             
             # for fp16 and other dtype
             expert_cache = expert_cache.to(expert_out.dtype)
-            expert_cache.scatter_reduce_(0, exp_token_idx.view(-1, 1).repeat(1, x.shape[-1]),
-                                         expert_out, 
-                                         reduce='sum')
+            # Sum entire expert rows without an expanded index or a scatter-reduce kernel.
+            expert_cache.index_add_(0, exp_token_idx, expert_out)
         return expert_cache
