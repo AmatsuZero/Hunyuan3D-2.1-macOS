@@ -18,6 +18,12 @@ dependencies = [
 ]
 
 [dependency-groups]
+# Kept separate so fetching training samples does not install the Torch runtime.
+# requests[socks] honors SOCKS proxy environment variables used by requests.
+asset-tools = [
+    "huggingface-hub==0.30.2",
+    "requests[socks]==2.34.2",
+]
 torch = [
     "torch==2.14.1",
     "torchvision==0.29.1",

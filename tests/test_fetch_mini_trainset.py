@@ -37,19 +37,22 @@ class FetchMiniTrainsetTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def _download(self, command, **kwargs):
-        self.assertEqual(command[:-1], [
-            "hf", "download", fetcher.HF_REPOSITORY, "--repo-type", "space", "--revision",
-            fetcher.HF_REVISION, "--include", f"{fetcher.UPSTREAM_SUBDIR.as_posix()}/*", "--local-dir",
-        ])
-        staging = Path(command[-1])
+    def _download(self, **kwargs):
+        self.assertEqual(kwargs, {
+            "repo_id": fetcher.HF_REPOSITORY,
+            "repo_type": "space",
+            "revision": fetcher.HF_REVISION,
+            "allow_patterns": f"{fetcher.UPSTREAM_SUBDIR.as_posix()}/*",
+            "local_dir": mock.ANY,
+        })
+        staging = Path(kwargs["local_dir"])
         shutil.copytree(self.fixture, staging / fetcher.UPSTREAM_SUBDIR)
         (staging / ".cache" / "huggingface").mkdir(parents=True)
-        return subprocess.CompletedProcess(command, 0, "", "")
+        return str(staging)
 
     def test_download_is_verified_and_idempotent(self):
         target = self.root / "target" / "preprocessed"
-        with mock.patch.object(fetcher, "UPSTREAM_TREE", self.tree), mock.patch.object(fetcher.subprocess, "run", side_effect=self._download) as run:
+        with mock.patch.object(fetcher, "UPSTREAM_TREE", self.tree), mock.patch.object(fetcher, "_snapshot_download", side_effect=self._download) as run:
             self.assertEqual(fetcher.fetch_trainset(target), "huggingface")
             self.assertEqual((target / "sample-a" / "payload.bin").read_bytes(), b"fixture-data\0")
             self.assertEqual(fetcher._tree_id(target), self.tree)
@@ -77,8 +80,7 @@ class FetchMiniTrainsetTests(unittest.TestCase):
 
     def test_failed_download_leaves_no_target(self):
         target = self.root / "failed" / "preprocessed"
-        failed = subprocess.CompletedProcess(["hf"], 1, "", "offline")
-        with mock.patch.object(fetcher, "UPSTREAM_TREE", self.tree), mock.patch.object(fetcher.subprocess, "run", return_value=failed):
+        with mock.patch.object(fetcher, "UPSTREAM_TREE", self.tree), mock.patch.object(fetcher, "_snapshot_download", side_effect=RuntimeError("offline")):
             with self.assertRaises(fetcher.FetchError):
                 fetcher.fetch_trainset(target)
         self.assertFalse(target.exists())
@@ -86,13 +88,13 @@ class FetchMiniTrainsetTests(unittest.TestCase):
     def test_successful_but_corrupt_download_leaves_no_target(self):
         target = self.root / "corrupt" / "preprocessed"
 
-        def corrupt(command, **kwargs):
-            staging = Path(command[-1]) / fetcher.UPSTREAM_SUBDIR
+        def corrupt(**kwargs):
+            staging = Path(kwargs["local_dir"]) / fetcher.UPSTREAM_SUBDIR
             shutil.copytree(self.fixture, staging)
             (staging / "sample-b.txt").write_text("tampered\n")
-            return subprocess.CompletedProcess(command, 0, "", "")
+            return str(staging)
 
-        with mock.patch.object(fetcher, "UPSTREAM_TREE", self.tree), mock.patch.object(fetcher.subprocess, "run", side_effect=corrupt):
+        with mock.patch.object(fetcher, "UPSTREAM_TREE", self.tree), mock.patch.object(fetcher, "_snapshot_download", side_effect=corrupt):
             with self.assertRaises(fetcher.FetchError):
                 fetcher.fetch_trainset(target)
         self.assertFalse(target.exists())

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the verified Hunyuan3D mini trainset through the Hugging Face CLI."""
+"""Fetch the verified Hunyuan3D mini trainset from Tencent's pinned Space."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import shutil
 import stat
-import subprocess
 import sys
 import tempfile
 
@@ -46,10 +45,9 @@ def _tree_id(directory: Path) -> str:
             if entry.name == ".git" or entry.is_symlink():
                 raise FetchError(f"refusing unsafe dataset entry: {path}")
             info = entry.stat(follow_symlinks=False)
-            mode = info.st_mode
-            if stat.S_ISDIR(mode):
+            if stat.S_ISDIR(info.st_mode):
                 entries.append((name + b"/", b"40000", name, bytes.fromhex(_tree_id(path))))
-            elif stat.S_ISREG(mode) and not mode & 0o111:
+            elif stat.S_ISREG(info.st_mode) and not info.st_mode & 0o111:
                 entries.append((name, b"100644", name, _blob_id(path, info.st_size)))
             else:
                 raise FetchError(f"refusing non-100644 dataset entry: {path}")
@@ -57,22 +55,34 @@ def _tree_id(directory: Path) -> str:
     return _object_id(b"tree", body).hex()
 
 
-def _download(staging: Path) -> None:
-    command = [
-        "hf", "download", HF_REPOSITORY, "--repo-type", "space", "--revision", HF_REVISION,
-        "--include", f"{UPSTREAM_SUBDIR.as_posix()}/*", "--local-dir", str(staging),
-    ]
+def _snapshot_download(**kwargs: object) -> str:
     try:
-        completed = subprocess.run(command, text=True, capture_output=True, check=False)
-    except FileNotFoundError as error:
-        raise FetchError("Hugging Face CLI 'hf' is required; install it with: uv tool install huggingface_hub") from error
-    if completed.returncode:
-        detail = completed.stderr.strip() or completed.stdout.strip()
-        raise FetchError(f"hf download failed: {detail}")
+        from huggingface_hub import snapshot_download
+    except ImportError as error:
+        raise FetchError(
+            "asset tools are required; run: uv run --isolated --locked --only-group asset-tools "
+            "tools/fetch_mini_trainset.py"
+        ) from error
+    return snapshot_download(**kwargs)
+
+
+def _download(staging: Path) -> None:
+    try:
+        _snapshot_download(
+            repo_id=HF_REPOSITORY,
+            repo_type="space",
+            revision=HF_REVISION,
+            allow_patterns=f"{UPSTREAM_SUBDIR.as_posix()}/*",
+            local_dir=staging,
+        )
+    except FetchError:
+        raise
+    except Exception as error:
+        raise FetchError(f"Hugging Face download failed: {error}") from error
 
 
 def fetch_trainset(output_dir: Path) -> str:
-    """Install the pinned preprocessed subtree, without replacing existing content."""
+    """Install the pinned preprocessed subtree without replacing existing content."""
     output_dir = output_dir.expanduser()
     if output_dir.is_symlink():
         raise FetchError(f"refusing symbolic-link output: {output_dir}")
@@ -91,7 +101,6 @@ def fetch_trainset(output_dir: Path) -> str:
         actual = _tree_id(source)
         if actual != UPSTREAM_TREE:
             raise FetchError(f"downloaded tree {actual}; expected {UPSTREAM_TREE}")
-        shutil.rmtree(staging / ".cache", ignore_errors=True)
         if output_dir.exists() or output_dir.is_symlink():
             raise FetchError(f"output appeared while fetching: {output_dir}")
         source.rename(output_dir)

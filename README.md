@@ -6,6 +6,19 @@
 >
 > Tencent is not affiliated with, associated with, sponsoring, or endorsing this fork.
 
+## Fast clone for inference
+
+For a first run, fetch the code, the default CLI image and one Gradio gallery example. This leaves the other gallery PNGs on GitHub until requested; uploading your own image works the same way.
+
+```bash
+git clone --depth 1 --single-branch --branch main --no-tags --filter=blob:none --no-checkout https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS.git
+cd Hunyuan3D-2.1-macOS
+git sparse-checkout set --no-cone '/*' '!/assets/example_images/*' '/assets/example_images/004.png'
+git checkout main
+```
+
+To fetch the full gallery later, run `git sparse-checkout disable`. If you want all 108 examples from the start, use `git clone --depth 1 --single-branch --branch main --no-tags https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS.git`. A full-history clone also transfers the old training-sample blobs. Model weights and training samples are separate downloads.
+
 ## Choose a macOS backend
 
 | Backend | When to use it | How to run it |
@@ -21,18 +34,19 @@ Standalone Metal resolves overlapping faces at equal depth [consistently](docs/m
 
 ## Optional training data
 
-The CLI and Gradio demos do not need the eight Shape training examples. To install them for [DiT training](hy3dshape/README.md#data-preprocessing), run this from the repository root with the Hugging Face CLI (`hf`) on your PATH:
+The CLI and Gradio demos do not need the eight Shape training examples. To install them for [DiT training](hy3dshape/README.md#data-preprocessing), run the locked asset-tools group from the repository root:
 
 ```bash
-python3 tools/fetch_mini_trainset.py
+uv run --isolated --locked --only-group asset-tools tools/fetch_mini_trainset.py
 ```
 
-The helper downloads only the training samples from Tencent’s pinned Hugging Face **Space**, verifies their contents, and leaves any existing modified dataset untouched. For a smaller new clone, use `git clone --depth 1 --single-branch --branch main --no-tags https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS.git`. Full clones retain the historical sample files.
+The helper downloads only the training samples from Tencent’s pinned Hugging Face **Space**, verifies their contents, and leaves any existing modified dataset untouched.
 
 **Model weights** are in Tencent’s Hugging Face **model repository** of the same name. To fetch the original model snapshot for conversion:
 
 ```bash
-hf download tencent/Hunyuan3D-2.1 --revision 0b94677654c57bb9a6b6845cd7b704ccf551d327 \
+uv run --isolated --locked --only-group asset-tools huggingface-cli download \
+  tencent/Hunyuan3D-2.1 --revision 0b94677654c57bb9a6b6845cd7b704ccf551d327 \
   --local-dir "${HUNYUAN3D_ARTIFACTS_ROOT:-$HOME/Github/hunyuan3d-artifacts}/Hunyuan3D-2.1-modelscope"
 ```
 
@@ -102,7 +116,7 @@ See [macOS installation](#install-requirements-macos----apple-silicon) to set up
 ---
 
 <p align="center">
-  <img src="assets/images/teaser.jpg">
+  <img src="https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2.1/82920d643c0dc2f7bfd7255f45f62d386edfe60c/assets/images/teaser.jpg">
 </p>
 
 
@@ -149,7 +163,7 @@ See [macOS installation](#install-requirements-macos----apple-silicon) to set up
 Tencent Hunyuan3D-2.1 is a scalable 3D asset creation system that advances state-of-the-art 3D generation through two pivotal innovations: Fully Open-Source Framework and  Physically-Based Rendering (PBR) Texture Synthesis. For the first time, the system releases full model weights and training code, enabling community developers to directly fine-tune and extend the model for diverse downstream applications. This transparency accelerates academic research and industrial deployment. Moreover, replacing the prior RGB-based texture model, the upgraded PBR pipeline leverages  physics-grounded material simulation  to generate textures with photorealistic light interaction (e.g., metallic reflections, subsurface scattering).
 
 <p align="left">
-  <img src="assets/images/pipeline.png">
+  <img src="https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2.1/82920d643c0dc2f7bfd7255f45f62d386edfe60c/assets/images/pipeline.png">
 </p>
 
 ### Performance
