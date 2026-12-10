@@ -101,9 +101,16 @@ Check task status and retrieve results.
 
 ### Interactive Documentation
 
-The root uv project groups the FastAPI dependencies separately from Gradio. The HTTP model worker still needs the CUDA/Torch inference environment; installing the web dependencies alone does not start a working generator.
+The HTTP worker uses Torch. The `--device` option selects the Shape device and defaults to `cuda`. Paint detects its device independently.
 
-1. Activate your existing CUDA/Torch environment with the model and API dependencies installed. From the repository root, create the log directory and start the service on localhost:
+1. Start the server from the repository root. On Apple Silicon, complete the [hybrid installation](README.md#install-requirements-macos----apple-silicon) first, then run:
+   ```bash
+   uv sync --locked --inexact --group api
+   mkdir -p gradio_cache
+   uv run --no-sync python api_server.py --host 127.0.0.1 --port 8081 --device mps
+   ```
+
+   On NVIDIA GPUs, activate the CUDA/Torch environment with the model and API dependencies installed and run:
    ```bash
    mkdir -p gradio_cache
    python api_server.py --host 127.0.0.1 --port 8081 --device cuda

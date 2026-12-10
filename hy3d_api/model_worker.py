@@ -7,6 +7,7 @@ import uuid
 import base64
 import trimesh
 from io import BytesIO
+from pathlib import Path
 from PIL import Image
 import torch
 
@@ -28,6 +29,8 @@ from hy3dshape.rembg import BackgroundRemover
 from hy3dshape.utils import logger
 from textureGenPipeline import Hunyuan3DPaintPipeline, Hunyuan3DPaintConfig
 from hy3dpaint.convert_utils import create_glb_with_pbr_materials
+from hunyuan3d_launcher.hybrid_runtime import configure_paint_config
+from utils.device_utils import empty_cache
 
 
 def quick_convert_with_obj2gltf(obj_path: str, glb_path: str):
@@ -74,7 +77,7 @@ class ModelWorker:
         Args:
             model_path (str): Path to the shape generation model
             subfolder (str): Subfolder containing the model files
-            device (str): Device to run the model on ('cuda' or 'cpu')
+            device (str): Torch device for Shape. Paint detects its device independently.
             low_vram_mode (bool): Whether to use low VRAM mode
             worker_id (str): Unique identifier for this worker
             model_semaphore: Semaphore for controlling model concurrency
@@ -90,13 +93,15 @@ class ModelWorker:
         self.enable_flashvdm = enable_flashvdm
         self.compile = compile
         
-        logger.info(f"Loading the model {model_path} on worker {self.worker_id} ...")
+        logger.info(f"Loading Shape model {model_path} on {device} for worker {self.worker_id} ...")
 
         # Initialize background remover
         self.rembg = BackgroundRemover()
         
         # Initialize shape generation pipeline (matching demo.py)
-        self.pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(model_path)
+        self.pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
+            model_path, subfolder=subfolder, device=device
+        )
         if self.enable_flashvdm:
             mc_algo = 'mc' if self.device in ['cpu', 'mps'] else self.mc_algo
             self.pipeline.enable_flashvdm(mc_algo=mc_algo)
@@ -107,10 +112,9 @@ class ModelWorker:
         max_num_view = 6  # can be 6 to 9
         resolution = 512  # can be 768 or 512
         conf = Hunyuan3DPaintConfig(max_num_view, resolution)
-        conf.realesrgan_ckpt_path = "hy3dpaint/ckpt/RealESRGAN_x4plus.pth"
-        conf.multiview_cfg_path = "hy3dpaint/cfgs/hunyuan-paint-pbr.yaml"
-        conf.custom_pipeline = "hy3dpaint/hunyuanpaintpbr"
-        self.paint_pipeline = Hunyuan3DPaintPipeline(conf)
+        self.paint_pipeline = Hunyuan3DPaintPipeline(
+            configure_paint_config(conf, Path(__file__).resolve().parents[1])
+        )
         # clean cache in save_dir
         for file in os.listdir(self.save_dir):
             os.remove(os.path.join(self.save_dir, file))
@@ -212,7 +216,7 @@ class ModelWorker:
             logger.warning(f"Using untextured mesh as fallback: {final_save_path}")
 
         if self.low_vram_mode:
-            torch.cuda.empty_cache()
+            empty_cache()
             
         logger.info("---Total generation takes %s seconds ---" % (time.time() - start_time))
         return final_save_path, uid 

@@ -79,7 +79,15 @@ The [standalone MLX guide](docs/mlx-torch-free-runtime.md) explains how to conve
 
 ## HTTP API
 
-The HTTP API uses the CUDA/Torch backend. In an activated CUDA environment with the project's model and API dependencies installed, run the following from the repository root to serve the API locally:
+The HTTP API uses the Torch worker. On Apple Silicon, complete the [hybrid installation](#install-requirements-macos----apple-silicon), then start the server from the repository root with MPS for Shape. Paint selects its device automatically.
+
+```bash
+uv sync --locked --inexact --group api
+mkdir -p gradio_cache
+uv run --no-sync python api_server.py --host 127.0.0.1 --port 8081 --device mps
+```
+
+On NVIDIA GPUs, activate your CUDA environment with the model and API dependencies installed and run:
 
 ```bash
 mkdir -p gradio_cache

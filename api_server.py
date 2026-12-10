@@ -198,7 +198,10 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8081)
     parser.add_argument("--model_path", type=str, default='tencent/Hunyuan3D-2.1')
     parser.add_argument("--subfolder", type=str, default='hunyuan3d-dit-v2-1')
-    parser.add_argument("--device", type=str, default="cuda")
+    parser.add_argument(
+        "--device", default="cuda",
+        help="Torch device for Shape (default: cuda). Use mps on Apple Silicon. Paint detects its device independently.",
+    )
     parser.add_argument('--mc_algo', type=str, default='mc')
     parser.add_argument("--limit-model-concurrency", type=int, default=5)
     parser.add_argument('--enable_flashvdm', action='store_true')

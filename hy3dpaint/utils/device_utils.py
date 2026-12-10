@@ -22,7 +22,8 @@ def get_device() -> str:
 
 def empty_cache():
     """Clear GPU memory cache for the current backend."""
-    if torch.cuda.is_available():
+    device = get_device()
+    if device == "cuda":
         torch.cuda.empty_cache()
-    elif hasattr(torch, "mps") and hasattr(torch.mps, "empty_cache"):
+    elif device == "mps":
         torch.mps.empty_cache()
