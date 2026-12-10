@@ -13,9 +13,12 @@
 # by Tencent in accordance with TENCENT HUNYUAN COMMUNITY LICENSE AGREEMENT.
 
 import copy
+import functools
 import importlib
 import inspect
 import os
+import threading
+import weakref
 from typing import List, Optional, Union
 
 import numpy as np
@@ -30,6 +33,33 @@ from tqdm import tqdm
 from .models.autoencoders import ShapeVAE
 from .models.autoencoders import SurfaceExtractors
 from .utils import logger, synchronize_timer, smart_load_model
+
+
+def _reset_mlx_request_caches(fn):
+    @functools.wraps(fn)
+    def wrapper(self, *args, **kwargs):
+        refs = getattr(self, "_mlx_dispatch_refs", None)
+        if not refs:
+            return fn(self, *args, **kwargs)
+        dispatches = [d for ref in refs if (d := ref()) is not None]
+        if not dispatches:
+            self._mlx_dispatch_refs = ()
+            return fn(self, *args, **kwargs)
+        with self._mlx_request_lock:
+            if self._mlx_in_request:
+                raise RuntimeError("Nested MLX inference on the same pipeline instance is not supported")
+            self._mlx_in_request = True
+            try:
+                for dispatch in dispatches:
+                    dispatch.reset()
+                return fn(self, *args, **kwargs)
+            finally:
+                try:
+                    for dispatch in dispatches:
+                        dispatch.reset()
+                finally:
+                    self._mlx_in_request = False
+    return wrapper
 
 
 def retrieve_timesteps(
@@ -253,9 +283,12 @@ class Hunyuan3DDiTPipeline:
 
     def _setup_mlx(self):
         """Replace DiT and VAE decoder with MLX dispatch for Apple Silicon acceleration."""
+        refs = []
         try:
             from .mlx_dit_utils import setup_mlx_dispatch_dit
-            setup_mlx_dispatch_dit(self)
+            dit_dispatch = setup_mlx_dispatch_dit(self)
+            if dit_dispatch is not None:
+                refs.append(weakref.ref(dit_dispatch))
         except ImportError:
             pass
         except Exception as e:
@@ -263,11 +296,21 @@ class Hunyuan3DDiTPipeline:
 
         try:
             from .mlx_vae_decoder_utils import setup_mlx_dispatch_decoder
-            setup_mlx_dispatch_decoder(self)
+            decoder_dispatch = setup_mlx_dispatch_decoder(self)
+            if decoder_dispatch is not None:
+                refs.append(weakref.ref(decoder_dispatch))
         except ImportError:
             pass
         except Exception as e:
             print(f"  [MLX] Decoder setup failed: {e}")
+
+        if refs:
+            self._mlx_dispatch_refs = tuple(refs)
+            if getattr(self, "_mlx_request_lock", None) is None:
+                self._mlx_request_lock = threading.RLock()
+                self._mlx_in_request = False
+        else:
+            self._mlx_dispatch_refs = ()
 
     def compile(self):
         self.vae = torch.compile(self.vae)
@@ -578,6 +621,7 @@ class Hunyuan3DDiTPipeline:
             raise ValueError(f"Unknown mc_algo {mc_algo}")
         self.vae.surface_extractor = SurfaceExtractors[mc_algo]()
 
+    @_reset_mlx_request_caches
     @torch.no_grad()
     def __call__(
         self,
@@ -713,6 +757,7 @@ class Hunyuan3DDiTPipeline:
 
 class Hunyuan3DDiTFlowMatchingPipeline(Hunyuan3DDiTPipeline):
 
+    @_reset_mlx_request_caches
     @torch.inference_mode()
     def __call__(
         self,
