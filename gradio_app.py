@@ -294,13 +294,14 @@ def _gen_shape(
         start_time = time.time()
         for k, v in image.items():
             if check_box_rembg or v.mode == "RGB":
-                img = rmbg_worker(v.convert('RGB'))
-                image[k] = img
+                foreground_input = v if v.mode == "RGBA" else v.convert("RGB")
+                image[k] = rmbg_worker(foreground_input)
         time_meta['remove background'] = time.time() - start_time
     else:
         if check_box_rembg or image.mode == "RGB":
             start_time = time.time()
-            image = rmbg_worker(image.convert('RGB'))
+            foreground_input = image if image.mode == "RGBA" else image.convert("RGB")
+            image = rmbg_worker(foreground_input)
             time_meta['remove background'] = time.time() - start_time
 
     # remove disk io to make responding faster, uncomment at your will.

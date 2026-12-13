@@ -165,10 +165,10 @@ class ModelWorker:
         else:
             raise ValueError("No input image provided")
 
-        # Convert to RGBA and remove background if needed
-        image = image.convert("RGBA")
-        if image.mode == "RGB":
+        if image.mode == "RGB" and params.get("remove_background", True):
             image = self.rembg(image)
+        else:
+            image = image.convert("RGBA")
 
         # Generate mesh 
         try:
