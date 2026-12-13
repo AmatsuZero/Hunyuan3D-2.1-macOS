@@ -12,14 +12,28 @@
 # fine-tuning enabling code and other elements of the foregoing made publicly available
 # by Tencent in accordance with TENCENT HUNYUAN COMMUNITY LICENSE AGREEMENT.
 
+from threading import Lock
+
 from PIL import Image
-from rembg import remove, new_session
 
 
-class BackgroundRemover():
+class BackgroundRemover:
     def __init__(self):
-        self.session = new_session()
+        self.session = None
+        self._init_lock = Lock()
 
     def __call__(self, image: Image.Image):
-        output = remove(image, session=self.session, bgcolor=[255, 255, 255, 0])
-        return output
+        if image.mode == "RGBA":
+            if image.getchannel("A").getextrema()[0] < 255:
+                return image
+            image = image.convert("RGB")
+
+        with self._init_lock:
+            if self.session is None:
+                from rembg import new_session
+
+                self.session = new_session()
+
+        from rembg import remove
+
+        return remove(image, session=self.session, bgcolor=[255, 255, 255, 0])
