@@ -14,9 +14,9 @@ Implementation and initial validation used worktree `~/Github/hy3d-mlx-productiz
 
 ## 1. Long-term model storage and discovery
 
-- [x] Verify and relocate seven required safetensors plus associated conversion manifests into `~/Github/hunyuan3d-artifacts/mlx-bundles/`, using `shape/` and `paint/` subdirectories.
+- [x] Verify and relocate seven required safetensors plus associated conversion manifests into `artifacts/mlx-bundles/` (in-project, git-ignored), using `shape/` and `paint/` subdirectories.
 - [x] Hash before/after relocation; retain old evidence paths as symlinks and save a migration manifest outside the repository.
-- [x] Add a standard-library-only resolver: explicit CLI path > explicit environment root > default `~/Github/hunyuan3d-artifacts`; validate required paths before GPU work and give actionable missing-file errors.
+- [x] Add a standard-library-only resolver: explicit CLI path > explicit environment root > default `artifacts/` at the repository root; validate required paths before GPU work and give actionable missing-file errors.
 - [x] Add targeted tests for defaults, explicit overrides, invalid/missing files and paths containing spaces. Run focused runtime tests and full host regression, then update the original handoff.
 
 ## 2. Paired generalization measurements

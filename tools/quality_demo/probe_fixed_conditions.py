@@ -19,6 +19,16 @@ from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 
+try:
+    from .mlx_runtime_paths import DEFAULT_ARTIFACTS_ROOT
+except ImportError:  # Direct script execution adds this directory to sys.path.
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location(
+        "_mlx_runtime_paths", Path(__file__).resolve().parent / "mlx_runtime_paths.py")
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    DEFAULT_ARTIFACTS_ROOT = _mod.DEFAULT_ARTIFACTS_ROOT
+
 
 def _early_fallback(argv):
     for index, value in enumerate(argv):
@@ -882,9 +892,9 @@ def main():
     parser.add_argument("--stage", choices=STAGES, required=True)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--checkout", type=Path, default=Path(__file__).resolve().parents[2])
-    parser.add_argument("--model-dir", default="/Users/daubert/Github/hunyuan3d-artifacts/"
-                                             "Hunyuan3D-2.1-modelscope/hunyuan3d-paintpbr-v2-1")
-    parser.add_argument("--dino-dir", default="/Users/daubert/Github/hunyuan3d-artifacts/dinov2-giant")
+    parser.add_argument("--model-dir", default=str(
+        DEFAULT_ARTIFACTS_ROOT / "Hunyuan3D-2.1-modelscope" / "hunyuan3d-paintpbr-v2-1"))
+    parser.add_argument("--dino-dir", default=str(DEFAULT_ARTIFACTS_ROOT / "dinov2-giant"))
     parser.add_argument("--mesh", default="/Users/daubert/Github/hy3d-mlx-eval/shape_quality.glb")
     parser.add_argument("--reference", default="/Users/daubert/Github/hy3d-mlx-eval/demo.png")
     parser.add_argument("--fixtures", type=Path)

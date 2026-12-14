@@ -1,12 +1,14 @@
 # 本地大文件还原说明（hy3d 项目清理）
 
+> 2026-12-14 更新：模型产物已从工程外的 `~/Github/hunyuan3d-artifacts` 迁入工程内、被 git 忽略的 `artifacts/` 目录；下文"原路径"按新位置执行。脚本默认根现为仓库根的 `artifacts/`，可用 `HUNYUAN3D_ARTIFACTS_ROOT` 覆盖。
+
 清理时间：2026-11-20。因本机磁盘空间不足，hy3d 相关目录已删除，等高优先级项目结束后再恢复。
 
 本仓库已保存全部代码改动与实验结论（HANDOFF 文档，见 `docs/handoff-archive/`）。体积大、可重建的资产没有提交，按下述方式还原。
 
 ## 1. 模型权重（原约 14G）
 
-原路径：`/Users/daubert/Github/hunyuan3d-artifacts/Hunyuan3D-2.1-modelscope/`
+当前路径（仓库根，git 忽略）：`artifacts/Hunyuan3D-2.1-modelscope/`（旧路径为 `~/Github/hunyuan3d-artifacts/`，已迁入）
 
 包含三个子目录，均为 Tencent-Hunyuan Hunyuan3D-2.1 官方权重：
 

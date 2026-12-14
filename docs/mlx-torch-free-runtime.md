@@ -18,7 +18,7 @@ The default repository hybrid Torch/MPS entrypoints remain untouched; this runti
 If the bundles are already installed, skip to [environment setup](#step-2-standalone-torch-free-environment-setup). Otherwise, from the repository root, run the following once using a prepared Torch conversion environment. Set `CONVERSION_PYTHON` to its interpreter; the example uses the project's existing conversion venv. The converters refuse to overwrite an existing output.
 
 ```sh
-ARTIFACTS="${HUNYUAN3D_ARTIFACTS_ROOT:-$HOME/Github/hunyuan3d-artifacts}"
+ARTIFACTS="${HUNYUAN3D_ARTIFACTS_ROOT:-./artifacts}"
 CONVERSION_PYTHON="$HOME/Github/.venvs/hunyuan3d-torch-upgrade/bin/python"
 MODELS="$ARTIFACTS/Hunyuan3D-2.1-modelscope"
 BUNDLE_ROOT="${HUNYUAN3D_MLX_BUNDLES:-$ARTIFACTS/mlx-bundles}"
@@ -95,10 +95,11 @@ options are `--with-ui`, `--skip-model-check`, `--skip-sync`, and `--build-only`
 ## Step 3: End-to-End Inference (Image → Shape GLB → Textured PBR GLB)
 
 The runner now discovers the long-lived local models automatically. Its default
-artifact root is `~/Github/hunyuan3d-artifacts`, with MLX bundles expected at
-`mlx-bundles/shape/` and `mlx-bundles/paint/`. Override the whole artifact root
-with `HUNYUAN3D_ARTIFACTS_ROOT`, or only the `mlx-bundles` root with
-`HUNYUAN3D_MLX_BUNDLES`. Each of the path flags below is still supported and
+artifact root is the in-project, git-ignored `artifacts/` directory at the
+repository root, with MLX bundles expected at
+`artifacts/mlx-bundles/shape/` and `artifacts/mlx-bundles/paint/`. Override the
+whole artifact root with `HUNYUAN3D_ARTIFACTS_ROOT`, or only the `mlx-bundles`
+root with `HUNYUAN3D_MLX_BUNDLES`. Each of the path flags below is still supported and
 takes precedence over those environment variables. Before creating an output
 directory or loading a model, the runner validates all required safetensors and
 configuration files and reports every missing path together.

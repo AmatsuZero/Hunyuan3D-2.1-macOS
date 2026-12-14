@@ -10,6 +10,16 @@ import json
 from pathlib import Path
 import sys
 
+try:
+    from .mlx_runtime_paths import DEFAULT_ARTIFACTS_ROOT
+except ImportError:  # Direct script execution or importlib spec loading.
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location(
+        "_mlx_runtime_paths", Path(__file__).resolve().parent / "mlx_runtime_paths.py")
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    DEFAULT_ARTIFACTS_ROOT = _mod.DEFAULT_ARTIFACTS_ROOT
+
 import numpy as np
 
 
@@ -275,8 +285,8 @@ def main():
     parser.add_argument("--backend", choices=("torch", "mlx", "compare"), required=True)
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--model-dir", type=Path, default=Path(
-        "/Users/daubert/Github/hunyuan3d-artifacts/Hunyuan3D-2.1-modelscope/hunyuan3d-paintpbr-v2-1"
+    parser.add_argument("--model-dir", type=Path, default=(
+        DEFAULT_ARTIFACTS_ROOT / "Hunyuan3D-2.1-modelscope" / "hunyuan3d-paintpbr-v2-1"
     ))
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--torch-fp32", action="store_true",

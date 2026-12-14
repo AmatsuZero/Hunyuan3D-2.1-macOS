@@ -11,6 +11,16 @@ import os
 import sys
 from pathlib import Path
 
+try:
+    from .mlx_runtime_paths import DEFAULT_ARTIFACTS_ROOT
+except ImportError:  # Direct script execution or importlib spec loading.
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location(
+        "_mlx_runtime_paths", Path(__file__).resolve().parent / "mlx_runtime_paths.py")
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    DEFAULT_ARTIFACTS_ROOT = _mod.DEFAULT_ARTIFACTS_ROOT
+
 
 def _early_fallback(argv):
     for index, value in enumerate(argv):
@@ -50,7 +60,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--checkout", type=Path, default=Path(__file__).resolve().parents[2])
-    parser.add_argument("--dino-dir", default="/Users/daubert/Github/hunyuan3d-artifacts/dinov2-giant")
+    parser.add_argument("--dino-dir", default=str(DEFAULT_ARTIFACTS_ROOT / "dinov2-giant"))
     parser.add_argument("--fixtures", type=Path, required=True)
     parser.add_argument("--device", choices=("mps", "cpu"), default="mps")
     parser.add_argument("--fallback", choices=("0", "1"), default="0")

@@ -11,7 +11,11 @@ import os
 from pathlib import Path
 
 
-DEFAULT_ARTIFACTS_ROOT = Path.home() / "Github" / "hunyuan3d-artifacts"
+# 工程根 = tools/quality_demo/mlx_runtime_paths.py 上三级。
+# 模型产物（下载与转换所得）放在工程内的 artifacts/，不进 git 追踪；
+# 这样使用者无需在工程外额外维护一个目录。
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_ARTIFACTS_ROOT = REPO_ROOT / "artifacts"
 ARTIFACTS_ROOT_ENV = "HUNYUAN3D_ARTIFACTS_ROOT"
 BUNDLES_ROOT_ENV = "HUNYUAN3D_MLX_BUNDLES"
 

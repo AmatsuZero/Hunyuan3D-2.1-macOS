@@ -11,11 +11,21 @@ import sys
 import time
 from pathlib import Path
 
+try:
+    from .mlx_runtime_paths import DEFAULT_ARTIFACTS_ROOT
+except ImportError:  # Direct script execution adds this directory to sys.path.
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location(
+        "_mlx_runtime_paths", Path(__file__).resolve().parent / "mlx_runtime_paths.py")
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    DEFAULT_ARTIFACTS_ROOT = _mod.DEFAULT_ARTIFACTS_ROOT
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PAINT_ROOT = str(REPO_ROOT / "hy3dpaint")
 REALESRGAN_CKPT = str(REPO_ROOT / "ckpt/RealESRGAN_x4plus.pth")
 RASTER_ROOT = os.path.join(PAINT_ROOT, "custom_rasterizer")
-LOCAL_MODELS = "/Users/daubert/Github/hunyuan3d-artifacts/Hunyuan3D-2.1-modelscope"
+LOCAL_MODELS = str(DEFAULT_ARTIFACTS_ROOT / "Hunyuan3D-2.1-modelscope")
 IMAGE = "/Users/daubert/Github/hy3d-mlx-eval/demo.png"
 DEFAULT_MESH = "/Users/daubert/Github/hy3d-mlx-eval/shape_profile_mlx_both.glb"
 DEFAULT_OUT_OBJ = "/Users/daubert/Github/hy3d-mlx-eval/shape_textured.obj"
@@ -65,7 +75,7 @@ def main(mesh_path: str, output_obj: str):
     conf = Hunyuan3DPaintConfig(max_num_view=6, resolution=512)
     conf.realesrgan_ckpt_path = REALESRGAN_CKPT
     conf.multiview_pretrained_path = LOCAL_MODELS
-    conf.dino_ckpt_path = "/Users/daubert/Github/hunyuan3d-artifacts/dinov2-giant"
+    conf.dino_ckpt_path = str(DEFAULT_ARTIFACTS_ROOT / "dinov2-giant")
     print("loading paint pipeline...", flush=True)
     pipe = Hunyuan3DPaintPipeline(conf)
     print(f"loaded in {time.perf_counter() - t0:.1f}s", flush=True)

@@ -6,12 +6,19 @@ import time
 
 if __package__:
     from .quality_shape import ATTEMPTS, attempt_for_resolution, mesh_is_acceptable
+    from .mlx_runtime_paths import DEFAULT_ARTIFACTS_ROOT
 else:  # Direct script execution adds this directory to sys.path.
     from quality_shape import ATTEMPTS, attempt_for_resolution, mesh_is_acceptable
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location(
+        "_mlx_runtime_paths", Path(__file__).resolve().parent / "mlx_runtime_paths.py")
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    DEFAULT_ARTIFACTS_ROOT = _mod.DEFAULT_ARTIFACTS_ROOT
 
 
 ROOT = Path("/Users/daubert/Github/hy3d-mlx-eval")
-MODEL_PATH = Path("/Users/daubert/Github/hunyuan3d-artifacts/Hunyuan3D-2.1-modelscope")
+MODEL_PATH = DEFAULT_ARTIFACTS_ROOT / "Hunyuan3D-2.1-modelscope"
 IMAGE_PATH = ROOT / "demo.png"
 
 

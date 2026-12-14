@@ -67,12 +67,12 @@ uv run --isolated --locked --only-group asset-tools tools/fetch_mini_trainset.py
 
 The helper downloads only the training samples from Tencent’s pinned Hugging Face **Space**, verifies their contents, and leaves any existing modified dataset untouched.
 
-**Model weights** are in Tencent’s Hugging Face **model repository** of the same name. To fetch the original model snapshot for conversion:
+**Model weights** are in Tencent’s Hugging Face **model repository** of the same name. Downloaded and converted weights live in the in-project, git-ignored `artifacts/` directory at the repository root (override with `HUNYUAN3D_ARTIFACTS_ROOT`). To fetch the original model snapshot for conversion, from the repository root:
 
 ```bash
 uv run --isolated --locked --only-group asset-tools huggingface-cli download \
   tencent/Hunyuan3D-2.1 --revision 0b94677654c57bb9a6b6845cd7b704ccf551d327 \
-  --local-dir "${HUNYUAN3D_ARTIFACTS_ROOT:-$HOME/Github/hunyuan3d-artifacts}/Hunyuan3D-2.1-modelscope"
+  --local-dir "${HUNYUAN3D_ARTIFACTS_ROOT:-./artifacts}/Hunyuan3D-2.1-modelscope"
 ```
 
 The [standalone MLX guide](docs/mlx-torch-free-runtime.md) explains how to convert those weights or reuse existing MLX bundles.

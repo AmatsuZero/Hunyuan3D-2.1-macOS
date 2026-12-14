@@ -852,12 +852,17 @@ def setup_mlx_dispatch(pipeline) -> Optional[MLXDispatchUNet]:
     if conv_policy["disable_winograd"]:
         print("  [MLX] Winograd disabled (implicit GEMM fallback opt-in)")
 
-    # Find checkpoint path
+    # Find checkpoint path. Artifacts live in-project under artifacts/; an
+    # explicit HUNYUAN3D_ARTIFACTS_ROOT still overrides that default.
+    artifacts_root = Path(
+        os.environ.get("HUNYUAN3D_ARTIFACTS_ROOT", "")
+        or Path(__file__).resolve().parents[1] / "artifacts"
+    )
     ckpt_path = None
     for path in [
         os.environ.get("HUNYUAN_PAINT_UNET_CKPT", ""),
-        "/Users/daubert/Github/hunyuan3d-artifacts/Hunyuan3D-2.1-modelscope/"
-        "hunyuan3d-paintpbr-v2-1/unet/diffusion_pytorch_model.bin",
+        str(artifacts_root /
+            "Hunyuan3D-2.1-modelscope/hunyuan3d-paintpbr-v2-1/unet/diffusion_pytorch_model.bin"),
         os.path.expanduser(
             "~/.cache/huggingface/hub/models--tencent--Hunyuan3D-2.1/"
             "snapshots/0b94677654c57bb9a6b6845cd7b704ccf551d327/"

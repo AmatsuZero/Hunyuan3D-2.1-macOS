@@ -15,6 +15,16 @@ import sys
 import threading
 import time
 
+try:
+    from .mlx_runtime_paths import DEFAULT_ARTIFACTS_ROOT
+except ImportError:  # Direct script execution or importlib spec loading.
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location(
+        "_mlx_runtime_paths", Path(__file__).resolve().parent / "mlx_runtime_paths.py")
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    DEFAULT_ARTIFACTS_ROOT = _mod.DEFAULT_ARTIFACTS_ROOT
+
 
 def _runtime_object_source(name, value):
     if value is None:
@@ -262,7 +272,7 @@ def main():
         config = Config(max_num_view=6, resolution=512)
         config.realesrgan_ckpt_path = str(args.checkout.resolve() / "ckpt/RealESRGAN_x4plus.pth")
         config.multiview_pretrained_path = run_paint.LOCAL_MODELS
-        config.dino_ckpt_path = "/Users/daubert/Github/hunyuan3d-artifacts/dinov2-giant"
+        config.dino_ckpt_path = str(DEFAULT_ARTIFACTS_ROOT / "dinov2-giant")
         pipeline = Pipeline(config)
         synchronize()
         report["load_s"] = time.perf_counter() - started

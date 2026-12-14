@@ -15,12 +15,16 @@ sys.path.insert(0, str(QUALITY_DEMO))
 from mlx_runtime_paths import (  # noqa: E402
     ARTIFACTS_ROOT_ENV,
     BUNDLES_ROOT_ENV,
+    DEFAULT_ARTIFACTS_ROOT,
     add_model_path_arguments,
     resolve_model_paths,
 )
 
 
 class MLXRuntimePathsTests(unittest.TestCase):
+    def test_default_root_is_inside_checkout(self):
+        self.assertEqual(DEFAULT_ARTIFACTS_ROOT, ROOT / "artifacts")
+
     def make_parser(self):
         parser = argparse.ArgumentParser()
         add_model_path_arguments(parser)

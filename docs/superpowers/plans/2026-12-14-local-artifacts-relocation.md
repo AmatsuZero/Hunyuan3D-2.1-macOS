@@ -1,7 +1,7 @@
 # 设计：把 hunyuan3d-artifacts 迁入工程目录并统一路径解析
 
 - 日期：2026-12-14
-- 状态：已通过 brainstorm，并经 Codex 审查（审查结论：方案可行，需补导入兼容与迁移验收；本设计已纳入）
+- 状态：已实施完成（2026-12-14）。经 brainstorm，并经 Codex 审查（审查结论：方案可行，需补导入兼容与迁移验收；均已纳入）
 - 相关计划：`2026-12-09-macos-hybrid-foreground.md`
 
 ## 背景与目标
@@ -59,10 +59,11 @@
 
 ### 3. 导入兼容（Codex 审查要求）
 
-这些脚本有三种入口：直接执行 `uv run python tools/quality_demo/xxx.py`、以 `tools.quality_demo.xxx` 导入、以及 `sys.path.insert(0, tools/quality_demo)` 后裸导入。单一 import 写法无法覆盖全部。
+这些脚本有三种入口：直接执行 `uv run python tools/quality_demo/xxx.py`、以 `tools.quality_demo.xxx` 导入、以及 `importlib.util.spec_from_file_location` 按文件路径加载（见 `test_paint_isolation.py` / `test_audit_entry.py`）。单一 import 写法无法覆盖全部。
 
-- 在需要引用常量的脚本里用兼容写法：包内上下文用相对导入 `from .mlx_runtime_paths import ...`，否则裸导入 `from mlx_runtime_paths import ...`（用 `try/except ImportError` 分支）。
-- 迁移后用**三个独立进程**分别验证三种入口能成功 import 并解析到正确根。
+- 实施中发现：单纯 `try/except` + 裸导入在 `spec_from_file_location` 入口下失败（脚本目录不在 `sys.path`，`ModuleNotFoundError`）。最终采用：包上下文用相对导入 `from .mlx_runtime_paths import ...`；`except ImportError` 时用 `importlib.util.spec_from_file_location` 从 `Path(__file__).resolve().parent / "mlx_runtime_paths.py"` 按文件路径加载，完全不依赖 `sys.path` 或包上下文。
+- `hy3dpaint/mlx_utils.py` 因跨包，就地算根并读取 `HUNYUAN3D_ARTIFACTS_ROOT` 环境变量，保持覆盖语义一致。
+- 已用三种入口实测通过：包导入、直接执行 `run_paint.py --help`、`python -m unittest tests.test_paint_isolation tests.test_audit_entry`（9 项通过）。
 
 ### 4. 文档
 
