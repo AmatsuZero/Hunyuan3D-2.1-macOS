@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create or refresh the explicit Torch-free MLX runtime without touching legacy venvs."""
+"""Create or refresh this checkout's default Torch-free MLX runtime."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from quality_demo.mlx_entrypoint import FORBIDDEN_PACKAGES
 from quality_demo.mlx_runtime_paths import ARTIFACTS_ROOT_ENV, DEFAULT_ARTIFACTS_ROOT, resolve_model_paths
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ENV = ROOT / ".venv-mlx-runtime"
+DEFAULT_ENV = ROOT / ".venv"
 
 
 def run(command: list[str], *, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -192,10 +192,10 @@ def sync_environment(environment: Path, python_spec: str, *, include_ui: bool, i
     if not environment.exists():
         run(["uv", "venv", "--python", python_spec, str(environment)])
     interpreter = runtime_python(environment)
-    validate_runtime_python(interpreter)
+    validate_runtime_python(interpreter, reject_torch=False)
     command = [
         "uv", "sync", "--locked", "--project", str(ROOT), "--python", str(interpreter),
-        "--no-default-groups", "--group", "mlx-runtime", "--inexact",
+        "--no-default-groups", "--group", "mlx-runtime",
     ]
     if include_onnx:
         command.extend(["--group", "foreground-onnx"])

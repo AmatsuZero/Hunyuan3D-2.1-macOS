@@ -102,6 +102,8 @@ ui = [
 ]
 
 [tool.uv]
+# Preserve the existing Windows default. macOS setup and launch select their
+# backend groups explicitly so the normal Apple Silicon runtime stays Torch-free.
 default-groups = ["torch"]
 # BasicSR's legacy build requests Torch even when CUDA extensions are disabled.
 build-constraint-dependencies = ["torch==2.14.1", "numpy==1.24.4", "setuptools==80.10.2"]

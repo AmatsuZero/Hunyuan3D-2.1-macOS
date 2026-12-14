@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from importlib.metadata import distributions
 from pathlib import Path
+import json
 import os
 import subprocess
 import sys
@@ -11,7 +12,9 @@ from typing import Sequence
 
 
 BACKEND = "mlx-standalone"
-PROJECT_MLX_PYTHON = Path(__file__).resolve().parents[2] / ".venv-mlx-runtime" / "bin" / "python"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_MLX_PYTHON = PROJECT_ROOT / ".venv" / "bin" / "python"
+LEGACY_PROJECT_MLX_PYTHON = PROJECT_ROOT / ".venv-mlx-runtime" / "bin" / "python"
 LEGACY_MLX_PYTHON = Path.home() / "Github" / ".venvs" / "hunyuan3d-mlx-runtime" / "bin" / "python"
 MLX_PYTHON_ENV = "HUNYUAN3D_MLX_PYTHON"
 FORBIDDEN_PACKAGES = ("torch", "torchvision", "torchaudio", "diffusers", "transformers")
@@ -32,6 +35,36 @@ def require_torch_free() -> None:
             f"Use the dedicated standalone MLX environment; found Torch stack packages {forbidden} "
             f"or loaded modules {loaded} in {sys.executable}."
         )
+
+
+def _is_mlx_runtime(python: Path) -> bool:
+    if not python.is_file():
+        return False
+    script = (
+        "import importlib.util, json; from importlib.metadata import distributions; "
+        f"forbidden = {FORBIDDEN_PACKAGES!r}; "
+        "installed = {d.metadata.get('Name', '').lower().replace('_', '-') for d in distributions()}; "
+        "print(json.dumps({'mlx': importlib.util.find_spec('mlx') is not None, "
+        "'forbidden': sorted(name for name in installed if name in forbidden)}))"
+    )
+    try:
+        completed = subprocess.run(
+            [str(python), "-I", "-c", script],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        audit = json.loads(completed.stdout)
+    except (OSError, ValueError):
+        return False
+    return completed.returncode == 0 and audit["mlx"] and not audit["forbidden"]
+
+
+def default_project_mlx_python() -> Path:
+    for candidate in (PROJECT_MLX_PYTHON, LEGACY_PROJECT_MLX_PYTHON):
+        if _is_mlx_runtime(candidate):
+            return candidate
+    return LEGACY_MLX_PYTHON
 
 
 class StandaloneLaunchError(ValueError):
@@ -90,7 +123,7 @@ def parse_standalone_request(argv: Sequence[str]) -> tuple[Path, list[str]] | No
     elif environment:
         executable = Path(environment).expanduser() / "bin" / "python"
     else:
-        default = PROJECT_MLX_PYTHON if PROJECT_MLX_PYTHON.is_file() else LEGACY_MLX_PYTHON
+        default = default_project_mlx_python()
         executable = Path(os.environ.get(MLX_PYTHON_ENV, default)).expanduser()
     # Do not resolve the final interpreter path: venv bin/python is intentionally a
     # symlink to a base executable, and resolving it bypasses pyvenv.cfg discovery.

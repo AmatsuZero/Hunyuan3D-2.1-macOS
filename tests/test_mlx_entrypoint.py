@@ -14,10 +14,28 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "quality_demo"))
 
-from mlx_entrypoint import StandaloneLaunchError, launch_if_requested, parse_standalone_request  # noqa: E402
+from mlx_entrypoint import (
+    LEGACY_MLX_PYTHON,
+    LEGACY_PROJECT_MLX_PYTHON,
+    PROJECT_MLX_PYTHON,
+    StandaloneLaunchError,
+    default_project_mlx_python,
+    launch_if_requested,
+    parse_standalone_request,
+)  # noqa: E402
 
 
 class EntryPointTests(unittest.TestCase):
+    def test_project_default_mlx_interpreter_is_the_root_venv(self):
+        self.assertEqual(PROJECT_MLX_PYTHON, ROOT / ".venv" / "bin" / "python")
+        self.assertEqual(LEGACY_PROJECT_MLX_PYTHON, ROOT / ".venv-mlx-runtime" / "bin" / "python")
+
+    def test_default_uses_the_first_clean_project_mlx_environment(self):
+        with patch("mlx_entrypoint._is_mlx_runtime", side_effect=[False, True]):
+            self.assertEqual(default_project_mlx_python(), LEGACY_PROJECT_MLX_PYTHON)
+        with patch("mlx_entrypoint._is_mlx_runtime", side_effect=[False, False]):
+            self.assertEqual(default_project_mlx_python(), LEGACY_MLX_PYTHON)
+
     def make_python(self, root: Path) -> Path:
         python = root / "python"
         python.write_text("#!/bin/sh\nexit 0\n")

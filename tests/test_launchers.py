@@ -35,6 +35,7 @@ assert not any(name == 'torch' or name.startswith('torch.') or name == 'gradio' 
         )
         self.assertEqual(process.returncode, 0, process.stderr)
         self.assertIn("usage: cli", process.stdout)
+        self.assertIn("--backend", process.stdout)
 
     def test_direct_cli_help_is_lightweight(self):
         process = subprocess.run(
@@ -43,7 +44,7 @@ assert not any(name == 'torch' or name.startswith('torch.') or name == 'gradio' 
         self.assertEqual(process.returncode, 0, process.stderr)
         self.assertIn("usage:", process.stdout)
 
-    def test_cli_normalises_input_paths_and_defaults_to_mps(self):
+    def test_macos_cli_defaults_to_standalone_mlx(self):
         with tempfile.TemporaryDirectory() as temporary:
             caller = Path(temporary)
             (caller / "input.png").write_bytes(b"fixture")
@@ -51,27 +52,90 @@ assert not any(name == 'torch' or name.startswith('torch.') or name == 'gradio' 
             os.chdir(caller)
             try:
                 with patch.object(launcher.sys, "platform", "darwin"), patch.object(launcher.platform, "machine", return_value="arm64"):
-                    with patch.object(launcher, "_run_legacy", return_value=0) as run:
+                    with patch.object(launcher, "_launch_standalone", return_value=0) as run:
                         result = launcher.cli_main(["--image", "input.png", "--output-dir", "outputs"])
+            finally:
+                os.chdir(previous)
+        self.assertEqual(result, 0)
+        root, arguments, script = run.call_args.args
+        self.assertEqual(root, ROOT)
+        self.assertEqual(script, "tools/quality_demo/run_mlx_end_to_end.py")
+        self.assertEqual(arguments, ["--backend", "mlx-standalone", "--image", "input.png", "--output-dir", "outputs"])
+
+    def test_macos_default_cli_keeps_the_demo_image_and_output_defaults(self):
+        with patch.object(launcher.sys, "platform", "darwin"), patch.object(launcher.platform, "machine", return_value="arm64"):
+            with patch.object(launcher, "_launch_standalone", return_value=0) as run:
+                result = launcher.cli_main([])
+        self.assertEqual(result, 0)
+        self.assertEqual(
+            run.call_args.args[1],
+            ["--backend", "mlx-standalone", "--image", "assets/demo.png", "--output-dir", "."],
+        )
+
+    def test_macos_torch_cli_uses_the_separate_torch_runtime(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            caller = Path(temporary)
+            (caller / "input.png").write_bytes(b"fixture")
+            previous = Path.cwd()
+            os.chdir(caller)
+            try:
+                with patch.object(launcher.sys, "platform", "darwin"), patch.object(launcher.platform, "machine", return_value="arm64"):
+                    with patch.object(launcher, "_run_torch_runtime", return_value=0) as run:
+                        result = launcher.cli_main(["--backend", "torch", "--image", "input.png"])
             finally:
                 os.chdir(previous)
         self.assertEqual(result, 0)
         root, script, arguments = run.call_args.args
         self.assertEqual(root, ROOT)
         self.assertEqual(script, "demo.py")
-        self.assertEqual(arguments[:4], ["--image", str((caller / "input.png").resolve()), "--output-dir", str((caller / "outputs").resolve())])
+        self.assertEqual(arguments[:2], ["--image", str((caller / "input.png").resolve())])
         self.assertEqual(arguments[-2:], ["--device", "mps"])
 
-    def test_app_defaults_to_loopback_mps_and_preserves_legacy_flag_spelling(self):
+    def test_explicit_torch_selection_installs_runtime_when_missing(self):
+        interpreter = ROOT / ".venv-torch-runtime" / "bin" / "python"
+        with patch.object(launcher.Path, "is_file", side_effect=[False, True]), \
+             patch.object(launcher.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            result = launcher._run_torch_runtime(ROOT, "gradio_app.py", ["--port", "8080"])
+        self.assertEqual(result, 0)
+        setup_command = run.call_args_list[0].args[0]
+        self.assertEqual(setup_command[:5], ["uv", "run", "--no-project", "--python", "3.11.16"])
+        self.assertIn(str(ROOT / "tools" / "setup_torch_runtime.py"), setup_command)
+        self.assertIn("--with-ui", setup_command)
+        self.assertEqual(run.call_args_list[1].args[0], [str(interpreter), "-c", "import torch; import custom_rasterizer_kernel; import gradio"])
+        self.assertEqual(run.call_args_list[2].args[0], [str(interpreter), str(ROOT / "gradio_app.py"), "--port", "8080"])
+
+    def test_explicit_torch_app_adds_ui_to_an_existing_runtime(self):
+        interpreter = ROOT / ".venv-torch-runtime" / "bin" / "python"
+        with patch.object(launcher.Path, "is_file", return_value=True), \
+             patch.object(launcher.subprocess, "run") as run:
+            run.side_effect = [
+                type("Result", (), {"returncode": 1})(),
+                type("Result", (), {"returncode": 0})(),
+                type("Result", (), {"returncode": 0})(),
+                type("Result", (), {"returncode": 0})(),
+            ]
+            result = launcher._run_torch_runtime(ROOT, "gradio_app.py", ["--port", "8080"])
+        self.assertEqual(result, 0)
+        self.assertIn("--with-ui", run.call_args_list[1].args[0])
+        self.assertEqual(run.call_args_list[3].args[0], [str(interpreter), str(ROOT / "gradio_app.py"), "--port", "8080"])
+
+    def test_windows_default_remains_torch_hybrid(self):
+        with patch.object(launcher.sys, "platform", "win32"), patch.object(launcher.platform, "machine", return_value="AMD64"):
+            with patch.object(launcher, "_run_legacy", return_value=0) as run:
+                result = launcher.cli_main([])
+        self.assertEqual(result, 0)
+        self.assertEqual(run.call_args.args[1], "demo.py")
+
+    def test_macos_torch_app_preserves_legacy_flag_spelling(self):
         with tempfile.TemporaryDirectory() as temporary:
             caller = Path(temporary)
             previous = Path.cwd()
             os.chdir(caller)
             try:
                 with patch.object(launcher.sys, "platform", "darwin"), patch.object(launcher.platform, "machine", return_value="arm64"):
-                    with patch("hunyuan3d_launcher.launcher.importlib.util.find_spec", return_value=object()):
-                        with patch.object(launcher, "_run_legacy", return_value=0) as run:
-                            result = launcher.app_main(["--cache-path", "cache", "--disable_tex"])
+                    with patch.object(launcher, "_run_torch_runtime", return_value=0) as run:
+                        result = launcher.app_main(["--backend", "torch", "--cache-path", "cache", "--disable_tex"])
             finally:
                 os.chdir(previous)
         self.assertEqual(result, 0)
@@ -132,7 +196,7 @@ assert not any(name == 'torch' or name.startswith('torch.') or name == 'gradio' 
         self.assertEqual(config.custom_pipeline, str(root / "hy3dpaint" / "hunyuanpaintpbr"))
         self.assertEqual(config.realesrgan_ckpt_path, str(legacy))
 
-    def test_standalone_forwards_without_changing_caller_paths(self):
+    def test_explicit_standalone_forwards_without_changing_caller_paths(self):
         with tempfile.TemporaryDirectory() as temporary:
             caller = Path(temporary)
             (caller / "image.png").write_bytes(b"fixture")
@@ -150,9 +214,10 @@ assert not any(name == 'torch' or name.startswith('torch.') or name == 'gradio' 
 
 
     def test_app_reports_how_to_install_missing_ui(self):
-        with patch("hunyuan3d_launcher.launcher.importlib.util.find_spec", return_value=None):
-            with self.assertRaises(SystemExit) as exit_status:
-                launcher.app_main([])
+        with patch.object(launcher.sys, "platform", "linux"), patch.object(launcher.platform, "machine", return_value="x86_64"):
+            with patch("hunyuan3d_launcher.launcher.importlib.util.find_spec", return_value=None):
+                with self.assertRaises(SystemExit) as exit_status:
+                    launcher.app_main([])
         self.assertEqual(exit_status.exception.code, 2)
 
     def test_package_metadata_declares_only_lightweight_launch_package(self):

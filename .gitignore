@@ -132,6 +132,7 @@ celerybeat.pid
 .env
 .venv
 .venv-mlx-runtime
+.venv-torch-runtime
 env/
 venv/
 ENV/

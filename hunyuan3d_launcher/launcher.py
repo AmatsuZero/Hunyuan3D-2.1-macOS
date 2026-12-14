@@ -92,6 +92,39 @@ def _run_legacy(root: Path, script: str, arguments: Sequence[str]) -> int:
     return completed.returncode
 
 
+def _torch_runtime_ready(interpreter: Path, *, app: bool) -> bool:
+    imports = "import torch; import custom_rasterizer_kernel"
+    if app:
+        imports += "; import gradio"
+    completed = subprocess.run(
+        [str(interpreter), "-c", imports],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return completed.returncode == 0
+
+
+def _run_torch_runtime(root: Path, script: str, arguments: Sequence[str]) -> int:
+    interpreter = root / ".venv-torch-runtime" / "bin" / "python"
+    if not interpreter.is_file() or not _torch_runtime_ready(interpreter, app=script == "gradio_app.py"):
+        setup = [
+            "uv", "run", "--no-project", "--python", "3.11.16",
+            str(root / "tools" / "setup_torch_runtime.py"),
+        ]
+        if script == "gradio_app.py":
+            setup.append("--with-ui")
+        completed = subprocess.run(setup, cwd=root, check=False)
+        if completed.returncode:
+            return completed.returncode
+        if not interpreter.is_file():
+            raise LauncherError(f"Torch runtime setup completed without creating {interpreter}")
+        if not _torch_runtime_ready(interpreter, app=script == "gradio_app.py"):
+            raise LauncherError(f"Torch runtime setup did not install the dependencies required by {script}")
+    completed = subprocess.run([str(interpreter), str(root / script), *arguments], cwd=root, check=False)
+    return completed.returncode
+
+
 def _launch_standalone(root: Path, arguments: Sequence[str], target: str) -> int:
     # Keep the caller's cwd: the standalone target resolves its checkout from
     # __file__, while its relative model and input overrides belong to the user.
@@ -105,13 +138,32 @@ def _launch_standalone(root: Path, arguments: Sequence[str], target: str) -> int
     return result
 
 
-def _has_standalone_backend(argv: Sequence[str]) -> bool:
-    for index, argument in enumerate(argv):
-        if argument == "--backend" and index + 1 < len(argv):
-            return argv[index + 1] == "mlx-standalone"
-        if argument.startswith("--backend="):
-            return argument.split("=", 1)[1] == "mlx-standalone"
-    return False
+def _take_backend(argv: Sequence[str]) -> tuple[str | None, list[str]]:
+    backend: str | None = None
+    forwarded: list[str] = []
+    index = 0
+    while index < len(argv):
+        argument = argv[index]
+        if argument == "--backend":
+            if index + 1 >= len(argv):
+                raise LauncherError("--backend requires a value")
+            if backend is not None:
+                raise LauncherError("--backend may only be specified once")
+            backend = argv[index + 1]
+            index += 2
+        elif argument.startswith("--backend="):
+            if backend is not None:
+                raise LauncherError("--backend may only be specified once")
+            backend = argument.split("=", 1)[1]
+            index += 1
+        else:
+            forwarded.append(argument)
+            index += 1
+    return backend, forwarded
+
+
+def _is_macos_apple_silicon() -> bool:
+    return sys.platform == "darwin" and platform.machine().lower() == "arm64"
 
 
 def hybrid_default_device() -> str:
@@ -122,13 +174,15 @@ def hybrid_default_device() -> str:
 def build_cli_parser(*, default_device: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cli",
-        description="Run the Hunyuan3D hybrid CLI from the installed checkout.",
-        epilog=("For the explicit Torch-free runtime use `--backend mlx-standalone`; "
-                "run `cli --backend mlx-standalone --help` for its backend options."),
+        description="Run the Hunyuan3D CLI from the installed checkout.",
+        epilog=("On Apple Silicon macOS, MLX is the default. Use `--backend torch` "
+                "to select the separately installed Torch runtime."),
     )
     parser.add_argument("--image", default="assets/demo.png", help="Input image path (relative to the calling directory).")
     parser.add_argument("--output-dir", default=".", help="Directory for demo.glb and demo_textured.glb.")
     parser.add_argument("--device", default=default_device, help="Shape pipeline device; Paint selects its backend independently.")
+    parser.add_argument("--backend", choices=("mlx-standalone", "torch"),
+                        help="Select the runtime. Apple Silicon macOS defaults to MLX.")
     parser.add_argument("--no-texture", action="store_true", help="Export only the untextured shape mesh.")
     return parser
 
@@ -136,9 +190,9 @@ def build_cli_parser(*, default_device: str) -> argparse.ArgumentParser:
 def build_app_parser(*, default_device: str, default_host: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="app",
-        description="Run the Hunyuan3D hybrid Gradio app from the installed checkout.",
-        epilog=("For the explicit Torch-free runtime use `--backend mlx-standalone`; "
-                "run `app --backend mlx-standalone --help` for its backend options."),
+        description="Run the Hunyuan3D Gradio app from the installed checkout.",
+        epilog=("On Apple Silicon macOS, MLX is the default. Use `--backend torch` "
+                "to select the separately installed Torch runtime."),
     )
     parser.add_argument("--model_path", default="tencent/Hunyuan3D-2.1")
     parser.add_argument("--subfolder", default="hunyuan3d-dit-v2-1")
@@ -146,6 +200,8 @@ def build_app_parser(*, default_device: str, default_host: str) -> argparse.Argu
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--host", default=default_host, help="Bind address.")
     parser.add_argument("--device", default=default_device)
+    parser.add_argument("--backend", choices=("mlx-standalone", "torch"),
+                        help="Select the runtime. Apple Silicon macOS defaults to MLX.")
     parser.add_argument("--mc_algo", default="mc")
     parser.add_argument("--cache-path", default="./save_dir")
     parser.add_argument("--enable_t23d", action="store_true")
@@ -172,19 +228,37 @@ def _main(argv: Sequence[str] | None, parser: argparse.ArgumentParser, script: s
     supplied = list(sys.argv[1:] if argv is None else argv)
     original_cwd = Path.cwd()
     try:
-        if _has_standalone_backend(supplied):
-            root = project_root()
-            _validate_input_path(supplied)
-            return _launch_standalone(root, supplied, standalone_target)
-        # Validate unsupported flags before importing the legacy Torch or UI stack.
-        parser.parse_args(supplied)
+        backend, backend_arguments = _take_backend(supplied)
+        if backend is None and any(argument in ("-h", "--help") for argument in supplied):
+            parser.parse_args(supplied)
         root = project_root()
-        if script == "gradio_app.py" and importlib.util.find_spec("gradio") is None:
-            raise LauncherError("Gradio is not installed. Run `uv run --group ui app` after installing the hybrid runtime.")
-        dispatch = _normalise_path_options(supplied, original_cwd)
+        if backend == "mlx-standalone" or (backend is None and _is_macos_apple_silicon()):
+            standalone_arguments = list(backend_arguments)
+            if backend is None and script == "demo.py":
+                if not _has_option(standalone_arguments, "--image"):
+                    standalone_arguments.extend(("--image", "assets/demo.png"))
+                if not _has_option(standalone_arguments, "--output-dir"):
+                    standalone_arguments.extend(("--output-dir", "."))
+            _validate_input_path(standalone_arguments)
+            return _launch_standalone(
+                root,
+                ["--backend", "mlx-standalone", *standalone_arguments],
+                standalone_target,
+            )
+        if backend not in (None, "torch"):
+            raise LauncherError(f"Unsupported backend {backend!r}; use 'mlx-standalone' or 'torch'.")
+        if backend == "torch" and not _is_macos_apple_silicon():
+            raise LauncherError("--backend torch is only available on Apple Silicon macOS.")
+        # Validate unsupported flags before importing the legacy Torch or UI stack.
+        parser.parse_args(backend_arguments)
+        if script == "gradio_app.py" and backend is None and importlib.util.find_spec("gradio") is None:
+            raise LauncherError("Gradio is not installed. Run the runtime setup command for the selected backend with --with-ui.")
+        dispatch = _normalise_path_options(backend_arguments, original_cwd)
         dispatch = _add_hybrid_defaults(dispatch, app=script == "gradio_app.py")
         if script == "demo.py":
             _validate_input_path(dispatch)
+        if backend == "torch" and _is_macos_apple_silicon():
+            return _run_torch_runtime(root, script, dispatch)
         return _run_legacy(root, script, dispatch)
     except LauncherError as exc:
         parser.error(str(exc))
