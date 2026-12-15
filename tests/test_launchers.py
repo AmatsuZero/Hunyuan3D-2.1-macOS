@@ -20,6 +20,33 @@ import demo  # noqa: E402
 
 
 class LauncherTests(unittest.TestCase):
+    def test_missing_checkout_hint_preserves_macos_mlx_environment(self):
+        with patch.object(launcher.sys, "platform", "darwin"), \
+             patch.object(launcher.platform, "machine", return_value="arm64"), \
+             patch.object(launcher.Path, "exists", return_value=False):
+            with self.assertRaises(launcher.LauncherError) as error:
+                launcher.project_root()
+
+        message = str(error.exception)
+        self.assertIn("editable mode from the checkout", message)
+        self.assertIn("tools/setup_mlx_runtime.py", message)
+        self.assertIn("UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli", message)
+        self.assertIn("UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync app", message)
+        self.assertNotIn("uv run cli`", message)
+        self.assertNotIn("uv run app`", message)
+
+    def test_other_platform_checkout_hint_keeps_torch_default_commands(self):
+        with patch.object(launcher.sys, "platform", "win32"), \
+             patch.object(launcher.platform, "machine", return_value="AMD64"), \
+             patch.object(launcher.Path, "exists", return_value=False):
+            with self.assertRaises(launcher.LauncherError) as error:
+                launcher.project_root()
+
+        message = str(error.exception)
+        self.assertIn("uv run cli", message)
+        self.assertIn("uv run app", message)
+        self.assertNotIn("tools/setup_mlx_runtime.py", message)
+
     def test_help_is_lightweight_and_does_not_import_torch_or_gradio(self):
         code = """
 import sys
@@ -126,6 +153,69 @@ assert not any(name == 'torch' or name.startswith('torch.') or name == 'gradio' 
                 result = launcher.cli_main([])
         self.assertEqual(result, 0)
         self.assertEqual(run.call_args.args[1], "demo.py")
+
+    def test_intel_macos_default_remains_torch_pipeline(self):
+        with patch.object(launcher.sys, "platform", "darwin"), patch.object(launcher.platform, "machine", return_value="x86_64"):
+            with patch.object(launcher, "_run_legacy", return_value=0) as run:
+                with patch.object(launcher, "_launch_standalone") as mlx_run:
+                    result = launcher.cli_main([])
+        self.assertEqual(result, 0)
+        self.assertEqual(run.call_args.args[1], "demo.py")
+        mlx_run.assert_not_called()
+
+    def test_linux_default_remains_torch_pipeline(self):
+        with patch.object(launcher.sys, "platform", "linux"), patch.object(launcher.platform, "machine", return_value="x86_64"):
+            with patch.object(launcher, "_run_legacy", return_value=0) as run:
+                with patch.object(launcher, "_launch_standalone") as mlx_run:
+                    result = launcher.cli_main([])
+        self.assertEqual(result, 0)
+        self.assertEqual(run.call_args.args[1], "demo.py")
+        mlx_run.assert_not_called()
+
+    def test_windows_explicit_torch_uses_torch_hybrid(self):
+        with patch.object(launcher.sys, "platform", "win32"), patch.object(launcher.platform, "machine", return_value="AMD64"):
+            with patch.object(launcher, "_run_legacy", return_value=0) as run:
+                result = launcher.cli_main(["--backend", "torch"])
+        self.assertEqual(result, 0)
+        self.assertEqual(run.call_args.args[1], "demo.py")
+
+    def test_windows_rejects_explicit_mlx_backend(self):
+        with patch.object(launcher.sys, "platform", "win32"), patch.object(launcher.platform, "machine", return_value="AMD64"):
+            with patch.object(launcher, "_launch_standalone") as run:
+                with self.assertRaises(SystemExit) as error:
+                    launcher.cli_main(["--backend", "mlx-standalone"])
+        self.assertEqual(error.exception.code, 2)
+        run.assert_not_called()
+
+    def test_macos_app_defaults_to_standalone_mlx(self):
+        with patch.object(launcher.sys, "platform", "darwin"), patch.object(launcher.platform, "machine", return_value="arm64"):
+            with patch.object(launcher, "_launch_standalone", return_value=0) as run:
+                result = launcher.app_main(["--port", "9090"])
+        self.assertEqual(result, 0)
+        root, arguments, script = run.call_args.args
+        self.assertEqual(root, ROOT)
+        self.assertEqual(script, "tools/quality_demo/mlx_gradio_app.py")
+        self.assertEqual(arguments, ["--backend", "mlx-standalone", "--port", "9090"])
+
+    def test_windows_app_defaults_to_torch_pipeline(self):
+        with patch.object(launcher.sys, "platform", "win32"), patch.object(launcher.platform, "machine", return_value="AMD64"):
+            with patch.object(launcher.importlib.util, "find_spec", return_value=object()):
+                with patch.object(launcher, "_run_legacy", return_value=0) as run:
+                    with patch.object(launcher, "_launch_standalone") as mlx_run:
+                        result = launcher.app_main([])
+        self.assertEqual(result, 0)
+        self.assertEqual(run.call_args.args[1], "gradio_app.py")
+        mlx_run.assert_not_called()
+
+    def test_linux_app_defaults_to_torch_pipeline(self):
+        with patch.object(launcher.sys, "platform", "linux"), patch.object(launcher.platform, "machine", return_value="x86_64"):
+            with patch.object(launcher.importlib.util, "find_spec", return_value=object()):
+                with patch.object(launcher, "_run_legacy", return_value=0) as run:
+                    with patch.object(launcher, "_launch_standalone") as mlx_run:
+                        result = launcher.app_main([])
+        self.assertEqual(result, 0)
+        self.assertEqual(run.call_args.args[1], "gradio_app.py")
+        mlx_run.assert_not_called()
 
     def test_macos_torch_app_preserves_legacy_flag_spelling(self):
         with tempfile.TemporaryDirectory() as temporary:

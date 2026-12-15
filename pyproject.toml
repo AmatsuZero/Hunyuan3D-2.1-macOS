@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hunyuan3d-2-1-macos"
 version = "0.0.0"
-description = "macOS Apple Silicon runtime environment for Hunyuan3D-2.1"
+description = "Platform-aware runtime launcher for Hunyuan3D-2.1"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "numpy==1.24.4",
@@ -102,8 +102,8 @@ ui = [
 ]
 
 [tool.uv]
-# Preserve the existing Windows default. macOS setup and launch select their
-# backend groups explicitly so the normal Apple Silicon runtime stays Torch-free.
+# uv default groups are project-wide, not platform-specific. Keep Torch as the
+# generic default; Apple Silicon macOS setup explicitly selects mlx-runtime.
 default-groups = ["torch"]
 # BasicSR's legacy build requests Torch even when CUDA extensions are disabled.
 build-constraint-dependencies = ["torch==2.14.1", "numpy==1.24.4", "setuptools==80.10.2"]
@@ -117,5 +117,6 @@ conflicts = [
 ]
 environments = [
     "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
     "sys_platform == 'win32' and (platform_machine == 'AMD64' or platform_machine == 'x86_64')",
 ]

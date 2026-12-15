@@ -124,7 +124,7 @@ Foreground processing runs once. Shape and paint consume the same EXIF-normalize
 
 Vision selects all detected foreground instances. If it finds no subject, supply a cutout, use `--foreground never`, or explicitly select an installed ONNX model. There is no silent engine change.
 
-The shared `foreground` uv group selects rembg and ONNX Runtime on Windows x64. Use `uv sync --locked --only-group foreground --inexact` for **foreground processing alone**. The standalone 3D generator requires Apple Silicon; for Windows 3D generation follow the CUDA installation in the README. Windows keeps the existing CUDA setup and Torch defaults.
+The shared `foreground` uv group selects rembg and ONNX Runtime on Windows x64. Use `uv sync --locked --only-group foreground --inexact` for **foreground processing alone**. The standalone 3D generator requires Apple Silicon; for Windows 3D generation follow the CUDA installation in the README. Windows and Linux x86_64 keep the existing CUDA setup and Torch defaults.
 
 For a browser UI, use the environment prepared with `--with-ui` in Step 2:
 
@@ -137,8 +137,7 @@ this MLX runtime by default. Both entrypoints accept `--mlx-python PATH` or `--m
 select a different standalone environment; `HUNYUAN3D_MLX_PYTHON` supplies a process-level default.
 Without an override the launcher uses `.venv`. It preserves the venv `bin/python` symlink instead of
 resolving it to its base interpreter. Select the Torch/MPS runtime explicitly with `--backend torch`.
-Windows keeps the existing CUDA entrypoints and setup instructions.
-The standalone CLI and UI reject an interpreter with Torch stack packages before generation.
+The launcher selects this MLX runtime by default only on Apple Silicon macOS. Windows and Linux x86_64 retain the Torch/CUDA entrypoints and platform-specific setup instructions. Intel macOS is not listed as a supported target in the current uv lock. The standalone CLI and UI reject an interpreter with Torch stack packages before generation.
 
 For nonstandard model paths, see `UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --help`.
 
@@ -157,4 +156,4 @@ Measured on Apple Silicon (`mlx==0.32.4`, `Device(gpu, 0)`, Python 3.11.16, 21 i
 - **Paint stage**: load `0.83 s`, inference `63.76 s` (VAE encode `3.12 s`, DINOv2-giant `0.06 s`, reference UNet `0.68 s`, 15-step UniPC `55.76 s`, chunk-2 VAE decode `4.12 s`), MLX peak `17,435.1 MiB`.
 - **Bake / Inpaint / PBR GLB export**: `3.69 s` → `textured_mlx_torchfree.glb` (`1,728,440` bytes, `trimesh` PBRMaterial `baseColorTexture` + `metallicRoughnessTexture` 1024×1024).
 - **Total wall time**: `137.53 s` (~2 min 18 s); process `max_rss`: `8,153.9 MiB` (`8,549,974,016` bytes, reported separately from MLX GPU peak).
-- **Default backend decision**: Apple Silicon macOS defaults to this Torch-free MLX runtime. Torch/MPS requires `.venv-torch-runtime` and explicit `--backend torch`. Windows behavior remains on its existing CUDA path.
+- **Default backend decision**: Only Apple Silicon macOS defaults to this Torch-free MLX runtime. Torch/MPS requires `.venv-torch-runtime` and explicit `--backend torch`. Windows and Linux x86_64 keep the existing Torch/CUDA default and installation flow.

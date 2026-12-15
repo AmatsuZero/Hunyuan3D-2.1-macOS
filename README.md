@@ -2,7 +2,7 @@
 # Hunyuan3D-2.1-macOS
 
 > **Fork of [Tencent/Hunyuan3D-2.1](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1) optimized for Apple Silicon.**
-> On Apple Silicon, standalone MLX is the default. The Torch/MPS pipeline remains available as an explicit runtime.
+> Apple Silicon macOS selects standalone MLX when no backend is specified. Windows and Linux x86_64 retain their Torch/CUDA pipeline defaults. macOS also supports the Torch/MPS runtime through explicit `--backend torch`.
 >
 > Tencent is not affiliated with, associated with, sponsoring, or endorsing this fork.
 
@@ -21,9 +21,11 @@ To fetch the full gallery later, run `git sparse-checkout disable`. If you want 
 
 ## Choose a macOS backend
 
+This table covers Apple Silicon macOS. Windows and Linux x86_64 retain the Torch/CUDA pipeline defaults and their platform-specific setup instructions.
+
 | Backend | When to use it | How to run it |
 | --- | --- | --- |
-| Standalone MLX (default on macOS) | Generate a shape and textured PBR GLB from one image without Torch in the inference environment. | Set up `.venv` with the [MLX runtime guide](docs/mlx-torch-free-runtime.md), then run `cli` or `app`. |
+| Standalone MLX (Apple Silicon macOS default) | Generate a shape and textured PBR GLB from one image without Torch in the inference environment. | Set up `.venv` with the [MLX runtime guide](docs/mlx-torch-free-runtime.md), then run `cli` or `app`. |
 | Torch/MPS hybrid (explicit on macOS) | Use the existing Torch pipeline and its automatic MLX acceleration. | Set up `.venv-torch-runtime` with the [macOS installation guide](#install-requirements-macos----apple-silicon), then pass `--backend torch`. |
 
 Run commands from the repository root. On Apple Silicon, initialize the default MLX runtime once. Add `--with-ui` when you want Gradio:
@@ -287,7 +289,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Xcode 
 | Root uv group | What it installs |
 | --- | --- |
 | `shape` / `paint` | Torch dependencies for geometry / texturing. For one component use `uv sync --locked --no-default-groups --group shape` or substitute `paint` in a fresh environment. |
-| `torch` (uv default group) | Both components for hybrid inference. macOS setup selects its groups explicitly so default runs stay on MLX. |
+| `torch` (uv static default group) | Both components for hybrid inference. Apple Silicon macOS setup selects `mlx-runtime` explicitly for its default environment. |
 | `api` / `ui` | The FastAPI web stack / Gradio including that web stack. `uv sync --locked --only-group api` installs just the HTTP dependencies, without a model worker. |
 | `mlx-runtime` | The independent Apple Silicon runtime. The setup script selects this group, checks the weights, and builds its native extension. |
 
