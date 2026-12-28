@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import mlx.core as mx
 
@@ -56,6 +57,34 @@ print('mlx_paint_vae_torch_free')
         bias = mx.zeros((4,), dtype=mx.float32)
         self.assertEqual(module._conv1(value, weight, bias).shape, (1, 8, 8, 4))
 
+    def test_deterministic_encode_evaluates_each_chunk_in_order(self):
+        encoder = self.module().PaintVAEEncoder({}, {}, {})
+        events = []
+        with mx.stream(mx.cpu):
+            images = mx.arange(5, dtype=mx.float32).reshape(5, 1, 1, 1)
+
+            def distribution(batch):
+                events.append(("encode", len(batch)))
+                return batch, batch, batch
+
+            evaluate = mx.eval
+
+            def evaluate_chunk(chunk):
+                events.append(("eval", len(chunk)))
+                evaluate(chunk)
+
+            with patch.object(encoder, "encode_distribution", side_effect=distribution):
+                expected = encoder.encode(images, deterministic=True)
+                events.clear()
+                with patch.object(mx, "eval", side_effect=evaluate_chunk):
+                    actual = encoder.encode(images, deterministic=True, chunk_size=2)
+
+            self.assertEqual(events, [
+                ("encode", 2), ("eval", 2), ("encode", 2), ("eval", 2),
+                ("encode", 1), ("eval", 1),
+            ])
+            self.assertTrue(mx.array_equal(actual, expected).item())
+
     def test_fp16_group_norm_accumulates_without_overflow(self):
         module = self.module()
         values = mx.array([[[[500.0, -500.0] * 16]]], dtype=mx.float16)
@@ -65,6 +94,22 @@ print('mlx_paint_vae_torch_free')
         mx.eval(out)
         self.assertEqual(out.dtype, mx.float16)
         self.assertTrue(bool(mx.all(mx.isfinite(out)).item()))
+
+
+    def test_vae_sampling_unchunked(self):
+        encoder = self.module().PaintVAEEncoder({}, {}, {})
+        with mx.stream(mx.cpu):
+            images = mx.arange(3, dtype=mx.float32).reshape(3, 1, 1, 1)
+            noise = mx.full(images.shape, 3.0)
+            for options in ({}, {"chunk_size": 0}):
+                with self.subTest(options=options), patch.object(
+                    encoder, "encode_distribution", return_value=(images, images, mx.full(images.shape, 2.0)),
+                ) as distribution:
+                    actual = encoder.encode(images, noise_nhwc=noise, scale=False, **options)
+                    self.assertTrue(mx.array_equal(actual, images + 6.0).item())
+                    distribution.assert_called_once_with(images)
+            with self.assertRaisesRegex(ValueError, "requires deterministic latents"):
+                encoder.encode(images, noise_nhwc=noise, chunk_size=1)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,12 @@
 """R7 contracts for standalone Torch-free runtime audit and 4-view Metal preview rendering."""
 
+from contextlib import ExitStack
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
@@ -30,6 +32,47 @@ print('r7_import_clean')
         completed = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn("r7_import_clean", completed.stdout)
+
+    def test_default_policy_parity(self):
+        import run_mlx_end_to_end as runner
+
+        class ReachedPaint(Exception):
+            pass
+
+        def fake_model_paths(args):
+            for name in ("shape_bundles_dir", "paint_model_dir", "paint_bundles_dir",
+                         "paint_vae_bundle", "dino_dir", "paint_condition_bundle"):
+                setattr(args, name, Path("example-models") / name)
+            return args
+
+        cases = (([], (0, 2, False)), (["--execution-policy", "default"], (0, 2, False)),
+                 (["--execution-policy", "quality"], (1, 1, True)))
+        with tempfile.TemporaryDirectory() as directory:
+            for index, (flags, expected) in enumerate(cases):
+                argv = ["cli", "--image", "input.png", "--output-dir", str(Path(directory) / str(index)), *flags]
+                with self.subTest(flags=flags), ExitStack() as stack:
+                    stack.enter_context(patch.object(sys, "argv", argv))
+                    stack.enter_context(patch.object(runner, "resolve_model_paths", side_effect=fake_model_paths))
+                    stack.enter_context(patch.object(runner, "NativeImageOps"))
+                    stack.enter_context(patch.object(runner, "meshVerticeInpaint", object()))
+                    stack.enter_context(patch.object(runner, "prepare_foreground", return_value=(
+                        Image.new("RGBA", (2, 2)), {},
+                    )))
+                    shape = stack.enter_context(patch.object(runner, "MLXShapePipeline"))
+                    shape.return_value.generate.return_value = {"mesh": trimesh.creation.box(), "mlx_peak_memory_bytes": 0}
+                    for name in ("remesh_mesh", "mesh_uv_wrap", "MLXMeshRender", "MLXViewProcessor"):
+                        stack.enter_context(patch.object(runner, name))
+                    stack.enter_context(patch.object(runner.mx, "clear_cache"))
+                    stack.enter_context(patch.object(runner.trimesh, "load"))
+                    paint = stack.enter_context(patch.object(runner, "MLXPaintPipeline", side_effect=ReachedPaint))
+                    with self.assertRaises(ReachedPaint):
+                        runner.main()
+                    kwargs = paint.call_args.kwargs
+                    self.assertEqual(tuple(kwargs[key] for key in (
+                        "vae_encode_chunk_size", "vae_decode_chunk_size", "lean_reference_unet",
+                    )), expected)
+                    self.assertTrue(kwargs["rowwise_reference_linear2"])
+                    self.assertFalse(kwargs.get("sequential_cfg", False))
 
     def test_render_4view_contact_sheet_on_textured_box(self):
         root = Path(__file__).resolve().parents[1]

@@ -83,6 +83,8 @@ class MLXPaintPipeline:
         dino_dtype: str = "float16",
         reference_dtype: str = "float32",
         vae_decode_chunk_size: int = 2,
+        vae_encode_chunk_size: int = 0,
+        lean_reference_unet: bool = False,
         rowwise_reference_linear2: bool = True,
         cache_limit_mib: int = 1024,
     ):
@@ -90,6 +92,7 @@ class MLXPaintPipeline:
         mx.set_cache_limit(cache_limit_mib * 1024 * 1024)
 
         self.vae_decode_chunk_size = int(vae_decode_chunk_size)
+        self.vae_encode_chunk_size = int(vae_encode_chunk_size)
         self.reference_dtype = getattr(mx, reference_dtype)
         self.rowwise_reference_linear2 = bool(rowwise_reference_linear2)
         self.scheduler_config = json.loads(Path(scheduler_config).read_text())
@@ -124,12 +127,18 @@ class MLXPaintPipeline:
         mx.eval(self.dino_projector.parameters(), self.learned_text_clip_albedo,
                 self.learned_text_clip_mr, self.learned_text_clip_ref)
 
+        reference_model = (
+            HunyuanInnerUNet(input_channels=4, reference_only=True)
+            if lean_reference_unet else HunyuanInnerUNet()
+        )
+        reference_load_options = {"strict": True} if lean_reference_unet else {}
         self.reference_unet = load_reference_model_weights(
-            HunyuanInnerUNet(),
+            reference_model,
             reference_unet_bundle,
             expected_source_sha256=unet_source_sha256,
             expected_dtype=reference_dtype,
             expected_config_sha256=unet_config_sha256,
+            **reference_load_options,
         )
         if self.rowwise_reference_linear2:
             self.reference_unet._rowwise_time_linear_2 = True
@@ -187,12 +196,15 @@ class MLXPaintPipeline:
         t0 = time.perf_counter()
         ref_01_nhwc = np.stack([np.asarray(im, dtype=np.float32) / 255.0 for im in ref_list], axis=0)
         ref_neg1 = (ref_01_nhwc - 0.5) * 2.0
-        ref_lat_nhwc = self.vae.encode(ref_neg1, deterministic=deterministic_vae_encode, scale=True)
+        encode_options = {"deterministic": deterministic_vae_encode, "scale": True}
+        if deterministic_vae_encode and self.vae_encode_chunk_size:
+            encode_options["chunk_size"] = self.vae_encode_chunk_size
+        ref_lat_nhwc = self.vae.encode(ref_neg1, **encode_options)
 
         norm_01_nhwc = _pil_list_to_01_nhwc(normal_images)
         pos_01_nhwc = _pil_list_to_01_nhwc(position_images)
-        norm_lat_nhwc = self.vae.encode((norm_01_nhwc - 0.5) * 2.0, deterministic=deterministic_vae_encode, scale=True)
-        pos_lat_nhwc = self.vae.encode((pos_01_nhwc - 0.5) * 2.0, deterministic=deterministic_vae_encode, scale=True)
+        norm_lat_nhwc = self.vae.encode((norm_01_nhwc - 0.5) * 2.0, **encode_options)
+        pos_lat_nhwc = self.vae.encode((pos_01_nhwc - 0.5) * 2.0, **encode_options)
 
         # Convert to NCHW fp16 for UNet
         ref_lat = ref_lat_nhwc.transpose(0, 3, 1, 2).astype(mx.float16)     # [N_ref, 4, H_r/8, W_r/8]

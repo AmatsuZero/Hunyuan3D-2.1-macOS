@@ -89,6 +89,14 @@ assert not any(name == 'torch' or name.startswith('torch.') or name == 'gradio' 
         self.assertEqual(script, "tools/quality_demo/run_mlx_end_to_end.py")
         self.assertEqual(arguments, ["--backend", "mlx-standalone", "--image", "input.png", "--output-dir", "outputs"])
 
+    def test_macos_cli_forwards_the_optional_mlx_quality_policy(self):
+        with patch.object(launcher, "_is_macos_apple_silicon", return_value=True), \
+             patch.object(launcher, "_launch_standalone", return_value=0) as run:
+            result = launcher.cli_main(["--execution-policy", "quality"])
+
+        self.assertEqual(result, 0)
+        self.assertEqual(run.call_args.args[1][2:4], ["--execution-policy", "quality"])
+
     def test_macos_default_cli_keeps_the_demo_image_and_output_defaults(self):
         with patch.object(launcher.sys, "platform", "darwin"), patch.object(launcher.platform, "machine", return_value="arm64"):
             with patch.object(launcher, "_launch_standalone", return_value=0) as run:
