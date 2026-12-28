@@ -36,6 +36,15 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png --outp
 UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync app
 ```
 
+On the standalone MLX CLI, opt in to the Quality policy to lower Paint memory use while retaining the same generation settings:
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
+  --output-dir outputs/quality-run --execution-policy quality
+```
+
+Omit the flag or pass `--execution-policy default` to use the default policy. The [Quality validation report](docs/macos-quality-validation.md) includes the measured memory, latency, and output comparisons.
+
 The first explicit `--backend torch` request creates `.venv-torch-runtime` automatically. You can preinstall it with Gradio before launching the UI:
 
 ```bash

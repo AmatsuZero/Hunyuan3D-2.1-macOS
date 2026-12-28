@@ -1,6 +1,7 @@
 """R7 contracts for standalone Torch-free runtime audit and 4-view Metal preview rendering."""
 
 from contextlib import ExitStack
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -34,6 +35,19 @@ print('r7_import_clean')
         self.assertIn("r7_import_clean", completed.stdout)
 
     def test_default_policy_parity(self):
+        root = Path(__file__).resolve().parents[1]
+        pythonpath = os.pathsep.join(map(str, (root / "tools" / "quality_demo", root / "tests")))
+        completed = subprocess.run(
+            [sys.executable, "-m", "unittest", "-v",
+             "test_r7_runtime_audit.R7RuntimeAuditTests._check_default_policy_parity"],
+            cwd=root,
+            env={**os.environ, "PYTHONPATH": pythonpath},
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+
+    def _check_default_policy_parity(self):
         import run_mlx_end_to_end as runner
 
         class ReachedPaint(Exception):
