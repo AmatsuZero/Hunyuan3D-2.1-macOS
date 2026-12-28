@@ -1,6 +1,6 @@
 # Apple Runtime · macOS Quality 与 Shape Only Alpha
 
-日期 2026-12-28。设计基线 `54f20ee`。状态为待评审草案。Round 2 的证据支持以下两个目标结束可行性调研并进入正式开发。
+日期 2026-12-28。设计基线 `54f20ee`。首批交付范围和验收阈值已确认。Round 2 的证据支持以下两个目标结束可行性调研并进入正式开发。
 
 ## 目标与范围
 
@@ -40,7 +40,7 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 ### 合入门槛
 
 1. 发布候选在同一台 M5 Pro 48 GiB 上用正常 CLI 运行 robot、coffee、aloe，每图成对比较 `default` 和 `quality`。固定输入、前景、权重哈希、种子、Shape 30 步、Paint 15 步及导出参数。两份 Shape 和 PBR GLB、12 张 Paint 结果及嵌入的 albedo／metallic-roughness 须逐字节一致，四视角像素须一致。核对省略策略与显式 `default` 解析相同，并用 `54f20ee` 的正常 CLI 对照验证默认行为。
-2. 用同一正常 CLI 对 robot 依次执行 `default → quality → quality → default`，每次开启新进程并固定工具链、采样与计时边界。记录 live XNU `phys_footprint`、MLX 峰值、Shape／Paint／总耗时。**建议合入阈值**为 Quality 的两次进程峰值均值至少下降 15%，总耗时均值增幅不超过 5%。守卫拦截、复跑和异常样本保留原始回执。输入、权重、依赖、代码与执行口径完全匹配的回执可复用。
+2. 用同一正常 CLI 对 robot 依次执行 `default → quality → quality → default`，每次开启新进程并固定工具链、采样与计时边界。记录 live XNU `phys_footprint`、MLX 峰值、Shape／Paint／总耗时。**合入阈值**为 Quality 的两次进程峰值均值至少下降 15%，总耗时均值增幅不超过 5%。守卫拦截、复跑和异常样本保留原始回执。输入、权重、依赖、代码与执行口径完全匹配的回执可复用。
 3. 通过 launcher、MLX 入口、VAE 分块、Torch-free 导入及 CFG 定向回归。检查今次快照新增的报告字段可由现有读取方处理。PR 带代码、测试、README 使用说明及短验收摘要。完整测量目录和权重软链留在实验工作树。
 4. 出现严格等价或时延门槛失败时，暂停 Quality 合入并保留证据。使用方通过省略参数或显式 `default` 回退。合入后发现回归时独立回退该 PR。
 
@@ -67,7 +67,7 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 
 1. **构建和数值。** macOS 与 iOS 17 部署目标构建通过。Mac 使用 Python MLX oracle 比较 DINOv2-Large、21 块 q8 首步预测和 VAE 占据值，固定输入张量和权重，各阶段 NRMSE ≤0.01。对同一个真实 q8 MoE block 保留 iPhone 对照。固定初始 latent、时间表和网格坐标，分别比较去噪、等值面提取及最终 GLB。端到端差异不能直接归因于某一种量化或提取算法。
 2. **真机功能。** Baseline 签名运行，无网络时可使用已存本地权重。至少覆盖 robot 和一个有细结构的前景样本。robot 在同一前台进程连续三次成功，每轮记录热状态起点和释放后的驻留量。每个 GLB 可独立读取、顶点有限、非空、水密、绕序一致、有正体积。失去前台、取消和缺失／损坏模型各验证一次，确认资源释放、状态可追踪且已有 GLB 保留。
-3. **真机资源。** **建议 Alpha 门槛**为从 `nominal` 热状态启动首轮，同一进程连续完成三次 15 步 robot，轮间沿正常回收流程立即发起下一轮。每轮从 conditioning 开始到 GLB 成功发布≤900 s，计算阶段的 XNU 采样峰值≤1.5 GiB，全程无 `critical`、资源停止或崩溃。记录每轮热状态起点、每步耗时、释放后的物理驻留量，以及含模型校验的总等待时间。计算阶段在 DiT 块、占据值查询批次和阶段交接处采样。归档冷读与暖读条件，13.7 分钟量级仅作为内部基准。
+3. **真机资源。** **Alpha 门槛**为从 `nominal` 热状态启动首轮，同一进程连续完成三次 15 步 robot，轮间沿正常回收流程立即发起下一轮。每轮从 conditioning 开始到 GLB 成功发布≤900 s，计算阶段的 XNU 采样峰值≤1.5 GiB，全程无 `critical`、资源停止或崩溃。记录每轮热状态起点、每步耗时、释放后的物理驻留量，以及含模型校验的总等待时间。计算阶段在 DiT 块、占据值查询批次和阶段交接处采样。归档冷读与暖读条件，13.7 分钟量级仅作为内部基准。
 4. **几何评审。** 对 robot 与细结构样本保存双行四视角法线图、轮廓 IoU、20k 点对称 Chamfer、欧拉数和连通分量。验收前固定细结构样本及各输入的关键结构清单。用同输入、固定初始 latent、相同采样配置的 Python q8 结果作参考。两份样本均需人工签收，任何预先列入的关键结构缺失均暂停 Alpha 签收。没有同配置真机对照的 iPad、12 GiB iPhone 仍为 **Blocked**。
 5. **发布边界。** Alpha 可在内部以隔离的本地模型与签名配置验收。移动构建排除 `pymeshlab`。后续减面沿用 `meshoptimizer` 候选。面向用户的交付须另行验收普通图像输入、体验时延和目标设备，并审核模型授权地域、分发条款与完整依赖。Full Paint 继续单独立项。Increased entitlement 与系统 Jetsam 证据为独立门槛，使用 Baseline 完成 Alpha。
 
@@ -85,8 +85,10 @@ macOS 后续以独立 PR 验收驻留与回收、量化和可选配置。沿用 
 - 真机遥测、GLB、配对图与 Mac 分阶段对照位于 `Hunyuan3DKit/fixtures/evidence/shape-only-01/`。
 - 现有 v2 清单、转换和重载证据位于 `experiments/apple-mobile-runtime/model-bundle-v2/`。
 
-### 评审要确认的设计提议
+### 已确认的交付约定
 
 - Alpha 采用预分割 RGBA 和现有探针宿主，首发验收只覆盖 iPhone 16 Pro Max Baseline。
-- Mac 合入门槛采用降峰≥15% 与时延回归≤5%。Alpha 暂以 900 s、1.5 GiB 阶段采样峰值及连续三次成功为内部验收阈值，两份样本均通过关键结构人工评审。
+- Mac 合入门槛采用降峰≥15% 与时延回归≤5%。Alpha 以 900 s、1.5 GiB 阶段采样峰值及连续三次成功为本阶段的内部验收阈值，两份样本均通过关键结构人工评审。
 - 测量脚本实现、缓存间隔、文件布局和诊断文本可由实施阶段确定，前提是维持上述行为和验收口径。
+
+[macOS Quality 实施计划](../plans/2026-12-28-macos-quality.md) · [Hunyuan3DKit Shape Only Alpha 实施计划](../plans/2026-12-28-shape-only-alpha.md)
