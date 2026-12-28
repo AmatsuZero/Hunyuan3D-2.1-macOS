@@ -66,6 +66,7 @@ print('r7_import_clean')
                 argv = ["cli", "--image", "input.png", "--output-dir", str(Path(directory) / str(index)), *flags]
                 with self.subTest(flags=flags), ExitStack() as stack:
                     stack.enter_context(patch.object(sys, "argv", argv))
+                    runtime_check = stack.enter_context(patch.object(runner, "require_torch_free"))
                     stack.enter_context(patch.object(runner, "resolve_model_paths", side_effect=fake_model_paths))
                     stack.enter_context(patch.object(runner, "NativeImageOps"))
                     stack.enter_context(patch.object(runner, "meshVerticeInpaint", object()))
@@ -81,6 +82,7 @@ print('r7_import_clean')
                     paint = stack.enter_context(patch.object(runner, "MLXPaintPipeline", side_effect=ReachedPaint))
                     with self.assertRaises(ReachedPaint):
                         runner.main()
+                    runtime_check.assert_called_once_with()
                     kwargs = paint.call_args.kwargs
                     self.assertEqual(tuple(kwargs[key] for key in (
                         "vae_encode_chunk_size", "vae_decode_chunk_size", "lean_reference_unet",
