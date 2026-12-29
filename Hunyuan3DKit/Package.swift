@@ -21,7 +21,7 @@ let package = Package(
             "TextureProcessing", "NativeGeometry",
             .product(name: "MLX", package: "mlx-swift"),
             .product(name: "MLXNN", package: "mlx-swift"),
-        ], resources: [.copy("Resources")]),
+        ], resources: [.process("Resources/rasterizer.metal")]),
         .target(name: "BlockFixture", dependencies: [
             "Hunyuan3DKit", .product(name: "MLX", package: "mlx-swift"),
         ]),

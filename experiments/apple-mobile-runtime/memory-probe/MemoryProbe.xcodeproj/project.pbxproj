@@ -8,16 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		1B558D4E4C5788D7FFD28D5B /* RasterizerFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E85FA4A9497FDEDB4F14105 /* RasterizerFixture.swift */; };
-		55F6EECAA9E6AD6FDD25E924 /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = 78E0BCECC6DDFFD001348522 /* MLX */; };
+		55F6EECAA9E6AD6FDD25E924 /* Hunyuan3DKit in Frameworks */ = {isa = PBXBuildFile; productRef = B43ACC07B7A8F5608A87B472 /* Hunyuan3DKit */; };
+		8385ADC7A4A1CFE8D9FD229E /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = 78E0BCECC6DDFFD001348522 /* MLX */; };
 		C56B122F6D135702CAAC64EB /* BlockFixture in Frameworks */ = {isa = PBXBuildFile; productRef = E588CFA48C70227040A43301 /* BlockFixture */; };
 		C737598B2175535E1B90E877 /* MemoryProbeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A3FF2DCA6ACDCCF35BE712 /* MemoryProbeApp.swift */; };
-		CBF6C556D5562A736449DA49 /* rasterizer.metallib in Resources */ = {isa = PBXBuildFile; fileRef = 0A09F6D43FCA67A2EA5E29DB /* rasterizer.metallib */; };
 		E41D33DEA2C15F11266D3B10 /* MemoryProbeCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA8780963A4BB140E59978D9 /* MemoryProbeCore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		02C263E770DE1C98D67B3043 /* MemoryProbe.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MemoryProbe.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		0A09F6D43FCA67A2EA5E29DB /* rasterizer.metallib */ = {isa = PBXFileReference; lastKnownFileType = "archive.metal-library"; path = rasterizer.metallib; sourceTree = "<group>"; };
 		7E85FA4A9497FDEDB4F14105 /* RasterizerFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RasterizerFixture.swift; sourceTree = "<group>"; };
 		BA8780963A4BB140E59978D9 /* MemoryProbeCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryProbeCore.swift; sourceTree = "<group>"; };
 		F1A3FF2DCA6ACDCCF35BE712 /* MemoryProbeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryProbeApp.swift; sourceTree = "<group>"; };
@@ -30,7 +29,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				C56B122F6D135702CAAC64EB /* BlockFixture in Frameworks */,
-				55F6EECAA9E6AD6FDD25E924 /* MLX in Frameworks */,
+				55F6EECAA9E6AD6FDD25E924 /* Hunyuan3DKit in Frameworks */,
+				8385ADC7A4A1CFE8D9FD229E /* MLX in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -44,7 +44,6 @@
 				BA8780963A4BB140E59978D9 /* MemoryProbeCore.swift */,
 				28AA2E7133DFE0CE6EFDDD35 /* fixtures */,
 				400CC8F141D626450DB71633 /* Packages */,
-				8AFA51C63EAD9800A48BEA2A /* round2 */,
 				A0C89910AD67DEFD04DE7500 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -66,15 +65,6 @@
 			name = Packages;
 			sourceTree = "<group>";
 		};
-		8AFA51C63EAD9800A48BEA2A /* round2 */ = {
-			isa = PBXGroup;
-			children = (
-				0A09F6D43FCA67A2EA5E29DB /* rasterizer.metallib */,
-			);
-			name = round2;
-			path = "../metal-poc/round2";
-			sourceTree = "<group>";
-		};
 		A0C89910AD67DEFD04DE7500 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -91,7 +81,6 @@
 			buildConfigurationList = 2895022B54AE80DFF049AFD9 /* Build configuration list for PBXNativeTarget "MemoryProbe" */;
 			buildPhases = (
 				A6BBB844B9DDA3AD6874A620 /* Sources */,
-				790980D9694E89AEABA0EB26 /* Resources */,
 				17B7FF7645236083047549F8 /* Frameworks */,
 			);
 			buildRules = (
@@ -101,6 +90,7 @@
 			name = MemoryProbe;
 			packageProductDependencies = (
 				E588CFA48C70227040A43301 /* BlockFixture */,
+				B43ACC07B7A8F5608A87B472 /* Hunyuan3DKit */,
 				78E0BCECC6DDFFD001348522 /* MLX */,
 			);
 			productName = MemoryProbe;
@@ -143,17 +133,6 @@
 			);
 		};
 /* End PBXProject section */
-
-/* Begin PBXResourcesBuildPhase section */
-		790980D9694E89AEABA0EB26 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				CBF6C556D5562A736449DA49 /* rasterizer.metallib in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A6BBB844B9DDA3AD6874A620 /* Sources */ = {
@@ -460,6 +439,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8D1DBF66FD4C69EE8243F69A /* XCRemoteSwiftPackageReference "mlx-swift" */;
 			productName = MLX;
+		};
+		B43ACC07B7A8F5608A87B472 /* Hunyuan3DKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Hunyuan3DKit;
 		};
 		E588CFA48C70227040A43301 /* BlockFixture */ = {
 			isa = XCSwiftPackageProductDependency;

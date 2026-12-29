@@ -79,15 +79,7 @@ public struct ModelWeights {
 }
 
 public func loadRasterizer(device: any MTLDevice) throws -> any MTLLibrary {
-    #if os(macOS)
-    let tag = "macos"
-    #elseif os(iOS) && !targetEnvironment(simulator)
-    let tag = "ios"
-    #else
-    let tag = ""
-    #endif
-    guard let url = Bundle.module.url(forResource: "rasterizer-" + tag,
-                                      withExtension: "metallib", subdirectory: "Resources") else {
+    guard let url = Bundle.module.url(forResource: "default", withExtension: "metallib") else {
         throw RuntimeError.missingRasterizer
     }
     return try device.makeLibrary(URL: url)

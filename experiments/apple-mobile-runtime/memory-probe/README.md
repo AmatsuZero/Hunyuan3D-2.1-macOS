@@ -4,6 +4,8 @@
 
 ## 构建与签名
 
+使用包含 Metal Toolchain 组件的 Xcode。构建时由 Hunyuan3DKit 将共享 rasterizer 源码编译成 iOS `default.metallib`，并随 SwiftPM 资源包嵌入 App。`--probe-rasterizer-fixture` 通过 Hunyuan3DKit 的加载入口验证同一份库。
+
 ```sh
 probe=experiments/apple-mobile-runtime/memory-probe
 xcodegen generate --spec "$probe/project.yml" --project "$probe"

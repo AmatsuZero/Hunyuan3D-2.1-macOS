@@ -31,11 +31,11 @@ targets:
       - MemoryProbeApp.swift
       - MemoryProbeCore.swift
       - ../../../Hunyuan3DKit/fixtures/RasterizerFixture.swift
-      - path: ../metal-poc/round2/rasterizer.metallib
-        buildPhase: resources
     dependencies:
       - package: Hunyuan3DKit
         product: BlockFixture
+      - package: Hunyuan3DKit
+        product: Hunyuan3DKit
       - package: mlx-swift
         product: MLX
     settings:
