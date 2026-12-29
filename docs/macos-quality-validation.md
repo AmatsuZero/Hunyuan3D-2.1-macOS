@@ -56,4 +56,38 @@ rtk proxy "$PYTHON" "$EXPERIMENT/summarize_abba.py" --production-cli "$ROBOT"
 
 The research worktree preserves the original samples under `experiments/apple-mobile-runtime/round2-low-memory/results/quality-release-9394D5/`. See `robot/production-abba-02.json` for the initial result and `retry-vision-01/post-matrix-02/` for the controlled comparisons, ABBA, and tests. `retry-vision-01/run-matrix.zsh` specifies the run order, and `runner/source.sha256` identifies the measurement scripts.
 
-This run verifies single-process generation on a 48 GiB Mac. Memory capacity requirements on smaller Macs remain **Estimated**. Sustained and batch generation have separate acceptance criteria.
+The measurements above cover individual generations. For smaller Macs, memory requirements remain **Estimated**.
+
+## Serial generation and batch throughput
+
+**Verified on December 30, 2026.** A 48 GiB M5 Pro completed 27 Quality requests under an exclusive GPU guard with zero failures. The three groups each ran Robot, Coffee and Aloe in that order for three rounds. Every input repeated the same 16 SHA-256 digests across all nine of its runs. These cover the foreground, Shape GLB, PBR GLB, four-view preview and 12 Paint views.
+
+| Mode | Completed | Jobs/h | Mean CLI (s) | Mean service (s) | Mean / max wait (s) | Peak XNU (GiB) | Cleared first / last / max (GiB) | System swap in / out (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| same | 9/9 | 24.31 | 146.74 | 148.11 | 0.00 / 0.00 | 13.08 | 1.84 / 1.81 / 1.96 | 19.58 / 0.00 |
+| fresh | 9/9 | 24.14 | 147.51 | 149.10 | 0.00 / 0.00 | 12.94 | 1.79 / 1.80 / 1.86 | 2.48 / 0.00 |
+| queue | 9/9 | 24.54 | 145.18 | 146.70 | 146.26 / 299.54 | 12.47 | 1.83 / 1.80 / 1.86 | 4.17 / 0.00 |
+
+The same process cleared to 1.84 GiB after the first request and 1.81 GiB after the ninth. All 27 post-clear samples reported 32 active bytes and zero cached bytes in MLX. The three groups ran in a fixed order. Some runs overlapped CPU builds, so the throughput differences cannot establish which strategy is faster. The FIFO group reached 299.54 seconds of waiting before a request even began.
+
+The original measurements used main at `1625b55` for same and fresh, and `590dd8e` for queue. The Python model code, CLI and lockfile matched across these revisions. This environment used Python 3.11.16, MLX 0.32.4 and Pillow 11.3.0. Compared with the earlier Quality run on Pillow 13.0.0, the first round reproduced the decoded pixels, PBR geometry and UVs and the Shape GLB. Some encoded images and PBR GLBs differed in bytes. The cause remains open.
+
+[Per-request CSV](https://raw.githubusercontent.com/wiki/AmatsuZero/Hunyuan3D-2.1-macOS/assets/macos-quality-sustained-2026-12-30/requests.csv) · [Run settings, group metrics and output hashes](https://raw.githubusercontent.com/wiki/AmatsuZero/Hunyuan3D-2.1-macOS/assets/macos-quality-sustained-2026-12-30/summary.json)
+
+### Reproduce the serial benchmark
+
+Use the same standalone environment and model paths as above. Run from the repository root, with `COFFEE` set to the original image and `OUT` set to an existing directory outside all model trees. Give each command exclusive GPU access and a new output directory.
+
+```sh
+"$PYTHON" -I -B -u experiments/apple-mobile-runtime/quality_sustained.py --coffee "$COFFEE" --output-dir "$OUT/same" --mode same
+"$PYTHON" -I -B -u experiments/apple-mobile-runtime/quality_sustained.py --coffee "$COFFEE" --output-dir "$OUT/fresh" --mode fresh
+"$PYTHON" -I -B -u experiments/apple-mobile-runtime/quality_sustained.py --coffee "$COFFEE" --output-dir "$OUT/queue" --mode queue
+```
+
+Use the original coffee PNG with SHA-256 `bc7c679e93a04b35aef5c5d644f0293d6aac8df7ccbba06f1d5bdddc0285050b` for comparable results. An alternative image establishes a new baseline. Each mode runs three rounds of Robot, Coffee and Aloe by default. `--rounds 1` is a smoke run with repeatability left unset.
+
+- Same reuses one interpreter and reconstructs the models per request. Fresh launches one interpreter per request. Queue simulates simultaneous arrivals at the start of each round and dispatches three fresh interpreters in sequence.
+- Every request calls the checked-in CLI's main function with the image, output directory and Quality policy. The report contains the stage durations and MLX peaks. The harness records request service time including imports, product validation and cleanup. Throughput counts successful jobs per elapsed group hour, including failed jobs' time.
+- The XNU sampler targets a 50 ms interval on Darwin arm64. It captures the process footprint through CLI return and again immediately after garbage collection and clearing the MLX cache. Host swap counters span each measured request and include activity from other processes.
+- Inspect each group's summary, per-request outcome, report, logs and the external guard receipt. Check matching input hashes and model identities across groups. Compare the 16 output digests per case across all three modes before claiming cross-mode equality. Within one mode, a failed request, repeated-output drift, identity change or unexpected process count causes a nonzero exit. Raw logs can contain local paths.
+- This portable reproduction follows the recorded protocol. The original run used an external evidence harness with additional archived-input, checkout and environment checks. Each local run writes its own summary and per-request samples.
