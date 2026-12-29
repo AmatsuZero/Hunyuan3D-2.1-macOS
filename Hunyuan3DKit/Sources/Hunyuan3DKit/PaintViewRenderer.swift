@@ -27,7 +27,8 @@ final class PaintViewRenderer {
         try self.init(device: device, library: loadRasterizer(device: device), vertices: vertices, faces: faces)
     }
 
-    init(device: any MTLDevice, library: any MTLLibrary, vertices source: [SIMD3<Float>], faces: [Int32]) throws {
+    init(device: any MTLDevice, library: any MTLLibrary, vertices source: [SIMD3<Float>],
+         faces: [Int32], conditioning: Bool = false) throws {
         guard let first = source.first, !faces.isEmpty, source.count <= Int32.max, faces.count.isMultiple(of: 3),
               faces.count / 3 <= Int32.max, faces.allSatisfy({ $0 >= 0 && Int($0) < source.count }) else {
             throw RuntimeError.invalidInput("Invalid Paint mesh topology")
@@ -47,11 +48,14 @@ final class PaintViewRenderer {
         let radius = oriented.map { simd_length($0 - center) }.max() ?? 0
         guard radius.isFinite, radius > 0 else { throw RuntimeError.invalidInput("Invalid Paint mesh extent") }
         let scale: Float = 1.15
-        let normalized = oriented.map { ($0 - center) * (scale / (2 * radius)) }
+        // Quality conditions round the scale after division. Baking uses FP32 throughout.
+        let factor = conditioning ? Float(1.15 / (2 * Double(radius))) : scale / (2 * radius)
+        let normalized = oriented.map { ($0 - center) * factor }
         self.vertices = normalized
         self.faces = faces
+        let prefix = conditioning ? "condition_" : ""
         func pipeline(_ name: String) throws -> any MTLComputePipelineState {
-            guard let function = library.makeFunction(name: name) else { throw RuntimeError.missingRasterizer }
+            guard let function = library.makeFunction(name: prefix + name) else { throw RuntimeError.missingRasterizer }
             return try device.makeComputePipelineState(function: function)
         }
         guard let queue = device.makeCommandQueue() else { throw RuntimeError.missingRasterizer }
