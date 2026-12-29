@@ -5,11 +5,7 @@ import MLX
 public enum PaintDINOFixture {
     public static func run(input: URL, weights: URL, config: URL, conditions: URL, output: URL,
                            progress: (String) throws -> Void) throws {
-        let manager = FileManager.default
-        guard output.pathExtension == "safetensors", !manager.fileExists(atPath: output.path),
-              (try? manager.destinationOfSymbolicLink(atPath: output.path)) == nil else {
-            throw RuntimeError.invalidInput("Expected a new Paint DINO safetensors output")
-        }
+        let destination = try PaintFixtureOutput(output)
         let file = try FileHandle(forReadingFrom: input)
         defer { try? file.close() }
         let size = 512 * 512 * 3
@@ -25,10 +21,6 @@ public enum PaintDINOFixture {
         try progress("project_start")
         let projected = try encoder.projectCFG(hidden: hidden)
         try progress("project_end")
-        let arrays = ["pixel_values": pixels, "hidden": hidden, "paint_dino": projected]
-        let temporary = output.deletingLastPathComponent().appendingPathComponent("\(UUID()).safetensors")
-        defer { try? manager.removeItem(at: temporary) }
-        try save(arrays: arrays, url: temporary)
-        try manager.linkItem(at: temporary, to: output)
+        try destination.publish(["pixel_values": pixels, "hidden": hidden, "paint_dino": projected])
     }
 }
