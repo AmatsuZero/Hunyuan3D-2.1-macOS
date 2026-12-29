@@ -1,0 +1,120 @@
+# MemoryProbe · iPhone/iPad 物理内存与 GPU 验证
+
+最小 iOS App 固定使用 `mlx-swift 0.33.1`。Baseline 和 Increased 用同一 bundle ID、源码和优化级别，Increased 额外请求 `increased-memory-limit`。原始蓝图中的 extended virtual addressing 不用于这两组实验。实际签入的 entitlement 由 `codesign` 复核。
+
+## 构建与签名
+
+```sh
+probe=experiments/apple-mobile-runtime/memory-probe
+xcodegen generate --spec "$probe/project.yml" --project "$probe"
+xcodebuild -project "$probe/MemoryProbe.xcodeproj" -scheme MemoryProbeBaseline \
+  -configuration Baseline -sdk iphoneos -destination 'generic/platform=iOS' \
+  -derivedDataPath "$probe/evidence/baseline-build" CODE_SIGNING_ALLOWED=NO build
+```
+
+无签名编译通过后，用有该 bundle ID 授权的 Development Team 签名。用 `MemoryProbeBaseline` / `Baseline` 和 `MemoryProbeIncreased` / `Increased` 分别构建，指定设备 destination 和不同的 derived data 目录。Baseline 可通过 `sign_local_baseline.py UNSIGNED_APP FRESH_SIGNED_APP DEVICE_DETAILS_JSON` 复用已有开发签名。Increased 可使用已登录 Xcode 的个人团队自动签名。指定 `DEVELOPMENT_TEAM`、`CODE_SIGN_STYLE=Automatic` 和目标设备，并传 `-allowProvisioningUpdates`；需要注册目标设备时再传 `-allowProvisioningDeviceRegistration`。手动签名时，先准备覆盖该 App ID、目标设备和开发证书并授权 Increased Memory Limit 的 development profile，再将命令中的 `<TEAM_ID>` 和 `<PROFILE_NAME>` 替换为实际配置。
+
+```sh
+xcodebuild -project "$probe/MemoryProbe.xcodeproj" -scheme MemoryProbeIncreased \
+  -configuration Increased -sdk iphoneos -destination "platform=iOS,id=$DEVICE_UDID" \
+  -derivedDataPath /tmp/hunyuan-memoryprobe-increased-signed \
+  CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM='<TEAM_ID>' \
+  CODE_SIGN_IDENTITY='Apple Development' PROVISIONING_PROFILE_SPECIFIER='<PROFILE_NAME>' build
+codesign --verify --strict --deep "$APP_PATH"
+codesign -d --entitlements :- "$APP_PATH" 2>/dev/null | \
+  plutil -extract 'com\.apple\.developer\.kernel\.increased-memory-limit' raw -
+```
+
+```sh
+xcrun devicectl device install app --device "$DEVICE" "$APP_PATH"
+xcrun devicectl device process launch --device "$DEVICE" \
+  org.hunyuan3d.experiments.MemoryProbe --probe-cpu
+```
+
+同样可传 `--probe-mlx` 或 `--probe-thermal`，也可在 App 内分别运行 CPU、两种 Metal buffer、MLX 回收和 FP16 MatMul 测试。两组用同一真机、相同温度起点与前台条件，每次独立启动。JSONL 逐条同步写入 Documents，可以通过 App 的分享入口复制，或用 devicectl 读取 App data container 的 Documents。峰值、结束状态和释放后值随运行记录；如果系统实际终止了进程，要用对应的设备 Jetsam 事件复核终止原因和额度。
+
+默认使用安全分配探测。独立额度试验通过 `--probe-jetsam` 显式启动，其停止条件允许测试进程被系统结束。采集最后一条 JSONL 与匹配的系统崩溃事件，区分最后成功采样、实时余量和系统终止原因。
+
+个人团队的独立测试 App 启动后，用 `collect_device.py --device-details DEVICE_DETAILS_JSON --evidence FRESH_DIR --probe cpu --bundle-id org.hunyuan3d.experiments.MemoryProbe.personal` 采集安全 CPU 探测。对已有 Baseline App 运行同一命令时省略 `--bundle-id`，使用另一个结果目录。设备详情由 `xcrun devicectl device info details --device DEVICE --json-output DEVICE_DETAILS_JSON` 获取。
+
+## 证据状态
+
+- **Verified**。项目生成、iOS 17 部署目标的 Baseline 和 Increased 链接，以及本地开发 Baseline 签名通过。当前工程以工作树中的 Hunyuan3DKit 和远程锁定的 mlx-swift 0.33.1 复现了 Increased 无签名构建。见 Baseline 真机单块构建 (`evidence/device-block-parity-01/build.log` in the research worktree) 和 Increased 无签名构建 (`evidence/increased-final-unsigned-build.log` in the research worktree)。
+- **Verified**。设备枚举发现 iPhone 16 Pro Max 已连接，iPhone 17 Pro Max 不可用，当前无物理 iPad。见 设备预检 (`../metal-poc/round2/device-preflight.log` in the research worktree)。
+- **Verified**。iPhone 16 Pro Max 的 CPU 安全探测达到约 2,580 MiB。同步释放后 MLX active/cache 均归零，进程占用 172.42 → 21.00 MiB。120 秒 FP16 MatMul 完成 965 次，开始和结束均为 serious，期间采到 fair 和 serious。冷机升温及端到端模型吞吐继续单测。见 CPU (`evidence/device-baseline-02/cpu.jsonl` in the research worktree)、MLX 回收 (`evidence/device-baseline-03/mlx.jsonl` in the research worktree) 和 持续 GPU (`evidence/device-baseline-02/thermal.jsonl` in the research worktree)。
+- **Verified**。北京时间 2026 年 12 月 28 日 17:51:06，显式上限探测提交下一块前最后成功采样为 3,349.43 MiB，报告的剩余额度 26.57 MiB，随后进程消失。两项相加得到约 3,376 MiB 的瞬时预算估计。当天 19:40 再次枚举设备可读崩溃目录，仍只发现早于探测的 Jetsam 记录。实际终止原因和精确系统额度为 **Blocked**。见 上限 JSONL (`evidence/device-jetsam-01/jetsam.jsonl` in the research worktree)、进程回执 (`evidence/device-jetsam-01/process-check.json` in the research worktree)、19:40 回执 (`evidence/device-jetsam-01/final-system-crashlogs-check.json` in the research worktree) 和 [Apple API 口径](https://developer.apple.com/documentation/os/os_proc_available_memory)。
+- **Verified**。同一 iPhone 加载 iOS 17 AOT 库并确认四个预期函数名。传 `--probe-rasterizer-fixture` 后，在 3×3 输出中提交三 pass，校验覆盖、等深择面和重心坐标。见 加载回执 (`evidence/device-rasterizer-02/rasterizer.jsonl` in the research worktree) 与 fixture JSONL (`evidence/device-rasterizer-fixture-01/rasterizer-fixture.jsonl` in the research worktree)。
+- **Verified**。同一 iPhone 用共享 Swift 包跑通真实权重的 Shape MoE 和 Paint 单块，与 Python 的 NRMSE 为 0.001801 / 0.000614。权重由 CoreDevice 传入 app 数据目录，运行时离线。见 真机单块对照 (`evidence/device-block-parity-01/parity.json` in the research worktree)。
+- **Verified（个人团队签名和安装）**。2026 年 12 月 28 日，Xcode 自动签名为独立测试 bundle ID `org.hunyuan3d.experiments.MemoryProbe.personal` 配置了开发签名。描述文件覆盖 iPhone 16 Pro Max，描述文件与 App 签名均包含 `increased-memory-limit`，有效期至 2027 年 1 月 4 日 22:26（北京时间）。真机安装及 App 数据容器检查通过。见 签名 (`evidence/personal-increased-ipEH2U/signing.json` in the research worktree)、安装 (`evidence/personal-increased-ipEH2U/install.json` in the research worktree) 和 容器检查 (`evidence/personal-increased-ipEH2U/app-container-check.json` in the research worktree)。
+- **Verified（个人团队安全分配）**。2026 年 12 月 29 日，设备信任后个人签名 Increased 版成功启动。同一 iPhone 16 Pro Max、同为 `nominal`，Baseline 和 Increased 两轮安全 CPU 分配的采样物理峰值分别为 2,580.24 和 5,014.22 MiB。峰值时 XNU footprint 与系统报告余量合计为 3,376 和 6,144 MiB，是当时进程预算的估算。实际 Jetsam 终止阈值为 **Blocked**。原始回执见研究工作树的 `evidence/personal-increased-followup-yAC67c/REPORT.md`。
+- 安全探测在下一步会侵占预留内存、系统发出内存警告或可用内存读数过低时结束。它给出已到达的 footprint 和安全停止区间。实际 Jetsam 终止阈值需要真机的系统事件。
+
+按最接近 0、30、60、90、120 秒的采样点计算，四段平均吞吐为 11.71、7.14、6.63、6.65 次/秒。该曲线来自同一次已有热负载的 MatMul 探测，未采集 GPU 时钟、功耗或对照温度。见 原始累计迭代数 (`evidence/device-baseline-02/thermal.jsonl` in the research worktree)。
+
+### Swift 单块复现
+
+从工作树根目录按 [Swift package 的 fixture 步骤](../../../Hunyuan3DKit/README.md) 生成实际权重切片。用已签名的 Baseline App，在设备 Documents 下放置 `round2-block-fixture/input.safetensors` 和同目录两个权重文件。以 `--probe-block-parity` 启动，等待 `block_fixture_complete`，下载 `round2-block-fixture/swift-output.safetensors`。在本机将该输出与 `python-output.safetensors` 放在同一新目录，执行 `python Hunyuan3DKit/fixtures/parity.py compare <结果目录>`。设备探针保留已有的 Swift 输出，重复实验时先将旧输出另存，再在空的输出路径运行。
+
+## Shape Only Alpha
+
+用 [Alpha fixture](../../../Hunyuan3DKit/README.md#shape-only-alpha) 准备 RGBA 和固定参数。从 Baseline App 宿主写入以下实际文件。若使用 macOS 夹具准备目录，`bundle` 是指向本机权重的软链，传入设备时应复制完整的实体目录。
+
+```text
+Documents/shape-generate/
+  foreground.png
+  settings.json
+  bundle/
+    manifest.json
+    shape-conditioner-dinov2l-float16.safetensors
+    shape-dit-q8-blocks-only.safetensors
+    shape-vae-decoder-float16.safetensors
+```
+
+在 iPhone 16 Pro Max 上以 Baseline 开发签名启动。从 `nominal` 状态在 App 内点 **Generate Shape GLB**，每次完成后立即点下一次，共三次并保持同一个前台进程。也可用 `--probe-shape-generate` 触发首轮。设备在块、查询或阶段边界检查前台状态、取消、384 MiB 内存余量和 `critical` 热状态。每次完成后在 `Documents/shape-runs/<RUN_ID>/` 写出 `receipt.json` 和 `telemetry.jsonl`，成功时有 `shape.glb`。
+
+```sh
+python "$probe/collect_device.py" --device-details "$DEVICE_DETAILS" \
+  --evidence "$FRESH_EVIDENCE" --probe shape-generate --already-running --count 3
+python Hunyuan3DKit/fixtures/shape_port.py summarize-alpha "$FRESH_EVIDENCE/shape-runs"
+```
+
+也可重复传入 `--run-id` 明确选择三轮。汇总器检查同一 PID、每轮 630 个块与 35,937 个查询点、核心时间 ≤900 s、阶段采样 XNU 峰值 ≤1,536 MiB 和释放记录。对每轮 GLB 使用 `shape_port.py check-glb`。切后台、按钮取消、缺失模型或损坏模型各用独立运行 ID，保留带有终态的回执并检查先前 GLB 哈希。破坏性输入只在独立的设备沙盒副本中构造。
+
+**Verified（历史 PoC）**。iPhone 16 Pro Max Baseline 已签名运行 15 步、32 格、seed 42 的 robot Shape Only。用 `shape_port.py summarize-device JSONL SETTINGS` 检查 630 个块事件及末批 SDF query。端到端 820.54 s，XNU 阶段采样峰值 740.08 MiB。原始 JSONL 和 GLB 位于研究工作树的 `Hunyuan3DKit/fixtures/evidence/shape-only-01/`。
+
+**Verified（四面体提取基线）**。候选 `8e8283c` 使用个人开发签名在 Baseline 模式完成连续三轮 robot 生成和四项停止／失败用例。计算资源、几何与数值结果见 [Shape Only Alpha 验收](../../../Hunyuan3DKit/README.md#iphone-16-pro-max-acceptance)。原始构建与签名回执、设备读取命令、JSONL 和 GLB 保存在研究工作树的 `evidence/shape-alpha-device-2_1lxlr0/`。其中 `continuous-final/` 包含通过汇总器的三份回执，`negatives-01/` 和 `corrupt-retry-02/` 包含四项用例及先前输出哈希复核，`packed-01/` 包含 q8 MoE 对照。
+
+| 验收样本 | 运行 ID |
+|---|---|
+| robot 第 1 轮 | `33350EE5-E516-4B89-A2A1-A1D17F10F4E0` |
+| robot 第 2 轮 | `FD957301-0EB4-493D-8A6E-B2F3836BB3F4` |
+| robot 第 3 轮 | `BEC16B9D-E6B6-4A29-BCC5-C128BEFC64AF` |
+| aloe 离线 | `9870FEFD-A58E-4C0C-8171-1672238B90D5` |
+| 取消 | `93D8668B-6DA0-4324-9DC4-921F56DB43B2` |
+| 切后台 | `DA8BF72D-BCCC-47A1-985D-312D14DB2D9A` |
+| VAE 文件缺失 | `421923DF-0E96-4892-8656-EF16B5C8CAB8` |
+| VAE 文件损坏 | `0CD420C4-FCED-4E69-8087-9130C887B07E` |
+
+| SHA-256 项目 | 摘要 |
+|---|---|
+| 签名可执行文件 | `86d566ed937331becee4839c7ff01cf170aa6433568a7de946f8d56052c55970` |
+| Bundle v2 清单 | `dced13af6fd98afe957cb18dc7413dc82babc285aec9c48ab1685cea2fc20a0c` |
+| robot RGBA 输入 | `cede0305aedd950a6e4e0f217a9b17679317b58f840d5bbc40cbadda726d8302` |
+| robot GLB | `063504f529e7690c5992a6b31a5eb7269efdb6b87b055f9a329978383fee7e68` |
+| aloe RGBA 输入 | `59d6029196ffa018a1992ed989ab899dfe2a9162f4f52e123246216ae0de46da` |
+| aloe GLB | `d489f6be8985f63f02b842c16ced3088458cefc8e6acc52eaea0de0031f6a1cc` |
+
+**Verified（离线功能）**。飞行模式开启、Wi-Fi 和蜂窝关闭后，aloe 使用同一版本的本地 Bundle 生成水密 GLB。核心耗时 875.15 s，阶段采样 XNU 峰值 772.03 MiB，释放后的 MLX cache 为 0。输入和网络设置已回读恢复。原始回执在 `aloe-offline-01/`，网络状态回执在 `offline-device-ui/`。
+
+四面体基线保留了主要叶片间隙，外伸细叶出现局部断点。对比图和几何 JSON 在 `aloe-offline-01/`。
+
+**Verified（32 格面轮廓候选几何复验）**。同一 iPhone 上的 `51E1ECC8-2E74-4AB4-94F5-BFFA0C4EAF58` 恢复了外伸细叶的可见连续性并保留主要叶片间隙。签名回执与源码清单位于 `aloe-32-extractor-crosscheck-01/signature-preflight-01/` 和 `aloe-32-extractor-crosscheck-01/merge-candidate-1kgfctk4/`，四视角、近照、GLB 与逐阶段遥测位于 `aloe-32-extractor-crosscheck-01/device-32-01/`。
+
+**Verified（32 格面轮廓候选的停止与失败路径）**。四项终态回执里的二进制 SHA-256 均与 `signature-preflight-01/signing.json` 一致。每项清空 MLX cache 且无新 GLB。原始回执位于 `aloe-32-extractor-crosscheck-01/device-final-gates-02/`。
+
+| 用例 | 运行 ID | 终态 |
+|---|---|---|
+| 取消 | `1043C213-A483-4E61-AF19-8B9B01802DB1` | `stopped / userCancelled` |
+| 切后台 | `957ABA3F-1F95-4E82-9238-96D823D9D689` | `stopped / leftForeground` |
+| 缺 VAE 文件 | `35CFD43E-0C29-4C9E-BFF7-EF72AC7F3CFB` | `failed`，校验阶段报告文件缺失 |
+| VAE 文件损坏 | `1D5A6819-BFB8-4AD7-B575-E2978683D9F3` | `failed`，校验阶段报告 SHA-256 不符 |
