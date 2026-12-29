@@ -26,6 +26,26 @@ DENSE_SHAPE_COMPONENTS = {
 }
 COMPONENTS = {**PROTOTYPE_COMPONENTS, **DENSE_SHAPE_COMPONENTS}
 POSITION_EMBEDDINGS = "embeddings.position_embeddings"
+GROUP_SIZE = 64
+
+
+def quantized_modules(name, weights):
+    """Derive the full Linear set from the unmodified source shapes."""
+    _, family, bits = COMPONENTS[name]
+    modules = set()
+    for key, array in weights.items():
+        if family == "reference" and any(segment.startswith(("attn_ref_", "attn_mv_", "attn_dino_"))
+                                         or segment.endswith("_mr") for segment in key.split(".")):
+            raise ValueError(f"expected a lean reference source, saw {key}")
+        if not bits or not key.endswith(".weight") or array.ndim != 2 or array.shape[-1] % GROUP_SIZE:
+            continue
+        if family == "dino" and key.startswith("encoder.layer."):
+            modules.add(key.removesuffix(".weight"))
+        if family == "shape" and key.startswith("blocks.") and not key.endswith("moe.gate.weight"):
+            modules.add(key.removesuffix(".weight"))
+    if bits and not modules:
+        raise ValueError(f"no eligible layers: {name}")
+    return modules
 
 
 def describe(path: Path):
@@ -53,6 +73,13 @@ def validate_conditioner(weights, metadata):
         raise ValueError("missing Shape conditioner position embeddings")
 
 
+def dino_config(source, artifacts):
+    config = source.with_name("config.json").resolve(strict=True)
+    if artifacts not in config.parents:
+        raise ValueError("DINO config escapes artifacts")
+    return config
+
+
 def convert(name: str, artifacts: Path, output: Path):
     import mlx.core as mx
 
@@ -67,30 +94,21 @@ def convert(name: str, artifacts: Path, output: Path):
         validate_conditioner(weights, metadata)
 
     packed = {}
-    quantized = []
+    quantized = quantized_modules(name, weights)
     for key in sorted(weights):
         array = weights.pop(key)
-        if family == "reference" and any(segment.startswith(("attn_ref_", "attn_mv_", "attn_dino_"))
-                                        or segment.endswith("_mr") for segment in key.split(".")):
-            raise ValueError(f"expected a lean reference source, saw {key}")
         dtype = mx.float32 if name.endswith("fp32") or key == POSITION_EMBEDDINGS else mx.float16
         if array.dtype in (mx.float16, mx.float32, mx.bfloat16):
             array = array.astype(dtype)
-        selected = family == "dino" and key.startswith("encoder.layer.")
-        selected |= family == "shape" and key.startswith("blocks.") and not key.endswith("moe.gate.weight")
-        if (bits and selected and key.endswith(".weight") and array.ndim == 2
-                and array.shape[-1] % 64 == 0):
-            prefix = key.removesuffix(".weight")
-            result = mx.quantize(array, bits=bits, group_size=64, mode="affine")
+        prefix = key.removesuffix(".weight")
+        if key.endswith(".weight") and prefix in quantized:
+            result = mx.quantize(array, bits=bits, group_size=GROUP_SIZE, mode="affine")
             mx.eval(*result)
             packed[key], packed[prefix + ".scales"], packed[prefix + ".biases"] = result
-            quantized.append(prefix)
         else:
             mx.eval(array)
             packed[key] = array
 
-    if bits and not quantized:
-        raise ValueError(f"no eligible layers: {name}")
     payload = output / f"{name}.safetensors"
     mx.save_safetensors(str(payload), packed, metadata=payload_metadata(name, metadata))
     del packed
@@ -105,13 +123,11 @@ def convert(name: str, artifacts: Path, output: Path):
         "source": {**describe(source), "relative_path": relative},
         "tensor_count": len(header) - 1, "tensor_layout": "safetensors",
         "precision": "float32" if name.endswith("fp32") else "float16",
-        "quantization": {"scheme": "affine", "bits": bits, "group_size": 64,
-                         "packed_weight": "uint32", "module_paths": quantized} if bits else None,
+        "quantization": {"scheme": "affine", "bits": bits, "group_size": GROUP_SIZE,
+                         "packed_weight": "uint32", "module_paths": sorted(quantized)} if bits else None,
     }
     if family == "dino":
-        config_source = source.with_name("config.json").resolve(strict=True)
-        if artifacts not in config_source.parents:
-            raise ValueError("DINO config escapes artifacts")
+        config_source = dino_config(source, artifacts)
         target = output / "dino-giant.config.json"
         if not target.exists():
             shutil.copyfile(config_source, target)
