@@ -164,9 +164,9 @@ def coverage(path):
     return mask > 0
 
 
-def verify(fixture, swift, reference):
+def verify(fixture, swift, reference, *, files=FILES):
     receipt = json.loads((fixture / "fixture.json").read_text())
-    if {name: sha256(fixture / name) for name in FILES} != receipt["fixture_sha256"]:
+    if {name: sha256(fixture / name) for name in files} != receipt["fixture_sha256"]:
         raise ValueError("Fixture checksum mismatch")
     vertices, faces, uv = (np.fromfile(fixture / name, dtype).reshape(-1, width)
                            for name, (dtype, width) in MESH.items())

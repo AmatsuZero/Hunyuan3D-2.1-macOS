@@ -76,9 +76,18 @@ if reportsMLX {
 }
 switch command {
 case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-bake",
-     "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry", "--paint-reference":
+     "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry", "--paint-reference", "--paint-engine":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
+        if command == "--paint-engine" {
+            guard paths.count == 3, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected a Paint fixture, assets JSON and new output directory")
+            }
+            try withFootprintSampling { progress in
+                try PaintEngineFixture.run(input: paths[0], assets: paths[1], output: paths[2], progress: progress)
+            }
+            break
+        }
         if command == "--paint-reference" {
             guard paths.count == 4, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
                 throw RuntimeError.invalidInput("Expected Paint VAE latents, reference weights, conditions and output")
@@ -208,6 +217,7 @@ case _ where args.count == 3:
     print("rasterizer functions \(library.functionNames.sorted())")
 default:
     print("BlockParity --paint-bake INPUT OUTPUT")
+    print("BlockParity --paint-engine INPUT ASSETS_JSON OUTPUT")
     print("BlockParity --paint-geometry INPUT OUTPUT")
     print("BlockParity --paint-reference LATENTS WEIGHTS CONDITIONS OUTPUT")
     print("BlockParity --paint-vae-encode INPUT WEIGHTS CONFIG OUTPUT")
