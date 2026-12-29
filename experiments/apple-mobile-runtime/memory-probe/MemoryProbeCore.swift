@@ -148,12 +148,14 @@ final class MemoryProbeRunner: ObservableObject {
             forName: UIApplication.didReceiveMemoryWarningNotification,
             object: nil,
             queue: .main
-        ) { [weak self] _ in
+        ) { [weak self] notification in
+            let injectedStop = notification.object as? ShapeAlphaStop
             Task { @MainActor in
+                if let injectedStop, injectedStop !== self?.paintStop { return }
                 self?.sawMemoryWarning = true
                 self?.shapeStop?.request(.memoryWarning)
-                self?.paintStop?.request(.memoryWarning)
-                self?.record("didReceiveMemoryWarning")
+                self?.paintStop?.request(.memoryWarning, injected: injectedStop != nil)
+                self?.record(injectedStop == nil ? "didReceiveMemoryWarning" : "testMemoryWarningReceived")
             }
         }
     }
@@ -326,11 +328,13 @@ final class MemoryProbeRunner: ObservableObject {
 
     var isRunningPaint: Bool { isRunning && paintStop != nil }
 
-    func cancelPaintValidation() { paintStop?.request(.userCancelled) }
+    func cancelPaintValidation(injected: Bool = false) {
+        paintStop?.request(.userCancelled, injected: injected)
+    }
 
     var isGeneratingShape: Bool { isRunning && shapeStop != nil }
 
-    func runPaintValidation(_ mode: PaintValidationMode) async {
+    func runPaintValidation(_ mode: PaintValidationMode, testStop: PaintStopTest? = nil) async {
         guard !isRunning, UIApplication.shared.applicationState == .active else { return }
         let stop = ShapeAlphaStop()
         paintStop = stop
@@ -342,15 +346,25 @@ final class MemoryProbeRunner: ObservableObject {
             paintStop = nil
             isRunning = false
         }
-        guard let runIDs = PaintValidationRun.runIDs(arguments: ProcessInfo.processInfo.arguments, mode: mode) else {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let runIDs = PaintValidationRun.runIDs(arguments: arguments, mode: mode, testStop: testStop) else {
             statusMessage = "Supply one experiment UUID or three distinct UUIDs for a Paint series"
             return
         }
         let stage = mode.rawValue
         statusMessage = runIDs.count == 1 ? "Running Paint validation" : "Running three consecutive Paint generations"
-        let task = Task.detached(priority: .userInitiated) {
+        let task = Task.detached(priority: .userInitiated) { [weak self] in
             do {
-                return try PaintValidationRun.run(ids: runIDs, in: .documentsDirectory, mode: mode, stop: stop)
+                return try PaintValidationRun.run(ids: runIDs, in: .documentsDirectory, mode: mode,
+                                                  stop: stop, testStop: testStop) { [weak self] test in
+                    guard let self, self.paintStop === stop else { return }
+                    switch test {
+                    case .cancel: self.cancelPaintValidation(injected: true)
+                    case .warning:
+                        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification,
+                                                        object: stop)
+                    }
+                }
             } catch {
                 NSLog("Paint validation: %@", String(describing: error))
                 return false
@@ -565,8 +579,22 @@ enum PaintValidationMode: String, Sendable {
     case engine = "paint-engine"
 }
 
+enum PaintStopTest: String, Sendable {
+    case cancel
+    case warning
+
+    static let prefix = "--probe-paint-engine-test-"
+    var argument: String { Self.prefix + rawValue }
+}
+
 private enum PaintValidationRun {
-    static func runIDs(arguments: [String], mode: PaintValidationMode) -> [UUID]? {
+    static func runIDs(arguments: [String], mode: PaintValidationMode, testStop: PaintStopTest? = nil) -> [UUID]? {
+        if let testStop {
+            guard mode == .engine, arguments.count == 3, arguments[2] == testStop.argument,
+                  let id = UUID(uuidString: arguments[1]) else { return nil }
+            return [id]
+        }
+        guard !arguments.dropFirst().contains(where: { $0.hasPrefix(PaintStopTest.prefix) }) else { return nil }
         if arguments.last == "--probe-paint-engine-series" {
             guard mode == .engine, arguments.count == 5 else { return nil }
             let ids = arguments.dropFirst().dropLast().compactMap(UUID.init(uuidString:))
@@ -576,7 +604,8 @@ private enum PaintValidationRun {
         return [id]
     }
 
-    static func run(ids: [UUID], in directory: URL, mode: PaintValidationMode, stop: ShapeAlphaStop) throws -> Bool {
+    static func run(ids: [UUID], in directory: URL, mode: PaintValidationMode, stop: ShapeAlphaStop,
+                    testStop: PaintStopTest?, inject: @escaping @MainActor @Sendable (PaintStopTest) -> Void) throws -> Bool {
         let seriesID = UUID()
         for (index, id) in ids.enumerated() {
             let root = directory.appendingPathComponent("\(mode.rawValue)-\(id.uuidString)", isDirectory: true)
@@ -586,7 +615,7 @@ private enum PaintValidationRun {
             ]
             // Drain each generation's temporary objects before sampling the next preflight.
             let completed = try autoreleasepool {
-                try run(root: root, mode: mode, stop: stop, context: context)
+                try run(root: root, mode: mode, stop: stop, context: context, testStop: testStop, inject: inject)
             }
             if !completed { return false }
         }
@@ -594,7 +623,8 @@ private enum PaintValidationRun {
     }
 
     private static func run(root: URL, mode: PaintValidationMode, stop: ShapeAlphaStop,
-                            context: [String: Any]) throws -> Bool {
+                            context: [String: Any], testStop: PaintStopTest?,
+                            inject: @escaping @MainActor @Sendable (PaintStopTest) -> Void) throws -> Bool {
         if mode == .engine {
             guard try root.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
                 throw CocoaError(.fileReadInvalidFileName)
@@ -644,6 +674,14 @@ private enum PaintValidationRun {
                 if let samplingError { throw samplingError }
                 try record(event, validate: true)
             }
+            if event == "denoise_start", let testStop {
+                try io.sync { try record("test_request_\(testStop.rawValue)", validate: true) }
+                Task { @MainActor in inject(testStop) }
+            }
+            // A diagnostic must never publish a generation if the requested stop is missed.
+            if testStop != nil, event == "step_0_branch_0_end" || event == "output_saved" {
+                throw RuntimeError.invalidInput("Paint test stop was not observed during the first branch")
+            }
         }
         let sampler = DispatchSource.makeTimerSource(queue: io)
         sampler.schedule(deadline: .now(), repeating: .milliseconds(50), leeway: .milliseconds(5))
@@ -686,6 +724,8 @@ private enum PaintValidationRun {
             try record("released", validate: false)
             try log.synchronize()
             var fields = context
+            fields["testStop"] = testStop?.rawValue
+            if stop.firstRequestWasInjected { fields["injected"] = testStop?.rawValue }
             fields["status"] = status
             fields["reason"] = reason
             let receipt = try JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys])

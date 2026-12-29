@@ -43,6 +43,7 @@ def telemetry(path, status, reason):
     previous_time = previous_elapsed = 0
     checkpoints = []
     threshold_stop = None
+    warned = False
     for row in rows:
         for field in ("timestamp", "elapsedSeconds", "physFootprintMiB", "osProcAvailableMiB",
                       "mlxPeakBytes", "mlxActiveBytes", "mlxCacheBytes"):
@@ -57,6 +58,10 @@ def telemetry(path, status, reason):
                 or row["thermalState"] not in {"nominal", "fair", "serious", "critical"}
                 or not isinstance(row["label"], str) or not row["label"]):
             raise ValueError("invalid telemetry sample")
+        # ShapeAlphaStop latches warnings independently of the first stop reason.
+        if warned and not row["didReceiveMemoryWarning"]:
+            raise ValueError("memory warning flag cleared during run")
+        warned = row["didReceiveMemoryWarning"]
         if row["label"] != "sample":
             checkpoints.append(row["label"])
             # The host applies safety limits at progress callbacks, not at timer ticks.
@@ -77,15 +82,15 @@ def telemetry(path, status, reason):
     if branches != BRANCHES[:len(branches)]:
         raise ValueError("branch order mismatch")
     final, released = rows[-2:]
-    warned = any(row["didReceiveMemoryWarning"] for row in rows)
+    if released["mlxCacheBytes"] != 0:
+        raise ValueError("retained MLX cache after release")
     if reason in {"lowMemory", "criticalThermal"} and threshold_stop != reason:
         raise ValueError("stop reason disagrees with last checkpoint")
     if reason == "memoryWarning" and not final["didReceiveMemoryWarning"]:
         raise ValueError("missing memory warning at stop")
     if status == "success" and (branches != BRANCHES or checkpoints[-4:-2] != ["export_end", "output_saved"]
-                                or threshold_stop or warned or released["mlxCacheBytes"] != 0
-                                or not released["mlxPeakBytes"]):
-        raise ValueError("incomplete generation, memory warning or retained MLX cache")
+                                or threshold_stop or warned or not released["mlxPeakBytes"]):
+        raise ValueError("incomplete generation or memory warning")
     return {
         "samples": len(rows), "branches": len(branches), "seconds": final["elapsedSeconds"],
         "start_timestamp": rows[0]["timestamp"], "released_timestamp": released["timestamp"],

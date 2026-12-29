@@ -11,16 +11,24 @@ public final class ShapeAlphaStop: @unchecked Sendable {
     }
 
     private let lock = NSLock()
-    private var reason: Reason?
+    private var firstRequest: (reason: Reason, injected: Bool)?
     private var memoryWarning = false
 
     public init() {}
 
     public func request(_ reason: Reason) {
+        request(reason, injected: false)
+    }
+
+    public func request(_ reason: Reason, injected: Bool) {
         lock.withLock {
             if reason == .memoryWarning { memoryWarning = true }
-            if self.reason == nil { self.reason = reason }
+            if firstRequest == nil { firstRequest = (reason, injected) }
         }
+    }
+
+    public var firstRequestWasInjected: Bool {
+        lock.withLock { firstRequest?.injected == true }
     }
 
     public var didReceiveMemoryWarning: Bool {
@@ -30,6 +38,6 @@ public final class ShapeAlphaStop: @unchecked Sendable {
     public func check(availableMiB: Double, thermalState: String) throws {
         if thermalState == "critical" { request(.criticalThermal) }
         if availableMiB < 384 { request(.lowMemory) }
-        if let reason = lock.withLock({ reason }) { throw reason }
+        if let reason = lock.withLock({ firstRequest?.reason }) { throw reason }
     }
 }

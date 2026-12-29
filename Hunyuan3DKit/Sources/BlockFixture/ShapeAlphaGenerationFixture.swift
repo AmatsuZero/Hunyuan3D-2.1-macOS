@@ -118,6 +118,15 @@ extension ShapeAlphaFixture {
             }
             passed.append(label)
         }
+        for injectedFirst in [true, false] {
+            let stop = ShapeAlphaStop()
+            stop.request(.memoryWarning, injected: injectedFirst)
+            stop.request(.memoryWarning, injected: !injectedFirst)
+            guard stop.firstRequestWasInjected == injectedFirst, stop.didReceiveMemoryWarning else {
+                throw generationFixtureError("later notification changed the first warning source")
+            }
+        }
+        passed.append("firstWarningSource")
         return passed + ["duplicateRunID", "writeFailure", "cancelledBeforePublish", "priorOutputPreserved"]
     }
 

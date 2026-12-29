@@ -114,8 +114,39 @@ class PaintSeriesTests(unittest.TestCase):
                     index = -2 if reason == "memoryWarning" else 1
                     if supported:
                         sample[index] = rows[index] | change
+                        if reason == "memoryWarning":
+                            sample[-1] = rows[-1] | change
                     telemetry.write_text("".join(json.dumps(row) + "\n" for row in sample))
                     self.assertEqual("error" not in self.report(1), supported)
+
+    def test_unsuccessful_run_must_release_cache(self):
+        for index, (status, reason) in enumerate((("stopped", "userCancelled"), ("failed", "write failed")), 1):
+            with self.subTest(status=status):
+                path = self.run_fixture(index, status, reason) / "telemetry.jsonl"
+                rows = [json.loads(line) for line in path.read_text().splitlines()]
+                rows[-1]["mlxCacheBytes"] = 1
+                path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+                with self.assertRaisesRegex(ValueError, "retained MLX cache"):
+                    series.telemetry(path, status, reason)
+
+    def test_memory_warning_must_persist_through_release(self):
+        path = self.run_fixture(1, "stopped", "memoryWarning") / "telemetry.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        for flags in ((False, False, True, False), (False, False, False, True), (True, False, True, True)):
+            with self.subTest(flags=flags):
+                for row, flag in zip(rows, flags, strict=True):
+                    row["didReceiveMemoryWarning"] = flag
+                path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+                self.assertIn("error", self.report(1))
+
+    def test_late_warning_preserves_first_stop_reason(self):
+        path = self.run_fixture(1, "stopped", "userCancelled") / "telemetry.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        rows[-1]["didReceiveMemoryWarning"] = True
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        run = self.report(1)["runs"][0]
+        self.assertEqual(run["reason"], "userCancelled")
+        self.assertTrue(run["memory_warning"])
 
     def test_bad_telemetry(self):
         self.run_fixture(1)

@@ -115,6 +115,17 @@ python -B Hunyuan3DKit/fixtures/paint_engine.py compare "$RUN/inputs" "$FIXTURE"
 
 `REFERENCE_COVERAGE` 指向对应 Python 烘焙产生的 `coverage.u8`。去噪和完整生成要求预检时可用内存至少 5,500 MiB，运行检查点低于 512 MiB 时停止。烘焙使用 384 MiB 保护线。收到内存告警、检查点进入 critical 热状态、离开前台或点击取消后在检查点停止。输入和终态记录按 UUID 隔离，只有收到成功回执才采用该目录的结果。
 
+### 单轮去噪中断测试
+
+沿用完整生成的输入和 `Documents/paint-engine-$ID` 目录，每次使用新 UUID。以下命令在去噪开始时通过现有监听器处理测试通知。将最后一个参数换成 `--probe-paint-engine-test-cancel` 可调用取消按钮的处理函数。
+
+```sh
+xcrun devicectl device process launch --device "$DEVICE" --terminate-existing \
+  "$BUNDLE" -- "$ID" --probe-paint-engine-test-warning
+```
+
+检查 `test_request_warning` 或 `test_request_cancel` 后的停止回执。只有首个停止请求来自注入时，`injected` 才会与 `testStop` 相同。预期 `status=stopped`，对应原因为 `memoryWarning` 或 `userCancelled`。告警标志应持续到 `released`，所有停止均要求释放后 MLX 缓存为零、目录中仅有夹具、遥测和回执。验证上一轮 GLB 的摘要。单独记录注入、系统自然告警、实际按钮点击与切后台结果。
+
 ### 同一进程连续生成三轮
 
 用相同的完整引擎夹具准备三个目录，八个资产共用一份。只启动一次 App，保持前台。每轮单独预检和释放，沿用上面的内存及热状态门槛。任一轮停止或失败后，后续轮次跳过。
