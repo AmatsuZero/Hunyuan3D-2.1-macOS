@@ -75,9 +75,20 @@ if reportsMLX {
     try report("start")
 }
 switch command {
-case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-bake":
+case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-bake",
+     "--paint-vae-encode", "--paint-vae-decode":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
+        if command == "--paint-vae-encode" || command == "--paint-vae-decode" {
+            guard paths.count == 4, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected Paint VAE input, weights, config and output")
+            }
+            let run = command == "--paint-vae-encode" ? PaintVAEFixture.encode : PaintVAEFixture.decode
+            try withFootprintSampling { progress in
+                try run(paths[0], paths[1], paths[2], paths[3], progress)
+            }
+            break
+        }
         if command == "--paint-bake" {
             guard paths.count == 2, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
                 throw RuntimeError.invalidInput("Expected a Paint bake fixture and a new output directory")
@@ -186,6 +197,8 @@ case _ where args.count == 3:
     print("rasterizer functions \(library.functionNames.sorted())")
 default:
     print("BlockParity --paint-bake INPUT OUTPUT")
+    print("BlockParity --paint-vae-encode INPUT WEIGHTS CONFIG OUTPUT")
+    print("BlockParity --paint-vae-decode INPUT WEIGHTS CONFIG OUTPUT")
     print("BlockParity --paint-dino REFERENCE_RGB8 WEIGHTS CONFIG CONDITIONS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")

@@ -275,6 +275,37 @@ errors and device coverage. The CLI reports 50 ms footprint samples plus MLX
 metrics at stage boundaries. These peaks cover the replay process only.
 For streaming, `load_end` marks initialization. Weight reads occur inside the steps.
 
+### Paint VAE encoding and decoding
+
+Use the Release build with `MTL_FAST_MATH=NO` above. The package compiles
+`Resources/NormPow.metal` into the same `default.metallib` as the rasterizer.
+The encoder uses this kernel to match the FP32 power operation in group normalization.
+Use a fresh output filename for each invocation.
+
+Use the same `IMAGES` and `ORACLE` as the denoising capture above. The Python
+fixture packs `rgb` as UInt8 [13, 512, 512, 3] in reference, six-normal,
+six-position order. It stores the scheduler's final `latent` separately
+as FP16 [12, 4, 64, 64] in six-albedo, six-material order.
+
+```sh
+VAE="$BUNDLES/paint-vae-full-fp16.safetensors"
+VAE_CONFIG="$HUNYUAN3D_ARTIFACTS_ROOT/Hunyuan3D-2.1-modelscope/hunyuan3d-paintpbr-v2-1/vae/config.json"
+python Hunyuan3DKit/fixtures/paint_vae.py prepare "$IMAGES" "$ORACLE" "$VAE" "$VAE_CONFIG" "$RUN/vae"
+RGB_INPUT="$RUN/vae/images.safetensors"
+LATENT_INPUT="$RUN/vae/latents.safetensors"
+"$CLI" --paint-vae-encode "$RGB_INPUT" "$VAE" "$VAE_CONFIG" "$RUN/encoded.safetensors"
+"$CLI" --paint-vae-decode "$LATENT_INPUT" "$VAE" "$VAE_CONFIG" "$RUN/decoded.safetensors"
+python Hunyuan3DKit/fixtures/paint_vae.py compare "$RUN/vae" "$RUN/encoded.safetensors" "$RUN/decoded.safetensors"
+```
+
+`PaintVAEEncoder.encode(rgb:)` evaluates each 512×512 view separately. The fixture
+saves the scaled FP16 mean as `latent` [13, 4, 64, 64].
+`PaintVAEDecoder.decode(latents:chunkSize:)` defaults to one view per chunk.
+The fixture saves FP16 `decoded` and UInt8 `rgb`, both [12, 512, 512, 3].
+The comparator verifies the capture hashes and requires NRMSE ≤ 0.01 and
+cosine ≥ 0.9999 per view. It independently converts the Swift decoder output
+to RGB8 and requires exact postprocessing. RGB8 MAE against Python is diagnostic.
+
 ### Paint DINOv2-Giant from RGB pixels
 
 Use the same Quality capture and precise Release executable from above. New captures
