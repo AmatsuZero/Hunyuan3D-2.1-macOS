@@ -4,21 +4,25 @@ import Hunyuan3DKit
 
 public enum ShapeAlphaFixture {
     private static let conditioner = "shape-conditioner-dinov2l-float16"
-    private static let dit = "shape-dit-q8-blocks-only"
     private static let vae = "shape-vae-decoder-float16"
 
     private enum Fault: String, CaseIterable {
         case missing, duplicate, traversal, symlink, size, checksum, group, protectedProjection, sidecarDtype
         case missingSource, missingQuantization, conditionerConfig, positionShape, unsupportedArchitecture
+        case wrongBits, packedWidth, packedGate
     }
 
     public static func checkBundles(in directory: URL) throws -> [String] {
         let manager = FileManager.default
         try manager.createDirectory(at: directory, withIntermediateDirectories: false)
         var passed: [String] = []
-        for fault in Fault.allCases {
-            let path = directory.appendingPathComponent(fault.rawValue)
-            try writeBundle(at: path, fault: fault)
+        let packedChecks: [Fault] = [.group, .protectedProjection, .sidecarDtype, .wrongBits,
+                                     .packedWidth, .packedGate, .unsupportedArchitecture]
+        let checks = Fault.allCases.map { ($0, ShapeBundle.DiT.q8) } + packedChecks.map { ($0, .q4) }
+        for (fault, precision) in checks {
+            let name = precision == .q8 ? fault.rawValue : "q4-" + fault.rawValue
+            let path = directory.appendingPathComponent(name)
+            try writeBundle(at: path, fault: fault, bits: precision.rawValue)
             let expected: String
             switch fault {
             case .missing: expected = "missing component"
@@ -29,26 +33,32 @@ public enum ShapeAlphaFixture {
             case .checksum: expected = "payload checksum mismatch"
             case .missingSource, .missingQuantization: expected = "invalid manifest document"
             case .conditionerConfig, .positionShape: expected = "invalid Shape DINOv2 configuration or positions"
-            case .group: expected = "affine q8/g64"
-            case .protectedProjection, .sidecarDtype: expected = "invalid packed Linear"
+            case .group, .wrongBits: expected = "affine q\(precision.rawValue)/g64"
+            case .protectedProjection, .sidecarDtype, .packedWidth, .packedGate: expected = "invalid packed Linear"
             case .unsupportedArchitecture: expected = "unsupported Shape Alpha tensor layout: \(conditioner)"
             }
             do {
-                _ = try ShapeBundle.validate(at: path)
-                throw fixtureError("accepted invalid fixture \(fault.rawValue)")
+                _ = try ShapeBundle.validate(at: path, dit: precision)
+                throw fixtureError("accepted invalid fixture \(name)")
             } catch {
                 guard error.localizedDescription.contains(expected) else { throw error }
             }
-            passed.append(fault.rawValue)
+            passed.append(name)
         }
         return passed
     }
 
-    private static func writeBundle(at directory: URL, fault: Fault) throws {
+    private static func writeBundle(at directory: URL, fault: Fault, bits: Int) throws {
         let manager = FileManager.default
         try manager.createDirectory(at: directory, withIntermediateDirectories: false)
         var components: [[String: Any]] = []
-        let block = fault == .protectedProjection ? "x_embedder" : "blocks.0.attn1.to_q"
+        let dit = "shape-dit-q\(bits)-blocks-only"
+        let block: String
+        switch fault {
+        case .protectedProjection: block = "x_embedder"
+        case .packedGate: block = "blocks.15.moe.gate"
+        default: block = "blocks.0.attn1.to_q"
+        }
         for id in [conditioner, dit, vae] {
             if fault == .missing, id == vae { continue }
             var metadata = ["schema": "hunyuan3d.mobile.weights.v2", "component": id]
@@ -63,7 +73,7 @@ public enum ShapeAlphaFixture {
                 ]
             case dit:
                 tensors = [
-                    ("\(block).weight", "U32", [1, 16]),
+                    ("\(block).weight", "U32", [1, fault == .packedWidth ? 15 : 2 * bits]),
                     ("\(block).scales", fault == .sidecarDtype ? "F32" : "F16", [1, 1]),
                     ("\(block).biases", "F16", [1, 1]),
                     ("final_layer.linear.weight", "F16", [1, 1]),
@@ -100,7 +110,8 @@ public enum ShapeAlphaFixture {
                 "sha256": fault == .checksum && id == conditioner ? String(repeating: "0", count: 64) : digest(file),
             ]
             let quantization: Any = id == dit ? [
-                "scheme": "affine", "bits": 8, "group_size": fault == .group ? 32 : 64,
+                "scheme": "affine", "bits": fault == .wrongBits ? (bits == 4 ? 8 : 4) : bits,
+                "group_size": fault == .group ? 32 : 64,
                 "packed_weight": "uint32", "module_paths": [block],
             ] : NSNull()
             var component: [String: Any] = [

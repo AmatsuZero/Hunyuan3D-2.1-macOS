@@ -114,6 +114,34 @@ mx.save_safetensors(sys.argv[1], {"latent": latent})
 PY
 ```
 
+### Experimental q4 Shape reload
+
+The public Swift entry points and the standard Alpha commands select q8. To measure q4 on macOS,
+include `--component shape-dit-q4-blocks-only` alongside the three Shape components when building a
+fresh v2 bundle. Only the selected DiT payload, conditioner and VAE are used in each run. Prepare a
+fresh `INPUT` with `alpha-input` as above and point `Q4_OUTPUT` to a new directory.
+
+```sh
+"$BLOCK_PARITY" --shape-bundle-validate-q4 "$BUNDLE_V2"
+mkdir "$Q4_OUTPUT"
+"$BLOCK_PARITY" --shape-alpha-q4 "$INPUT" "$Q4_OUTPUT"
+"$PYTHON" Hunyuan3DKit/fixtures/shape_port.py check-glb "$Q4_OUTPUT"/*/shape.glb
+"$BLOCK_PARITY" --shape-alpha-parity-q4 "$INPUT" "$INPUT/swift-output.safetensors"
+"$PYTHON" Hunyuan3DKit/fixtures/shape_packed.py alpha-compare "$INPUT" --bits 4
+```
+
+The parity commands read the explicit latent in `input.safetensors`. Use the same tensor in both
+precision runs. The generation commands draw their own starting noise from the Swift seed. For an
+isolated MoE test, use `shape_packed.py block` with `--bits 4`, then `--packed-block-q4` and the
+usual `compare` command. Both packed formats use affine groups of 64 and keep the MoE gate, input,
+time and output projections in FP16.
+
+**Verified on M5 Pro with 15 steps and a 32-cell grid.** Python and Swift passed all three
+same-precision stage checks for Robot and Aloe. The terminal denoised latent and final geometry
+are measured separately. Replacing q8 with q4 saved 1,507,852,962 bytes of DiT storage, but Robot
+lost 28% of its volume and Aloe's minimum silhouette IoU fell to 0.704 against q8. Both q4 meshes
+were watertight. Keep q4 experimental. [Measurements and four-view comparisons](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Bundle-v2-Quantization)
+
 ### iPhone 16 Pro Max acceptance
 
 #### Compact MoE Alpha

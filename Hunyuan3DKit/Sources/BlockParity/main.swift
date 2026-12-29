@@ -67,8 +67,8 @@ func runAlphaCommand(_ operation: () throws -> Void) {
 let args = CommandLine.arguments
 let command = args.dropFirst().first
 let reportsMLX = command?.hasPrefix("--") == true
-    && command != "--shape-bundle-validate" && command != "--shape-alpha-self-test"
-    && command != "--shape-alpha-generation-self-test"
+    && command != "--shape-bundle-validate" && command != "--shape-bundle-validate-q4"
+    && command != "--shape-alpha-self-test" && command != "--shape-alpha-generation-self-test"
 if reportsMLX {
     Memory.cacheLimit = 64 * 1024 * 1024
     Memory.peakMemory = 0
@@ -153,9 +153,10 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
         FileHandle.standardError.write(Data("Paint replay: \(error)\n".utf8))
         exit(EXIT_FAILURE)
     }
-case "--shape-bundle-validate" where args.count == 3:
+case "--shape-bundle-validate" where args.count == 3, "--shape-bundle-validate-q4" where args.count == 3:
     runAlphaCommand {
-        let bundle = try ShapeBundle.validate(at: URL(fileURLWithPath: args[2], isDirectory: true))
+        let bundle = try ShapeBundle.validate(at: URL(fileURLWithPath: args[2], isDirectory: true),
+                                              dit: command == "--shape-bundle-validate-q4" ? .q4 : .q8)
         let json = try JSONSerialization.data(withJSONObject: [
             "manifest_sha256": bundle.manifestSHA256,
             "conditioner": bundle.conditioner.lastPathComponent,
@@ -172,16 +173,18 @@ case "--shape-alpha-generation-self-test" where args.count == 3:
     let passed = try ShapeAlphaFixture.checkGeneration(in: URL(fileURLWithPath: args[2], isDirectory: true))
     let json = try JSONSerialization.data(withJSONObject: ["passed": passed], options: .sortedKeys)
     print(String(decoding: json, as: UTF8.self))
-case "--shape-alpha" where args.count == 4:
+case "--shape-alpha" where args.count == 4, "--shape-alpha-q4" where args.count == 4:
     runAlphaCommand {
         _ = try ShapeFixture.runAlpha(directory: URL(fileURLWithPath: args[2], isDirectory: true),
                                      outputRoot: URL(fileURLWithPath: args[3], isDirectory: true),
-                                     runID: UUID(), progress: report)
+                                     runID: UUID(), precision: command == "--shape-alpha-q4" ? .q4 : .q8,
+                                     progress: report)
     }
-case "--shape-alpha-parity" where args.count == 4:
+case "--shape-alpha-parity" where args.count == 4, "--shape-alpha-parity-q4" where args.count == 4:
     runAlphaCommand {
         try ShapeFixture.runAlphaParity(directory: URL(fileURLWithPath: args[2]),
-                                         output: URL(fileURLWithPath: args[3]), progress: report)
+                                         output: URL(fileURLWithPath: args[3]),
+                                         precision: command == "--shape-alpha-parity-q4" ? .q4 : .q8, progress: report)
     }
 case "--shape-alpha-parity-grid48" where args.count == 4:
     runAlphaCommand {
@@ -192,9 +195,12 @@ case "--shape-alpha-parity-grid48" where args.count == 4:
 case "--shape-surface-parity" where args.count == 4:
     try ShapeFixture.runSurfaceParity(input: URL(fileURLWithPath: args[2]),
                                        output: URL(fileURLWithPath: args[3]))
-case "--packed-block" where args.count == 4:
-    try ShapeFixture.runBlock(directory: URL(fileURLWithPath: args[2]),
-                              output: URL(fileURLWithPath: args[3]))
+case "--packed-block" where args.count == 4, "--packed-block-q4" where args.count == 4:
+    runAlphaCommand {
+        try ShapeFixture.runBlock(directory: URL(fileURLWithPath: args[2]),
+                                  output: URL(fileURLWithPath: args[3]),
+                                  precision: command == "--packed-block-q4" ? .q4 : .q8)
+    }
 case "--packed-prediction" where args.count == 4:
     try ShapeFixture.runPrediction(directory: URL(fileURLWithPath: args[2]),
                                    output: URL(fileURLWithPath: args[3])) {
@@ -212,7 +218,7 @@ case "--shape-vae-parity" where args.count == 4:
 case "--shape-generate" where args.count == 4:
     try ShapeFixture.runGeneration(directory: URL(fileURLWithPath: args[2]),
                                    output: URL(fileURLWithPath: args[3]), progress: report)
-case _ where args.count == 3:
+case _ where args.count == 3 && command?.hasPrefix("--") == false:
     guard let device = MTLCreateSystemDefaultDevice() else { throw RuntimeError.missingRasterizer }
     let library = try loadRasterizer(device: device)
     guard !library.functionNames.isEmpty else { throw RuntimeError.missingRasterizer }
@@ -229,7 +235,11 @@ default:
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
-    fatalError("usage: BlockParity --shape-bundle-validate BUNDLE or --shape-alpha-self-test FIXTURES or --shape-alpha-generation-self-test FIXTURES or BlockParity [--packed-block|--packed-prediction|--shape-condition|--shape-decode|--shape-vae-parity|--shape-generate|--shape-alpha|--shape-alpha-parity|--shape-surface-parity] INPUT OUTPUT")
+    print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")
+    print("BlockParity [--shape-alpha-self-test|--shape-alpha-generation-self-test] FIXTURES")
+    print("BlockParity [--packed-block|--packed-block-q4|--packed-prediction|--shape-condition|--shape-decode|--shape-vae-parity|--shape-generate] INPUT OUTPUT")
+    print("BlockParity [--shape-alpha|--shape-alpha-q4|--shape-alpha-parity|--shape-alpha-parity-q4|--shape-alpha-parity-grid48|--shape-surface-parity] INPUT OUTPUT")
+    exit(EXIT_FAILURE)
 }
 if reportsMLX {
     try report("complete")

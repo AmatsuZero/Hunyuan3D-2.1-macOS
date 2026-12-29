@@ -15,55 +15,73 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "hy3dshape"), str(ROOT)]
 from hy3dshape.mlx_dit import HunYuanDiTBlock, MLXHunYuanDiTPlain
 
-COMPONENT = "shape-dit-q8-blocks-only"
-
 
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def packed_weights(bundle):
+def packed_weights(bundle, bits=8):
     manifest = json.loads((bundle / "manifest.json").read_text())
     if manifest["schema"] != "hunyuan3d.mobile.model-bundle" or manifest["version"] != 2:
         raise ValueError("expected Bundle v2")
     if manifest["compatibility"]["optional_quantization"] != "mlx-affine-v1":
         raise ValueError("unexpected packed weight format")
-    component = next(row for row in manifest["components"] if row["id"] == COMPONENT)
+    component_id = f"shape-dit-q{bits}-blocks-only"
+    matches = [row for row in manifest["components"] if row["id"] == component_id]
+    if len(matches) != 1:
+        raise ValueError(f"expected exactly one {component_id} component")
+    component = matches[0]
     payload = component["payload"]
-    source = bundle / f"{COMPONENT}.safetensors"
+    source = bundle / f"{component_id}.safetensors"
     quant = component["quantization"]
     if (source.name != payload["file"] or source.stat().st_size != payload["bytes"]
             or (quant["scheme"], quant["bits"], quant["group_size"], quant["packed_weight"])
-            != ("affine", 8, 64, "uint32") or digest(source) != payload["sha256"]):
-        raise ValueError("unexpected or corrupt q8 payload")
-    weights = mx.load(str(source))
+            != ("affine", bits, 64, "uint32") or digest(source) != payload["sha256"]):
+        raise ValueError(f"unexpected or corrupt q{bits} payload")
+    weights, metadata = mx.load(str(source), return_metadata=True)
+    if metadata.get("component") != component_id:
+        raise ValueError("packed payload component differs from Bundle v2 manifest")
     packed = {key.removesuffix(".scales") for key in weights if key.endswith(".scales")}
-    if packed != set(quant["module_paths"]) or not packed:
-        raise ValueError("q8 layer coverage differs from Bundle v2 manifest")
+    modules = quant["module_paths"]
+    if (not packed or packed != set(modules) or len(packed) != len(modules)
+            or any(not name.startswith("blocks.") or name.endswith(".moe.gate") for name in packed)):
+        raise ValueError(f"q{bits} layer coverage differs from Bundle v2 manifest")
     return source, weights, payload["sha256"]
 
 
-def load_q8_model(model, weights):
+def load_packed_model(model, weights, bits=8):
     selected = {key.removesuffix(".scales") for key in weights if key.endswith(".scales")}
-    nn.quantize(model, group_size=64, bits=8,
+    nn.quantize(model, group_size=64, bits=bits,
                 class_predicate=lambda name, module: name in selected)
     model.load_weights(list(weights.items()), strict=True)
     return model
 
 
-def block_fixture(source, directory, block_inputs):
-    _, weights, sha = packed_weights(source)
+def block_fixture(source, directory, block_inputs, bits=8):
+    _, weights, sha = packed_weights(source, bits)
     prefix = "blocks.15."
     block_weights = {key.removeprefix(prefix): tensor for key, tensor in weights.items()
                      if key.startswith(prefix)}
+    projections = [key.removesuffix(".scales") for key in block_weights if key.endswith(".scales")]
+    gate = block_weights["moe.gate.weight"]
+    if len(projections) != 27 or gate.dtype != mx.float16 or gate.shape != (8, 2048):
+        raise ValueError("expected 27 packed projections and the FP16 gate in block 15")
+    for name in projections:
+        matrix = block_weights[name + ".weight"]
+        scales = block_weights[name + ".scales"]
+        offsets = block_weights[name + ".biases"]
+        if (matrix.dtype != mx.uint32 or scales.dtype != mx.float16 or offsets.dtype != mx.float16
+                or scales.ndim != 2 or scales.shape != offsets.shape
+                or matrix.shape != (scales.shape[0], scales.shape[1] * 64 * bits // 32)):
+            raise ValueError(f"invalid q{bits}/g64 block projection: {name}")
     inputs = {key: tensor for key, tensor in mx.load(str(block_inputs)).items()
               if key.startswith("shape_")}
-    block = load_q8_model(HunYuanDiTBlock(2048, 16, 1024, qk_norm=True, skip_connection=True,
-                                         use_moe=True), block_weights)
+    block = HunYuanDiTBlock(2048, 16, 1024, qk_norm=True, skip_connection=True, use_moe=True)
+    load_packed_model(block, block_weights, bits)
     prediction = block(inputs["shape_input"], inputs["shape_condition"], inputs["shape_skip"])
     mx.eval(prediction)
-    mx.save_safetensors(str(directory / "shape-q8-block.safetensors"), block_weights)
+    mx.save_safetensors(str(directory / f"shape-q{bits}-block.safetensors"), block_weights)
     return inputs, prediction, sha
 
 
@@ -88,7 +106,7 @@ def prediction_fixture(source, directory, foreground, native_image_library):
     mx.clear_cache()
     path, weights, sha = packed_weights(source)
     latent = mx.array(np.random.default_rng(42).standard_normal((1, 4096, 64)).astype(np.float16))
-    model = load_q8_model(MLXHunYuanDiTPlain(), weights)
+    model = load_packed_model(MLXHunYuanDiTPlain(), weights)
     prediction = model(latent, mx.zeros((1,), dtype=mx.float16), condition)
     mx.eval(prediction)
     (directory / path.name).symlink_to(path.resolve())
@@ -144,7 +162,7 @@ def alpha_mesh(logits, points, destination):
         stream.write(mesh.export(file_type="glb"))
 
 
-def alpha_compare(directory, limit):
+def alpha_compare(directory, limit, bits=8):
     from hy3dpaint.mlx_dinov2 import MLXDinoV2
     from hy3dshape.mlx_shape_vae import MLXShapeVAE
     from shape_port import nrmse
@@ -172,8 +190,8 @@ def alpha_compare(directory, limit):
     del model, weights
     mx.clear_cache()
 
-    _, weights, dit_sha = packed_weights(bundle)
-    model = load_q8_model(MLXHunYuanDiTPlain(), weights)
+    _, weights, dit_sha = packed_weights(bundle, bits)
+    model = load_packed_model(MLXHunYuanDiTPlain(), weights, bits)
     first_prediction = model(initial, mx.zeros((1,), dtype=mx.float16), swift["condition"])
     mx.eval(first_prediction)
     unconditional = mx.zeros_like(condition)
@@ -220,7 +238,7 @@ def alpha_compare(directory, limit):
         "denoised_nrmse": nrmse(denoised, swift["denoised"]),
         "occupancy_end_to_end_nrmse": nrmse(logits, swift["logits"]),
         "occupancy_sign_agreement": float(np.mean((np.asarray(logits) > 0) == (np.asarray(swift["logits"]) > 0))),
-        "threshold": limit,
+        "threshold": limit, "bits": bits,
         "input_sha256": digest(directory / "foreground.png"), "initial_latent_sha256": digest(latent_path),
         "bundle_manifest_sha256": digest(bundle / "manifest.json"), "dit_sha256": dit_sha,
         "swift_sha256": digest(swift_path), "python_sha256": digest(outputs[0]),
@@ -240,10 +258,14 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--block-input", type=Path)
+    parser.add_argument("--bits", type=int, choices=(4, 8), help="block or alpha-compare, defaults to 8")
     parser.add_argument("--foreground", type=Path)
     parser.add_argument("--native-image-library", type=Path)
     parser.add_argument("--limit", type=float, default=0.01)
     args = parser.parse_args()
+    if args.bits is not None and args.action not in ("block", "alpha-compare"):
+        parser.error("--bits applies only to block or alpha-compare")
+    bits = args.bits if args.bits is not None else 8
     directory = args.directory.resolve()
     artifacts = (ROOT / "artifacts").resolve()
     if directory.is_relative_to(artifacts):
@@ -258,7 +280,7 @@ def main():
     if args.action == "alpha-compare":
         mx.set_cache_limit(64 * 1024 * 1024)
         mx.set_default_device(mx.gpu)
-        return alpha_compare(directory, args.limit)
+        return alpha_compare(directory, args.limit, bits)
     if not args.bundle or (args.action == "block" and not args.block_input) or (
             args.action == "prediction" and not args.foreground):
         parser.error("provide --bundle and the applicable --block-input or --foreground")
@@ -266,7 +288,7 @@ def main():
     mx.set_cache_limit(64 * 1024 * 1024)
     if args.action == "block":
         mx.set_default_device(mx.cpu)
-        inputs, expected, sha = block_fixture(args.bundle, directory, args.block_input)
+        inputs, expected, sha = block_fixture(args.bundle, directory, args.block_input, bits)
     else:
         mx.set_default_device(mx.gpu)
         inputs, expected, sha = prediction_fixture(args.bundle, directory, args.foreground,
@@ -274,6 +296,7 @@ def main():
     mx.save_safetensors(str(directory / "input.safetensors"), inputs)
     mx.save_safetensors(str(directory / "python-output.safetensors"), {"prediction": expected})
     print(json.dumps({"stage": args.action, "payload_sha256": sha, "shape": list(expected.shape),
+                      "bits": bits,
                       "oracle": "python-mlx-cpu" if args.action == "block" else "python-mlx-metal",
                       "mlx_peak_bytes": mx.get_peak_memory()}, indent=2))
 
