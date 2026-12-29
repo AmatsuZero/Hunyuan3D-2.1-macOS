@@ -5,27 +5,77 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 
-from convert import (DENSE_SHAPE_COMPONENTS, POSITION_EMBEDDINGS, SHAPE_CONDITIONER,
-                     describe, payload_metadata, validate_conditioner)
+from convert import (COMPONENTS, DENSE_SHAPE_COMPONENTS, GROUP_SIZE, POSITION_EMBEDDINGS,
+                     SHAPE_CONDITIONER, describe, dino_config, payload_metadata, quantized_modules,
+                     validate_conditioner)
 
 
-def verify_file(root, receipt, relative_path):
+def validate_manifest(manifest):
+    if (manifest["schema"] != "hunyuan3d.mobile.model-bundle" or manifest["version"] != 2
+            or manifest["compatibility"] != {"required_formats": ["safetensors"],
+                                            "optional_quantization": "mlx-affine-v1"}
+            or not manifest["components"]):
+        raise ValueError("unsupported bundle contract")
+    seen = set()
+    for component in manifest["components"]:
+        name = component["id"]
+        if name in seen or name not in COMPONENTS or component["tensor_layout"] != "safetensors":
+            raise ValueError(f"duplicate or unsupported component: {name}")
+        seen.add(name)
+        relative, family, bits = COMPONENTS[name]
+        precision = "float32" if name.endswith("fp32") else "float16"
+        if component["source"]["relative_path"] != relative or component["precision"] != precision:
+            raise ValueError(f"invalid source or precision: {name}")
+        if (family == "dino" and not isinstance(component.get("config"), dict)
+                or family != "dino" and "config" in component):
+            raise ValueError(f"invalid config declaration: {name}")
+        quant = component["quantization"]
+        if not bits:
+            if quant is not None:
+                raise ValueError(f"expected a dense component: {name}")
+            continue
+        if (not isinstance(quant, dict) or quant.get("scheme") != "affine"
+                or quant.get("bits") != bits or quant.get("group_size") != GROUP_SIZE
+                or quant.get("packed_weight") != "uint32" or not quant.get("module_paths")):
+            raise ValueError(f"unsupported quantization contract: {name}")
+
+
+def verify_modules(component, original):
+    name = component["id"]
+    expected = quantized_modules(name, original)
+    if expected:
+        paths = component["quantization"].get("module_paths")
+        if (not isinstance(paths, list) or len(paths) != len(expected)
+                or not all(isinstance(path, str) for path in paths) or set(paths) != expected):
+            raise ValueError(f"quantized layer set differs from source: {name}")
+    return expected
+
+
+def verify_file(root, receipt, relative_path=None):
+    bundle_file = relative_path is None
+    if bundle_file:
+        relative_path = receipt["file"]
+        if not re.fullmatch(r"[a-zA-Z0-9_.-]+", relative_path):
+            raise ValueError(f"invalid bundle filename: {relative_path}")
     path = (root / relative_path).resolve(strict=True)
-    if root not in path.parents or describe(path) != {key: receipt[key] for key in ("file", "bytes", "sha256")}:
+    if root not in path.parents or not path.is_file() or (bundle_file and path.parent != root):
+        raise ValueError(f"invalid file location: {relative_path}")
+    if describe(path) != {key: receipt[key] for key in ("file", "bytes", "sha256")}:
         raise ValueError(f"file integrity check failed: {relative_path}")
     return path
 
 
-def verify_component(mx, component, bundle, source):
+def verify_component(mx, component, bundle, source, artifacts):
     name = component["id"]
     dense_shape = name in DENSE_SHAPE_COMPONENTS
-    if dense_shape and (component["quantization"] is not None or component["precision"] != "float16"
-                        or component["source"]["relative_path"] != DENSE_SHAPE_COMPONENTS[name][0]):
-        raise ValueError(f"invalid dense Shape component declaration: {name}")
-    payload = verify_file(bundle, component["payload"], component["payload"]["file"])
+    payload = verify_file(bundle, component["payload"])
     if "config" in component:
-        verify_file(bundle, component["config"], component["config"]["file"])
+        verify_file(bundle, component["config"])
+        config_source = dino_config(source, artifacts)
+        if describe(config_source)["sha256"] != component["config"]["sha256"]:
+            raise ValueError(f"DINO configuration differs from source: {name}")
     weights, metadata = mx.load(str(payload), return_metadata=True)
     if (metadata.get("schema") != "hunyuan3d.mobile.weights.v2" or metadata.get("component") != name
             or len(weights) != component["tensor_count"]):
@@ -40,13 +90,7 @@ def verify_component(mx, component, bundle, source):
         validate_conditioner(weights, metadata)
 
     quant = component["quantization"]
-    packed = set(quant["module_paths"]) if quant else set()
-    if quant and (quant["scheme"] != "affine" or quant["group_size"] != 64
-                  or quant["packed_weight"] != "uint32" or quant["bits"] not in (4, 8)
-                  or not packed or len(packed) != len(quant["module_paths"])):
-        raise ValueError(f"unsupported quantization contract: {name}")
-    if any(prefix + ".weight" not in original for prefix in packed):
-        raise ValueError(f"packed layer missing from source: {name}")
+    packed = verify_modules(component, original)
     sidecars = {f"{prefix}.{suffix}" for prefix in packed for suffix in ("scales", "biases")}
     if set(weights) != set(original) | sidecars:
         raise ValueError(f"unexpected tensor key set: {name}")
@@ -55,8 +99,6 @@ def verify_component(mx, component, bundle, source):
         reloaded = weights[key]
         prefix = key.removesuffix(".weight")
         if key.endswith(".weight") and prefix in packed:
-            if name.startswith("shape-") and (not prefix.startswith("blocks.") or prefix.endswith("moe.gate")):
-                raise ValueError(f"packed sensitive Shape tensor: {key}")
             rows, width = array.shape
             scales = weights[prefix + ".scales"]
             biases = weights[prefix + ".biases"]
@@ -104,22 +146,13 @@ def main():
     bundle = args.bundle.resolve(strict=True)
     artifacts = args.artifacts.resolve(strict=True)
     manifest = json.loads((bundle / "manifest.json").read_text())
-    if (manifest["schema"] != "hunyuan3d.mobile.model-bundle" or manifest["version"] != 2
-            or manifest["compatibility"] != {"required_formats": ["safetensors"],
-                                            "optional_quantization": "mlx-affine-v1"}
-            or not manifest["components"]):
-        raise ValueError("unsupported bundle contract")
+    validate_manifest(manifest)
 
     import mlx.core as mx
 
     mx.set_default_device(mx.cpu)
     checked = {}
-    seen = set()
     for component in manifest["components"]:
-        name = component["id"]
-        if name in seen or component["tensor_layout"] != "safetensors":
-            raise ValueError(f"duplicate or unsupported component: {name}")
-        seen.add(name)
         receipt = component["source"]
         relative = receipt["relative_path"]
         if relative not in checked:
@@ -127,7 +160,7 @@ def main():
         source, previous_receipt = checked[relative]
         if receipt != previous_receipt:
             raise ValueError(f"inconsistent source receipts: {relative}")
-        result = verify_component(mx, component, bundle, source)
+        result = verify_component(mx, component, bundle, source, artifacts)
         mx.clear_cache()
         print(json.dumps(result), flush=True)
 

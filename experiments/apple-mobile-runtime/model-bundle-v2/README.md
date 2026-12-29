@@ -11,6 +11,8 @@ Use one or more `--component` flags to choose a subset and `--device gpu` to opt
 
 The manifest precision describes the default dense dtype. The DINO position embedding stays FP32 for interpolation, and packed layer tensors use their declared uint32 storage and FP16 affine parameters. Consumers read the actual tensor dtypes from Safetensors.
 
+The offline verifier binds each component ID to its source, precision and quantization settings. It recomputes eligible Linear modules from the source shapes and requires each prefix exactly once. Bundle payloads and configs must be direct children of the bundle directory. Both DINO Giant variants require a config matching the source `config.json`. Run the declaration and tampering tests without MLX or model weights using `python -B experiments/apple-mobile-runtime/model-bundle-v2/test_contract.py`.
+
 For Shape Only Alpha, explicitly select the three runtime components. The default command above still builds the six prototype variants.
 
 ```sh
