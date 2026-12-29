@@ -110,6 +110,8 @@ python Hunyuan3DKit/fixtures/shape_port.py summarize-alpha "$FRESH_EVIDENCE/shap
 
 **Verified（32 格面轮廓候选几何复验）**。同一 iPhone 上的 `51E1ECC8-2E74-4AB4-94F5-BFFA0C4EAF58` 恢复了外伸细叶的可见连续性并保留主要叶片间隙。签名回执与源码清单位于 `aloe-32-extractor-crosscheck-01/signature-preflight-01/` 和 `aloe-32-extractor-crosscheck-01/merge-candidate-1kgfctk4/`，四视角、近照、GLB 与逐阶段遥测位于 `aloe-32-extractor-crosscheck-01/device-32-01/`。
 
+**Verified（32 格面轮廓候选离线复验）**。同一签名候选在飞行模式开启、Wi-Fi 和蜂窝关闭时完成 aloe，运行 ID 为 `86B868EB-2517-47B3-A703-38D1BB59D19A`。核心耗时 894.59 s，阶段采样 XNU 峰值 773.56 MiB，释放后 MLX cache 为 0。GLB SHA-256 为 `d3930684e60062b30ce5b42b471871ca7cb2345230715107ac125f6a812e0242`，与已评审版本一致。输入、网络与清单已回读恢复，七份既有 GLB 哈希一致。原始回执位于 `aloe-32-extractor-crosscheck-01/device-final-gates-02/offline-aloe/`。
+
 **Verified（32 格面轮廓候选的停止与失败路径）**。四项终态回执里的二进制 SHA-256 均与 `signature-preflight-01/signing.json` 一致。每项清空 MLX cache 且无新 GLB。原始回执位于 `aloe-32-extractor-crosscheck-01/device-final-gates-02/`。
 
 | 用例 | 运行 ID | 终态 |
@@ -118,3 +120,5 @@ python Hunyuan3DKit/fixtures/shape_port.py summarize-alpha "$FRESH_EVIDENCE/shap
 | 切后台 | `957ABA3F-1F95-4E82-9238-96D823D9D689` | `stopped / leftForeground` |
 | 缺 VAE 文件 | `35CFD43E-0C29-4C9E-BFF7-EF72AC7F3CFB` | `failed`，校验阶段报告文件缺失 |
 | VAE 文件损坏 | `1D5A6819-BFB8-4AD7-B575-E2978683D9F3` | `failed`，校验阶段报告 SHA-256 不符 |
+
+**Blocked（32 格面轮廓候选的持续时延）**。采集器中断后接回首轮的原进程，完整回收两轮设备回执。第一轮核心耗时 881.33 s，第二轮 963.65 s。两份 GLB 均与已评审版本字节一致，独立检查通过。两轮均完成 630 个 DiT 块与 35,937 个查询，释放后 MLX cache 为 0，且未采到 `critical`。第二轮超出 900 s 门槛，第三轮未启动。已回读恢复网络、输入、配置和模型清单。原始回执与阶段分析在 `aloe-32-extractor-crosscheck-01/device-robots-03-resumed/`，原采集日志保存在 `device-robots-03/`。

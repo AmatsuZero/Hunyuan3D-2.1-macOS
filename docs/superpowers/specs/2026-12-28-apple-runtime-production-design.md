@@ -79,6 +79,8 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 
 **Verified，32 格候选真机异常路径**。同一个签名二进制完成取消、切后台、缺失模型和损坏模型四项复验。四项均释放 MLX cache，且无新 GLB。 [验收回执索引](../../../experiments/apple-mobile-runtime/memory-probe/README.md#shape-only-alpha)
 
+**Blocked，32 格候选持续时延**。同一候选离线生成的 aloe 与已评审 GLB 字节一致。robot 在同一进程完成前两轮，核心耗时为 881.33 s 和 963.65 s。第二轮阶段采样峰值为 769.67 MiB，因核心耗时超出 900 s 停止三连跑。两轮增加的 82.33 s 中有 82.05 s 来自 DiT 去噪，表面提取均约 0.025 s。候选需通过持续时延门槛才可合入主干。 [真机测量与运行 ID](../../../Hunyuan3DKit/README.md#iphone-16-pro-max-acceptance)
+
 **Verified，48 格诊断**。同一 iPhone 使用独立的 48 格配置完成 aloe，核心耗时 834.84 s，阶段采样 XNU 峰值 774.22 MiB。局部连续性改善，同为 48 格的 Python 参考对照 IoU 为 0.941–0.961，欧拉数由 2 变为 −36，较细边缘仍有锯齿。设备已回读恢复默认 32 格与 robot 输入。
 
 **Verified，macOS 固定占据值复放**。保留 32 格，在同一占据值上更换提取器，可复现四面体提取的锯齿和拓扑偏移。Swift 面轮廓候选对 aloe 和 robot 的 IoU 分别达到 0.970–0.977 和 0.981–0.984，并通过水密与绕序验证。合成周期场的 Euler 与 Lewiner 实现所得结果有差异，生产级提取仍需覆盖内部歧义。

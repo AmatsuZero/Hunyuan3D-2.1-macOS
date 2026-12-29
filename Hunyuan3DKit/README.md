@@ -117,7 +117,18 @@ The 32-cell Alpha candidate uses shared-face contours for surface extraction. It
 
 **Verified robot geometry.** Run `DD829EA1-9568-486F-A07B-EE732808A23C` preserves the eye relief, head projection, arm attachment and main opening. The GLB passes winding, volume and watertightness checks. Against the matching Python MLX q8 reference, four-view silhouette IoU is 0.976–0.980 and symmetric mean Chamfer distance is 0.01198. Euler characteristic is 2 versus 6 and face-connected components are 7 versus 6. Thin edges and small details remain sensitive to the 32-cell sampling grid.
 
+**Verified offline on the 32-cell candidate.** Run `86B868EB-2517-47B3-A703-38D1BB59D19A` generated the reviewed aloe GLB byte for byte with Airplane Mode on and Wi-Fi and cellular data off. Core time was 894.59 s, total time was 897.63 s and the stage-sampled XNU peak was 773.56 MiB. The run started at nominal thermal state, completed all 630 DiT blocks and 35,937 occupancy queries, and released the MLX cache to zero bytes. Readback confirmed restoration of the original network settings, robot input and bundle manifest, and verified the hashes of seven earlier GLBs.
+
 **Verified stop and failure paths.** On the same binary, four independent runs tested cancellation, leaving the foreground, a missing VAE payload and a corrupted VAE payload. Each recorded its expected terminal reason and released the MLX cache to zero bytes. None published a GLB. See the [device run IDs](../experiments/apple-mobile-runtime/memory-probe/README.md#shape-only-alpha).
+
+**Blocked on sustained latency.** The face-contour candidate completed two consecutive offline robot runs in the same foreground process. The second started 6.00 s after the first release. Both GLBs matched the reviewed robot mesh byte for byte and passed the standalone geometry checks.
+
+| Robot run | Thermal state at start | Core (s) | Total (s) | Sampled XNU peak (MiB) | XNU after release (MiB) |
+|---|---|---:|---:|---:|---:|
+| `B52BA724-7070-4389-8BB6-0E3560E49D4D` | nominal | 881.33 | 884.37 | 775.91 | 178.58 |
+| `A8DB5FBD-8D2C-4C1B-8BE2-579F7FA4F8AF` | serious | 963.65 | 966.48 | 769.67 | 171.91 |
+
+Each run completed 630 DiT blocks and 35,937 occupancy queries and released the MLX cache to zero bytes. No `critical` sample was recorded. The warm run exceeded the 900 s core limit by 63.65 s, so the series ended before round three. The DiT stage accounted for 82.05 s of the observed 82.33 s increase between runs. Surface extraction took about 0.025 s in both. The effect of thermal state, block-weight loading and GPU execution still needs separate measurement. See `aloe-32-extractor-crosscheck-01/device-robots-03-resumed/latency-gate-analysis.json` in the local research evidence.
 
 #### Tetrahedral baseline and extractor diagnosis
 
