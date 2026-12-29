@@ -12,11 +12,11 @@ package struct PaintEngine {
         let dino: PaintDINOCondition.Source
         let conditions: URL
         let referenceUNet: URL
-        let innerUNet: URL
+        let innerUNet: PaintInnerUNet.Source
         let scheduler: URL
 
         package init(vae: URL, vaeConfig: URL, dino: PaintDINOCondition.Source, conditions: URL,
-                     referenceUNet: URL, innerUNet: URL, scheduler: URL) {
+                     referenceUNet: URL, innerUNet: PaintInnerUNet.Source, scheduler: URL) {
             self.vae = vae
             self.vaeConfig = vaeConfig
             self.dino = dino
@@ -120,7 +120,7 @@ package struct PaintEngine {
 
         var schedule = try PaintScheduler(config: assets.scheduler, steps: PaintDenoising.steps)
         try progress("denoise_load_start")
-        let network = try PaintInnerUNet(safetensors: assets.innerUNet, streamWeights: true)
+        let network = try PaintInnerUNet(streaming: assets.innerUNet)
         try progress("denoise_start")
         let final = try PaintDenoising.run(
             initial: initial, condition: condition, schedule: &schedule, network: network,

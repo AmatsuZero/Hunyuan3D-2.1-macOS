@@ -13,7 +13,7 @@ struct PaintUNet {
         materializeStages = false
     }
 
-    init(streaming tensors: [String: MLXArray], fusedDenseBias: Bool) throws {
+    init(streaming tensors: [String: MLXArray], fusedDenseBias: Bool, affineBits: Int? = nil) throws {
         var stageWeights: [String: [String: MLXArray]] = [:]
         for (name, tensor) in tensors {
             guard let delimiter = name.firstIndex(of: ".") else {
@@ -24,7 +24,8 @@ struct PaintUNet {
         // Each stage consumes its lazy weight arrays. Evaluation detaches them
         // from the activations before the next stage uses its own weights.
         weightsForStage = { stage in
-            ModelWeights(tensors: stageWeights.removeValue(forKey: stage) ?? [:], fusedDenseBias: fusedDenseBias)
+            ModelWeights(tensors: stageWeights.removeValue(forKey: stage) ?? [:],
+                         affineBits: affineBits, fusedDenseBias: fusedDenseBias)
         }
         materializeStages = true
     }

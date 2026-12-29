@@ -7,9 +7,10 @@ import json
 from pathlib import Path
 import re
 
-from convert import (COMPONENTS, DENSE_SHAPE_COMPONENTS, GROUP_SIZE, POSITION_EMBEDDINGS,
-                     SHAPE_CONDITIONER, describe, dino_config, payload_metadata, quantized_modules,
-                     validate_conditioner)
+from convert import (COMPONENTS, DENSE_SHAPE_COMPONENTS, GROUP_SIZE, INNER_LINEARS,
+                     INNER_PACKED_TENSORS, PAINT_INNER, POSITION_EMBEDDINGS, SHAPE_CONDITIONER,
+                     describe, dino_config, inner_transformer, payload_metadata, quantized_modules,
+                     validate_conditioner, validate_inner_source)
 
 
 def validate_manifest(manifest):
@@ -40,6 +41,16 @@ def validate_manifest(manifest):
                 or quant.get("bits") != bits or quant.get("group_size") != GROUP_SIZE
                 or quant.get("packed_weight") != "uint32" or not quant.get("module_paths")):
             raise ValueError(f"unsupported quantization contract: {name}")
+        if name == PAINT_INNER:
+            if (component["source"].get("file") != Path(relative).name
+                    or component.get("payload", {}).get("file") != f"{name}.safetensors"):
+                raise ValueError("invalid Paint Inner UNet filename")
+            paths = quant["module_paths"]
+            if (component.get("tensor_count") != INNER_PACKED_TENSORS
+                    or not isinstance(paths, list) or len(paths) != INNER_LINEARS
+                    or not all(isinstance(path, str) and inner_transformer(path) for path in paths)
+                    or len(set(paths)) != INNER_LINEARS):
+                raise ValueError("invalid Paint Inner UNet tensor count or transformer paths")
 
 
 def verify_modules(component, original):
@@ -80,10 +91,12 @@ def verify_component(mx, component, bundle, source, artifacts):
     if (metadata.get("schema") != "hunyuan3d.mobile.weights.v2" or metadata.get("component") != name
             or len(weights) != component["tensor_count"]):
         raise ValueError(f"invalid payload metadata: {name}")
-    if dense_shape:
+    if dense_shape or name == PAINT_INNER:
         original, source_metadata = mx.load(str(source), return_metadata=True)
+        if name == PAINT_INNER:
+            validate_inner_source(original, source_metadata, mx.float16)
         if not source_metadata.get("schema") or metadata != payload_metadata(name, source_metadata):
-            raise ValueError(f"dense Shape payload metadata differs from source: {name}")
+            raise ValueError(f"payload metadata differs from source: {name}")
     else:
         original = mx.load(str(source))
     if name == SHAPE_CONDITIONER:

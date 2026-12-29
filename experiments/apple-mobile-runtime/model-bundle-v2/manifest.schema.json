@@ -17,7 +17,11 @@
     "producer": {
       "type": "object",
       "required": ["tool", "version"],
-      "properties": {"tool": {"type": "string"}, "version": {"type": "string"}}
+      "properties": {
+        "tool": {"type": "string"},
+        "version": {"type": "string"},
+        "device": {"enum": ["cpu", "gpu"]}
+      }
     },
     "components": {
       "type": "array",
@@ -25,6 +29,29 @@
       "items": {
         "type": "object",
         "required": ["id", "payload", "source", "tensor_count", "tensor_layout", "precision", "quantization"],
+        "if": {"properties": {"id": {"const": "paint-inner-q8-transformers"}}},
+        "then": {
+          "not": {"required": ["config"]},
+          "properties": {
+            "source": {"properties": {
+              "file": {"const": "paint-inner-unet-fp16.safetensors"},
+              "relative_path": {"const": "mlx-bundles/paint/paint-inner-unet-fp16.safetensors"}
+            }},
+            "payload": {"properties": {"file": {"const": "paint-inner-q8-transformers.safetensors"}}},
+            "tensor_count": {"const": 2014},
+            "precision": {"const": "float16"},
+            "quantization": {
+              "type": "object",
+              "properties": {
+                "bits": {"const": 8},
+                "module_paths": {
+                  "minItems": 480, "maxItems": 480,
+                  "items": {"pattern": "(^mid_attn\\.|\\.attentions\\.)"}
+                }
+              }
+            }
+          }
+        },
         "properties": {
           "id": {"pattern": "^[a-z0-9-]+$", "type": "string"},
           "payload": {"$ref": "#/$defs/file"},

@@ -24,9 +24,32 @@ DENSE_SHAPE_COMPONENTS = {
     SHAPE_CONDITIONER: ("mlx-bundles/shape/shape-conditioner-dinov2l-float16.safetensors", "shape", 0),
     SHAPE_VAE: ("mlx-bundles/shape/shape-vae-decoder-float16.safetensors", "shape", 0),
 }
-COMPONENTS = {**PROTOTYPE_COMPONENTS, **DENSE_SHAPE_COMPONENTS}
+PAINT_INNER = "paint-inner-q8-transformers"
+INNER_TENSORS = 1054
+INNER_LINEARS = 480
+INNER_PACKED_TENSORS = INNER_TENSORS + 2 * INNER_LINEARS
+COMPONENTS = {
+    **PROTOTYPE_COMPONENTS,
+    **DENSE_SHAPE_COMPONENTS,
+    PAINT_INNER: ("mlx-bundles/paint/paint-inner-unet-fp16.safetensors", "inner", 8),
+}
 POSITION_EMBEDDINGS = "embeddings.position_embeddings"
 GROUP_SIZE = 64
+
+
+def validate_inner_source(weights, metadata, fp16):
+    if (metadata.get("schema") != "hy3d-inner-unet-mlx-v1"
+            or metadata.get("layout") != "conv2d=OHWI;linear=OI;norm=channels"
+            or metadata.get("dtype") != "float16"
+            or metadata.get("parameter_count") != str(INNER_TENSORS)
+            or len(weights) != INNER_TENSORS or POSITION_EMBEDDINGS in weights
+            or any(array.dtype != fp16 or key.endswith((".scales", ".biases"))
+                   for key, array in weights.items())):
+        raise ValueError("expected the dense FP16 Paint Inner UNet source")
+
+
+def inner_transformer(path):
+    return ".attentions." in path or path.startswith("mid_attn.")
 
 
 def quantized_modules(name, weights):
@@ -37,12 +60,19 @@ def quantized_modules(name, weights):
         if family == "reference" and any(segment.startswith(("attn_ref_", "attn_mv_", "attn_dino_"))
                                          or segment.endswith("_mr") for segment in key.split(".")):
             raise ValueError(f"expected a lean reference source, saw {key}")
-        if not bits or not key.endswith(".weight") or array.ndim != 2 or array.shape[-1] % GROUP_SIZE:
+        if not bits or not key.endswith(".weight") or array.ndim != 2:
             continue
-        if family == "dino" and key.startswith("encoder.layer."):
-            modules.add(key.removesuffix(".weight"))
-        if family == "shape" and key.startswith("blocks.") and not key.endswith("moe.gate.weight"):
-            modules.add(key.removesuffix(".weight"))
+        prefix = key.removesuffix(".weight")
+        inner = family == "inner" and inner_transformer(prefix)
+        if array.shape[-1] % GROUP_SIZE:
+            if inner:
+                raise ValueError(f"incompatible Paint transformer width: {key}")
+            continue
+        if (inner or (family == "dino" and key.startswith("encoder.layer."))
+                or (family == "shape" and key.startswith("blocks.") and not key.endswith("moe.gate.weight"))):
+            modules.add(prefix)
+    if name == PAINT_INNER and len(modules) != INNER_LINEARS:
+        raise ValueError(f"expected {INNER_LINEARS} Paint transformer Linears")
     if bits and not modules:
         raise ValueError(f"no eligible layers: {name}")
     return modules
@@ -92,6 +122,8 @@ def convert(name: str, artifacts: Path, output: Path):
         raise ValueError(f"missing source model schema: {relative}")
     if name == SHAPE_CONDITIONER:
         validate_conditioner(weights, metadata)
+    if name == PAINT_INNER:
+        validate_inner_source(weights, metadata, mx.float16)
 
     packed = {}
     quantized = quantized_modules(name, weights)
@@ -109,6 +141,8 @@ def convert(name: str, artifacts: Path, output: Path):
             mx.eval(array)
             packed[key] = array
 
+    if name == PAINT_INNER and len(packed) != INNER_PACKED_TENSORS:
+        raise ValueError("unexpected Paint Inner UNet tensor count")
     payload = output / f"{name}.safetensors"
     mx.save_safetensors(str(payload), packed, metadata=payload_metadata(name, metadata))
     del packed
@@ -158,7 +192,7 @@ def main():
     manifest = {
         "schema": "hunyuan3d.mobile.model-bundle", "version": 2,
         "compatibility": {"required_formats": ["safetensors"], "optional_quantization": "mlx-affine-v1"},
-        "producer": {"tool": "mlx-python", "version": version("mlx")},
+        "producer": {"tool": "mlx-python", "version": version("mlx"), "device": args.device},
         "components": [],
     }
     for component in dict.fromkeys(args.component or DEFAULT_COMPONENTS):
