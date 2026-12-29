@@ -618,6 +618,7 @@ private final class ShapeRunRecorder {
             "deviceModel": Self.hardwareModel(), "systemVersion": systemVersion,
             "settings": ["steps": 15, "resolution": profile.rawValue, "seed": 42],
             "requestedPolicy": profile.policy, "actualPolicy": profile.policy,
+            "expertRows": ShapeFixture.alphaExpertRowsPolicy,
             "stageSeconds": stageSeconds, "peakFootprintMiB": peakFootprintMiB, "totalSeconds": finished,
         ]
         if let conditioning = phaseTimes["conditioning"], let validation = phaseTimes["validation"] {

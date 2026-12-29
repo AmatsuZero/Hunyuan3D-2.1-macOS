@@ -3,6 +3,9 @@ import Hunyuan3DKit
 import MLX
 
 public enum ShapeFixture {
+    private static let alphaExpertRows: ShapeExpertRows = .compact
+    public static var alphaExpertRowsPolicy: String { alphaExpertRows.rawValue }
+
     private struct GenerationConfiguration: Decodable {
         let steps: Int
         let resolution: Int
@@ -15,8 +18,8 @@ public enum ShapeFixture {
         let weights = try ModelWeights(safetensors: directory.appendingPathComponent("shape-q8-block.safetensors"),
                                        affineBits: 8)
         let block = ShapeMoEBlock(weights: weights, heads: 16)
-        let result = try block(input.tensor("shape_input"), condition: input.tensor("shape_condition"),
-                               skip: input.tensor("shape_skip"))
+        let result = try block.forward(input.tensor("shape_input"), condition: input.tensor("shape_condition"),
+                                       skip: input.tensor("shape_skip"), expertRows: alphaExpertRows)
         eval(result)
         try save(arrays: ["prediction": result], url: output)
     }
@@ -26,7 +29,7 @@ public enum ShapeFixture {
         try requireFresh(output)
         let input = try ModelWeights(safetensors: directory.appendingPathComponent("input.safetensors"))
         let dit = try ShapeDiT(safetensors: directory.appendingPathComponent("shape-dit-q8-blocks-only.safetensors"),
-                               affineBits: 8)
+                               affineBits: 8, expertRows: alphaExpertRows)
         let result = try dit.predict(input.tensor("latent"), timestep: 0, condition: input.tensor("condition"),
                                      didEvaluateBlock: didEvaluateBlock)
         try save(arrays: ["prediction": result], url: output)
@@ -98,7 +101,7 @@ public enum ShapeFixture {
         try didValidate?(bundle.manifestSHA256)
         let shape = try ShapeOnly.generate(
             foreground: foreground, conditioner: bundle.conditioner, dit: bundle.dit, vae: bundle.vae,
-            steps: settings.steps, resolution: settings.resolution, seed: settings.seed
+            steps: settings.steps, resolution: settings.resolution, seed: settings.seed, expertRows: alphaExpertRows
         ) { event in
             switch event {
             case "conditioning_start": try progress("conditioning")
@@ -133,7 +136,7 @@ public enum ShapeFixture {
             at: directory.appendingPathComponent("settings.json"), profile: profile)
         let schedule = try ShapeDiT.schedule(steps: settings.steps)
         var firstPrediction: MLXArray?
-        let denoised = try ShapeDiT(safetensors: bundle.dit, affineBits: 8)
+        let denoised = try ShapeDiT(safetensors: bundle.dit, affineBits: 8, expertRows: alphaExpertRows)
             .denoise(latent, condition: condition, steps: settings.steps,
                      captureFirstPrediction: { firstPrediction = $0 }) { step, pass, block in
                 try progress("dit_\(step)_\(pass)_\(block)")

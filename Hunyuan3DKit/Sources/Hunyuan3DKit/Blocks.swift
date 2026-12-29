@@ -103,6 +103,11 @@ func attention(_ q: MLXArray, _ k: MLXArray, _ v: MLXArray) -> MLXArray {
         .transposed(0, 2, 1, 3).reshaped(q.dim(0), q.dim(2), -1)
 }
 
+package enum ShapeExpertRows: String, Sendable {
+    case fixed
+    case compact
+}
+
 public struct ShapeMoEBlock {
     public let weights: ModelWeights
     public let heads: Int
@@ -139,11 +144,14 @@ public struct ShapeMoEBlock {
         try weights.linear(name + ".proj_out", gelu(weights.linear(name + ".proj_in", x)))
     }
 
-    private func mixture(_ x: MLXArray) throws -> MLXArray {
+    private func mixture(_ x: MLXArray, expertRows: ShapeExpertRows) throws -> MLXArray {
         let width = x.dim(-1)
         let tokens = x.reshaped(-1, width)
         let count = tokens.dim(0)
         let slots = count * topK
+        guard expertRows == .fixed || slots > 0 else {
+            throw RuntimeError.invalidInput("Compact Shape expert routing requires at least one token")
+        }
         let capacity = min(max(Int(ceil(Double(slots) / Double(experts) * 2.5 / 128)) * 128, 128), slots)
         let scores = softmax(matmul(tokens, try weights.tensor("moe.gate.weight").T), axis: -1)
         let indices = argPartition(-scores, kth: topK, axis: -1)[0..., ..<topK]
@@ -156,13 +164,29 @@ public struct ShapeMoEBlock {
         let counts = cumsum(oneHot.asType(.int32), axis: 0)
         let ranks = takeAlong(counts, sortedExperts.expandedDimensions(axis: 1), axis: 1).flattened() - 1
         let valid = less(ranks, capacity)
-        let tableSize = experts * capacity
-        let positions = which(valid, sortedExperts * capacity + ranks, tableSize)
+        let expertSizes: [Int]
+        if expertRows == .compact {
+            // Copy only the final per-expert counts. The rank and capacity rules are shared.
+            expertSizes = counts[slots - 1].asArray(Int32.self).map { min(Int($0), capacity) }
+        } else {
+            expertSizes = Array(repeating: capacity, count: experts)
+        }
+        let expertOffsets = expertSizes.reduce(into: [0]) { offsets, size in
+            offsets.append(offsets[offsets.count - 1] + size)
+        }
+        let tableSize = expertOffsets[experts]
+        let startRows = expertRows == .compact
+            ? MLXArray(expertOffsets.dropLast().map(Int32.init))[sortedExperts]
+            : sortedExperts * capacity
+        let positions = which(valid, startRows + ranks, tableSize)
         let tokenTable = putAlong(zeros([tableSize + 1], dtype: .int32), positions,
                                   values: tokenIDs[permutation], axis: 0)
         let rows = tokens[tokenTable]
-        let outputs = try (0..<experts).map { index in
-            try expert("moe.experts.\(index)", rows[(index * capacity)..<((index + 1) * capacity)])
+        let outputs = try (0..<experts).compactMap { index -> MLXArray? in
+            let start = expertOffsets[index]
+            let end = expertOffsets[index + 1]
+            guard start < end else { return nil }
+            return try expert("moe.experts.\(index)", rows[start..<end])
         }
         let gathered = concatenated(outputs, axis: 0)[minimum(positions, tableSize - 1)]
         let factors = probabilities[permutation] * valid.expandedDimensions(axis: 1).asType(x.dtype)
@@ -172,6 +196,11 @@ public struct ShapeMoEBlock {
     }
 
     public func callAsFunction(_ hidden: MLXArray, condition: MLXArray, skip: MLXArray?) throws -> MLXArray {
+        try forward(hidden, condition: condition, skip: skip, expertRows: .fixed)
+    }
+
+    package func forward(_ hidden: MLXArray, condition: MLXArray, skip: MLXArray?,
+                         expertRows: ShapeExpertRows) throws -> MLXArray {
         guard hidden.ndim == 3, skip == nil || hidden.shape == skip?.shape, condition.ndim == 3,
               hidden.dim(0) == condition.dim(0), heads > 0, hidden.dim(-1) % heads == 0,
               !useMoE || (topK > 0 && topK < experts) else {
@@ -186,7 +215,7 @@ public struct ShapeMoEBlock {
         x = try x + attend("attn2", weights.norm("norm2", x, eps: 1e-6), context: condition)
         let normalized = try weights.norm("norm3", x, eps: 1e-6)
         if useMoE {
-            return try x + mixture(normalized)
+            return try x + mixture(normalized, expertRows: expertRows)
         }
         return try x + weights.linear("mlp.fc2", gelu(weights.linear("mlp.fc1", normalized)))
     }

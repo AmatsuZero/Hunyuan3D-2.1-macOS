@@ -7,8 +7,15 @@ public struct ShapeDiT {
     private static let depth = 21
     private let projections: ModelWeights
     private let blockWeights: (Int) throws -> ModelWeights
+    private let expertRows: ShapeExpertRows
 
     public init(safetensors source: URL, affineBits: Int, streamBlocks: Bool = true) throws {
+        try self.init(safetensors: source, affineBits: affineBits, streamBlocks: streamBlocks, expertRows: .fixed)
+    }
+
+    package init(safetensors source: URL, affineBits: Int, streamBlocks: Bool = true,
+                 expertRows: ShapeExpertRows) throws {
+        self.expertRows = expertRows
         let weights = try ModelWeights(safetensors: source, affineBits: affineBits)
         projections = weights.retaining(prefixes: ["x_embedder.", "t_embedder.", "final_layer."])
         // The SafeTensors loader supplies lazy per-tensor reads. Reloading gives each
@@ -40,7 +47,8 @@ public struct ShapeDiT {
 
         for index in 0..<Self.depth {
             let block = ShapeMoEBlock(weights: try blockWeights(index), heads: 16, useMoE: index >= 15)
-            hidden = try block(hidden, condition: condition, skip: index > midpoint ? skips.removeLast() : nil)
+            hidden = try block.forward(hidden, condition: condition,
+                                       skip: index > midpoint ? skips.removeLast() : nil, expertRows: expertRows)
             eval(hidden)
             if index < midpoint {
                 skips.append(hidden)
