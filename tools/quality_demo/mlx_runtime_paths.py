@@ -79,23 +79,23 @@ def resolve_model_paths(
     paint_root = artifact_root / "Hunyuan3D-2.1-modelscope" / "hunyuan3d-paintpbr-v2-1"
 
     args.shape_bundles_dir = _path(args.shape_bundles_dir or bundles_root / "shape")
-    args.paint_bundles_dir = _path(args.paint_bundles_dir or bundles_root / "paint")
-    args.paint_vae_bundle = _path(args.paint_vae_bundle or args.paint_bundles_dir / "paint-vae-full-fp16.safetensors")
-    args.paint_condition_bundle = _path(args.paint_condition_bundle or args.paint_bundles_dir / "conditions.safetensors")
-    args.paint_model_dir = _path(args.paint_model_dir or paint_root)
-    args.dino_dir = _path(args.dino_dir or artifact_root / "dinov2-giant")
-
-    required = [
-        *(args.shape_bundles_dir / name for name in _SHAPE_BUNDLES),
-        *(args.paint_bundles_dir / name for name in _PAINT_BUNDLES),
-        args.paint_vae_bundle,
-        args.paint_condition_bundle,
-        args.paint_model_dir / "vae" / "config.json",
-        args.paint_model_dir / "scheduler" / "scheduler_config.json",
-        args.paint_model_dir / "unet" / "config.json",
-        args.dino_dir / "config.json",
-        args.dino_dir / "model.safetensors",
-    ]
+    required = [args.shape_bundles_dir / name for name in _SHAPE_BUNDLES]
+    if getattr(args, "execution_policy", "default") != "shape-only":
+        args.paint_bundles_dir = _path(args.paint_bundles_dir or bundles_root / "paint")
+        args.paint_vae_bundle = _path(args.paint_vae_bundle or args.paint_bundles_dir / "paint-vae-full-fp16.safetensors")
+        args.paint_condition_bundle = _path(args.paint_condition_bundle or args.paint_bundles_dir / "conditions.safetensors")
+        args.paint_model_dir = _path(args.paint_model_dir or paint_root)
+        args.dino_dir = _path(args.dino_dir or artifact_root / "dinov2-giant")
+        required.extend([
+            *(args.paint_bundles_dir / name for name in _PAINT_BUNDLES),
+            args.paint_vae_bundle,
+            args.paint_condition_bundle,
+            args.paint_model_dir / "vae" / "config.json",
+            args.paint_model_dir / "scheduler" / "scheduler_config.json",
+            args.paint_model_dir / "unet" / "config.json",
+            args.dino_dir / "config.json",
+            args.dino_dir / "model.safetensors",
+        ])
     missing = [path for path in required if not path.is_file()]
     if missing:
         raise _missing_error(missing)
