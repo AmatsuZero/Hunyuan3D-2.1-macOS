@@ -260,10 +260,21 @@ public struct PaintTransformerBlock {
                 + rotated.asType(.float32) * sin.expandedDimensions(axis: 1)).asType(x.dtype)
     }
 
-    private func feedForward(_ x: MLXArray) throws -> MLXArray {
+    private func feedForward(_ x: MLXArray, referenceGelu: ReferenceGelu? = nil) throws -> MLXArray {
         let ff = try weights.linear("ff_proj", norm(3, x))
         let parts = MLX.split(ff, parts: 2, axis: -1)
+        if let referenceGelu {
+            return try weights.linear("ff_out", parts[0] * referenceGelu.apply(ff))
+        }
         return try weights.linear("ff_out", parts[0] * gelu(parts[1]))
+    }
+
+    func writeReference(_ hidden: MLXArray, text: MLXArray,
+                        referenceGelu: ReferenceGelu?) throws -> (output: MLXArray, cache: MLXArray) {
+        let normalized = try norm(1, hidden)
+        var result = try attend("attn1", normalized, normalized) + hidden
+        result = try attend("attn2", norm(2, result), text) + result
+        return (try feedForward(result, referenceGelu: referenceGelu) + result, normalized)
     }
 
     private func referenceAttention(_ albedo: MLXArray, reference: MLXArray,

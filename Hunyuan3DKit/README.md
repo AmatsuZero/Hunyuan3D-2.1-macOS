@@ -328,6 +328,27 @@ Keep `MTL_FAST_MATH=NO` for the Release build. The comparator requires byte equa
 for all 13 RGB8 views and the four FP32 cosine and sine pairs. The last command
 checks the resulting VAE latents while reusing the earlier decoder output.
 
+### Paint reference attention caches
+
+Run the streamed reference UNet on the first of the thirteen encoded views.
+It uses the reference text embedding and timestep zero. The output contains
+sixteen FP16 caches, each with three CFG branches.
+
+```sh
+"$CLI" --paint-reference "$RUN/native-encoded.safetensors" \
+  "$BUNDLES/paint-reference-unet-fp32.safetensors" "$BUNDLES/conditions.safetensors" \
+  "$RUN/reference.safetensors" > "$RUN/reference.jsonl"
+python Hunyuan3DKit/fixtures/paint_reference.py "$RUN/inputs/conditions.safetensors" \
+  "$RUN/reference.safetensors"
+```
+
+The comparator checks all 48 branches individually at NRMSE ≤ 0.01 and
+cosine ≥ 0.9999 and reports bitwise equality. Quality uses FP32 weights
+and the precise `ReferenceGelu.metal` kernel. Its source notices ship in
+`ReferenceGelu-LICENSE.txt`. The standalone command also accepts Bundle v2
+`paint-reference-lean-fp16` for diagnostics. Both Robot and Aloe exceeded
+the error limit with those weights.
+
 ### Paint DINOv2-Giant from RGB pixels
 
 Use the same Quality capture and precise Release executable from above. New captures

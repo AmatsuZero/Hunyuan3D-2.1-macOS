@@ -76,9 +76,19 @@ if reportsMLX {
 }
 switch command {
 case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-bake",
-     "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry":
+     "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry", "--paint-reference":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
+        if command == "--paint-reference" {
+            guard paths.count == 4, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected Paint VAE latents, reference weights, conditions and output")
+            }
+            try withFootprintSampling { progress in
+                try PaintReferenceFixture.run(input: paths[0], weights: paths[1], conditions: paths[2],
+                                              output: paths[3], progress: progress)
+            }
+            break
+        }
         if command == "--paint-vae-encode" || command == "--paint-vae-decode" {
             guard paths.count == 4, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
                 throw RuntimeError.invalidInput("Expected Paint VAE input, weights, config and output")
@@ -199,6 +209,7 @@ case _ where args.count == 3:
 default:
     print("BlockParity --paint-bake INPUT OUTPUT")
     print("BlockParity --paint-geometry INPUT OUTPUT")
+    print("BlockParity --paint-reference LATENTS WEIGHTS CONDITIONS OUTPUT")
     print("BlockParity --paint-vae-encode INPUT WEIGHTS CONFIG OUTPUT")
     print("BlockParity --paint-vae-decode INPUT WEIGHTS CONFIG OUTPUT")
     print("BlockParity --paint-dino REFERENCE_RGB8 WEIGHTS CONFIG CONDITIONS OUTPUT")
