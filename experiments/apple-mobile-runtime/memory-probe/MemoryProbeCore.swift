@@ -342,18 +342,15 @@ final class MemoryProbeRunner: ObservableObject {
             paintStop = nil
             isRunning = false
         }
-        let arguments = ProcessInfo.processInfo.arguments
-        guard arguments.count >= 3,
-              let runID = UUID(uuidString: arguments[arguments.count - 2]) else {
-            statusMessage = "Paint fixture requires an experiment UUID"
+        guard let runIDs = PaintValidationRun.runIDs(arguments: ProcessInfo.processInfo.arguments, mode: mode) else {
+            statusMessage = "Supply one experiment UUID or three distinct UUIDs for a Paint series"
             return
         }
         let stage = mode.rawValue
-        statusMessage = "Running Paint validation"
-        let root = URL.documentsDirectory.appendingPathComponent("\(stage)-\(runID.uuidString)", isDirectory: true)
+        statusMessage = runIDs.count == 1 ? "Running Paint validation" : "Running three consecutive Paint generations"
         let task = Task.detached(priority: .userInitiated) {
             do {
-                return try PaintValidationRun.run(root: root, mode: mode, stop: stop)
+                return try PaintValidationRun.run(ids: runIDs, in: .documentsDirectory, mode: mode, stop: stop)
             } catch {
                 NSLog("Paint validation: %@", String(describing: error))
                 return false
@@ -569,7 +566,35 @@ enum PaintValidationMode: String, Sendable {
 }
 
 private enum PaintValidationRun {
-    static func run(root: URL, mode: PaintValidationMode, stop: ShapeAlphaStop) throws -> Bool {
+    static func runIDs(arguments: [String], mode: PaintValidationMode) -> [UUID]? {
+        if arguments.last == "--probe-paint-engine-series" {
+            guard mode == .engine, arguments.count == 5 else { return nil }
+            let ids = arguments.dropFirst().dropLast().compactMap(UUID.init(uuidString:))
+            return Set(ids).count == 3 ? ids : nil
+        }
+        guard arguments.count >= 3, let id = UUID(uuidString: arguments[arguments.count - 2]) else { return nil }
+        return [id]
+    }
+
+    static func run(ids: [UUID], in directory: URL, mode: PaintValidationMode, stop: ShapeAlphaStop) throws -> Bool {
+        let seriesID = UUID()
+        for (index, id) in ids.enumerated() {
+            let root = directory.appendingPathComponent("\(mode.rawValue)-\(id.uuidString)", isDirectory: true)
+            let context: [String: Any] = ids.count == 1 ? [:] : [
+                "seriesID": seriesID.uuidString, "runID": id.uuidString,
+                "pid": ProcessInfo.processInfo.processIdentifier, "round": index + 1, "count": ids.count,
+            ]
+            // Drain each generation's temporary objects before sampling the next preflight.
+            let completed = try autoreleasepool {
+                try run(root: root, mode: mode, stop: stop, context: context)
+            }
+            if !completed { return false }
+        }
+        return true
+    }
+
+    private static func run(root: URL, mode: PaintValidationMode, stop: ShapeAlphaStop,
+                            context: [String: Any]) throws -> Bool {
         if mode == .engine {
             guard try root.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
                 throw CocoaError(.fileReadInvalidFileName)
@@ -660,8 +685,10 @@ private enum PaintValidationRun {
             Memory.clearCache()
             try record("released", validate: false)
             try log.synchronize()
-            let receipt = try JSONSerialization.data(withJSONObject: ["status": status, "reason": reason],
-                                                     options: [.sortedKeys])
+            var fields = context
+            fields["status"] = status
+            fields["reason"] = reason
+            let receipt = try JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys])
             let temporary = root.appendingPathComponent(UUID().uuidString)
             try receipt.write(to: temporary, options: .withoutOverwriting)
             defer { try? FileManager.default.removeItem(at: temporary) }
