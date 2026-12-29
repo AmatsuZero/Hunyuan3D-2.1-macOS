@@ -56,7 +56,7 @@ rtk proxy "$PYTHON" "$EXPERIMENT/summarize_abba.py" --production-cli "$ROBOT"
 
 The research worktree preserves the original samples under `experiments/apple-mobile-runtime/round2-low-memory/results/quality-release-9394D5/`. See `robot/production-abba-02.json` for the initial result and `retry-vision-01/post-matrix-02/` for the controlled comparisons, ABBA, and tests. `retry-vision-01/run-matrix.zsh` specifies the run order, and `runner/source.sha256` identifies the measurement scripts.
 
-The measurements above cover individual generations. For smaller Macs, memory requirements remain **Estimated**.
+The measurements above cover individual generations. See the [Mac capacity matrix](macos-capacity.md) for hardware coverage and **Estimated** memory margins.
 
 ## Serial generation and batch throughput
 
