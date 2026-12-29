@@ -63,6 +63,14 @@ package struct PaintInnerUNet {
 
     package func predict(sample: MLXArray, timestep: Int, conditions: PaintDenoisingCondition,
                          bounded: Bool, checkpoint: (String) throws -> Void) throws -> MLXArray {
+        try predict(sample: sample, timestep: timestep, conditions: conditions, bounded: bounded,
+                    branch: nil, checkpoint: checkpoint)
+    }
+
+    private func predict(sample: MLXArray, timestep: Int, conditions full: PaintDenoisingCondition,
+                         bounded: Bool, branch: Int?,
+                         checkpoint: (String) throws -> Void) throws -> MLXArray {
+        let conditions = branch.map(full.branch) ?? full
         let views = conditions.views
         let branches = conditions.referenceScales.size
         guard views > 0, branches > 0, sample.ndim == 4, sample.dim(1) == 12,
@@ -75,21 +83,33 @@ package struct PaintInnerUNet {
             throw RuntimeError.invalidInput("Unexpected Paint denoising inputs")
         }
 
-        let network = try networkForPrediction()
+        var network = try networkForPrediction()
+        let alignQuality = branch != nil && sample.shape == [12, 12, 64, 64]
+        network.alignSequentialQuality = alignQuality
         return try network.forward(sample: sample, timestep: MLXArray([Float(timestep)]).asType(.float16)) {
             key, weights, hidden in
+            // The 8x8 block's reference and feed-forward projections depend on
+            // the GEMM row count. Replicate this branch only at the bottleneck.
+            let expand = alignQuality && key == "mid_0_0"
+            let inputs = expand ? full : conditions
+            let batch = inputs.referenceScales.size
             let sequence = hidden.dim(1)
             let width = hidden.dim(2)
             let length = sequence * views
-            guard let reference = conditions.references[key],
-                  reference.shape == [branches, sequence, width], reference.dtype == .float16,
-                  let rope = conditions.rotary[length], rope.cos.shape == [branches * 2, length, 64],
+            guard let reference = inputs.references[key],
+                  reference.shape == [batch, sequence, width], reference.dtype == .float16,
+                  let rope = inputs.rotary[length], rope.cos.shape == [batch * 2, length, 64],
                   rope.sin.shape == rope.cos.shape, rope.cos.dtype == .float32, rope.sin.dtype == .float32 else {
                 throw RuntimeError.invalidInput("Invalid Paint reference cache or RoPE for \(key)")
             }
-            let output = try PaintTransformerBlock(weights: weights, heads: width / 64).forward(
-                hidden, text: conditions.text, reference: reference, dino: conditions.dino,
-                views: views, rotary: rope, referenceScales: conditions.referenceScales)
+            let features = expand ? concatenated([hidden, hidden, hidden], axis: 0) : hidden
+            var output = try PaintTransformerBlock(weights: weights, heads: width / 64).forward(
+                features, text: inputs.text, reference: reference, dino: inputs.dino,
+                views: views, rotary: rope, referenceScales: inputs.referenceScales)
+            if expand, let branch {
+                let start = branch * hidden.dim(0)
+                output = output[start ..< start + hidden.dim(0)]
+            }
             if bounded {
                 eval(output)
                 try checkpoint(key)
@@ -118,8 +138,8 @@ package struct PaintInnerUNet {
         var outputs: [MLXArray] = []
         for index in 0 ..< branchCount {
             let rows = (index * rowsPerBranch) ..< ((index + 1) * rowsPerBranch)
-            let result = try predict(sample: sample[rows], timestep: timestep, conditions: conditions.branch(index),
-                                     bounded: bounded) { key in
+            let result = try predict(sample: sample[rows], timestep: timestep, conditions: conditions,
+                                     bounded: bounded, branch: index) { key in
                 try blockCompleted(index, key)
             }
             eval(result)

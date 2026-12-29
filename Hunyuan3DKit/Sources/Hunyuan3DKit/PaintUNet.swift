@@ -6,6 +6,7 @@ import MLXNN
 struct PaintUNet {
     private let weightsForStage: (String) -> ModelWeights
     private let materializeStages: Bool
+    var alignSequentialQuality = false
 
     init(weights: ModelWeights) {
         weightsForStage = { _ in weights }
@@ -32,7 +33,9 @@ struct PaintUNet {
         sample: MLXArray, timestep: MLXArray,
         transform: (String, ModelWeights, MLXArray) throws -> MLXArray
     ) throws -> MLXArray {
-        let rows = sample.dim(0)
+        // The scalar timestep is shared by all CFG branches. Preserve the batched
+        // FP16 matrix dimensions while evaluating image features one branch at a time.
+        let rows = alignSequentialQuality ? 3 * sample.dim(0) : sample.dim(0)
         let frequencies = exp(-Float(Foundation.log(10_000.0)) * arange(160, dtype: .float32) / Float(160))
         let angles = broadcast(timestep.reshaped(-1), to: [rows]).asType(.float32)
             .expandedDimensions(axis: 1) * frequencies
@@ -107,7 +110,8 @@ struct PaintUNet {
     private func residual(_ name: String, _ input: MLXArray, time: MLXArray, weights: ModelWeights) throws -> MLXArray {
         let normalized = try groupNorm(name + ".norm1", input, weights: weights)
         let first = try conv(name + ".conv1", silu(normalized), weights: weights)
-        let projection = try weights.linear(name + ".time_emb_proj", time).reshaped(input.dim(0), 1, 1, -1)
+        let projected = try weights.linear(name + ".time_emb_proj", time)
+        let projection = projected[0 ..< input.dim(0)].reshaped(input.dim(0), 1, 1, -1)
         let normalizedAfterTime = try groupNorm(name + ".norm2", first + projection, weights: weights)
         let second = try conv(name + ".conv2", silu(normalizedAfterTime), weights: weights)
         let shortcut = try input.dim(3) == second.dim(3) ? input
@@ -142,6 +146,13 @@ struct PaintUNet {
                       stride: Int = 1, padding: Int = 1) throws -> MLXArray {
         let kernel = try weights.tensor(name + ".weight")
         let bias = try weights.tensor(name + ".bias")
+        // MLX's Metal Winograd path requires at least 4096 input pixels.
+        // At 16x16, four extra independent rows keep a 12-row branch on
+        // the same convolution path as the 36-row Quality batch.
+        if alignSequentialQuality, stride == 1, input.dim(1) == 16, kernel.dim(1) == 3 {
+            let padded = concatenated([input, input[0 ..< 4]], axis: 0)
+            return conv2d(padded, kernel, padding: IntOrPair(padding))[0 ..< input.dim(0)] + bias
+        }
         return conv2d(input, kernel, stride: IntOrPair(stride), padding: IntOrPair(padding)) + bias
     }
 }
