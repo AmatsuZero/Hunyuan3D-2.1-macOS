@@ -13,6 +13,7 @@ public struct ModelWeights {
     private let tensors: [String: MLXArray]
     private let affineBits: Int?
     private let prefix: String
+    private let fusedDenseBias: Bool
 
     public init(safetensors url: URL, affineBits: Int? = nil) throws {
         if let affineBits, affineBits != 4 && affineBits != 8 {
@@ -21,21 +22,28 @@ public struct ModelWeights {
         tensors = try loadArrays(url: url)
         self.affineBits = affineBits
         prefix = ""
+        fusedDenseBias = false
     }
 
-    private init(tensors: [String: MLXArray], affineBits: Int?, prefix: String) {
+    init(tensors: [String: MLXArray], affineBits: Int? = nil, fusedDenseBias: Bool = false) {
+        self.init(tensors: tensors, affineBits: affineBits, prefix: "", fusedDenseBias: fusedDenseBias)
+    }
+
+    private init(tensors: [String: MLXArray], affineBits: Int?, prefix: String, fusedDenseBias: Bool) {
         self.tensors = tensors
         self.affineBits = affineBits
         self.prefix = prefix
+        self.fusedDenseBias = fusedDenseBias
     }
 
     func scoped(to component: String) -> ModelWeights {
-        ModelWeights(tensors: tensors, affineBits: affineBits, prefix: prefix + component + ".")
+        ModelWeights(tensors: tensors, affineBits: affineBits, prefix: prefix + component + ".",
+                     fusedDenseBias: fusedDenseBias)
     }
 
     func retaining(prefixes: [String]) -> ModelWeights {
         ModelWeights(tensors: tensors.filter { key, _ in prefixes.contains { key.hasPrefix($0) } },
-                     affineBits: affineBits, prefix: prefix)
+                     affineBits: affineBits, prefix: prefix, fusedDenseBias: fusedDenseBias)
     }
 
     private func value(_ name: String) -> MLXArray? {
@@ -66,6 +74,9 @@ public struct ModelWeights {
         } else {
             guard value(name + ".scales") == nil, value(name + ".biases") == nil else {
                 throw RuntimeError.invalidInput("Affine sidecars for dense weight \(name)")
+            }
+            if fusedDenseBias, let bias = value(name + ".bias") {
+                return addMM(bias, x, weight.T)
             }
             y = matmul(x, weight.T)
         }
@@ -255,10 +266,37 @@ public struct PaintTransformerBlock {
         return try weights.linear("ff_out", parts[0] * gelu(parts[1]))
     }
 
+    private func referenceAttention(_ albedo: MLXArray, reference: MLXArray,
+                                    batch: Int, views: Int, sequence: Int, width: Int) throws -> MLXArray {
+        let q = try projection("attn_ref", "q", albedo.reshaped(batch, views * sequence, width))
+        let k = try projection("attn_ref", "k", reference)
+        let vA = try projection("attn_ref", "v", reference)
+        let vM = try projection("attn_ref", "v", reference, suffix: "_mr")
+        let joined = concatenated([vA, vM], axis: -1).reshaped(batch, reference.dim(1), heads, -1)
+        let values = MLX.split(joined, parts: 2, axis: -1)
+        let outputs = try values.enumerated().map { index, value in
+            let output = attention(headLayout(q, heads: heads), headLayout(k, heads: heads),
+                                   value.transposed(0, 2, 1, 3))
+            return try projection("attn_ref", "out", output, suffix: index == 0 ? "" : "_mr")
+                .reshaped(batch, 1, views, sequence, width)
+        }
+        return concatenated(outputs, axis: 1)
+    }
+
     public func callAsFunction(
         _ hidden: MLXArray, text: MLXArray, reference: MLXArray, dino: MLXArray, views: Int,
         referenceScale: Float = 1, multiviewScale: Float = 1,
         rotary: (cos: MLXArray, sin: MLXArray)? = nil
+    ) throws -> MLXArray {
+        try forward(hidden, text: text, reference: reference, dino: dino, views: views,
+                    referenceScale: referenceScale, multiviewScale: multiviewScale,
+                    rotary: rotary, referenceScales: nil)
+    }
+
+    func forward(
+        _ hidden: MLXArray, text: MLXArray, reference: MLXArray, dino: MLXArray, views: Int,
+        referenceScale: Float = 1, multiviewScale: Float = 1,
+        rotary: (cos: MLXArray, sin: MLXArray)?, referenceScales: MLXArray?
     ) throws -> MLXArray {
         guard hidden.ndim == 3, views > 0, heads > 0, hidden.dim(0) % (2 * views) == 0,
               hidden.dim(-1) % heads == 0 else {
@@ -274,19 +312,16 @@ public struct PaintTransformerBlock {
         let selfM = try attend("attn1", mr, mr, suffix: "_mr").reshaped(batch, 1, views, seq, width)
         var x = hidden + concatenated([selfA, selfM], axis: 1).reshaped(hidden.shape)
 
-        let q = try projection("attn_ref", "q", albedo.reshaped(batch, views * seq, width))
-        let k = try projection("attn_ref", "k", reference)
-        let vA = try projection("attn_ref", "v", reference)
-        let vM = try projection("attn_ref", "v", reference, suffix: "_mr")
-        let joined = concatenated([vA, vM], axis: -1).reshaped(batch, reference.dim(1), heads, -1)
-        let values = MLX.split(joined, parts: 2, axis: -1)
-        let referenceOutputs = try values.enumerated().map { index, value in
-            let output = attention(headLayout(q, heads: heads), headLayout(k, heads: heads),
-                                   value.transposed(0, 2, 1, 3))
-            return try projection("attn_ref", "out", output, suffix: index == 0 ? "" : "_mr")
-                .reshaped(batch, 1, views, seq, width)
+        let refOutput = try referenceAttention(albedo, reference: reference, batch: batch,
+                                               views: views, sequence: seq, width: width)
+        if let referenceScales {
+            guard referenceScales.shape == [batch], referenceScales.dtype == hidden.dtype else {
+                throw RuntimeError.invalidInput("Paint block reference scales")
+            }
+            x = (referenceScales.reshaped(batch, 1, 1, 1, 1) * refOutput).reshaped(hidden.shape) + x
+        } else {
+            x = referenceScale * refOutput.reshaped(hidden.shape) + x
         }
-        x = referenceScale * concatenated(referenceOutputs, axis: 1).reshaped(hidden.shape) + x
 
         let mv = normalized.reshaped(batch * 2, views * seq, width)
         x = try multiviewScale * attend("attn_mv", mv, mv, rotary: rotary).reshaped(hidden.shape) + x
