@@ -1,0 +1,658 @@
+import BlockFixture
+import CryptoKit
+import Foundation
+import Darwin
+import Metal
+import MLX
+import UIKit
+import Combine
+
+/// Snapshot of system memory, Jetsam headroom, Metal allocations, and thermal state.
+struct MemorySnapshot: Codable, Identifiable {
+    let id = UUID()
+    let timestamp: TimeInterval
+    let label: String
+    let physicalMemoryMiB: Double
+    let physFootprintMiB: Double
+    let osProcAvailableMiB: Double
+    let internalMiB: Double
+    let compressedMiB: Double
+    let metalRecommendedWorkingSetMiB: Double
+    let metalCurrentAllocatedMiB: Double
+    let cpuProbeAllocatedMiB: Double
+    let metalProbeAllocatedMiB: Double
+    let thermalState: String
+    let didReceiveMemoryWarning: Bool
+    let increasedLimitRequested: Bool
+    let mlxActiveBytes: Int
+    let mlxCacheBytes: Int
+    let mlxPeakBytes: Int
+    let elapsedSeconds: Double?
+    let iterations: Int?
+    let rasterizerFixture: RasterizerFixture.Receipt?
+}
+
+enum MemoryProbeTelemetry {
+    static func physicalMemoryMiB() -> Double {
+        Double(ProcessInfo.processInfo.physicalMemory) / (1024.0 * 1024.0)
+    }
+
+    /// Reads XNU task_vm_info.phys_footprint — the same metric used by iOS Jetsam.
+    static func taskVMInfo() -> (footprint: Double, internalMem: Double, compressed: Double) {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let kerr = withUnsafeMutablePointer(to: &info) { ptr in
+            ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { intPtr in
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), intPtr, &count)
+            }
+        }
+        guard kerr == KERN_SUCCESS,
+              count >= 38 else { return (-1, -1, -1) }
+        let mib = 1024.0 * 1024.0
+        return (
+            Double(info.phys_footprint) / mib,
+            Double(info.internal) / mib,
+            Double(info.compressed) / mib
+        )
+    }
+
+    static func osProcAvailableMiB() -> Double {
+        #if os(iOS) || os(visionOS)
+        return Double(os_proc_available_memory()) / (1024.0 * 1024.0)
+        #else
+        return -1
+        #endif
+    }
+
+    static func thermalStateName() -> String {
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: return "nominal"
+        case .fair: return "fair"
+        case .serious: return "serious"
+        case .critical: return "critical"
+        @unknown default: return "unknown"
+        }
+    }
+
+    static func capture(
+        label: String,
+        device: MTLDevice?,
+        cpuAllocatedBytes: Int,
+        metalAllocatedBytes: Int,
+        warningFlag: Bool,
+        elapsedSeconds: Double?,
+        iterations: Int?,
+        rasterizerFixture: RasterizerFixture.Receipt?
+    ) -> MemorySnapshot {
+        let vm = taskVMInfo()
+        let mib = 1024.0 * 1024.0
+        return MemorySnapshot(
+            timestamp: Date().timeIntervalSince1970,
+            label: label,
+            physicalMemoryMiB: physicalMemoryMiB(),
+            physFootprintMiB: vm.footprint,
+            osProcAvailableMiB: osProcAvailableMiB(),
+            internalMiB: vm.internalMem,
+            compressedMiB: vm.compressed,
+            metalRecommendedWorkingSetMiB: device.map { Double($0.recommendedMaxWorkingSetSize) / mib } ?? -1,
+            metalCurrentAllocatedMiB: device.map { Double($0.currentAllocatedSize) / mib } ?? -1,
+            cpuProbeAllocatedMiB: Double(cpuAllocatedBytes) / mib,
+            metalProbeAllocatedMiB: Double(metalAllocatedBytes) / mib,
+            thermalState: thermalStateName(),
+            didReceiveMemoryWarning: warningFlag,
+            increasedLimitRequested: increasedLimitRequested,
+            mlxActiveBytes: Memory.activeMemory,
+            mlxCacheBytes: Memory.cacheMemory,
+            mlxPeakBytes: Memory.peakMemory,
+            elapsedSeconds: elapsedSeconds,
+            iterations: iterations,
+            rasterizerFixture: rasterizerFixture
+        )
+    }
+
+    private static var increasedLimitRequested: Bool {
+        #if MEMORY_LIMIT_REQUESTED
+        true
+        #else
+        false
+        #endif
+    }
+}
+
+/// Safe, stepped allocation & sustained GPU compute probe for real iOS / iPadOS devices.
+/// Always stops when `os_proc_available_memory()` drops below `safetyReserveMiB` or upon memory warning.
+@MainActor
+final class MemoryProbeRunner: ObservableObject {
+    @Published var snapshots: [MemorySnapshot] = []
+    @Published var isRunning = false
+    @Published var statusMessage = "Idle"
+    let logURL = URL.documentsDirectory.appendingPathComponent("memory-probe-\(UUID().uuidString).jsonl")
+
+    private let device = MTLCreateSystemDefaultDevice()
+    private var commandQueue: MTLCommandQueue?
+    private var cpuChunks: [Data] = []
+    private var metalChunks: [MTLBuffer] = []
+    private var warningObserver: NSObjectProtocol?
+    private var sawMemoryWarning = false
+    private var log: FileHandle?
+    private var shapeStop: ShapeAlphaStop?
+
+    init() {
+        if FileManager.default.createFile(atPath: logURL.path, contents: nil) {
+            log = try? FileHandle(forWritingTo: logURL)
+        }
+        commandQueue = device?.makeCommandQueue()
+        warningObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.sawMemoryWarning = true
+                self?.shapeStop?.request(.memoryWarning)
+                self?.record("didReceiveMemoryWarning")
+            }
+        }
+    }
+
+    deinit {
+        if let warningObserver {
+            NotificationCenter.default.removeObserver(warningObserver)
+        }
+    }
+
+    private var cpuBytes: Int { cpuChunks.reduce(0) { $0 + $1.count } }
+    private var metalBytes: Int { metalChunks.reduce(0) { $0 + $1.length } }
+
+    func record(_ label: String, elapsed: Double? = nil, iterations: Int? = nil,
+                rasterizerFixture: RasterizerFixture.Receipt? = nil) {
+        let snap = MemoryProbeTelemetry.capture(
+            label: label,
+            device: device,
+            cpuAllocatedBytes: cpuBytes,
+            metalAllocatedBytes: metalBytes,
+            warningFlag: sawMemoryWarning,
+            elapsedSeconds: elapsed,
+            iterations: iterations,
+            rasterizerFixture: rasterizerFixture
+        )
+        snapshots.append(snap)
+        do {
+            guard let log else { throw CocoaError(.fileWriteUnknown) }
+            var data = try JSONEncoder().encode(snap)
+            data.append(0x0a)
+            try log.write(contentsOf: data)
+            try log.synchronize()
+        } catch {
+            NSLog("MemoryProbe could not persist %@: %@", label, error.localizedDescription)
+        }
+    }
+
+    func reset() {
+        cpuChunks.removeAll(keepingCapacity: false)
+        metalChunks.removeAll(keepingCapacity: false)
+        sawMemoryWarning = false
+        record("after_release")
+        statusMessage = "Released all probe buffers"
+    }
+
+    func verifyRasterizerLibrary(runFixture: Bool = false) {
+        guard let device, let library = Bundle.main.url(forResource: "rasterizer", withExtension: "metallib") else {
+            record("rasterizer_library_not_found")
+            return
+        }
+        do {
+            let kernels = try device.makeLibrary(URL: library)
+            let required: Set<String> = ["rasterize_depth", "assign_faces", "assign_faces_tiebreak", "compute_barycentric"]
+            guard required.isSubset(of: Set(kernels.functionNames)) else {
+                record("rasterizer_kernel_missing")
+                return
+            }
+            record("rasterizer_library_loaded")
+            if runFixture {
+                let result = try RasterizerFixture.run(device: device, library: kernels)
+                record(result.matchesExpected ? "rasterizer_fixture_passed" : "rasterizer_fixture_failed",
+                       rasterizerFixture: result)
+            }
+        } catch {
+            NSLog("rasterizer metallib: %@", error.localizedDescription)
+            record(runFixture ? "rasterizer_fixture_failed" : "rasterizer_library_load_failed")
+        }
+    }
+
+    func runBlockFixture() {
+        let directory = URL.documentsDirectory.appendingPathComponent("round2-block-fixture", isDirectory: true)
+        let input = directory.appendingPathComponent("input.safetensors")
+        let output = directory.appendingPathComponent("swift-output.safetensors")
+        guard !FileManager.default.fileExists(atPath: output.path) else {
+            record("block_fixture_output_exists")
+            return
+        }
+        do {
+            record("block_fixture_start")
+            try BlockFixture.run(input: input, output: output)
+            record("block_fixture_complete")
+        } catch {
+            NSLog("Block fixture: %@", error.localizedDescription)
+            record("block_fixture_failed")
+        }
+    }
+
+    func runPackedShapeFixture(fullPrediction: Bool) {
+        let name = fullPrediction ? "shape-packed-prediction" : "shape-packed-block"
+        let directory = URL.documentsDirectory.appendingPathComponent(name, isDirectory: true)
+        let previousLimit = Memory.cacheLimit
+        Memory.cacheLimit = 64 * 1024 * 1024
+        Memory.peakMemory = 0
+        defer {
+            Memory.clearCache()
+            Memory.cacheLimit = previousLimit
+            record("\(name)_released")
+        }
+        do {
+            let outputName: String
+            if let requestedID = ProcessInfo.processInfo.environment["MEMORY_PROBE_PACKED_RUN_ID"] {
+                guard let runID = UUID(uuidString: requestedID) else {
+                    throw CocoaError(.fileWriteInvalidFileName)
+                }
+                outputName = "swift-output-\(runID.uuidString).safetensors"
+            } else {
+                outputName = "swift-output.safetensors"
+            }
+            let output = directory.appendingPathComponent(outputName)
+            record("\(name)_start")
+            if fullPrediction {
+                try ShapeFixture.runPrediction(directory: directory, output: output) { block in
+                    self.record("\(name)_block_\(block)")
+                    if MemoryProbeTelemetry.osProcAvailableMiB() < 384 {
+                        throw CocoaError(.fileReadTooLarge)
+                    }
+                }
+            } else {
+                try ShapeFixture.runBlock(directory: directory, output: output)
+            }
+            record("\(name)_complete")
+        } catch {
+            NSLog("%@: %@", name, error.localizedDescription)
+            record("\(name)_failed")
+        }
+    }
+
+    func runShapeGeneration() async {
+        guard !isRunning, UIApplication.shared.applicationState == .active else { return }
+        isRunning = true
+        let stop = ShapeAlphaStop()
+        shapeStop = stop
+        defer {
+            shapeStop = nil
+            isRunning = false
+        }
+        statusMessage = "Generating Shape GLB"
+        let directory = URL.documentsDirectory.appendingPathComponent("shape-generate", isDirectory: true)
+        let outputRoot = URL.documentsDirectory.appendingPathComponent("shape-runs", isDirectory: true)
+        let systemVersion = UIDevice.current.systemVersion
+        let profile: ShapeAlphaProfile = ProcessInfo.processInfo.arguments.contains("--probe-shape-grid-48")
+            ? .grid48Experiment : .baseline
+        record("shape_generation_start")
+        let task = Task.detached(priority: .userInitiated) {
+            do {
+                return try ShapeRunRecorder.run(directory: directory, outputRoot: outputRoot,
+                                                systemVersion: systemVersion, profile: profile, stop: stop)
+            } catch {
+                NSLog("Shape generation: %@", String(describing: error))
+                return false
+            }
+        }
+        let success = await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            stop.request(.userCancelled)
+        }
+        record(success ? "shape_generation_complete" : "shape_generation_failed")
+        statusMessage = success ? "Shape GLB saved" : "Shape generation stopped"
+    }
+
+    func cancelShapeGeneration() { shapeStop?.request(.userCancelled) }
+
+    func leaveShapeForeground() { shapeStop?.request(.leftForeground) }
+
+    var isGeneratingShape: Bool { isRunning && shapeStop != nil }
+
+    /// Steps CPU or Metal shared buffer allocation in `stepMiB` increments until
+    /// either `maxProbeMiB` is reached, `os_proc_available_memory() < safetyReserveMiB`,
+    /// or a memory warning arrives.
+    func runSteppedAllocation(
+        mode: String, // "cpu" or "metal_shared" or "metal_private"
+        stepMiB: Int = 128,
+        maxProbeMiB: Int = 10240,
+        safetyReserveMiB: Double = 768.0,
+        intentionallyReachJetsam: Bool = false
+    ) async {
+        guard !isRunning else { return }
+        isRunning = true
+        sawMemoryWarning = false
+        statusMessage = "Running \(mode) probe..."
+        record("start_\(mode)")
+
+        let chunkSize = stepMiB * 1024 * 1024
+        var totalMiB = 0
+
+        while totalMiB < maxProbeMiB {
+            let avail = MemoryProbeTelemetry.osProcAvailableMiB()
+            let thermal = ProcessInfo.processInfo.thermalState
+            let normalSafetyStop = !intentionallyReachJetsam &&
+                (sawMemoryWarning || avail < safetyReserveMiB + Double(stepMiB))
+            let thermalStop = intentionallyReachJetsam && thermal == .critical
+            if Task.isCancelled || normalSafetyStop || thermalStop {
+                statusMessage = "Safety stop (\(mode)): avail=\(Int(avail)) MiB, warning=\(sawMemoryWarning)"
+                record("safety_stop_\(mode)_\(totalMiB)MiB")
+                break
+            }
+
+            if mode == "cpu" {
+                if intentionallyReachJetsam {
+                    record("attempt_cpu_\(totalMiB + stepMiB)MiB")
+                }
+                var data = Data(count: chunkSize)
+                // Touch every 4KB page so pages become dirty/resident (matches real weights/activations).
+                data.withUnsafeMutableBytes { raw in
+                    guard let ptr = raw.baseAddress?.assumingMemoryBound(to: UInt8.self) else { return }
+                    for offset in stride(from: 0, to: chunkSize, by: 4096) {
+                        ptr[offset] = 1
+                    }
+                }
+                cpuChunks.append(data)
+            } else if let device {
+                let opts: MTLResourceOptions = (mode == "metal_private") ? .storageModePrivate : .storageModeShared
+                guard let buf = device.makeBuffer(length: chunkSize, options: opts) else {
+                    record("metal_alloc_failed_\(mode)_\(totalMiB)MiB")
+                    statusMessage = "Metal allocation returned nil at \(totalMiB) MiB"
+                    break
+                }
+                if opts == .storageModeShared {
+                    let ptr = buf.contents().assumingMemoryBound(to: UInt8.self)
+                    for offset in stride(from: 0, to: chunkSize, by: 4096) {
+                        ptr[offset] = 1
+                    }
+                } else {
+                    guard let cmd = commandQueue?.makeCommandBuffer(),
+                          let blit = cmd.makeBlitCommandEncoder() else {
+                        record("metal_blit_unavailable")
+                        break
+                    }
+                    // Fault private GPU memory into backing store.
+                    blit.fill(buffer: buf, range: 0..<chunkSize, value: 1)
+                    blit.endEncoding()
+                    cmd.commit()
+                    cmd.waitUntilCompleted()
+                    guard cmd.status == .completed else {
+                        record("metal_blit_failed")
+                        break
+                    }
+                }
+                metalChunks.append(buf)
+            } else {
+                record("metal_device_unavailable")
+                break
+            }
+
+            totalMiB += stepMiB
+            record("alloc_\(mode)_\(totalMiB)MiB")
+            try? await Task.sleep(nanoseconds: 150_000_000) // 150 ms settle window
+        }
+
+        // Release and verify whether phys_footprint drops back down.
+        record("pre_release_\(mode)")
+        cpuChunks.removeAll(keepingCapacity: false)
+        metalChunks.removeAll(keepingCapacity: false)
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        record("post_release_\(mode)")
+        if !intentionallyReachJetsam {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            record("post_release_settled_\(mode)")
+        }
+        statusMessage = "Finished \(mode) at \(totalMiB) MiB of probe allocations"
+        isRunning = false
+    }
+
+    func runJetsamProbe() async {
+        let thermal = ProcessInfo.processInfo.thermalState
+        guard thermal != .critical,
+              MemoryProbeTelemetry.osProcAvailableMiB() >= 1024 else {
+            record("jetsam_probe_unavailable")
+            return
+        }
+        record("jetsam_probe_start")
+        let available = Int(MemoryProbeTelemetry.osProcAvailableMiB())
+        let maximum = min(available + 256, Int(MemoryProbeTelemetry.physicalMemoryMiB() * 0.75))
+        await runSteppedAllocation(mode: "cpu", stepMiB: 64, maxProbeMiB: maximum,
+                                   intentionallyReachJetsam: true)
+        record("jetsam_probe_survived")
+    }
+
+    func runMLXCacheProbe() async {
+        guard !isRunning else { return }
+        isRunning = true
+        sawMemoryWarning = false
+        defer { isRunning = false }
+        guard device != nil, MemoryProbeTelemetry.osProcAvailableMiB() >= 1024 else {
+            record("mlx_cache_probe_unavailable")
+            return
+        }
+        statusMessage = "Measuring MLX release"
+        Memory.clearCache()
+        record("mlx_cache_before")
+        allocateMLXSample()
+        Stream.gpu.synchronize()
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        record("mlx_array_released")
+        Memory.clearCache()
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        record("mlx_cache_cleared")
+        statusMessage = "MLX cache probe complete"
+    }
+
+    @inline(never)
+    private func allocateMLXSample() {
+        let array = MLXArray.ones([8192, 8192], dtype: .float16, stream: .gpu)
+        eval(array)
+        withExtendedLifetime(array) { record("mlx_array_live") }
+    }
+
+    func runMLXThermalProbe() async {
+        guard !isRunning else { return }
+        isRunning = true
+        sawMemoryWarning = false
+        defer { isRunning = false }
+        guard device != nil, MemoryProbeTelemetry.osProcAvailableMiB() >= 1024 else {
+            record("mlx_thermal_probe_unavailable")
+            return
+        }
+        statusMessage = "Running FP16 GPU test"
+        let start = ProcessInfo.processInfo.systemUptime
+        var lastSample = start
+        var count = 0
+        var satisfiedDuration = false
+        do {
+            let lhs = MLXArray.ones([4096, 4096], dtype: .float16, stream: .gpu)
+            let rhs = MLXArray.ones([4096, 4096], dtype: .float16, stream: .gpu)
+            eval(lhs, rhs)
+            record("mlx_thermal_started", elapsed: 0, iterations: 0)
+            while !Task.isCancelled && !sawMemoryWarning &&
+                    ProcessInfo.processInfo.thermalState != .critical &&
+                    MemoryProbeTelemetry.osProcAvailableMiB() >= 768 {
+                let product = matmul(lhs, rhs, stream: .gpu)
+                eval(product)
+                count += 1
+                let now = ProcessInfo.processInfo.systemUptime
+                if now - lastSample >= 1 {
+                    record("mlx_thermal_sample", elapsed: now - start, iterations: count)
+                    lastSample = now
+                }
+                if now - start >= 120 {
+                    satisfiedDuration = true
+                    break
+                }
+                await Task.yield()
+            }
+        }
+        Memory.clearCache()
+        record(satisfiedDuration ? "mlx_thermal_complete" : "mlx_thermal_stopped",
+               elapsed: ProcessInfo.processInfo.systemUptime - start, iterations: count)
+        statusMessage = satisfiedDuration ? "GPU test complete" : "GPU test stopped"
+    }
+
+    func exportJSON() -> URL? {
+        let enc = JSONEncoder()
+        enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+        guard let data = try? enc.encode(snapshots) else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("memory_probe_report.json")
+        try? data.write(to: url)
+        return url
+    }
+}
+
+private final class ShapeRunRecorder {
+    private let runID = UUID()
+    private let pid = getpid()
+    private let started = ProcessInfo.processInfo.systemUptime
+    private let device = MTLCreateSystemDefaultDevice()
+    private let encoder = JSONEncoder()
+    private var log: FileHandle?
+    private var runDirectory: URL?
+    private var phaseTimes: [String: Double] = [:]
+    private var peakFootprintMiB: Double = 0
+    private var inputSHA256: String?
+    private var bundleManifestSHA256: String?
+    private var binarySHA256: String?
+
+    static func run(directory: URL, outputRoot: URL, systemVersion: String,
+                    profile: ShapeAlphaProfile, stop: ShapeAlphaStop) throws -> Bool {
+        let recorder = ShapeRunRecorder()
+        try FileManager.default.createDirectory(at: outputRoot, withIntermediateDirectories: true)
+        let previousLimit = Memory.cacheLimit
+        Memory.cacheLimit = 64 * 1024 * 1024
+        Memory.peakMemory = 0
+        var restoredCache = false
+        func restoreCache() {
+            guard !restoredCache else { return }
+            Memory.clearCache()
+            Memory.cacheLimit = previousLimit
+            restoredCache = true
+        }
+        defer { restoreCache() }
+        let outcome = Result {
+            try ShapeFixture.runAlpha(directory: directory, outputRoot: outputRoot, runID: recorder.runID,
+                                      profile: profile,
+                                      didReserve: { try recorder.openLog(directory: $0) },
+                                      didValidate: { recorder.bundleManifestSHA256 = $0 }) { event in
+                let snapshot = try recorder.sample(event)
+                try stop.check(availableMiB: snapshot.osProcAvailableMiB, thermalState: snapshot.thermalState)
+                if event == "validation" {
+                    recorder.inputSHA256 = try Self.digest(directory.appendingPathComponent("foreground.png"))
+                    if let executable = Bundle.main.executableURL {
+                        recorder.binarySHA256 = try Self.digest(executable)
+                    }
+                }
+            }
+        }
+        defer { try? recorder.log?.close() }
+        guard let runDirectory = recorder.runDirectory else {
+            _ = try outcome.get()
+            throw CocoaError(.fileWriteUnknown)
+        }
+
+        func finalize(_ terminal: String, status: String, reason: String, output: URL? = nil) throws {
+            let finished = try recorder.sample(terminal)
+            restoreCache()
+            _ = try recorder.sample("released")
+            try recorder.writeReceipt(in: runDirectory, systemVersion: systemVersion, status: status,
+                                      reason: reason, profile: profile, output: output,
+                                      finished: finished.elapsedSeconds ?? 0)
+        }
+        switch outcome {
+        case let .success(output):
+            guard let log = recorder.log else { throw CocoaError(.fileWriteUnknown) }
+            return try ShapeRunPublication.finish(log: log, output: output) {
+                try finalize("shape_generation_complete", status: "success", reason: "completed", output: output)
+            } recordFailure: { error in
+                try finalize("shape_generation_failed", status: "failed", reason: "receipt publication: \(error)")
+            }
+        case let .failure(error):
+            let stop = error as? ShapeAlphaStop.Reason
+            try finalize("shape_generation_failed", status: stop == nil ? "failed" : "stopped",
+                         reason: stop?.rawValue ?? String(describing: error))
+            return false
+        }
+    }
+
+    private func openLog(directory: URL) throws {
+        let url = directory.appendingPathComponent("telemetry.jsonl")
+        try Data().write(to: url, options: .withoutOverwriting)
+        log = try FileHandle(forWritingTo: url)
+        runDirectory = directory
+    }
+
+    @discardableResult
+    private func sample(_ label: String) throws -> MemorySnapshot {
+        let elapsed = ProcessInfo.processInfo.systemUptime - started
+        let snapshot = MemoryProbeTelemetry.capture(
+            label: label, device: device, cpuAllocatedBytes: 0, metalAllocatedBytes: 0,
+            warningFlag: false, elapsedSeconds: elapsed, iterations: nil, rasterizerFixture: nil)
+        let phases = ["validation", "conditioning", "denoising", "decoding", "surface", "export"]
+        if phases.contains(label) { phaseTimes[label] = elapsed }
+        if phaseTimes["conditioning"] != nil, label != "released" {
+            peakFootprintMiB = max(peakFootprintMiB, snapshot.physFootprintMiB)
+        }
+        guard let log,
+              var row = try JSONSerialization.jsonObject(with: encoder.encode(snapshot)) as? [String: Any] else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        row["runID"] = runID.uuidString
+        row["pid"] = pid
+        var data = try JSONSerialization.data(withJSONObject: row, options: .sortedKeys)
+        data.append(0x0a)
+        try log.write(contentsOf: data)
+        try log.synchronize()
+        return snapshot
+    }
+
+    private func writeReceipt(in directory: URL, systemVersion: String, status: String, reason: String,
+                              profile: ShapeAlphaProfile, output: URL?, finished: Double) throws {
+        let timeline = phaseTimes.sorted { $0.value < $1.value }
+        let ends = timeline.dropFirst().map(\.value) + [finished]
+        let stageSeconds = Dictionary(uniqueKeysWithValues: zip(timeline, ends).map { ($0.key, $1 - $0.value) })
+        var receipt: [String: Any] = [
+            "runID": runID.uuidString, "pid": pid, "status": status, "reason": reason,
+            "deviceModel": Self.hardwareModel(), "systemVersion": systemVersion,
+            "settings": ["steps": 15, "resolution": profile.rawValue, "seed": 42],
+            "requestedPolicy": profile.policy, "actualPolicy": profile.policy,
+            "expertRows": ShapeFixture.alphaExpertRowsPolicy,
+            "stageSeconds": stageSeconds, "peakFootprintMiB": peakFootprintMiB, "totalSeconds": finished,
+        ]
+        if let conditioning = phaseTimes["conditioning"], let validation = phaseTimes["validation"] {
+            receipt["validationSeconds"] = conditioning - validation
+            receipt["coreSeconds"] = finished - conditioning
+        }
+        receipt["inputSHA256"] = inputSHA256
+        receipt["bundleManifestSHA256"] = bundleManifestSHA256
+        receipt["binarySHA256"] = binarySHA256
+        if let output { receipt["glbSHA256"] = try Self.digest(output) }
+        let data = try JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted, .sortedKeys])
+        try data.write(to: directory.appendingPathComponent("receipt.json"), options: .atomic)
+    }
+
+    private static func digest(_ file: URL) throws -> String {
+        let reader = try FileHandle(forReadingFrom: file)
+        defer { try? reader.close() }
+        var hash = SHA256()
+        while let chunk = try reader.read(upToCount: 1024 * 1024), !chunk.isEmpty { hash.update(data: chunk) }
+        return hash.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func hardwareModel() -> String {
+        var info = utsname()
+        guard uname(&info) == 0 else { return "unknown" }
+        return withUnsafeBytes(of: &info.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+    }
+}

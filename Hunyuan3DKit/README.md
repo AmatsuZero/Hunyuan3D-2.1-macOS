@@ -1,0 +1,200 @@
+# Hunyuan3DKit
+
+Independent SwiftPM PoC for macOS 14 and iOS 17. The package pins mlx-swift 0.33.1. It exposes the four existing native image operators through C ABI targets and a C++17, pybind11-free smoothing core. The image wrappers compile the existing source directly from this checkout. The public Swift entry points load Safetensors and run one Shape DiT block with skip projection and fixed-capacity MoE, or one Paint block with material attention, reference attention, multiview rotary attention, text and DINO attention. The macOS and iOS AOT rasterizer resources originate from the same MSL file.
+
+```sh
+python Hunyuan3DKit/fixtures/parity.py create /tmp/hunyuan-block-parity
+cd Hunyuan3DKit
+xcodebuild -scheme BlockParity -destination 'platform=macOS' -derivedDataPath /tmp/hunyuan-kit-build build
+/tmp/hunyuan-kit-build/Build/Products/Debug/BlockParity \
+  /tmp/hunyuan-block-parity/input.safetensors /tmp/hunyuan-block-parity/swift-output.safetensors
+cd ..
+python Hunyuan3DKit/fixtures/parity.py compare /tmp/hunyuan-block-parity
+```
+
+Fixture creation extracts actual checkpoint tensors and generates deterministic short inputs. The Paint fixture exercises two views and two PBR streams with RoPE. The Python oracle used CPU and mlx-swift ran on the default Metal device. **Verified** on M5 Pro for these fixtures, with NRMSE 0.001816 for Shape and 0.000612 for Paint against the preselected 0.01 gate. The raw comparison (`fixtures/parity.json` in the research worktree) and Metal load log (`fixtures/swift-parity.log` in the research worktree) include the tensor metrics and the loaded kernel names. Four texture operators and the mesh smoothing core compiled for arm64 iOS 17. Metal load on the host is independent of device execution and rasterizer output agreement.
+
+The initial macOS build (`swift-macos-build-final.log` in the research worktree) and generic iOS build (`swift-ios-build.log` in the research worktree) used a local checkout of the exact 0.33.1 tag and its pinned submodules. The final macOS build (`swift-macos-pinned-build.log` in the research worktree) and generic iOS Increased build (`../experiments/apple-mobile-runtime/memory-probe/evidence/increased-final-unsigned-build.log` in the research worktree) resolved the remote dependency declared in the worktree manifests. The macOS rerun (`fixtures/pinned-parity.json` in the research worktree) produced identical bytes for each output tensor. Safetensors stored the tensors in a different order, yielding a different file hash. The native geometry fixture (`fixtures/native-geometry-parity.json` in the research worktree) verifies RGB and mask parity against the existing pybind11 implementation for a 40,000-face mesh.
+
+The signed iOS MemoryProbe linked this package and the remote 0.33.1 dependency from the package manifest. Its shared block fixture loaded the same checkpoint tensors and matched Python with Shape and Paint NRMSE 0.001801 and 0.000614. The result and build receipt are in the device evidence (`../experiments/apple-mobile-runtime/memory-probe/evidence/device-block-parity-01/` in the research worktree).
+
+The [rasterizer fixture](fixtures/RasterizerFixture.swift) is shared by the macOS CLI below and the iPhone MemoryProbe. Both produced six covered pixels and zero barycentric error on the same overlapping equal-depth triangle fixture. See the macOS receipt (`fixtures/rasterizer-macos.json` in the research worktree) and iPhone receipt (`../experiments/apple-mobile-runtime/memory-probe/evidence/device-rasterizer-fixture-01/rasterizer-fixture.jsonl` in the research worktree).
+
+```sh
+xcrun swiftc Hunyuan3DKit/fixtures/RasterizerFixture.swift \
+  Hunyuan3DKit/fixtures/run_rasterizer_fixture.swift -o /tmp/hunyuan-rasterizer-fixture
+/tmp/hunyuan-rasterizer-fixture Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/rasterizer-macos.metallib
+```
+
+The commands below build both platform libraries from the shared Metal source. They require Xcode and the Metal Toolchain component.
+
+```sh
+out=$(mktemp -d)
+src=hy3dpaint/custom_rasterizer/custom_rasterizer/rasterizer.metal
+xcrun --sdk iphoneos metal -target air64-apple-ios17.0 -c "$src" -o "$out/rasterizer-ios.air"
+xcrun --sdk iphoneos metallib "$out/rasterizer-ios.air" -o "$out/rasterizer-ios.metallib"
+xcrun --sdk macosx metal -target air64-apple-macos14.0 -c "$src" -o "$out/rasterizer-macos.air"
+xcrun --sdk macosx metallib "$out/rasterizer-macos.air" -o "$out/rasterizer-macos.metallib"
+shasum -a 256 "$src" "$out"/*.metallib
+```
+
+The checked-in iOS package resource and the [MemoryProbe resource](../experiments/apple-mobile-runtime/metal-poc/round2/rasterizer.metallib) share SHA-256 `333baa42e8d5cf0fc4808b5ad4835a1d7217f680a2235980e3a31288a8efd036`. The macOS package resource has SHA-256 `f1f6f817035648ed99412f842a7fbfccae042c21111d5aff0b4c4895f2c8d489`.
+
+## Validate an offline Shape bundle
+
+The [Bundle v2 tools](../experiments/apple-mobile-runtime/model-bundle-v2/README.md) pack the three Shape checkpoints into a fresh directory. The Swift validator opens the manifest and payloads read-only, streams the payload digests, and checks the complete name, dtype and dimension set of each of the three architectures implemented by Alpha. Reordering or repacking the same tensor layout is supported. A different layout is rejected before model evaluation, even if its payload digest matches the manifest.
+
+```sh
+"$BLOCK_PARITY" --shape-bundle-validate "$BUNDLE_V2"
+"$BLOCK_PARITY" --shape-alpha-self-test "$FRESH_FIXTURE_DIR"
+```
+
+This validation is accessible on macOS before provisioning a device. The existing Shape generation fixture below continues to accept individual weight files.
+
+## Shape Only Alpha
+
+The Alpha entry point reads a presegmented RGBA PNG and a local Model Bundle v2. The fixed configuration uses 15 steps, a 32-cell grid and seed 42. It creates a new run directory and publishes an untextured `shape.glb` after geometry validation. On iOS, the MemoryProbe adapter handles foreground admission, cancellation, resource checks and telemetry. Both hosts use `ShapeFixture.runAlpha`.
+
+Build `BlockParity` from `Hunyuan3DKit/` using the macOS destination shown above. From the checkout root, set `PYTHON` to the MLX runtime interpreter, `BUNDLE_V2` to the validated three-component bundle, and `FOREGROUND` to a presegmented RGBA PNG. Choose fresh paths for `INPUT` and `OUTPUT`.
+
+```sh
+"$PYTHON" Hunyuan3DKit/fixtures/shape_packed.py alpha-input "$INPUT" \
+  --bundle "$BUNDLE_V2" --foreground "$FOREGROUND"
+mkdir "$OUTPUT"
+"$BLOCK_PARITY" --shape-alpha "$INPUT" "$OUTPUT"
+"$PYTHON" Hunyuan3DKit/fixtures/shape_port.py check-glb "$OUTPUT"/*/shape.glb
+```
+
+For numerical parity, use the same prepared input and the explicit latent in `input.safetensors`. Pass the native MLX image library as `NATIVE_LIBRARY`. Serialize Metal workloads when running this sequence.
+
+```sh
+"$BLOCK_PARITY" --shape-alpha-parity "$INPUT" "$INPUT/swift-output.safetensors"
+"$PYTHON" Hunyuan3DKit/fixtures/shape_packed.py alpha-compare "$INPUT"
+"$BLOCK_PARITY" --shape-surface-parity "$INPUT/swift-output.safetensors" "$OUTPUT/swift-shape.glb"
+"$PYTHON" Hunyuan3DKit/fixtures/shape_port.py review-glb \
+  "$INPUT/python-shape.glb" "$OUTPUT/swift-shape.glb" "$OUTPUT/full.png" \
+  --native-library "$NATIVE_LIBRARY" \
+  --reference-label "Python MLX q8"
+"$PYTHON" Hunyuan3DKit/fixtures/shape_port.py review-glb \
+  "$INPUT/python-fixed-volume.glb" "$OUTPUT/swift-shape.glb" "$OUTPUT/fixed-volume.png" \
+  --native-library "$NATIVE_LIBRARY" \
+  --reference-label "Python Lewiner / same occupancy"
+```
+
+The three numerical gates use identical inputs for the conditioner, first conditioned prediction and VAE occupancy. The full comparison runs both denoisers independently from the same initial latent. The fixed-volume comparison uses the Swift occupancy for both extractors. See [MemoryProbe](../experiments/apple-mobile-runtime/memory-probe/README.md#shape-only-alpha) for device collection and the three-run acceptance command.
+
+**Verified on M5 Pro.** The real 4,314,482,756-byte Shape payload passed Python and Swift verification. The iOS Baseline build targets iOS 17.0 and resolves the same mlx-swift 0.33.1 as the macOS build. The final source snapshot passed 14 synthetic bundle cases and 24 generation/stop cases on the Mac. The collector and three-run validator passed 7 and 23 synthetic cases.
+
+| Fixed-latent case | DINO NRMSE | First prediction NRMSE | VAE NRMSE, matched latent | Final latent NRMSE | Full silhouette IoU | Fixed-volume IoU |
+|---|---:|---:|---:|---:|---:|---:|
+| robot | 0.002363 | 0.000599 | 0.000292 | 0.2687 | 0.941–0.964 | 0.948–0.982 |
+| aloe | 0.002267 | 0.000584 | 0.000269 | 0.2226 | 0.873–0.909 | 0.918–0.951 |
+
+With the normal seed API, robot and aloe produced watertight GLBs with 20,596 and 13,404 triangles. Including bundle validation and export, the macOS runs took 43.56 s and 43.80 s. The stage-sampled XNU peaks were 1,313.41 MiB and 1,313.33 MiB. The output files matched the pre-fix GLBs byte for byte after the streaming digest change.
+
+Both fixed-latent comparisons changed mesh topology, including when both extractors used the same occupancy grid. The raw Mac results and commands are in `experiments/apple-mobile-runtime/model-bundle-v2/alpha-acceptance-RmDCps/` in the research worktree. See `parity-02/` for tensor and geometry metrics, `review-04/` for the contact sheets, `smoke-02/` for normal-seed telemetry, and `final-offline-01/` for fixture and build metadata checks.
+
+To reproduce the device seed reference, prepare a fresh input as above and generate the latent on the Python MLX GPU before running `--shape-alpha-parity` and `alpha-compare`. The default input command uses a NumPy-generated latent for its fixed numerical fixture.
+
+```sh
+"$PYTHON" - "$INPUT/input.safetensors" <<'PY'
+import sys
+import mlx.core as mx
+
+mx.set_default_device(mx.gpu)
+mx.random.seed(42)
+latent = mx.random.normal((1, 4096, 64), dtype=mx.float16)
+mx.eval(latent)
+mx.save_safetensors(sys.argv[1], {"latent": latent})
+PY
+```
+
+### iPhone 16 Pro Max acceptance
+
+#### Compact MoE Alpha
+
+The default Alpha entry points on macOS and iOS execute each MoE expert on its assigned rows while keeping the existing routing, capacity and sequential CFG rules. The attested source is `bc8d78e610f67c315512be7ec8ad5d183eb811ca`. The personal Baseline app targets iOS 17.0 and uses SDK 27.3 without the increased-memory-limit entitlement.
+
+**Verified on M5 Pro.** The fixed-input DINO, first q8 prediction and matched-latent VAE NRMSEs are 0.002363, 0.000602 and 0.000292 for robot and 0.002267, 0.000605 and 0.000263 for aloe. All eight tensors for each run match the archived Swift results byte for byte. The normal-seed GLBs match the compact MoE benchmark files and pass the geometry checks. The benchmark measured 47.64 → 38.79 s for robot and 56.86 → 43.69 s for aloe, with about 280 MiB lower sampled physical peaks. Each sample ran once per policy.
+
+**Verified on iPhone 16 Pro Max.** The final app passed the offline q8 MoE block comparison at NRMSE 0.001739 against the Python MLX fixture (limit 0.01). All 115 staged weight tensors match the corresponding block 15 payload in the local Bundle v2 reference. The compact Swift block differs from the fixed-row Swift block by NRMSE 0.000172. The earlier launch-flag experiment finished three robot passes in 597.59, 678.33 and 699.42 s with a maximum sampled XNU footprint of 685.75 MiB. The experimental robot GLBs match the reviewed mesh. [Experimental runs and macOS comparison](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/iPhone-Shape-Only-Alpha-2026-12-29)
+
+The final signed executable (`ba0e31c32713b319d18138363536036f11682ed7d44de16b029eb47c2b7ba784`) passed all three offline robot runs with one foreground PID. They used the 15-step, 32-cell, seed-42 profile. The second and third runs started 9.42 and 2.27 s after the preceding release.
+
+| Run | Thermal state at start | Core (s) | Total (s) | Sampled XNU peak (MiB) | XNU after release (MiB) |
+|---|---|---:|---:|---:|---:|
+| `993A2E92-5926-4ACA-B572-27EB21B2179D` | nominal | 609.80 | 612.83 | 687.56 | 178.10 |
+| `D54662F8-1DB6-4FEC-A370-957775B7D795` | serious | 611.01 | 613.74 | 694.44 | 176.00 |
+| `B8C73B78-0C72-4396-9085-CFBE61D0379D` | serious | 606.94 | 609.77 | 666.31 | 170.77 |
+
+Every run completed the 630 DiT blocks and 35,937 occupancy queries, cleared the MLX cache and stayed under the 900 s and 1,536 MiB limits with no critical thermal sample. The three GLBs have identical bytes to the reviewed robot mesh. Cancellation, foreground loss, missing VAE data and corrupt VAE data produced the expected terminal receipts, with one cache release and no new GLB per case. See the [device run IDs and local evidence](../experiments/apple-mobile-runtime/memory-probe/README.md#moe-压缩候选的真机回执).
+
+The same signed app generated `aloe` offline in 585.21 s core and 588.25 s total, with a sampled XNU peak of 684.99 MiB. Its watertight GLB matched the reviewed mesh byte for byte, including the outer leaf and the main gaps between leaves. The original network, input, settings and model manifest were restored, and 15 earlier GLBs passed hash readback. This acceptance covers internal Shape Only on the tested iPhone and presegmented RGBA inputs. [Final device report and geometry views](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/iPhone-Shape-Only-Alpha-2026-12-29)
+
+#### Earlier face-contour candidate
+
+The 32-cell candidate uses shared-face contours for surface extraction. It retains 15 steps, a 32-cell grid and seed 42. The signed executable has SHA-256 `9706a8c78118f610b6ad2aed1eb3de9c77ee82d9f474439e66998a921b70bd6c`. The preflight builds cover the attested source snapshot on `main@761830d`, including the bundle layout checks and failed-receipt rollback.
+
+**Verified on December 29, 2026.** Run `51E1ECC8-2E74-4AB4-94F5-BFFA0C4EAF58` generated the 32-cell aloe GLB on an iPhone 16 Pro Max running iOS 27.3.1 with a personal Baseline development signature. Core time was 830.70 s, total time was 833.76 s and the stage-sampled XNU peak was 772.46 MiB. The MLX cache cleared at release and no sample was `critical`. The GLB is watertight, consistently wound and has positive volume. The outward thin leaf has visible continuity and the main gaps between leaves remain visible. Against the same-seed Python MLX q8 reference, four-view silhouette IoU is 0.947–0.967 and symmetric mean Chamfer distance is 0.01005. Euler characteristic is 8 versus 4 and face-connected components are 9 versus 10. Some isolated tips and sharp facets remain.
+
+**Verified robot geometry.** Run `DD829EA1-9568-486F-A07B-EE732808A23C` preserves the eye relief, head projection, arm attachment and main opening. The GLB passes winding, volume and watertightness checks. Against the matching Python MLX q8 reference, four-view silhouette IoU is 0.976–0.980 and symmetric mean Chamfer distance is 0.01198. Euler characteristic is 2 versus 6 and face-connected components are 7 versus 6. Thin edges and small details remain sensitive to the 32-cell sampling grid.
+
+**Verified offline on the 32-cell candidate.** Run `86B868EB-2517-47B3-A703-38D1BB59D19A` generated the reviewed aloe GLB byte for byte with Airplane Mode on and Wi-Fi and cellular data off. Core time was 894.59 s, total time was 897.63 s and the stage-sampled XNU peak was 773.56 MiB. The run started at nominal thermal state, completed all 630 DiT blocks and 35,937 occupancy queries, and released the MLX cache to zero bytes. Readback confirmed restoration of the original network settings, robot input and bundle manifest, and verified the hashes of seven earlier GLBs.
+
+**Verified stop and failure paths.** On the same binary, four independent runs tested cancellation, leaving the foreground, a missing VAE payload and a corrupted VAE payload. Each recorded its expected terminal reason and released the MLX cache to zero bytes. None published a GLB. See the [device run IDs](../experiments/apple-mobile-runtime/memory-probe/README.md#shape-only-alpha).
+
+**Historical latency failure.** The face-contour candidate completed two consecutive offline robot runs in the same foreground process. The second started 6.00 s after the first release. Both GLBs matched the reviewed robot mesh byte for byte and passed the standalone geometry checks.
+
+| Robot run | Thermal state at start | Core (s) | Total (s) | Sampled XNU peak (MiB) | XNU after release (MiB) |
+|---|---|---:|---:|---:|---:|
+| `B52BA724-7070-4389-8BB6-0E3560E49D4D` | nominal | 881.33 | 884.37 | 775.91 | 178.58 |
+| `A8DB5FBD-8D2C-4C1B-8BE2-579F7FA4F8AF` | serious | 963.65 | 966.48 | 769.67 | 171.91 |
+
+Each run completed 630 DiT blocks and 35,937 occupancy queries and released the MLX cache to zero bytes. No `critical` sample was recorded. The warm run exceeded the 900 s core limit by 63.65 s, so the series ended before round three. The DiT stage accounted for 82.05 s of the observed 82.33 s increase between runs. Surface extraction took about 0.025 s in both. The effect of thermal state, block-weight loading and GPU execution still needs separate measurement. See `aloe-32-extractor-crosscheck-01/device-robots-03-resumed/latency-gate-analysis.json` in the local research evidence.
+
+#### Tetrahedral baseline and extractor diagnosis
+
+**Verified on December 29, 2026.** The same iPhone ran tetrahedral candidate `8e8283c` using a personal Baseline development signature. The 4,314,482,756-byte local Shape bundle served all three robot runs in one foreground process. They each completed 630 DiT blocks and 35,937 occupancy queries. Release-to-start gaps for the warm runs were 4.65 and 2.82 seconds.
+
+| Robot run | Starts at | Core (s) | Total (s) | Sampled XNU peak (MiB) | XNU after release (MiB) |
+|---|---|---:|---:|---:|---:|
+| 1 | nominal | 788.62 | 791.64 | 777.55 | 182.58 |
+| 2 | serious | 839.80 | 842.63 | 772.14 | 172.53 |
+| 3 | serious | 863.76 | 866.58 | 774.67 | 174.61 |
+
+Each run passed the 900-second and 1,536 MiB gates. The minimum sampled core headroom across the three runs was 2,598.45 MiB. Each run's MLX allocator peak was 1,169.03 MiB, and the MLX cache returned to 0 bytes after each run. XNU footprint is sampled at stage, block and query boundaries.
+
+All three robot GLBs were byte-identical and passed vertex, winding, volume and watertight checks. Against the same-seed Python MLX q8 reference, four-view silhouette IoU was 0.939–0.961 and symmetric mean Chamfer distance was 0.01356 in original GLB coordinates. The four-view sheet and neutral-lit close-up retain the eye relief, attachments and main openings. The polygonal rim is less distinct, and the Euler characteristic changes from 6 to −6. The true q8 MoE single-block fixture matched its Python reference with NRMSE 0.001739 (threshold 0.01).
+
+User cancellation and leaving the foreground stopped at a DiT boundary. Missing and corrupted VAE payloads failed during validation. Each test recorded its terminal reason and one release, with a cleared MLX cache. Fresh device reads verified that all three older GLBs retained their hashes and that the original manifest was restored.
+
+**Verified offline execution.** Aloe finished with Airplane Mode on and Wi-Fi and cellular data off. Core time was 875.15 s, total time was 878.22 s and the sampled XNU peak was 772.03 MiB. The mesh was watertight with positive volume and consistent winding. Compared with Python MLX q8, four-view silhouette IoU was 0.905–0.923 and symmetric mean Chamfer distance was 0.01194. Euler characteristic changed from 4 to −12 and face-connected components from 10 to 5.
+
+In the tetrahedral baseline, the main gaps between leaves remain visible and the outward thin leaf has a local break in the neutral-light close-up. See the [device collection and provenance](../experiments/apple-mobile-runtime/memory-probe/README.md#shape-only-alpha).
+
+**Verified as a separate experiment.** With the 48-cell launch profile, the iPhone completed aloe in 834.84 s core and 837.90 s total. Sampled XNU peak was 774.22 MiB with 2,601.78 MiB minimum sampled headroom. Heat moved from nominal to serious across 759 samples, with zero critical samples and zero MLX cache bytes at release. The run evaluated 117,649 queries. The same-grid Python MLX q8 comparison gave silhouette IoU 0.941–0.961 and Chamfer 0.01078. The left outward leaf is more continuous in the close-ups. The edge remains serrated, and Euler characteristic and components change from 2 to −36 and 4 to 2. Readback confirmed the default 32-cell launch, original robot foreground, original bundle manifest and the four earlier GLBs.
+
+**Verified on macOS from saved 32-cell occupancy.** On the identical Swift occupancy, changing the extractor from Lewiner to tetrahedra moved silhouette IoU to 0.912–0.932 and components from 10 to 6. With Lewiner fixed and only the field changed from Python to Swift, IoU was 0.973–0.978. The Swift face-contour implementation preserved the prominent outward leaf and main gaps with the same Swift field. Its IoU against the Python reference was 0.970–0.977 for aloe and 0.981–0.984 for robot. It passed the shared mesh validator on both saved fields for each sample and a synthetic sphere. The masked-periodic synthetic field changed Euler characteristic from −260 with Lewiner to −254 with face contours. Interior ambiguity remains an open question for production extraction.
+
+Local research evidence lives under `experiments/apple-mobile-runtime/memory-probe/evidence/shape-alpha-device-2_1lxlr0/`. See `aloe-grid48/` for the signed 48-cell experiment, its patch, resource summary, receipt and close-ups. See `aloe-32-extractor-crosscheck-01/` for the occupancy replays, signed candidate, source attestation and 32-cell retest.
+
+## Earlier Shape Only PoC
+
+`ShapeOnly.generate` accepts a segmented foreground image and reads local DINOv2-Large, Shape DiT q8 and Shape VAE files. It uses the native resize kernels, sequential CFG and per-block SafeTensors evaluation. The DINOv2-Large conditioner belongs to Shape. Paint uses the separate DINOv2-Giant checkpoint. The fixture uses a dense 32-cell grid by default and caches the VAE keys and values. The earlier PoC measurements below used marching tetrahedra. The current fixture uses shared-face contours. Its geometry checks cover a finite GLB, watertightness, winding and positive volume. The macOS production Shape pipeline uses hierarchical sampling and Lewiner Marching Cubes.
+
+To create an isolated run directory from the repository root, use a fresh path and the immutable Bundle v2 output. `FOREGROUND` should point to the RGBA foreground from the macOS run. Use `xcodebuild` from `Hunyuan3DKit/` as in the build receipt.
+
+```sh
+"$PYTHON" Hunyuan3DKit/fixtures/shape_port.py prepare "$RUN" \
+  --bundle "$BUNDLE_V2" --foreground "$FOREGROUND" --steps 15 --resolution 32
+"$BLOCK_PARITY" --shape-generate "$RUN" "$RUN/shape.glb"
+"$PYTHON" Hunyuan3DKit/fixtures/shape_port.py check-glb "$RUN/shape.glb"
+```
+
+`shape_packed.py` creates a single-block or full first-prediction oracle from the Bundle v2 payload, with SHA-256 and affine grouping verified before making the fixture. Use `BlockParity --packed-block` or `--packed-prediction` and then `shape_packed.py compare`. The existing unquantized Paint and Shape fixture retains its original CLI. Raw build, parity, device and geometry evidence is in shape-only-01 (`fixtures/evidence/shape-only-01/` in the research worktree).
+
+**Verified on M5 Pro.** The full 21-block q8 prediction at timestep zero matched Python MLX at NRMSE 0.000593. The DINOv2-Large conditioner matched at 0.002363 with identical pixel tensors and 0.005793 starting from the same RGBA foreground. The Shape VAE matched at 0.001129 for the decoded latent and 0.000217 for occupancy logits across 729 fixed queries. All query signs agreed. To reproduce VAE parity, prepare a run with `shape_port.py prepare --latents`, run `BlockParity --shape-vae-parity "$RUN" "$RUN/swift-vae.safetensors"`, then run `shape_port.py compare-vae "$RUN"`. See the raw parity receipts (`fixtures/evidence/shape-only-01/` in the research worktree).
+
+**Verified on iPhone 16 Pro Max.** Baseline generated the robot GLB (`fixtures/evidence/shape-only-01/shape.glb` in the research worktree) from a segmented RGBA input using three local checkpoints. The 15-step run took 820.54 seconds. The stage-sampled XNU peak was 740.08 MiB and the MLX allocator peak was 1,169.03 MiB. The mesh contained 20,360 triangles and passed watertightness, winding and positive-volume checks. Comparison with the separate 30-step macOS Python pipeline shows visible detail loss and four-view silhouette IoU of 0.854–0.903. See the device summary (`fixtures/evidence/shape-only-01/device-shape-summary.json` in the research worktree), geometry report (`fixtures/evidence/shape-only-01/device-shape-geometry.json` in the research worktree) and contact sheet (`fixtures/evidence/shape-only-01/device-shape-four-views.png` in the research worktree).
+
+This package is scoped to the checkout. Full Paint, production surface extraction and decimation have separate acceptance gates.
