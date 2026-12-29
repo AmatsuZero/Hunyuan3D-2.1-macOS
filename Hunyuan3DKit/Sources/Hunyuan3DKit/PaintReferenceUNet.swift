@@ -25,7 +25,7 @@ package enum PaintReferenceUNet {
     }
 
     package static func streamCache(
-        safetensors: URL, reference: MLXArray, conditions: URL,
+        safetensors: URL, reference: MLXArray, conditions: URL, requireFP32: Bool = false,
         checkpoint: (String) throws -> Void
     ) throws -> [String: MLXArray] {
         guard reference.shape == [1, 4, 64, 64], reference.dtype == .float16 else {
@@ -39,6 +39,9 @@ package enum PaintReferenceUNet {
         let text = broadcast(value, to: [3, 77, 1024])
         eval(text)
         let (network, computeType) = try loadStreamingNetwork(safetensors)
+        guard !requireFP32 || computeType == .float32 else {
+            throw RuntimeError.invalidInput("Paint Quality requires FP32 reference weights")
+        }
         try checkpoint("reference_start")
         // Preserve the batched projection dimensions used by all three CFG branches.
         let rows = repeated(reference, count: 3, axis: 0).asType(computeType)

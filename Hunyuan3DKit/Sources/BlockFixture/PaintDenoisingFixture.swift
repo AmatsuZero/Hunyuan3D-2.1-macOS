@@ -3,8 +3,8 @@ import Hunyuan3DKit
 import MLX
 
 public enum PaintDenoisingFixture {
-    private static let steps = 15
-    private static let azimuths: [Float] = [0, 90, 180, 270, 0, 180]
+    private static let steps = PaintDenoising.steps
+    private static let azimuths = PaintDenoising.azimuths
 
     public enum Mode: String {
         case batched
@@ -40,45 +40,18 @@ public enum PaintDenoisingFixture {
             references: fixture.filter { $0.key.hasPrefix("down_") || $0.key.hasPrefix("mid_") || $0.key.hasPrefix("up_") },
             rotary: rope, referenceScales: MLXArray([Float(0), 1, 1]).asType(.float16), views: azimuths.count)
         var schedule = try PaintScheduler(config: config, steps: steps)
-        let times = schedule.timesteps
-        let geometry = initial[0..., 4...]
-        var latents = initial[0 ..< 12, 0 ..< 4]
-        let guidance = try PaintGuidance(guidance: 3, azimuths: azimuths)
         try progress("load_start")
         let network = try PaintInnerUNet(safetensors: weights, streamWeights: streamWeights)
         try progress("load_end")
         var result = scheduleArrays(schedule)
         let frozen = try frozenTrajectory.map { try loadArrays(url: $0) }
-        for (index, timestep) in times.enumerated() {
-            try progress("step_\(index)_start")
-            if index > 0, let frozen {
-                guard let previous = frozen["latent_\(index - 1)"], previous.shape == latents.shape,
-                      previous.dtype == latents.dtype else {
-                    throw RuntimeError.invalidInput("Missing frozen Paint latent for step \(index)")
-                }
-                latents = previous
-            }
-            let input = index == 0 ? initial
-                : concatenated([concatenated([latents, latents, latents], axis: 0), geometry], axis: 1)
-            let noise = try sequentialCFG
-                ? network.predictSequential(sample: input, timestep: timestep, conditions: condition,
-                                            bounded: bounded,
-                                            blockCompleted: { branch, key in
-                    try progress("step_\(index)_branch_\(branch)_\(key)_end")
-                }, branchCompleted: { branch in
-                    try progress("step_\(index)_branch_\(branch)_end")
-                })
-                : network.predict(sample: input, timestep: timestep, conditions: condition,
-                                  bounded: bounded) { key in
-                    try progress("step_\(index)_\(key)_end")
-                }
-            let guided = try guidance.combine(noise)
-            latents = try schedule.step(prediction: guided, timestep: timestep, sample: latents)
-            eval(noise, guided, latents)
+        _ = try PaintDenoising.run(
+            initial: initial, condition: condition, schedule: &schedule, network: network,
+            sequentialCFG: sequentialCFG, bounded: bounded, frozen: frozen, progress: progress
+        ) { index, noise, guided, latents in
             result["noise_\(index)"] = noise
             result["guided_\(index)"] = guided
             result["latent_\(index)"] = latents
-            try progress("step_\(index)_end")
         }
         eval(result)
         try save(arrays: result, url: output)

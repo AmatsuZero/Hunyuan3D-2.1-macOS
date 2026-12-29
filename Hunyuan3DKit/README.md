@@ -373,6 +373,46 @@ operation, including the bias on both zero-input branches. The CPU comparison
 checks each projected branch against the live Quality capture at NRMSE ≤ 0.01 and
 cosine ≥ 0.9999, and reports bitwise agreement separately.
 
+### Independent Paint Engine
+
+Start with the `INPUT` directory from the geometry fixture and the corresponding
+Quality capture. Use the same precise Release build and the `RUN`, `BUNDLES`,
+`VAE`, `VAE_CONFIG`, `CONFIG` and `DINO` paths defined above. The packer takes only
+the initial 12 FP16 noise rows from the trajectory. Swift receives the mesh,
+foreground, noise, six fixed cameras and eight local model assets. Asset paths
+can be absolute or relative to the JSON file.
+
+```sh
+python Hunyuan3DKit/fixtures/paint_engine.py prepare "$INPUT" "$RUN/inputs" "$RUN/engine-input"
+python - "$RUN/assets.json" "$VAE" "$VAE_CONFIG" "$DINO" "$BUNDLES" "$CONFIG" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+manifest, vae, config, dino, bundles, scheduler = map(Path, sys.argv[1:])
+assets = dict(vae=vae, vae_config=config, dino=dino / "model.safetensors",
+              dino_config=dino / "config.json", conditions=bundles / "conditions.safetensors",
+              reference_unet=bundles / "paint-reference-unet-fp32.safetensors",
+              inner_unet=bundles / "paint-inner-unet-fp16.safetensors", scheduler=scheduler)
+with manifest.open("x") as output:
+    json.dump({key: str(path.resolve(strict=True)) for key, path in assets.items()}, output, indent=2)
+PY
+"$CLI" --paint-engine "$RUN/engine-input" "$RUN/assets.json" "$RUN/engine-output" > "$RUN/engine.jsonl"
+python Hunyuan3DKit/fixtures/paint_engine.py compare "$RUN/inputs" "$RUN/engine-input" "$RUN/engine-output"
+```
+
+The engine renders the geometry conditions, encodes 13 views, runs DINO and the
+FP32 reference UNet, then computes rotary embeddings. It streams the FP16 Inner
+UNet across three sequential CFG branches for 15 steps. It decodes 12 views and
+exports `paint.glb`, two raw atlases and a coverage mask. Use fresh directories for
+each run. Both Safetensors files in the output are diagnostic snapshots.
+
+The CPU check requires bitwise agreement for all 27 conditions and the final
+latent. It also checks the RGB layout, mesh and UV order, embedded textures and
+coverage mask. Supply `--reference-coverage PATH` to check IoU ≥ 0.995.
+The [Paint acceptance report](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Paint-Engine-Alpha)
+records separate image comparisons, atlas errors and seam measurements.
+
 ### Isolating Paint conditioning errors
 
 For a paired CPU experiment, set `NATIVE` to an independently captured

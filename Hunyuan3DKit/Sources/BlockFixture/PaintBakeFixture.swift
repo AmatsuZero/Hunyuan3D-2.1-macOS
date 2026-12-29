@@ -21,19 +21,29 @@ public enum PaintBakeFixture {
         guard let device = MTLCreateSystemDefaultDevice() else { throw RuntimeError.missingRasterizer }
         let baker = try PaintTextureBaker(device: device, vertices: mesh.vertices, faces: mesh.faces,
                                           uv: mesh.uv, uvIndices: mesh.faces)
-        let files = FileManager.default
-        try files.createDirectory(at: output, withIntermediateDirectories: false)
-        do {
+        try withOutput(at: output) {
             try progress("bake_start")
             let atlas = try baker.bake(views: views, checkpoint: progress)
             try progress("bake_end")
-            for (name, bytes) in [("albedo.rgb8", atlas.albedoRGB), ("material.rgb8", atlas.materialRGB),
-                                  ("coverage.u8", atlas.coverage)] {
-                try Data(bytes).write(to: output.appendingPathComponent(name), options: .withoutOverwriting)
-            }
-            try PaintPBRExport.writeGLB(vertices: mesh.vertices, faces: mesh.faces, uv: mesh.uv, uvIndices: mesh.faces,
-                                        atlas: atlas, to: output.appendingPathComponent("paint.glb"))
+            try write(mesh: mesh, atlas: atlas, to: output)
             try progress("export_end")
+        }
+    }
+
+    static func write(mesh: PaintMeshFixture, atlas: PaintTextureBaker.Atlas, to output: URL) throws {
+        for (name, bytes) in [("albedo.rgb8", atlas.albedoRGB), ("material.rgb8", atlas.materialRGB),
+                              ("coverage.u8", atlas.coverage)] {
+            try Data(bytes).write(to: output.appendingPathComponent(name), options: .withoutOverwriting)
+        }
+        try PaintPBRExport.writeGLB(vertices: mesh.vertices, faces: mesh.faces, uv: mesh.uv, uvIndices: mesh.faces,
+                                    atlas: atlas, to: output.appendingPathComponent("paint.glb"))
+    }
+
+    static func withOutput(at output: URL, operation: () throws -> Void) throws {
+        let files = FileManager.default
+        try files.createDirectory(at: output, withIntermediateDirectories: false)
+        do {
+            try operation()
         } catch {
             try? files.removeItem(at: output)
             throw error
