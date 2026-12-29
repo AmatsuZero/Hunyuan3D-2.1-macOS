@@ -39,6 +39,7 @@ package struct PaintEngine {
         device: any MTLDevice, assets: Assets, vertices: [SIMD3<Float>], faces: [Int32],
         uv: [SIMD2<Float>], referenceRGB: [UInt8], initialLatents: MLXArray,
         snapshot: (([String: MLXArray]) throws -> Void)? = nil,
+        trajectory: (([String: MLXArray]) throws -> Void)? = nil,
         progress: (String) throws -> Void
     ) throws -> Output {
         guard referenceRGB.count == 512 * 512 * 3 else {
@@ -53,7 +54,7 @@ package struct PaintEngine {
         }
         let final = try denoise(device: device, assets: assets, vertices: vertices, faces: faces,
                                 referenceRGB: referenceRGB, initialLatents: initialLatents,
-                                snapshot: snapshot, progress: progress)
+                                snapshot: snapshot, trajectory: trajectory, progress: progress)
         Memory.clearCache()
         try progress("denoise_released")
         let pixels = try decode(assets: assets, latents: final, progress: progress)
@@ -79,7 +80,8 @@ package struct PaintEngine {
     private static func denoise(
         device: any MTLDevice, assets: Assets, vertices: [SIMD3<Float>], faces: [Int32],
         referenceRGB: [UInt8], initialLatents: MLXArray,
-        snapshot: (([String: MLXArray]) throws -> Void)?, progress: (String) throws -> Void
+        snapshot: (([String: MLXArray]) throws -> Void)?,
+        trajectory: (([String: MLXArray]) throws -> Void)?, progress: (String) throws -> Void
     ) throws -> MLXArray {
         try progress("render_start")
         let maps = try PaintGeometry.render(device: device, vertices: vertices, faces: faces)
@@ -124,7 +126,7 @@ package struct PaintEngine {
         try progress("denoise_start")
         let final = try PaintDenoising.run(
             initial: initial, condition: condition, schedule: &schedule, network: network,
-            sequentialCFG: true, bounded: true, progress: progress)
+            sequentialCFG: true, bounded: true, progress: progress, trajectory: trajectory)
         try progress("denoise_end")
         return final
     }

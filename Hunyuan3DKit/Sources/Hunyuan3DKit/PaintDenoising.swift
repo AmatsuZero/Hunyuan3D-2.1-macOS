@@ -5,12 +5,17 @@ package enum PaintDenoising {
     package static let steps = 15
     package static let azimuths = PaintGeometry.cameras.map { Float($0.azimuth) }
 
+    package static func scheduleArrays(_ schedule: PaintScheduler) -> [String: MLXArray] {
+        ["timestep": MLXArray(schedule.timesteps.map(Int32.init)), "sigma": MLXArray(schedule.sigmas)]
+    }
+
     package static func run(
         initial: MLXArray, condition: PaintDenoisingCondition, schedule: inout PaintScheduler,
         network: PaintInnerUNet, sequentialCFG: Bool, bounded: Bool,
         frozen: [String: MLXArray]? = nil, progress: (String) throws -> Void,
-        record: (Int, MLXArray, MLXArray, MLXArray) -> Void = { _, _, _, _ in }
+        trajectory: (([String: MLXArray]) throws -> Void)? = nil
     ) throws -> MLXArray {
+        var records = trajectory == nil ? nil : scheduleArrays(schedule)
         let times = schedule.timesteps
         let geometry = initial[0..., 4...]
         var latents = initial[0 ..< 12, 0 ..< 4]
@@ -41,8 +46,14 @@ package enum PaintDenoising {
             let guided = try guidance.combine(noise)
             latents = try schedule.step(prediction: guided, timestep: timestep, sample: latents)
             eval(noise, guided, latents)
-            record(index, noise, guided, latents)
+            records?["noise_\(index)"] = noise
+            records?["guided_\(index)"] = guided
+            records?["latent_\(index)"] = latents
             try progress("step_\(index)_end")
+        }
+        if let records, let trajectory {
+            eval(records)
+            try trajectory(records)
         }
         return latents
     }

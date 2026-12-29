@@ -405,10 +405,23 @@ The engine renders the geometry conditions, encodes 13 views, runs DINO and the
 FP32 reference UNet, then computes rotary embeddings. It streams the FP16 Inner
 UNet across three sequential CFG branches for 15 steps. It decodes 12 views and
 exports `paint.glb`, two raw atlases and a coverage mask. Use fresh directories for
-each run. Both Safetensors files in the output are diagnostic snapshots.
+each run. The default command saves conditions and diffusion snapshots.
 
-The CPU check requires bitwise agreement for all 27 conditions and the final
-latent. It also checks the RGB layout, mesh and UV order, embedded textures and
+For the same trajectory as the [iOS validation host](../experiments/apple-mobile-runtime/memory-probe/README.md#iphone-上的-paint-验收),
+append `--capture-trajectory`. This retains three tensors per step and writes
+them with the timesteps and sigmas to a third file. Check the 75 metrics on CPU.
+
+```sh
+"$CLI" --paint-engine "$RUN/engine-input" "$RUN/assets.json" "$RUN/trace-output" \
+  --capture-trajectory > "$RUN/trace.jsonl"
+python Hunyuan3DKit/fixtures/paint_denoise.py "$RUN/inputs/python-output.safetensors" \
+  "$RUN/trace-output/trajectory.safetensors"
+```
+
+The engine comparison requires bitwise agreement for all 27 conditions and the final
+latent. When a trajectory is present it checks the exact set of 47 keys and verifies
+that the last latent matches the decoder input byte for byte.
+It also checks the RGB layout, mesh and UV order, embedded textures and
 coverage mask. Supply `--reference-coverage PATH` to check IoU ≥ 0.995.
 The [Paint acceptance report](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Paint-Engine-Alpha)
 records separate image comparisons, atlas errors and seam measurements.

@@ -45,7 +45,12 @@ public enum PaintBakeFixture {
         do {
             try operation()
         } catch {
-            try? files.removeItem(at: output)
+            let failure = error
+            do {
+                try files.removeItem(at: output)
+            } catch {
+                throw RuntimeError.invalidInput("Paint failed (\(failure)), could not remove \(output.lastPathComponent) (\(error))")
+            }
             throw error
         }
     }

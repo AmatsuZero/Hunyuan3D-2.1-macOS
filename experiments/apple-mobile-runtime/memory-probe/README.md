@@ -39,9 +39,9 @@ xcrun devicectl device process launch --device "$DEVICE" \
 
 个人团队的独立测试 App 启动后，用 `collect_device.py --device-details DEVICE_DETAILS_JSON --evidence FRESH_DIR --probe cpu --bundle-id org.hunyuan3d.experiments.MemoryProbe.personal` 采集安全 CPU 探测。对已有 Baseline App 运行同一命令时省略 `--bundle-id`，使用另一个结果目录。设备详情由 `xcrun devicectl device info details --device DEVICE --json-output DEVICE_DETAILS_JSON` 获取。
 
-## iPhone 上的 Paint 分段验收
+## iPhone 上的 Paint 验收
 
-`BlockFixture.PaintBakeFixture.run(input:output:progress:)` 是两端共用的固定视图入口。底层烘焙和 PBR 导出属于 Swift 包内部实现，原生图像与几何处理分别使用 TextureProcessing、NativeGeometry 的 C 接口。烘焙从已有 UV 网格和 12 张视图开始。去噪回放用 Python 冻结条件，顺序执行三路 CFG，按阶段加载 Inner UNet。完整原生条件与端到端成品另行验收。
+`paint-engine` 直接调用 Mac 共用的 `PaintEngineFixture`，从已展开 UV 的白模、RGBA 前景和初始噪声生成 PBR GLB。两种分段模式用于定位差异。`paint-bake` 从 UV 网格和 12 张视图开始烘焙。`paint-trajectory` 用 Python 冻结条件，顺序执行三路 CFG，按阶段加载 Inner UNet。
 
 先按 [Hunyuan3DKit 夹具说明](../../../Hunyuan3DKit/README.md#bake-six-fixed-view-pairs-into-a-pbr-glb) 生成 `FIXTURE` 和 Mac 对照目录 `BAKE`。设备上安装使用 `MTL_FAST_MATH=NO` 构建的 Increased 签名包，验签后设置 `DEVICE` 和 `BUNDLE`。以下命令从仓库根目录运行。每次使用新 UUID，保持 App 在前台，上一轮收到终态回执后再启动下一轮。
 
@@ -91,7 +91,29 @@ pull_paint() {
 }
 ```
 
-去噪要求预检时可用内存至少 5,500 MiB，运行检查点低于 512 MiB 时停止。烘焙使用 384 MiB 保护线。收到内存告警、进入 critical 热状态、离开前台或点击取消后在检查点停止。输入和终态记录按 UUID 隔离，只有收到成功回执才采用该目录的结果。
+完整生成时，按 [独立引擎说明](../../../Hunyuan3DKit/README.md#independent-paint-engine) 生成 `FIXTURE="$RUN/engine-input"`，设置 `ORACLE="$RUN/inputs/python-output.safetensors"`。使用受信的本地模型和小型夹具。将八个资产放入 App 的 `Documents/paint-assets`，按设备文件名写入 `$FIXTURE/assets.json`。路径相对于设备上的 fixture，解析后必须落在 Documents 内。夹具使用普通文件。
+
+```json
+{
+  "vae": "../../paint-assets/vae.safetensors",
+  "vae_config": "../../paint-assets/vae_config.json",
+  "dino": "../../paint-assets/dino.safetensors",
+  "dino_config": "../../paint-assets/dino_config.json",
+  "conditions": "../../paint-assets/conditions.safetensors",
+  "reference_unet": "../../paint-assets/reference_unet.safetensors",
+  "inner_unet": "../../paint-assets/inner_unet.safetensors",
+  "scheduler": "../../paint-assets/scheduler.json"
+}
+```
+
+用 `MODE=paint-engine` 执行上传、启动和取回。成功时 `output` 包含 47 个键的轨迹、条件快照、末步与 12 张视图、两个图集、覆盖掩码和 GLB。分别保存轨迹和下列逐位诊断的退出码与 JSON。设备有浮点差异时，继续按 [画质门槛](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Paint-Engine-Alpha#如何判断通过) 检查末步、图集、接缝和内嵌像素。
+
+```sh
+python -B Hunyuan3DKit/fixtures/paint_engine.py compare "$RUN/inputs" "$FIXTURE" \
+  "$RESULT/output" --reference-coverage "$REFERENCE_COVERAGE"
+```
+
+`REFERENCE_COVERAGE` 指向对应 Python 烘焙产生的 `coverage.u8`。去噪和完整生成要求预检时可用内存至少 5,500 MiB，运行检查点低于 512 MiB 时停止。烘焙使用 384 MiB 保护线。收到内存告警、检查点进入 critical 热状态、离开前台或点击取消后在检查点停止。输入和终态记录按 UUID 隔离，只有收到成功回执才采用该目录的结果。
 
 ## 证据状态
 
