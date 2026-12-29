@@ -13,14 +13,20 @@ public enum PaintDenoisingFixture {
         case sequential = "--sequential-cfg"
         case sequentialBounded = "--sequential-cfg-bounded"
         case sequentialStaged = "--stream-inner-weights"
+        case reuseStages = "--reuse-inner-stages"
+
+        public var streamWeights: Bool {
+            self == .staged || self == .sequentialStaged || self == .reuseStages
+        }
     }
 
     public static func run(input: URL, weights: URL, config: URL, output: URL,
                            mode: Mode, frozenTrajectory: URL? = nil,
+                           weightAccess: ((String, Int) -> Void)? = nil,
                            progress: (String) throws -> Void) throws {
-        let streamWeights = mode == .staged || mode == .sequentialStaged
-        let bounded = streamWeights || mode == .bounded || mode == .sequentialBounded
-        let sequentialCFG = mode == .sequential || mode == .sequentialBounded || mode == .sequentialStaged
+        let bounded = mode.streamWeights || mode == .bounded || mode == .sequentialBounded
+        let sequentialCFG = mode == .sequential || mode == .sequentialBounded
+            || mode == .sequentialStaged || mode == .reuseStages
         try validateOutput(output)
         let fixture = try loadArrays(url: input)
         func tensor(_ key: String) throws -> MLXArray {
@@ -41,12 +47,14 @@ public enum PaintDenoisingFixture {
             rotary: rope, referenceScales: MLXArray([Float(0), 1, 1]).asType(.float16), views: azimuths.count)
         var schedule = try PaintScheduler(config: config, steps: steps)
         try progress("load_start")
-        let network = try PaintInnerUNet(safetensors: weights, streamWeights: streamWeights)
+        let network = try PaintInnerUNet(safetensors: weights, streamWeights: mode.streamWeights,
+                                         weightAccess: weightAccess)
         try progress("load_end")
         let frozen = try frozenTrajectory.map { try loadArrays(url: $0) }
         _ = try PaintDenoising.run(
             initial: initial, condition: condition, schedule: &schedule, network: network,
-            sequentialCFG: sequentialCFG, bounded: bounded, frozen: frozen, progress: progress
+            sequentialCFG: sequentialCFG, bounded: bounded, reuseStages: mode == .reuseStages,
+            frozen: frozen, progress: progress
         ) { trajectory in
             try save(arrays: trajectory, url: output)
         }

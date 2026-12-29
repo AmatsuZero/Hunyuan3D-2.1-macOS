@@ -286,7 +286,23 @@ To check sequential streaming against the same capture, run
 python Hunyuan3DKit/fixtures/paint_denoise.py "$ORACLE" "$RUN/sequential.safetensors"
 ```
 
-All three sequential modes keep the six-view Quality time projections at 36 rows.
+For a stage reuse experiment, replace `--stream-inner-weights` with
+`--reuse-inner-stages` and choose a fresh output path. The latter streams one
+stage across three independent CFG branches before advancing to the next stage.
+Each branch keeps its own skip tensors until the corresponding up block.
+This trades a larger live activation set for fewer weight loads. The standalone
+Paint Engine continues to use the branch-by-branch schedule.
+
+At each denoising step's start and end, the replay emits cumulative
+`inner_weight_loads` (one time embedding per network traversal),
+`inner_stage_accesses` and `inner_logical_bytes` for streamed weights.
+Subtract the counters at `step_0_start` from `step_14_end` for a full run.
+On macOS, `thermal_state` and the optional `process_disk_read_bytes` track
+thermal state and process-wide disk reads. Cached pages can yield zero reads.
+The counter includes other files and prefetches. Treat missing or decreasing
+values as unavailable.
+
+All sequential modes keep the six-view Quality time projections at 36 rows.
 Each branch processes 12 rows. The 16×16 stride-one 3×3 convolutions temporarily
 use 16 rows to meet the MLX Metal Winograd input-size threshold. The 8×8
 transformer uses 36 rows and keeps only the current branch's result. These

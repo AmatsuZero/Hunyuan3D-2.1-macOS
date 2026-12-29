@@ -54,11 +54,12 @@ package struct PaintInnerUNet {
         }
     }
 
-    package init(safetensors: URL, streamWeights: Bool) throws {
+    package init(safetensors: URL, streamWeights: Bool, weightAccess: ((String, Int) -> Void)? = nil) throws {
         if streamWeights {
             // Each prediction consumes the lazy arrays one stage at a time.
             networkForPrediction = {
-                try PaintUNet(streaming: Self.loadWeights(safetensors), fusedDenseBias: true)
+                try PaintUNet(streaming: Self.loadWeights(safetensors), fusedDenseBias: true,
+                              weightAccess: weightAccess)
             }
         } else {
             let tensors = try Self.loadWeights(safetensors)
@@ -81,14 +82,11 @@ package struct PaintInnerUNet {
 
     package func predict(sample: MLXArray, timestep: Int, conditions: PaintDenoisingCondition,
                          bounded: Bool, checkpoint: (String) throws -> Void) throws -> MLXArray {
-        try predict(sample: sample, timestep: timestep, conditions: conditions, bounded: bounded,
-                    branch: nil, checkpoint: checkpoint)
+        try predict(samples: [sample], timestep: timestep, conditions: conditions, bounded: bounded,
+                    firstBranch: nil) { _, key in try checkpoint(key) }[0]
     }
 
-    private func predict(sample: MLXArray, timestep: Int, conditions full: PaintDenoisingCondition,
-                         bounded: Bool, branch: Int?,
-                         checkpoint: (String) throws -> Void) throws -> MLXArray {
-        let conditions = branch.map(full.branch) ?? full
+    private func validate(sample: MLXArray, conditions: PaintDenoisingCondition) throws {
         let views = conditions.views
         let branches = conditions.referenceScales.size
         guard views > 0, branches > 0, sample.ndim == 4, sample.dim(1) == 12,
@@ -100,12 +98,24 @@ package struct PaintInnerUNet {
               conditions.referenceScales.dtype == .float16 else {
             throw RuntimeError.invalidInput("Unexpected Paint denoising inputs")
         }
+    }
 
+    private func predict(samples: [MLXArray], timestep: Int, conditions full: PaintDenoisingCondition,
+                         bounded: Bool, firstBranch: Int?,
+                         checkpoint: (Int, String) throws -> Void) throws -> [MLXArray] {
+        let branchConditions = try samples.enumerated().map { index, sample in
+            let condition = firstBranch.map { full.branch($0 + index) } ?? full
+            try validate(sample: sample, conditions: condition)
+            return condition
+        }
         var network = try networkForPrediction()
-        let alignQuality = branch != nil && sample.shape == [12, 12, 64, 64]
+        let alignQuality = firstBranch != nil && samples[0].shape == [12, 12, 64, 64]
         network.alignSequentialQuality = alignQuality
-        return try network.forward(sample: sample, timestep: MLXArray([Float(timestep)]).asType(.float16)) {
-            key, weights, hidden in
+        return try network.forward(samples: samples, timestep: MLXArray([Float(timestep)]).asType(.float16)) {
+            index, key, weights, hidden in
+            let branch = (firstBranch ?? 0) + index
+            let conditions = branchConditions[index]
+            let views = conditions.views
             // The 8x8 block's reference and feed-forward projections depend on
             // the GEMM row count. Replicate this branch only at the bottleneck.
             let expand = alignQuality && key == "mid_0_0"
@@ -124,20 +134,20 @@ package struct PaintInnerUNet {
             var output = try PaintTransformerBlock(weights: weights, heads: width / 64).forward(
                 features, text: inputs.text, reference: reference, dino: inputs.dino,
                 views: views, rotary: rope, referenceScales: inputs.referenceScales)
-            if expand, let branch {
+            if expand {
                 let start = branch * hidden.dim(0)
                 output = output[start ..< start + hidden.dim(0)]
             }
             if bounded {
                 eval(output)
-                try checkpoint(key)
+                try checkpoint(branch, key)
             }
             return output
         }
     }
 
     package func predictSequential(sample: MLXArray, timestep: Int, conditions: PaintDenoisingCondition,
-                                   bounded: Bool = false,
+                                   bounded: Bool = false, reuseStages: Bool = false,
                                    blockCompleted: (Int, String) throws -> Void = { _, _ in },
                                    branchCompleted: (Int) throws -> Void = { _ in }) throws -> MLXArray {
         let branchCount = conditions.referenceScales.size
@@ -154,15 +164,18 @@ package struct PaintInnerUNet {
             throw RuntimeError.invalidInput("Incomplete sequential Paint conditions")
         }
         var outputs: [MLXArray] = []
-        for index in 0 ..< branchCount {
-            let rows = (index * rowsPerBranch) ..< ((index + 1) * rowsPerBranch)
-            let result = try predict(sample: sample[rows], timestep: timestep, conditions: conditions,
-                                     bounded: bounded, branch: index) { key in
-                try blockCompleted(index, key)
+        let groupSize = reuseStages ? branchCount : 1
+        for first in stride(from: 0, to: branchCount, by: groupSize) {
+            let samples = (first ..< first + groupSize).map { branch in
+                sample[(branch * rowsPerBranch) ..< ((branch + 1) * rowsPerBranch)]
             }
-            eval(result)
-            try branchCompleted(index)
-            outputs.append(result)
+            let predictions = try predict(samples: samples, timestep: timestep, conditions: conditions,
+                                          bounded: bounded, firstBranch: first, checkpoint: blockCompleted)
+            for (index, result) in predictions.enumerated() {
+                eval(result)
+                try branchCompleted(first + index)
+                outputs.append(result)
+            }
         }
         return concatenated(outputs, axis: 0)
     }

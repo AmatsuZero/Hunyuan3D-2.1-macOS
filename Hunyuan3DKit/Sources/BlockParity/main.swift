@@ -9,7 +9,58 @@ func report(_ event: String) throws {
     try FileHandle.standardOutput.write(contentsOf: telemetry(event, includeMLX: true))
 }
 
-private func telemetry(_ event: String, includeMLX: Bool) throws -> Data {
+private final class DenoisingMetrics {
+    private var loads = 0
+    private var stages = 0
+    private var logicalBytes = 0
+    let streamWeights: Bool
+
+    init(streamWeights: Bool) {
+        self.streamWeights = streamWeights
+    }
+
+    func record(_ stage: String, bytes: Int) {
+        if stage == "time_embedding" { loads += 1 }
+        stages += 1
+        logicalBytes += bytes
+    }
+
+    func append(to row: inout [String: Any]) {
+        if streamWeights {
+            row["inner_weight_loads"] = loads
+            row["inner_stage_accesses"] = stages
+            row["inner_logical_bytes"] = logicalBytes
+        }
+        #if os(macOS)
+        row["thermal_state"] = switch ProcessInfo.processInfo.thermalState {
+        case .nominal: "nominal"
+        case .fair: "fair"
+        case .serious: "serious"
+        case .critical: "critical"
+        @unknown default: "unknown"
+        }
+        // Process-wide I/O includes other files and can stay flat for cached weights.
+        if let bytes = processDiskReadBytes() {
+            row["process_disk_read_bytes"] = bytes
+        }
+        #endif
+    }
+
+    #if os(macOS)
+    private func processDiskReadBytes() -> UInt64? {
+        withUnsafeTemporaryAllocation(byteCount: MemoryLayout<rusage_info_v2>.stride,
+                                      alignment: MemoryLayout<rusage_info_v2>.alignment) { raw in
+            let status = raw.withMemoryRebound(to: rusage_info_t?.self) { buffer in
+                proc_pid_rusage(getpid(), RUSAGE_INFO_V2, buffer.baseAddress!)
+            }
+            guard status == 0 else { return nil }
+            return raw.load(as: rusage_info_v2.self).ri_diskio_bytesread
+        }
+    }
+    #endif
+}
+
+private func telemetry(_ event: String, includeMLX: Bool, denoising: DenoisingMetrics? = nil) throws -> Data {
     var info = task_vm_info_data_t()
     var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
     let capacity = Int(count)
@@ -33,12 +84,16 @@ private func telemetry(_ event: String, includeMLX: Bool) throws -> Data {
         row["mlx_cache_bytes"] = Memory.cacheMemory
         row["mlx_peak_bytes"] = Memory.peakMemory
     }
+    if let denoising, event.wholeMatch(of: /step_[0-9]+_(start|end)/) != nil {
+        denoising.append(to: &row)
+    }
     var data = try JSONSerialization.data(withJSONObject: row, options: .sortedKeys)
     data.append(0x0A)
     return data
 }
 
-private func withFootprintSampling(_ operation: ((String) throws -> Void) throws -> Void) throws {
+private func withFootprintSampling(denoising: DenoisingMetrics? = nil,
+                                   _ operation: ((String) throws -> Void) throws -> Void) throws {
     let queue = DispatchQueue(label: "hunyuan.footprint")
     let sampler = DispatchSource.makeTimerSource(queue: queue)
     sampler.schedule(deadline: .now(), repeating: .milliseconds(50), leeway: .milliseconds(5))
@@ -51,7 +106,7 @@ private func withFootprintSampling(_ operation: ((String) throws -> Void) throws
         queue.sync {}
     }
     try operation { event in
-        let data = try telemetry(event, includeMLX: true)
+        let data = try telemetry(event, includeMLX: true, denoising: denoising)
         try queue.sync {
             try FileHandle.standardOutput.write(contentsOf: data)
         }
@@ -155,9 +210,11 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
               let mode = PaintDenoisingFixture.Mode(rawValue: args.dropFirst(required + 2).first ?? "batched") else {
             throw RuntimeError.invalidInput("Expected conditions, weights, config, output, optional trajectory and one mode")
         }
-        try withFootprintSampling { progress in
+        let metrics = DenoisingMetrics(streamWeights: mode.streamWeights)
+        try withFootprintSampling(denoising: metrics) { progress in
             try PaintDenoisingFixture.run(input: paths[0], weights: paths[1], config: paths[2], output: paths[3],
-                                          mode: mode, frozenTrajectory: frozen ? paths[4] : nil, progress: progress)
+                                          mode: mode, frozenTrajectory: frozen ? paths[4] : nil,
+                                          weightAccess: mode.streamWeights ? metrics.record : nil, progress: progress)
         }
     } catch {
         FileHandle.standardError.write(Data("Paint replay: \(error)\n".utf8))
@@ -245,6 +302,7 @@ default:
     print("BlockParity --paint-dino-q8 REFERENCE_RGB8 BUNDLE CONDITIONS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")
+    print("  Sequential streaming modes: --stream-inner-weights or --reuse-inner-stages")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")
     print("BlockParity [--shape-alpha-self-test|--shape-alpha-generation-self-test] FIXTURES")
