@@ -241,7 +241,6 @@ final class MemoryProbeRunner: ObservableObject {
     func runPackedShapeFixture(fullPrediction: Bool) {
         let name = fullPrediction ? "shape-packed-prediction" : "shape-packed-block"
         let directory = URL.documentsDirectory.appendingPathComponent(name, isDirectory: true)
-        let output = directory.appendingPathComponent("swift-output.safetensors")
         let previousLimit = Memory.cacheLimit
         Memory.cacheLimit = 64 * 1024 * 1024
         Memory.peakMemory = 0
@@ -251,6 +250,16 @@ final class MemoryProbeRunner: ObservableObject {
             record("\(name)_released")
         }
         do {
+            let outputName: String
+            if let requestedID = ProcessInfo.processInfo.environment["MEMORY_PROBE_PACKED_RUN_ID"] {
+                guard let runID = UUID(uuidString: requestedID) else {
+                    throw CocoaError(.fileWriteInvalidFileName)
+                }
+                outputName = "swift-output-\(runID.uuidString).safetensors"
+            } else {
+                outputName = "swift-output.safetensors"
+            }
+            let output = directory.appendingPathComponent(outputName)
             record("\(name)_start")
             if fullPrediction {
                 try ShapeFixture.runPrediction(directory: directory, output: output) { block in
