@@ -2,6 +2,32 @@ import Foundation
 import MLX
 import MLXNN
 
+/// One dense Inner UNet replay owns one cache. Its largest up block is the
+/// only candidate, so a smaller budget falls back to pure streaming.
+final class PaintStageCache {
+    private let byteLimit: Int
+    private let record: ((Int, Bool) -> Void)?
+    private var retained: [String: MLXArray]?
+
+    init(byteLimit: Int, record: ((Int, Bool) -> Void)?) {
+        self.byteLimit = byteLimit
+        self.record = record
+    }
+
+    func resolve(_ stage: String, tensors: [String: MLXArray]) -> [String: MLXArray] {
+        guard stage == "up_block_1" else { return tensors }
+        let bytes = tensors.values.reduce(0) { $0 + $1.nbytes }
+        guard bytes > 0, bytes <= byteLimit else { return tensors }
+        if let retained {
+            record?(bytes, true)
+            return retained
+        }
+        retained = tensors
+        record?(bytes, false)
+        return tensors
+    }
+}
+
 /// Common down, middle and up topology of the Paint reference and denoising networks.
 struct PaintUNet {
     private let weightsForStage: (String) -> ModelWeights
@@ -14,7 +40,7 @@ struct PaintUNet {
     }
 
     init(streaming tensors: [String: MLXArray], fusedDenseBias: Bool, affineBits: Int? = nil,
-         weightAccess: ((String, Int) -> Void)? = nil) throws {
+         stageCache: PaintStageCache? = nil, weightAccess: ((String, Int) -> Void)? = nil) throws {
         var stageWeights: [String: [String: MLXArray]] = [:]
         for (name, tensor) in tensors {
             guard let delimiter = name.firstIndex(of: ".") else {
@@ -25,7 +51,8 @@ struct PaintUNet {
         // Each stage consumes its lazy weight arrays. Evaluation detaches them
         // from the activations before the next stage uses its own weights.
         weightsForStage = { stage in
-            let tensors = stageWeights.removeValue(forKey: stage) ?? [:]
+            let incoming = stageWeights.removeValue(forKey: stage) ?? [:]
+            let tensors = stageCache?.resolve(stage, tensors: incoming) ?? incoming
             weightAccess?(stage, tensors.values.reduce(0) { $0 + $1.nbytes })
             return ModelWeights(tensors: tensors, affineBits: affineBits, fusedDenseBias: fusedDenseBias)
         }

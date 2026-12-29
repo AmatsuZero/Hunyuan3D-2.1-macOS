@@ -302,6 +302,19 @@ thermal state and process-wide disk reads. Cached pages can yield zero reads.
 The counter includes other files and prefetches. Treat missing or decreasing
 values as unavailable.
 
+To test partial residency with one branch live at a time, use
+`--retain-inner-mib=662` in place of `--stream-inner-weights`. This replay
+retains only `up_block_1`, the largest FP16 stage (693,647,360 bytes), from
+first use until the replay returns or throws. The budget applies to retained
+weight tensors. Allow additional memory for streamed stages, activations and
+allocator caches. A budget of 661 MiB or less streams every stage with this
+checkpoint. The immutable SafeTensors file is still opened on each branch.
+
+The replay records `inner_cache_limit_bytes`, `inner_retained_bytes`,
+`inner_cache_hits` and `inner_cache_hit_bytes`. Subtract hit bytes from
+logical bytes to count the tensor payload served by fresh stage dictionaries.
+Compare the final `released` event to check MLX memory after cache cleanup.
+
 All sequential modes keep the six-view Quality time projections at 36 rows.
 Each branch processes 12 rows. The 16×16 stride-one 3×3 convolutions temporarily
 use 16 rows to meet the MLX Metal Winograd input-size threshold. The 8×8
