@@ -3,6 +3,11 @@ import MLX
 
 /// Paint DINOv2-Giant and its CFG projector. Inputs use Paint's 224px normalized NCHW contract.
 public struct PaintDINOCondition {
+    package enum Source {
+        case dense(weights: URL, config: URL)
+        case q8Bundle(URL)
+    }
+
     private struct Config: Decodable {
         let model_type: String
         let hidden_size: Int
@@ -21,7 +26,18 @@ public struct PaintDINOCondition {
     private let projector: ModelWeights
 
     public init(safetensors: URL, config: URL, conditions: URL) throws {
-        let model = try JSONDecoder().decode(Config.self, from: Data(contentsOf: config))
+        try self.init(source: .dense(weights: safetensors, config: config), conditions: conditions)
+    }
+
+    package init(source: Source, conditions: URL) throws {
+        let files: (weights: URL, config: URL)
+        switch source {
+        case let .dense(weights, config):
+            files = (weights, config)
+        case let .q8Bundle(directory):
+            files = try ModelBundle.paintDINOQ8(at: directory)
+        }
+        let model = try JSONDecoder().decode(Config.self, from: Data(contentsOf: files.config))
         guard model.model_type == "dinov2", model.hidden_size == 1536, model.num_hidden_layers == 40,
               model.num_attention_heads == 24, model.num_channels == 3, model.image_size == 518,
               model.patch_size == 14, model.layer_norm_eps == 1e-6, model.qkv_bias,
@@ -44,7 +60,15 @@ public struct PaintDINOCondition {
         }
         eval(projectorWeights)
         self.projector = projector
-        backbone = DinoV2Backbone(weights: try Self.loadBackboneWeights(safetensors), variant: .paintGiant)
+        let weights: ModelWeights
+        switch source {
+        case .dense:
+            weights = try Self.loadBackboneWeights(files.weights)
+        case .q8Bundle:
+            // The bundle reader validated the packed layout and the FP32 position grid.
+            weights = try ModelWeights(safetensors: files.weights, affineBits: 8)
+        }
+        backbone = DinoV2Backbone(weights: weights, variant: .paintGiant)
     }
 
     /// One uncompressed 512 × 512 RGB8 Paint reference in row-major order.

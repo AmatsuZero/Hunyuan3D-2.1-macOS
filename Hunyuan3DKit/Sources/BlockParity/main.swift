@@ -75,7 +75,7 @@ if reportsMLX {
     try report("start")
 }
 switch command {
-case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-bake",
+case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-dino-q8", "--paint-bake",
      "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry", "--paint-reference", "--paint-engine":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
@@ -121,13 +121,16 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
             }
             break
         }
-        if command == "--paint-dino" {
-            guard paths.count == 5, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
-                throw RuntimeError.invalidInput("Expected reference RGB8, weights, config, conditions and output")
+        if command == "--paint-dino" || command == "--paint-dino-q8" {
+            let packed = command == "--paint-dino-q8"
+            guard paths.count == (packed ? 4 : 5), !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected reference RGB8, DINO bundle or weights and config, conditions and output")
             }
+            let source: PaintDINOCondition.Source = packed
+                ? .q8Bundle(paths[1]) : .dense(weights: paths[1], config: paths[2])
             try withFootprintSampling { progress in
-                try PaintDINOFixture.run(input: paths[0], weights: paths[1], config: paths[2],
-                                         conditions: paths[3], output: paths[4], progress: progress)
+                try PaintDINOFixture.run(input: paths[0], source: source, conditions: paths[paths.count - 2],
+                                         output: paths[paths.count - 1], progress: progress)
             }
             break
         }
@@ -232,6 +235,7 @@ default:
     print("BlockParity --paint-vae-encode INPUT WEIGHTS CONFIG OUTPUT")
     print("BlockParity --paint-vae-decode INPUT WEIGHTS CONFIG OUTPUT")
     print("BlockParity --paint-dino REFERENCE_RGB8 WEIGHTS CONFIG CONDITIONS OUTPUT")
+    print("BlockParity --paint-dino-q8 REFERENCE_RGB8 BUNDLE CONDITIONS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")

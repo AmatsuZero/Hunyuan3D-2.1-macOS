@@ -5,6 +5,12 @@ import MLX
 public enum PaintDINOFixture {
     public static func run(input: URL, weights: URL, config: URL, conditions: URL, output: URL,
                            progress: (String) throws -> Void) throws {
+        try run(input: input, source: .dense(weights: weights, config: config),
+                conditions: conditions, output: output, progress: progress)
+    }
+
+    package static func run(input: URL, source: PaintDINOCondition.Source, conditions: URL, output: URL,
+                            progress: (String) throws -> Void) throws {
         let destination = try PaintFixtureOutput(output)
         let file = try FileHandle(forReadingFrom: input)
         defer { try? file.close() }
@@ -15,7 +21,7 @@ public enum PaintDINOFixture {
         let pixels = try PaintDINOCondition.pixelValues(referenceRGB: Array(rgb))
         eval(pixels)
         try progress("load_start")
-        let encoder = try PaintDINOCondition(safetensors: weights, config: config, conditions: conditions)
+        let encoder = try PaintDINOCondition(source: source, conditions: conditions)
         try progress("encode_start")
         let hidden = try encoder.encode(pixelValues: pixels)
         try progress("project_start")

@@ -15,6 +15,12 @@ public enum PaintEngineFixture {
                 throw RuntimeError.invalidInput("Expected a relative Paint asset path for \(key)")
             }
             var path = URL(fileURLWithPath: name, relativeTo: url.deletingLastPathComponent())
+            if key == "dino_q8_manifest" {
+                guard path.lastPathComponent == "manifest.json",
+                      try path.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
+                    throw RuntimeError.invalidInput("Expected a regular DINO q8 manifest.json")
+                }
+            }
             if let assetRoot {
                 path = path.resolvingSymlinksInPath()
                 guard path.path.hasPrefix(assetRoot.resolvingSymlinksInPath().path + "/") else {
@@ -28,8 +34,18 @@ public enum PaintEngineFixture {
             }
             return path
         }
+        let dino: PaintDINOCondition.Source
+        if paths["dino_q8_manifest"] != nil {
+            let manifest = try file("dino_q8_manifest")
+            guard paths["dino"] == nil, paths["dino_config"] == nil else {
+                throw RuntimeError.invalidInput("Expected a single DINO q8 manifest without dense DINO paths")
+            }
+            dino = .q8Bundle(manifest.deletingLastPathComponent())
+        } else {
+            dino = try .dense(weights: file("dino"), config: file("dino_config"))
+        }
         return try PaintEngine.Assets(
-            vae: file("vae"), vaeConfig: file("vae_config"), dino: file("dino"), dinoConfig: file("dino_config"),
+            vae: file("vae"), vaeConfig: file("vae_config"), dino: dino,
             conditions: file("conditions"), referenceUNet: file("reference_unet"),
             innerUNet: file("inner_unet"), scheduler: file("scheduler"))
     }

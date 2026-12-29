@@ -16,16 +16,29 @@ public struct ShapeBundle: Sendable {
     public let vae: URL
     public let manifestSHA256: String
 
+    public static func validate(at directory: URL) throws -> ShapeBundle {
+        try validate(at: directory, dit: .q8)
+    }
+
+    package static func validate(at directory: URL, dit: DiT) throws -> ShapeBundle {
+        try ModelBundle.shape(at: directory, dit: dit)
+    }
+}
+
+/// Shared Bundle v2 reader for the payloads selected by each runtime.
+package enum ModelBundle {
     private static let conditionerID = "shape-conditioner-dinov2l-float16"
     private static let vaeID = "shape-vae-decoder-float16"
-    // Alpha implements these three fixed architectures. Hash sorted UTF-8 rows of
-    // name, dtype and comma-separated dimensions, with tab separators and LF endings.
+    private static let paintDINOID = "dino-giant-q8"
+    // Hash sorted UTF-8 rows of name, dtype and comma-separated dimensions,
+    // with tab separators and LF endings.
     // Offsets and payload contents are validated independently.
     private static let alphaLayouts = [
         conditionerID: "c766d86cbfe2aae58c81a8266e44e3e411df8283d3b7fe6305201e00bb30092b",
-        DiT.q4.componentID: "d88a971d9c4a0a776f71e9293e6ad411cf988cbf6e91b789bde96e7ab7301a9a",
-        DiT.q8.componentID: "907e1802babceff34c4b0af193db4c8f6866a72189f931b34b05d7c3fd81bab8",
+        ShapeBundle.DiT.q4.componentID: "d88a971d9c4a0a776f71e9293e6ad411cf988cbf6e91b789bde96e7ab7301a9a",
+        ShapeBundle.DiT.q8.componentID: "907e1802babceff34c4b0af193db4c8f6866a72189f931b34b05d7c3fd81bab8",
         vaeID: "927ab8e89c82e3bfce61f2c0be91d2e35aea05a1d18775f6e3a90aebd484c161",
+        paintDINOID: "28f22482cdcaf96db8d035697e823d77f7edfe8b2301784a1b9c80da95148ec8",
     ]
     private static let documentLimit = 4 * 1024 * 1024
     private static let fileNameCharacters = CharacterSet(
@@ -77,6 +90,7 @@ public struct ShapeBundle: Sendable {
 
         let id: String
         let payload: Payload
+        let config: Payload?
         let source: Source
         let tensor_count: Int
         let tensor_layout: String
@@ -103,13 +117,11 @@ public struct ShapeBundle: Sendable {
         var errorDescription: String? { description }
     }
 
-    public static func validate(at directory: URL) throws -> ShapeBundle {
-        try validate(at: directory, dit: .q8)
-    }
-
-    package static func validate(at directory: URL, dit: DiT) throws -> ShapeBundle {
-        let root = directory.standardizedFileURL.resolvingSymlinksInPath()
+    private static func readManifest(in root: URL) throws -> (components: [String: Component], sha256: String) {
         let manifestURL = try file("manifest.json", in: root)
+        guard manifestURL.lastPathComponent == "manifest.json" else {
+            throw invalid("expected a regular manifest.json inside the bundle")
+        }
         let manifestStream = try FileHandle(forReadingFrom: manifestURL)
         let bytes = try manifestStream.read(upToCount: documentLimit + 1) ?? Data()
         try manifestStream.close()
@@ -133,30 +145,56 @@ public struct ShapeBundle: Sendable {
             }
         }
 
+        return (byID, hexadecimal(SHA256.hash(data: bytes)))
+    }
+
+    fileprivate static func shape(at directory: URL, dit: ShapeBundle.DiT) throws -> ShapeBundle {
+        let root = directory.standardizedFileURL.resolvingSymlinksInPath()
+        let manifest = try readManifest(in: root)
         var unsupportedLayouts: [String] = []
         func payload(_ id: String) throws -> URL {
-            guard let component = byID[id] else { throw invalid("missing component \(id)") }
-            guard component.precision == "float16", component.tensor_layout == "safetensors",
-                  component.payload.file.hasSuffix(".safetensors"), component.tensor_count > 0,
-                  component.source.bytes > 0, !component.source.file.isEmpty,
-                  !component.source.relative_path.isEmpty,
-                  component.source.sha256.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil else {
-                throw invalid("unexpected component layout: \(id)")
-            }
-            let url = try file(component.payload.file, in: root)
-            let layout = try validatePayload(url, component: component)
-            if layout != alphaLayouts[id] { unsupportedLayouts.append(id) }
-            return url
+            guard let component = manifest.components[id] else { throw invalid("missing component \(id)") }
+            let result = try validatePayload(in: root, component: component)
+            if result.layout != alphaLayouts[id] { unsupportedLayouts.append(id) }
+            return result.url
         }
 
         let bundle = try ShapeBundle(
             conditioner: payload(conditionerID), dit: payload(dit.componentID), vae: payload(vaeID),
-            manifestSHA256: hexadecimal(SHA256.hash(data: bytes))
+            manifestSHA256: manifest.sha256
         )
         guard unsupportedLayouts.isEmpty else {
             throw invalid("unsupported Shape Alpha tensor layout: \(unsupportedLayouts.joined(separator: ", "))")
         }
         return bundle
+    }
+
+    package static func paintDINOQ8(at directory: URL) throws -> (weights: URL, config: URL) {
+        let root = directory.standardizedFileURL.resolvingSymlinksInPath()
+        let manifest = try readManifest(in: root)
+        guard let component = manifest.components[paintDINOID] else {
+            throw invalid("missing component \(paintDINOID)")
+        }
+        guard component.payload.file == "\(paintDINOID).safetensors",
+              component.source.relative_path == "dinov2-giant/model.safetensors",
+              component.source.file == "model.safetensors",
+              let config = component.config, config.file == "dino-giant.config.json",
+              (1...documentLimit).contains(config.bytes) else {
+            throw invalid("invalid Paint DINOv2-Giant manifest entry")
+        }
+        let url = try file(config.file, in: root)
+        let stream = try FileHandle(forReadingFrom: url)
+        defer { try? stream.close() }
+        let bytes = try stream.read(upToCount: config.bytes + 1) ?? Data()
+        guard url.lastPathComponent == config.file, bytes.count == config.bytes,
+              hexadecimal(SHA256.hash(data: bytes)) == config.sha256 else {
+            throw invalid("Paint DINOv2-Giant config size or checksum mismatch")
+        }
+        let result = try validatePayload(in: root, component: component)
+        guard result.url.lastPathComponent == component.payload.file, result.layout == alphaLayouts[paintDINOID] else {
+            throw invalid("unsupported Paint DINOv2-Giant tensor layout")
+        }
+        return (result.url, url)
     }
 
     private static func file(_ name: String, in root: URL) throws -> URL {
@@ -172,8 +210,16 @@ public struct ShapeBundle: Sendable {
         return resolved
     }
 
-    private static func validatePayload(_ url: URL, component: Component) throws -> String {
+    private static func validatePayload(in root: URL, component: Component) throws -> (url: URL, layout: String) {
         let label = component.id
+        guard component.precision == "float16", component.tensor_layout == "safetensors",
+              component.payload.file.hasSuffix(".safetensors"), component.tensor_count > 0,
+              component.source.bytes > 0, !component.source.file.isEmpty,
+              !component.source.relative_path.isEmpty,
+              component.source.sha256.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil else {
+            throw invalid("unexpected component layout: \(label)")
+        }
+        let url = try file(component.payload.file, in: root)
         let stream = try FileHandle(forReadingFrom: url)
         defer { try? stream.close() }
 
@@ -225,7 +271,7 @@ public struct ShapeBundle: Sendable {
               try stream.seekToEnd() == actualSize else {
             throw invalid("payload checksum mismatch: \(label)")
         }
-        return layoutDigest(tensors)
+        return (url, layoutDigest(tensors))
     }
 
     private static func layoutDigest(_ tensors: [String: Tensor]) -> String {
@@ -240,18 +286,22 @@ public struct ShapeBundle: Sendable {
                                        metadata: [String: String]) throws {
         let label = component.id
         var affineKeys = Set<String>()
-        if let dit = DiT.allCases.first(where: { $0.componentID == label }) {
-            guard let quant = component.quantization.affine, quant.scheme == "affine", quant.bits == dit.rawValue,
+        let paintDINO = label == paintDINOID
+        let dit = ShapeBundle.DiT.allCases.first(where: { $0.componentID == label })
+        if let bits = paintDINO ? 8 : dit?.rawValue {
+            guard let quant = component.quantization.affine, quant.scheme == "affine", quant.bits == bits,
                   quant.group_size == 64, quant.packed_weight == "uint32",
+                  !paintDINO || quant.module_paths.count == 240,
                   !quant.module_paths.isEmpty, Set(quant.module_paths).count == quant.module_paths.count else {
-                throw invalid("expected block-only affine q\(dit.rawValue)/g64: \(label)")
+                let scope = paintDINO ? "encoder-only" : "block-only"
+                throw invalid("expected \(scope) affine q\(bits)/g64: \(label)")
             }
             let wordsPerGroup = quant.group_size / (32 / quant.bits)
             for module in quant.module_paths {
                 let weight = "\(module).weight"
                 let scales = "\(module).scales"
                 let biases = "\(module).biases"
-                guard module.hasPrefix("blocks."), !module.hasSuffix(".moe.gate"),
+                guard module.hasPrefix(paintDINO ? "encoder.layer." : "blocks."), !module.hasSuffix(".moe.gate"),
                       let packed = tensors[weight], packed.dtype == "U32", packed.shape.count == 2,
                       packed.shape[1] > 0, packed.shape[1].isMultiple(of: wordsPerGroup),
                       let scale = tensors[scales], scale.dtype == "F16",
@@ -278,7 +328,7 @@ public struct ShapeBundle: Sendable {
 
         var ranges: [Range<Int>] = []
         for (name, tensor) in tensors {
-            let positionEmbedding = label == conditionerID && name == "embeddings.position_embeddings"
+            let positionEmbedding = (label == conditionerID || paintDINO) && name == "embeddings.position_embeddings"
             let width = positionEmbedding || tensor.dtype == "U32" ? 4 : 2
             let dense = tensor.dtype == (positionEmbedding ? "F32" : "F16")
                 && !name.hasSuffix(".scales") && !name.hasSuffix(".biases")

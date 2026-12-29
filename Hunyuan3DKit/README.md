@@ -401,6 +401,22 @@ operation, including the bias on both zero-input branches. The CPU comparison
 checks each projected branch against the live Quality capture at NRMSE ≤ 0.01 and
 cosine ≥ 0.9999, and reports bitwise agreement separately.
 
+For the experimental q8 path, build a fresh [Bundle v2](../experiments/apple-mobile-runtime/model-bundle-v2/)
+with `--component dino-giant-q8`. Point `BUNDLE_V2` at its directory. The loader
+checks the payload and configuration digests and requires 240 affine q8/g64
+encoder projections. The position grid stays FP32 and the CFG projector stays FP16.
+
+```sh
+"$CLI" --paint-dino-q8 "$RUN/inputs/reference.rgb8" "$BUNDLE_V2" \
+  "$BUNDLES/conditions.safetensors" "$RUN/dino-q8.safetensors" > "$RUN/dino-q8.jsonl"
+python Hunyuan3DKit/fixtures/paint_denoise.py "$RUN/inputs/conditions.safetensors" \
+  "$RUN/dino-q8.safetensors" --dino
+```
+
+This compares the quantized output to dense Quality. Aloe exceeded the projection
+threshold. The separate [same-bundle Python and Swift results](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Bundle-v2-Quantization)
+include hidden tokens and all three CFG branches.
+
 ### Independent Paint Engine
 
 Start with the `INPUT` directory from the geometry fixture and the corresponding
@@ -453,6 +469,14 @@ It also checks the RGB layout, mesh and UV order, embedded textures and
 coverage mask. Supply `--reference-coverage PATH` to check IoU ≥ 0.995.
 The [Paint acceptance report](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Paint-Engine-Alpha)
 records separate image comparisons, atlas errors and seam measurements.
+
+To isolate DINO q8 in a full run, copy `assets.json` and replace both `dino`
+and `dino_config` with a single `dino_q8_manifest` pointing to the bundle's
+regular `manifest.json`. Keep the other six entries and use a fresh output
+directory. The iOS fixture requires relative paths within Documents.
+Only `paint_dino` changed among the 27 conditions on Robot and Aloe.
+Both 15-step trajectories exceeded the Quality limits. Aloe passed the
+final product checks and Robot exceeded the latent and material thresholds.
 
 ### Isolating Paint conditioning errors
 
