@@ -121,4 +121,24 @@ python Hunyuan3DKit/fixtures/shape_port.py summarize-alpha "$FRESH_EVIDENCE/shap
 | 缺 VAE 文件 | `35CFD43E-0C29-4C9E-BFF7-EF72AC7F3CFB` | `failed`，校验阶段报告文件缺失 |
 | VAE 文件损坏 | `1D5A6819-BFB8-4AD7-B575-E2978683D9F3` | `failed`，校验阶段报告 SHA-256 不符 |
 
-**Blocked（32 格面轮廓候选的持续时延）**。采集器中断后接回首轮的原进程，完整回收两轮设备回执。第一轮核心耗时 881.33 s，第二轮 963.65 s。两份 GLB 均与已评审版本字节一致，独立检查通过。两轮均完成 630 个 DiT 块与 35,937 个查询，释放后 MLX cache 为 0，且未采到 `critical`。第二轮超出 900 s 门槛，第三轮未启动。已回读恢复网络、输入、配置和模型清单。原始回执与阶段分析在 `aloe-32-extractor-crosscheck-01/device-robots-03-resumed/`，原采集日志保存在 `device-robots-03/`。
+**历史时延门槛未通过（首个 32 格面轮廓候选）**。采集器中断后接回首轮的原进程，完整回收两轮设备回执。第一轮核心耗时 881.33 s，第二轮 963.65 s。两份 GLB 均与已评审版本字节一致，独立检查通过。两轮均完成 630 个 DiT 块与 35,937 个查询，释放后 MLX cache 为 0，且未采到 `critical`。第二轮超出 900 s 门槛，第三轮未启动。已回读恢复网络、输入、配置和模型清单。原始回执与阶段分析在 `aloe-32-extractor-crosscheck-01/device-robots-03-resumed/`，原采集日志保存在 `device-robots-03/`。
+
+### MoE 压缩候选的真机回执
+
+**Verified（连续资源验收）**。最终候选 `bc8d78e` 的个人开发签包使用默认 Alpha 入口，不带实验启动开关。`MinimumOSVersion` 和 `LC_BUILD_VERSION minos` 均为 iOS 17.0，SDK 为 27.3，Baseline 签名不含 increased-memory-limit entitlement。以下运行发生于同一台 iPhone 16 Pro Max（iOS 27.3.1）。
+
+| 用例 | 运行 ID | 终态 |
+|---|---|---|
+| q8 MoE 单块 | `CBDB948A-DB0D-465A-A7A2-E15D6C2D6C93` | 对 Python 的 NRMSE 为 0.001739 |
+| robot 第 1 轮 | `993A2E92-5926-4ACA-B572-27EB21B2179D` | `success` |
+| robot 第 2 轮 | `D54662F8-1DB6-4FEC-A370-957775B7D795` | `success` |
+| robot 第 3 轮 | `B8C73B78-0C72-4396-9085-CFBE61D0379D` | `success` |
+| aloe 离线 | `4F435325-CA32-44AE-AC47-FD14ED1C0154` | `success`，采样物理峰值 684.99 MiB |
+| 取消 | `6AF0C866-5F92-4EDD-AF8F-3FB283707D89` | `stopped / userCancelled` |
+| 切后台 | `0ED08B54-E02D-4E0C-BEA1-A14533451890` | `stopped / leftForeground` |
+| 缺 VAE 文件 | `A55BDCFE-5E85-4161-A4F2-E01149C0F6B7` | `failed`，校验阶段报告文件缺失 |
+| VAE 文件损坏 | `56E827BE-430E-4260-83E2-CA416B4BF1C2` | `failed`，校验阶段报告 SHA-256 不符 |
+
+四项停止与失败用例均记录单次释放、清空 MLX cache，并保留先前 GLB。两次停止发生在 DiT 执行期间；模型负例在 conditioning 前终止。三轮资源与几何指标见 [Shape Only Alpha](../../../Hunyuan3DKit/README.md#compact-moe-alpha)。原始签包、设备命令回执、JSONL 和 GLB 位于研究工作树 `evidence/shape-alpha-device-2_1lxlr0/dit-latency-cfunpn/production/`。
+
+离线 aloe 的核心耗时 585.21 s，含校验的总耗时 588.25 s。GLB 摘要与已评审版本 `d3930684e60062b30ce5b42b471871ca7cb2345230715107ac125f6a812e0242` 一致。网络、原始 RGBA、设置和模型清单已恢复，15 份历史 GLB 通过哈希回读。汇总位于 `production/acceptance-summary.json`，逐次原始证据位于 `production/iphone-device/`。

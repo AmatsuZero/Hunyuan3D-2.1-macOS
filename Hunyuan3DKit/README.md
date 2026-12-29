@@ -111,7 +111,29 @@ PY
 
 ### iPhone 16 Pro Max acceptance
 
-The 32-cell Alpha candidate uses shared-face contours for surface extraction. It retains 15 steps, a 32-cell grid and seed 42. The signed executable has SHA-256 `9706a8c78118f610b6ad2aed1eb3de9c77ee82d9f474439e66998a921b70bd6c`. The preflight builds cover the attested source snapshot on `main@761830d`, including the bundle layout checks and failed-receipt rollback.
+#### Compact MoE Alpha
+
+The default Alpha entry points on macOS and iOS execute each MoE expert on its assigned rows while keeping the existing routing, capacity and sequential CFG rules. The attested source is `bc8d78e610f67c315512be7ec8ad5d183eb811ca`. The personal Baseline app targets iOS 17.0 and uses SDK 27.3 without the increased-memory-limit entitlement.
+
+**Verified on M5 Pro.** The fixed-input DINO, first q8 prediction and matched-latent VAE NRMSEs are 0.002363, 0.000602 and 0.000292 for robot and 0.002267, 0.000605 and 0.000263 for aloe. All eight tensors for each run match the archived Swift results byte for byte. The normal-seed GLBs match the compact MoE benchmark files and pass the geometry checks. The benchmark measured 47.64 → 38.79 s for robot and 56.86 → 43.69 s for aloe, with about 280 MiB lower sampled physical peaks. Each sample ran once per policy.
+
+**Verified on iPhone 16 Pro Max.** The final app passed the offline q8 MoE block comparison at NRMSE 0.001739 against the Python MLX fixture (limit 0.01). All 115 staged weight tensors match the corresponding block 15 payload in the local Bundle v2 reference. The compact Swift block differs from the fixed-row Swift block by NRMSE 0.000172. The earlier launch-flag experiment finished three robot passes in 597.59, 678.33 and 699.42 s with a maximum sampled XNU footprint of 685.75 MiB. The experimental robot GLBs match the reviewed mesh. [Experimental runs and macOS comparison](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/iPhone-Shape-Only-Alpha-2026-12-29)
+
+The final signed executable (`ba0e31c32713b319d18138363536036f11682ed7d44de16b029eb47c2b7ba784`) passed all three offline robot runs with one foreground PID. They used the 15-step, 32-cell, seed-42 profile. The second and third runs started 9.42 and 2.27 s after the preceding release.
+
+| Run | Thermal state at start | Core (s) | Total (s) | Sampled XNU peak (MiB) | XNU after release (MiB) |
+|---|---|---:|---:|---:|---:|
+| `993A2E92-5926-4ACA-B572-27EB21B2179D` | nominal | 609.80 | 612.83 | 687.56 | 178.10 |
+| `D54662F8-1DB6-4FEC-A370-957775B7D795` | serious | 611.01 | 613.74 | 694.44 | 176.00 |
+| `B8C73B78-0C72-4396-9085-CFBE61D0379D` | serious | 606.94 | 609.77 | 666.31 | 170.77 |
+
+Every run completed the 630 DiT blocks and 35,937 occupancy queries, cleared the MLX cache and stayed under the 900 s and 1,536 MiB limits with no critical thermal sample. The three GLBs have identical bytes to the reviewed robot mesh. Cancellation, foreground loss, missing VAE data and corrupt VAE data produced the expected terminal receipts, with one cache release and no new GLB per case. See the [device run IDs and local evidence](../experiments/apple-mobile-runtime/memory-probe/README.md#moe-压缩候选的真机回执).
+
+The same signed app generated `aloe` offline in 585.21 s core and 588.25 s total, with a sampled XNU peak of 684.99 MiB. Its watertight GLB matched the reviewed mesh byte for byte, including the outer leaf and the main gaps between leaves. The original network, input, settings and model manifest were restored, and 15 earlier GLBs passed hash readback. This acceptance covers internal Shape Only on the tested iPhone and presegmented RGBA inputs. [Final device report and geometry views](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/iPhone-Shape-Only-Alpha-2026-12-29)
+
+#### Earlier face-contour candidate
+
+The 32-cell candidate uses shared-face contours for surface extraction. It retains 15 steps, a 32-cell grid and seed 42. The signed executable has SHA-256 `9706a8c78118f610b6ad2aed1eb3de9c77ee82d9f474439e66998a921b70bd6c`. The preflight builds cover the attested source snapshot on `main@761830d`, including the bundle layout checks and failed-receipt rollback.
 
 **Verified on December 29, 2026.** Run `51E1ECC8-2E74-4AB4-94F5-BFFA0C4EAF58` generated the 32-cell aloe GLB on an iPhone 16 Pro Max running iOS 27.3.1 with a personal Baseline development signature. Core time was 830.70 s, total time was 833.76 s and the stage-sampled XNU peak was 772.46 MiB. The MLX cache cleared at release and no sample was `critical`. The GLB is watertight, consistently wound and has positive volume. The outward thin leaf has visible continuity and the main gaps between leaves remain visible. Against the same-seed Python MLX q8 reference, four-view silhouette IoU is 0.947–0.967 and symmetric mean Chamfer distance is 0.01005. Euler characteristic is 8 versus 4 and face-connected components are 9 versus 10. Some isolated tips and sharp facets remain.
 
@@ -121,7 +143,7 @@ The 32-cell Alpha candidate uses shared-face contours for surface extraction. It
 
 **Verified stop and failure paths.** On the same binary, four independent runs tested cancellation, leaving the foreground, a missing VAE payload and a corrupted VAE payload. Each recorded its expected terminal reason and released the MLX cache to zero bytes. None published a GLB. See the [device run IDs](../experiments/apple-mobile-runtime/memory-probe/README.md#shape-only-alpha).
 
-**Blocked on sustained latency.** The face-contour candidate completed two consecutive offline robot runs in the same foreground process. The second started 6.00 s after the first release. Both GLBs matched the reviewed robot mesh byte for byte and passed the standalone geometry checks.
+**Historical latency failure.** The face-contour candidate completed two consecutive offline robot runs in the same foreground process. The second started 6.00 s after the first release. Both GLBs matched the reviewed robot mesh byte for byte and passed the standalone geometry checks.
 
 | Robot run | Thermal state at start | Core (s) | Total (s) | Sampled XNU peak (MiB) | XNU after release (MiB) |
 |---|---|---:|---:|---:|---:|

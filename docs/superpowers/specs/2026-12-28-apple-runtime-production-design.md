@@ -79,7 +79,9 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 
 **Verified，32 格候选真机异常路径**。同一个签名二进制完成取消、切后台、缺失模型和损坏模型四项复验。四项均释放 MLX cache，且无新 GLB。 [验收回执索引](../../../experiments/apple-mobile-runtime/memory-probe/README.md#shape-only-alpha)
 
-**Blocked，32 格候选持续时延**。同一候选离线生成的 aloe 与已评审 GLB 字节一致。robot 在同一进程完成前两轮，核心耗时为 881.33 s 和 963.65 s。第二轮阶段采样峰值为 769.67 MiB，因核心耗时超出 900 s 停止三连跑。两轮增加的 82.33 s 中有 82.05 s 来自 DiT 去噪，表面提取均约 0.025 s。候选需通过持续时延门槛才可合入主干。 [真机测量与运行 ID](../../../Hunyuan3DKit/README.md#iphone-16-pro-max-acceptance)
+**历史时延门槛未通过**。首个 32 格面轮廓候选离线生成的 aloe 与已评审 GLB 字节一致。robot 在同一进程完成前两轮，核心耗时为 881.33 s 和 963.65 s。第二轮阶段采样峰值为 769.67 MiB，因核心耗时超出 900 s 停止三连跑。两轮增加的 82.33 s 中有 82.05 s 来自 DiT 去噪，表面提取均约 0.025 s。[真机测量与运行 ID](../../../Hunyuan3DKit/README.md#iphone-16-pro-max-acceptance)
+
+**Verified，最终 Shape Only Alpha**。MoE 压缩候选 `bc8d78e` 通过 macOS 和 iOS 17 构建，以及 iPhone 16 Pro Max 个人开发 Baseline 签名验收。默认入口在同一前台进程离线连续完成三轮 robot，核心耗时 609.80／611.01／606.94 s，最高阶段采样 XNU 峰值 694.44 MiB。离线 aloe 核心耗时 585.21 s、峰值 684.99 MiB。两个样本均与各自已评审的 GLB 字节一致。四项停止与失败路径通过，网络和输入已恢复，15 份旧 GLB 哈希一致。Mac 固定输入的 DINO、首步预测和同 latent VAE 均通过 0.01 NRMSE 门槛。完整去噪与 Python 对照仍有数值和拓扑差异。[最终 Alpha 验收](../../../Hunyuan3DKit/README.md#compact-moe-alpha)
 
 **Verified，48 格诊断**。同一 iPhone 使用独立的 48 格配置完成 aloe，核心耗时 834.84 s，阶段采样 XNU 峰值 774.22 MiB。局部连续性改善，同为 48 格的 Python 参考对照 IoU 为 0.941–0.961，欧拉数由 2 变为 −36，较细边缘仍有锯齿。设备已回读恢复默认 32 格与 robot 输入。
 
