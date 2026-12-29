@@ -105,7 +105,7 @@ def flip_v(uv):
     return result
 
 
-def prepare(quality, output, uv_path):
+def check_output(quality, output):
     root = Path(__file__).resolve().parents[2] / "artifacts"
     assets = Path(os.environ.get("HUNYUAN3D_ARTIFACTS_ROOT", root))
     bundles = Path(os.environ.get("HUNYUAN3D_MLX_BUNDLES", assets / "mlx-bundles"))
@@ -116,10 +116,27 @@ def prepare(quality, output, uv_path):
         path = path.resolve()
         if target.is_relative_to(path) or (path.exists() and any(path.samefile(p) for p in target.parents)):
             raise ValueError("Choose a new directory outside the input and model trees")
+
+
+def load_uv(uv_path):
+    with np.load(uv_path, allow_pickle=False) as source:
+        vertices, faces, uv = source["vertices"].astype("<f4"), source["faces"], source["uv"].astype("<f4")
+    validate(vertices, faces, uv)
+    return vertices, faces, uv
+
+
+def write_mesh(output, vertices, faces, uv):
+    output.mkdir()
+    vertices.tofile(output / "vertices.f32")
+    faces.astype("<i4").tofile(output / "faces.i32")
+    uv.tofile(output / "uv.f32")
+    (output / "cameras.json").write_text(json.dumps(CAMERAS, indent=2) + "\n")
+
+
+def prepare(quality, output, uv_path):
+    check_output(quality, output)
     if uv_path:
-        with np.load(uv_path, allow_pickle=False) as source:
-            vertices, faces, uv = source["vertices"].astype("<f4"), source["faces"], source["uv"].astype("<f4")
-        validate(vertices, faces, uv)
+        vertices, faces, uv = load_uv(uv_path)
     else:
         vertices, faces, gltf_uv = glb(quality / "textured_mlx_torchfree.glb")
         uv = flip_v(gltf_uv)
@@ -129,11 +146,7 @@ def prepare(quality, output, uv_path):
             if image.mode != "RGB" or image.size != (512, 512):
                 raise ValueError(f"Expected 512x512 RGB view {i}")
             views.append(image.tobytes())
-    output.mkdir()
-    vertices.tofile(output / "vertices.f32")
-    faces.astype("<i4").tofile(output / "faces.i32")
-    uv.tofile(output / "uv.f32")
-    (output / "cameras.json").write_text(json.dumps(CAMERAS, indent=2) + "\n")
+    write_mesh(output, vertices, faces, uv)
     for i, pixels in enumerate(views):
         (output / f"view_{i}.rgb8").write_bytes(pixels)
     receipt = {

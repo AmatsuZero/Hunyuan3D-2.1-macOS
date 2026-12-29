@@ -1,6 +1,22 @@
-/// Separable bicubic RGB8 resize. Quantize after each axis to match Pillow.
-enum PaintConditionPixels {
-    static func resizeRGB(_ rgb: [UInt8], width: Int, height: Int, outputSize: Int) throws -> [UInt8] {
+/// Straight-alpha foreground compositing and bicubic RGB resizing for Paint.
+/// RGB8 is quantized after each resize axis, matching the Python conditioning path.
+package enum PaintConditionPixels {
+    package static func compositeOnWhite(_ rgba: [UInt8]) throws -> [UInt8] {
+        guard !rgba.isEmpty, rgba.count.isMultiple(of: 4) else {
+            throw RuntimeError.invalidInput("Invalid Paint foreground RGBA")
+        }
+        var rgb = [UInt8](repeating: 0, count: rgba.count / 4 * 3)
+        for pixel in 0..<(rgba.count / 4) {
+            let alpha = Int(rgba[4 * pixel + 3])
+            let white = 255 * (255 - alpha)
+            for channel in 0..<3 {
+                rgb[3 * pixel + channel] = UInt8((Int(rgba[4 * pixel + channel]) * alpha + white + 127) / 255)
+            }
+        }
+        return rgb
+    }
+
+    package static func resizeRGB(_ rgb: [UInt8], width: Int, height: Int, outputSize: Int) throws -> [UInt8] {
         guard (1...4096).contains(width), (1...4096).contains(height), (1...4096).contains(outputSize),
               rgb.count == width * height * 3 else {
             throw RuntimeError.invalidInput("Invalid Paint RGB dimensions")

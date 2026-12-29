@@ -306,6 +306,28 @@ The comparator verifies the capture hashes and requires NRMSE ≤ 0.01 and
 cosine ≥ 0.9999 per view. It independently converts the Swift decoder output
 to RGB8 and requires exact postprocessing. RGB8 MAE against Python is diagnostic.
 
+### Paint geometry and rotary embeddings
+
+Use the original `uv.npz` and straight-alpha `foreground.png` in `INPUT`, together
+with the matching Quality captures from the VAE and denoising commands above.
+The mesh archive must contain `vertices`, `faces` and `uv` in their original order.
+The geometry command needs only the mesh, camera settings and foreground.
+
+```sh
+python Hunyuan3DKit/fixtures/paint_geometry.py prepare "$INPUT" "$RUN/mesh"
+"$CLI" --paint-geometry "$RUN/mesh" "$RUN/geometry.safetensors" > "$RUN/geometry.jsonl"
+python Hunyuan3DKit/fixtures/paint_geometry.py compare "$RUN/vae" "$RUN/inputs" "$RUN/geometry.safetensors"
+"$CLI" --paint-vae-encode "$RUN/geometry.safetensors" "$VAE" "$VAE_CONFIG" "$RUN/native-encoded.safetensors"
+python Hunyuan3DKit/fixtures/paint_vae.py compare "$RUN/vae" "$RUN/native-encoded.safetensors" "$RUN/decoded.safetensors"
+```
+
+Swift composites the foreground on white, renders six 1024² normal and position
+pairs and resizes to 512². The condition kernels use the Quality rasterizer's fast
+arithmetic. The same source also builds the precise kernels for baking.
+Keep `MTL_FAST_MATH=NO` for the Release build. The comparator requires byte equality
+for all 13 RGB8 views and the four FP32 cosine and sine pairs. The last command
+checks the resulting VAE latents while reusing the earlier decoder output.
+
 ### Paint DINOv2-Giant from RGB pixels
 
 Use the same Quality capture and precise Release executable from above. New captures

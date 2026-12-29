@@ -76,7 +76,7 @@ if reportsMLX {
 }
 switch command {
 case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-bake",
-     "--paint-vae-encode", "--paint-vae-decode":
+     "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
         if command == "--paint-vae-encode" || command == "--paint-vae-decode" {
@@ -89,12 +89,13 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
             }
             break
         }
-        if command == "--paint-bake" {
+        if command == "--paint-bake" || command == "--paint-geometry" {
             guard paths.count == 2, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
-                throw RuntimeError.invalidInput("Expected a Paint bake fixture and a new output directory")
+                throw RuntimeError.invalidInput("Expected a Paint fixture and a new output path")
             }
+            let run = command == "--paint-bake" ? PaintBakeFixture.run : PaintGeometryFixture.run
             try withFootprintSampling { progress in
-                try PaintBakeFixture.run(input: paths[0], output: paths[1], progress: progress)
+                try run(paths[0], paths[1], progress)
             }
             break
         }
@@ -197,6 +198,7 @@ case _ where args.count == 3:
     print("rasterizer functions \(library.functionNames.sorted())")
 default:
     print("BlockParity --paint-bake INPUT OUTPUT")
+    print("BlockParity --paint-geometry INPUT OUTPUT")
     print("BlockParity --paint-vae-encode INPUT WEIGHTS CONFIG OUTPUT")
     print("BlockParity --paint-vae-decode INPUT WEIGHTS CONFIG OUTPUT")
     print("BlockParity --paint-dino REFERENCE_RGB8 WEIGHTS CONFIG CONDITIONS OUTPUT")
