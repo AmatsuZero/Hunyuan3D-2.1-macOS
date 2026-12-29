@@ -142,22 +142,28 @@ def main() -> None:
     add_model_path_arguments(parser)
     parser.add_argument("--shape-steps", type=int, default=30)
     parser.add_argument("--shape-guidance", type=float, default=5.0)
-    parser.add_argument("--octree-resolution", type=int, default=256)
+    parser.add_argument("--octree-resolution", type=int, help="Shape grid resolution (default 256, Ultra 384).")
     parser.add_argument("--paint-steps", type=int, default=15)
     policy = parser.add_mutually_exclusive_group()
     policy.add_argument(
-        "--execution-policy", choices=("default", "quality", "shape-only"),
-        help="quality reduces Paint memory use. shape-only exports the untextured mesh and skips Paint.",
+        "--execution-policy", choices=("default", "quality", "ultra", "shape-only"),
+        help="quality reduces Paint memory use. ultra uses quality with a finer Shape grid and larger "
+             "texture atlas. shape-only exports the untextured mesh and skips Paint.",
     )
     policy.add_argument("--no-texture", dest="execution_policy", action="store_const", const="shape-only",
                         help="Alias for --execution-policy shape-only.")
     parser.add_argument("--paint-guidance", type=float, default=3.0)
     parser.add_argument("--render-size", type=int, default=1024)
-    parser.add_argument("--texture-size", type=int, default=2048)
+    parser.add_argument("--texture-size", type=int, help="Texture atlas edge in pixels (default 2048, Ultra 4096).")
     parser.add_argument("--remesh-faces", type=int, default=40000)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     args.execution_policy = args.execution_policy or "default"
+    ultra = args.execution_policy == "ultra"
+    if args.octree_resolution is None:
+        args.octree_resolution = 384 if ultra else 256
+    if args.texture_size is None:
+        args.texture_size = 4096 if ultra else 2048
     shape_only = args.execution_policy == "shape-only"
     try:
         require_torch_free()
@@ -321,7 +327,7 @@ def _run_paint(args: argparse.Namespace, out_dir: Path, shape_glb_path: Path,
     white.paste(foreground_image, mask=foreground_image.getchannel("A"))
     ref_rgb = white.resize((512, 512))
 
-    use_quality_policy = args.execution_policy == "quality"
+    use_quality_policy = args.execution_policy in ("quality", "ultra")
     paint_pipe = MLXPaintPipeline(
         vae_bundle=args.paint_vae_bundle,
         vae_config=args.paint_model_dir / "vae" / "config.json",

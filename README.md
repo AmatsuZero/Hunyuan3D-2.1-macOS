@@ -45,6 +45,8 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 
 Omit the flag or pass `--execution-policy default` to use the default policy. The [Quality validation report](docs/macos-quality-validation.md) includes the measured memory, latency, and output comparisons.
 
+For a finer Shape grid and larger textures, use `--execution-policy ultra`. Ultra uses Quality's memory settings and raises the octree resolution from 256 to 384. Paint generates six 512 × 512 views per map and bakes a 4096 × 4096 atlas. Export halves each dimension, so the GLB contains 2048 × 2048 textures (1024 × 1024 with Quality). The larger grid and atlas can cost extra time and memory. Override either setting with `--octree-resolution` or `--texture-size`, or switch back to `--execution-policy quality` for both standard sizes.
+
 For an untextured GLB, use `--execution-policy shape-only` or its alias `--no-texture`. This mode uses the full pipeline's Shape settings and writes `shape_mlx_torchfree.glb`, `foreground.png` and `report.json` in a fresh directory.
 
 If you have only the three Shape bundles, run `uv run --no-project --python 3.11.16 tools/setup_mlx_runtime.py --skip-model-check` for the initial installation. The CLI checks all three bundles in `artifacts/mlx-bundles/shape` at launch. Use `--shape-bundles-dir` to specify another location.
