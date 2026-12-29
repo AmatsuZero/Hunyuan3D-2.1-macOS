@@ -487,6 +487,27 @@ before denoising and streams the weights by stage for each CFG branch.
 This diagnostic packs 480 transformer projections. The dense FP16 Inner UNet
 remains the Quality choice. Both q8 samples exceeded the final latent limit.
 
+To compare reference precision, keep the Quality `reference_unet` path for
+the original lean FP32 weights. For a diagnostic run, replace that key in a
+copy of the assets file with `reference_unet_fp16_manifest` pointing to a
+Bundle v2 `manifest.json` containing `paint-reference-lean-fp16`. The reader
+checks the checksum, source schema and all 686 tensor layouts before use.
+The two keys are mutually exclusive. Capture and compare all 15 steps even
+when the exported textures pass.
+
+For the combined experiment, build a single bundle using the
+[offline converter](../experiments/apple-mobile-runtime/model-bundle-v2/README.md)
+and point all three manifest keys above to the same file.
+
+```sh
+python experiments/apple-mobile-runtime/model-bundle-v2/convert.py \
+  --artifacts artifacts --output "$RUN/paint-bundle" \
+  --component dino-giant-q8 --component paint-inner-q8-transformers \
+  --component paint-reference-lean-fp16
+python experiments/apple-mobile-runtime/model-bundle-v2/verify.py \
+  "$RUN/paint-bundle" --artifacts artifacts
+```
+
 ### Isolating Paint conditioning errors
 
 For a paired CPU experiment, set `NATIVE` to an independently captured

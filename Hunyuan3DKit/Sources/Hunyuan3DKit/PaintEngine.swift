@@ -11,12 +11,12 @@ package struct PaintEngine {
         let vaeConfig: URL
         let dino: PaintDINOCondition.Source
         let conditions: URL
-        let referenceUNet: URL
+        let referenceUNet: PaintReferenceUNet.Source
         let innerUNet: PaintInnerUNet.Source
         let scheduler: URL
 
         package init(vae: URL, vaeConfig: URL, dino: PaintDINOCondition.Source, conditions: URL,
-                     referenceUNet: URL, innerUNet: PaintInnerUNet.Source, scheduler: URL) {
+                     referenceUNet: PaintReferenceUNet.Source, innerUNet: PaintInnerUNet.Source, scheduler: URL) {
             self.vae = vae
             self.vaeConfig = vaeConfig
             self.dino = dino
@@ -90,8 +90,8 @@ package struct PaintEngine {
         let projected = try dino(assets: assets, reference: referenceRGB, progress: progress)
         Memory.clearCache()
         let references = try PaintReferenceUNet.streamCache(
-            safetensors: assets.referenceUNet, reference: conditionLatents[0..<1], conditions: assets.conditions,
-            requireFP32: true, checkpoint: progress)
+            source: assets.referenceUNet, reference: conditionLatents[0..<1], conditions: assets.conditions,
+            checkpoint: progress)
         Memory.clearCache()
         try progress("position_indices_start")
         let positions = MLXArray(maps.positions, [6, 512, 512, 3])

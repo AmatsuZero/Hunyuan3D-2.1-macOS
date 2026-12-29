@@ -3,6 +3,11 @@ import MLX
 
 /// Lean Paint reference forward with FP16 attention caches.
 package enum PaintReferenceUNet {
+    package enum Source {
+        case quality(URL)
+        case fp16Bundle(URL)
+    }
+
     private static func loadStreamingNetwork(_ safetensors: URL) throws -> (PaintUNet, DType) {
         let (tensors, metadata) = try loadArraysAndMetadata(url: safetensors)
         let legacySchema = "hy3d-reference-unet-mlx-v1"
@@ -25,7 +30,25 @@ package enum PaintReferenceUNet {
     }
 
     package static func streamCache(
-        safetensors: URL, reference: MLXArray, conditions: URL, requireFP32: Bool = false,
+        source: Source, reference: MLXArray, conditions: URL, checkpoint: (String) throws -> Void
+    ) throws -> [String: MLXArray] {
+        let weights: URL
+        let precision: DType
+        switch source {
+        case let .quality(file):
+            weights = file
+            precision = .float32
+        case let .fp16Bundle(directory):
+            try checkpoint("reference_validate_start")
+            weights = try ModelBundle.paintReferenceFP16(at: directory)
+            precision = .float16
+        }
+        return try streamCache(safetensors: weights, reference: reference, conditions: conditions,
+                               expectedPrecision: precision, checkpoint: checkpoint)
+    }
+
+    package static func streamCache(
+        safetensors: URL, reference: MLXArray, conditions: URL, expectedPrecision: DType? = nil,
         checkpoint: (String) throws -> Void
     ) throws -> [String: MLXArray] {
         guard reference.shape == [1, 4, 64, 64], reference.dtype == .float16 else {
@@ -39,8 +62,8 @@ package enum PaintReferenceUNet {
         let text = broadcast(value, to: [3, 77, 1024])
         eval(text)
         let (network, computeType) = try loadStreamingNetwork(safetensors)
-        guard !requireFP32 || computeType == .float32 else {
-            throw RuntimeError.invalidInput("Paint Quality requires FP32 reference weights")
+        if let expectedPrecision, computeType != expectedPrecision {
+            throw RuntimeError.invalidInput("Paint reference weights do not match the selected precision")
         }
         try checkpoint("reference_start")
         // Preserve the batched projection dimensions used by all three CFG branches.
