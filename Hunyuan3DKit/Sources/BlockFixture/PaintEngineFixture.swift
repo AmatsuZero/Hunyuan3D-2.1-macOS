@@ -15,7 +15,7 @@ public enum PaintEngineFixture {
                 throw RuntimeError.invalidInput("Expected a relative Paint asset path for \(key)")
             }
             var path = URL(fileURLWithPath: name, relativeTo: url.deletingLastPathComponent())
-            if key == "dino_q8_manifest" || key == "inner_unet_q8_manifest" {
+            if key.hasSuffix("_manifest") {
                 guard path.lastPathComponent == "manifest.json",
                       try path.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
                     throw RuntimeError.invalidInput("Expected a regular manifest.json for \(key)")
@@ -53,9 +53,18 @@ public enum PaintEngineFixture {
         } else {
             inner = try .dense(file("inner_unet"))
         }
+        let reference: PaintReferenceUNet.Source
+        if paths["reference_unet_fp16_manifest"] != nil {
+            guard paths["reference_unet"] == nil else {
+                throw RuntimeError.invalidInput("Expected a single Reference UNet source")
+            }
+            reference = try .fp16Bundle(file("reference_unet_fp16_manifest").deletingLastPathComponent())
+        } else {
+            reference = try .quality(file("reference_unet"))
+        }
         return try PaintEngine.Assets(
             vae: file("vae"), vaeConfig: file("vae_config"), dino: dino,
-            conditions: file("conditions"), referenceUNet: file("reference_unet"),
+            conditions: file("conditions"), referenceUNet: reference,
             innerUNet: inner, scheduler: file("scheduler"))
     }
 

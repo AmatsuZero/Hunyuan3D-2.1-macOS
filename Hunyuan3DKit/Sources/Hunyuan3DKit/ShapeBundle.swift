@@ -31,6 +31,7 @@ package enum ModelBundle {
     private static let vaeID = "shape-vae-decoder-float16"
     private static let paintDINOID = "dino-giant-q8"
     private static let paintInnerID = "paint-inner-q8-transformers"
+    private static let paintReferenceID = "paint-reference-lean-fp16"
     // Hash sorted UTF-8 rows of name, dtype and comma-separated dimensions,
     // with tab separators and LF endings.
     // Offsets and payload contents are validated independently.
@@ -41,6 +42,7 @@ package enum ModelBundle {
         vaeID: "927ab8e89c82e3bfce61f2c0be91d2e35aea05a1d18775f6e3a90aebd484c161",
         paintDINOID: "28f22482cdcaf96db8d035697e823d77f7edfe8b2301784a1b9c80da95148ec8",
         paintInnerID: "40ec5f53e1aebc07c30ac772a342418756b3301c5653b551bbea141d3e6428df",
+        paintReferenceID: "dd5c55a02cf2108dc328b531f96047b13a5321f0cecc23e8f6ef0a820135d8bc",
     ]
     private static let documentLimit = 4 * 1024 * 1024
     private static let fileNameCharacters = CharacterSet(
@@ -200,18 +202,25 @@ package enum ModelBundle {
     }
 
     package static func paintInnerQ8(at directory: URL) throws -> URL {
+        try paintUNet(at: directory, id: paintInnerID, source: "paint-inner-unet-fp16.safetensors", count: 2014)
+    }
+
+    package static func paintReferenceFP16(at directory: URL) throws -> URL {
+        try paintUNet(at: directory, id: paintReferenceID, source: "paint-reference-unet-fp32.safetensors", count: 686)
+    }
+
+    private static func paintUNet(at directory: URL, id: String, source: String, count: Int) throws -> URL {
         let root = directory.standardizedFileURL.resolvingSymlinksInPath()
         let manifest = try readManifest(in: root)
-        let source = "paint-inner-unet-fp16.safetensors"
-        guard let component = manifest.components[paintInnerID],
-              component.payload.file == "\(paintInnerID).safetensors",
+        guard let component = manifest.components[id],
+              component.payload.file == "\(id).safetensors",
               component.source.relative_path == "mlx-bundles/paint/\(source)",
-              component.source.file == source, component.config == nil, component.tensor_count == 2014 else {
-            throw invalid("invalid Paint Inner UNet manifest entry")
+              component.source.file == source, component.config == nil, component.tensor_count == count else {
+            throw invalid("invalid Paint UNet manifest entry: \(id)")
         }
         let result = try validatePayload(in: root, component: component)
-        guard result.url.lastPathComponent == component.payload.file, result.layout == alphaLayouts[paintInnerID] else {
-            throw invalid("unsupported Paint Inner UNet tensor layout")
+        guard result.url.lastPathComponent == component.payload.file, result.layout == alphaLayouts[id] else {
+            throw invalid("unsupported Paint UNet tensor layout: \(id)")
         }
         return result.url
     }
@@ -307,10 +316,11 @@ package enum ModelBundle {
         var affineKeys = Set<String>()
         let paintDINO = label == paintDINOID
         let paintInner = label == paintInnerID
-        if paintInner {
-            guard metadata["source_schema"] == "hy3d-inner-unet-mlx-v1",
+        if paintInner || label == paintReferenceID {
+            let expected = paintInner ? "hy3d-inner-unet-mlx-v1" : "hy3d-reference-unet-mlx-v1"
+            guard metadata["source_schema"] == expected,
                   metadata["layout"] == "conv2d=OHWI;linear=OI;norm=channels" else {
-                throw invalid("unexpected Paint Inner UNet metadata")
+                throw invalid("unexpected Paint UNet metadata: \(label)")
             }
         }
         let dit = ShapeBundle.DiT.allCases.first(where: { $0.componentID == label })
