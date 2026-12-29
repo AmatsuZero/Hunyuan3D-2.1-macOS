@@ -86,11 +86,13 @@ def capture(images, output, bundles, model, dino):
         raise ValueError("Recorded Paint trajectory differs from the live Quality pipeline")
 
     output.mkdir()
+    pixels = output / "reference.rgb8"
+    pixels.write_bytes(reference.tobytes())
     inputs = output / "conditions.safetensors"
     trajectory = output / "python-output.safetensors"
     mx.save_safetensors(str(inputs), conditions)
     mx.save_safetensors(str(trajectory), records)
-    report = {path.name: sha256(path) for path in (weights, config, inputs, trajectory)}
+    report = {path.name: sha256(path) for path in (weights, config, pixels, inputs, trajectory)}
     (output / "capture.json").write_text(json.dumps(report, indent=2) + "\n")
 
 

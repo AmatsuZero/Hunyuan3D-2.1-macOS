@@ -75,9 +75,19 @@ if reportsMLX {
     try report("start")
 }
 switch command {
-case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler":
+case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
+        if command == "--paint-dino" {
+            guard paths.count == 5, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected reference RGB8, weights, config, conditions and output")
+            }
+            try withFootprintSampling { progress in
+                try PaintDINOFixture.run(input: paths[0], weights: paths[1], config: paths[2],
+                                         conditions: paths[3], output: paths[4], progress: progress)
+            }
+            break
+        }
         if command == "--paint-scheduler" {
             guard paths.count == 3 else {
                 throw RuntimeError.invalidInput("Expected Python trajectory, scheduler config and output")
@@ -166,6 +176,7 @@ case _ where args.count == 3:
     try BlockFixture.run(input: URL(fileURLWithPath: args[1]), output: URL(fileURLWithPath: args[2]))
     print("rasterizer functions \(library.functionNames.sorted())")
 default:
+    print("BlockParity --paint-dino REFERENCE_RGB8 WEIGHTS CONFIG CONDITIONS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
