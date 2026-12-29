@@ -478,6 +478,15 @@ Only `paint_dino` changed among the 27 conditions on Robot and Aloe.
 Both 15-step trajectories exceeded the Quality limits. Aloe passed the
 final product checks and Robot exceeded the latent and material thresholds.
 
+To isolate Inner UNet q8, build the optional
+[`paint-inner-q8-transformers` bundle](../experiments/apple-mobile-runtime/model-bundle-v2/README.md).
+In a separate copy of the dense assets file, replace `inner_unet` with
+`inner_unet_q8_manifest` pointing to its regular `manifest.json`.
+Keep DINO and all other assets fixed. The engine verifies the payload once
+before denoising and streams the weights by stage for each CFG branch.
+This diagnostic packs 480 transformer projections. The dense FP16 Inner UNet
+remains the Quality choice. Both q8 samples exceeded the final latent limit.
+
 ### Isolating Paint conditioning errors
 
 For a paired CPU experiment, set `NATIVE` to an independently captured

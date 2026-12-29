@@ -32,9 +32,27 @@ package struct PaintDenoisingCondition {
     }
 }
 
-/// Paint denoiser with resident or stage-streamed FP16 weights.
+/// Paint denoiser with resident or stage-streamed weights.
 package struct PaintInnerUNet {
+    package enum Source {
+        case dense(URL)
+        case q8Bundle(URL)
+    }
+
     private let networkForPrediction: () throws -> PaintUNet
+
+    package init(streaming source: Source) throws {
+        switch source {
+        case let .dense(url):
+            self = try PaintInnerUNet(safetensors: url, streamWeights: true)
+        case let .q8Bundle(directory):
+            // Validate once per generation. Each CFG branch reopens lazy arrays by stage.
+            let url = try ModelBundle.paintInnerQ8(at: directory)
+            networkForPrediction = {
+                try PaintUNet(streaming: loadArrays(url: url), fusedDenseBias: true, affineBits: 8)
+            }
+        }
+    }
 
     package init(safetensors: URL, streamWeights: Bool) throws {
         if streamWeights {

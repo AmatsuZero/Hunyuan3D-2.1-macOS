@@ -15,10 +15,10 @@ public enum PaintEngineFixture {
                 throw RuntimeError.invalidInput("Expected a relative Paint asset path for \(key)")
             }
             var path = URL(fileURLWithPath: name, relativeTo: url.deletingLastPathComponent())
-            if key == "dino_q8_manifest" {
+            if key == "dino_q8_manifest" || key == "inner_unet_q8_manifest" {
                 guard path.lastPathComponent == "manifest.json",
                       try path.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
-                    throw RuntimeError.invalidInput("Expected a regular DINO q8 manifest.json")
+                    throw RuntimeError.invalidInput("Expected a regular manifest.json for \(key)")
                 }
             }
             if let assetRoot {
@@ -44,10 +44,19 @@ public enum PaintEngineFixture {
         } else {
             dino = try .dense(weights: file("dino"), config: file("dino_config"))
         }
+        let inner: PaintInnerUNet.Source
+        if paths["inner_unet_q8_manifest"] != nil {
+            guard paths["inner_unet"] == nil else {
+                throw RuntimeError.invalidInput("Expected a single Inner UNet source")
+            }
+            inner = try .q8Bundle(file("inner_unet_q8_manifest").deletingLastPathComponent())
+        } else {
+            inner = try .dense(file("inner_unet"))
+        }
         return try PaintEngine.Assets(
             vae: file("vae"), vaeConfig: file("vae_config"), dino: dino,
             conditions: file("conditions"), referenceUNet: file("reference_unet"),
-            innerUNet: file("inner_unet"), scheduler: file("scheduler"))
+            innerUNet: inner, scheduler: file("scheduler"))
     }
 
     public static func run(input: URL, assets: URL, output: URL, assetRoot: URL? = nil,

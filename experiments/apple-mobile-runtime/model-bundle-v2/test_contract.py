@@ -4,7 +4,8 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
-from convert import COMPONENTS, SHAPE_CONDITIONER, SHAPE_VAE, describe
+from convert import (COMPONENTS, DEFAULT_COMPONENTS, PAINT_INNER, SHAPE_CONDITIONER, SHAPE_VAE,
+                     describe, validate_inner_source)
 from verify import validate_manifest, verify_component, verify_file, verify_modules
 
 
@@ -20,6 +21,13 @@ def component(name):
         item["config"] = {"file": "dino-giant.config.json"}
         if bits:
             item["quantization"]["module_paths"] = ["encoder.layer.0.k"]
+    if family == "inner":
+        item["source"]["file"] = Path(source).name
+        item["payload"] = {"file": f"{name}.safetensors"}
+        item["tensor_count"] = 2014
+        item["quantization"]["module_paths"] = [
+            f"down_block_0.attentions.{i}.proj_in" for i in range(479)
+        ] + ["mid_attn.proj_out"]
     return item
 
 
@@ -50,7 +58,7 @@ class BundleContractTests(unittest.TestCase):
                 validate_manifest(manifest(item | changes))
 
     def test_quantization_contract(self):
-        for name in ("shape-dit-q8-blocks-only", "shape-dit-q4-blocks-only", "dino-giant-q8"):
+        for name in ("shape-dit-q8-blocks-only", "shape-dit-q4-blocks-only", "dino-giant-q8", PAINT_INNER):
             item = component(name)
             q = item["quantization"]
             validate_manifest(manifest(item))
@@ -78,6 +86,64 @@ class BundleContractTests(unittest.TestCase):
                 item["quantization"]["module_paths"] = paths
                 with self.subTest(name=name, paths=paths), self.assertRaises(ValueError):
                     verify_modules(item, source)
+
+    def test_inner_is_opt_in_and_requires_480_unique_transformers(self):
+        self.assertEqual(len(DEFAULT_COMPONENTS), 6)
+        self.assertNotIn(PAINT_INNER, DEFAULT_COMPONENTS)
+        item = component(PAINT_INNER)
+        validate_manifest(manifest(item))
+        with self.assertRaises(ValueError):
+            validate_manifest(manifest(item | {"tensor_count": 1054}))
+        paths = item["quantization"]["module_paths"]
+        for invalid in (paths[:-1], paths[:-1] + [paths[0]], paths[:-1] + ["time_embedding.linear_1"]):
+            item["quantization"]["module_paths"] = invalid
+            with self.assertRaises(ValueError):
+                validate_manifest(manifest(item))
+
+    def test_inner_source_precision_and_layout(self):
+        metadata = {"schema": "hy3d-inner-unet-mlx-v1", "dtype": "float16",
+                    "layout": "conv2d=OHWI;linear=OI;norm=channels", "parameter_count": "1054"}
+        source = {f"layer.{i}.weight": SimpleNamespace(dtype="F16") for i in range(1054)}
+        validate_inner_source(source, metadata, "F16")
+        for key in metadata:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_inner_source(source, metadata | {key: "other"}, "F16")
+        source["layer.0.weight"].dtype = "F32"
+        with self.assertRaises(ValueError):
+            validate_inner_source(source, metadata, "F16")
+        del source["layer.0.weight"]
+        with self.assertRaises(ValueError):
+            validate_inner_source(source, metadata, "F16")
+
+    def test_inner_filenames_match_the_swift_consumer(self):
+        for key in ("source", "payload"):
+            item = component(PAINT_INNER)
+            item[key]["file"] = "other.safetensors"
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_manifest(manifest(item))
+
+    def test_inner_only_packs_two_dimensional_transformers(self):
+        item = component(PAINT_INNER)
+        paths = item["quantization"]["module_paths"]
+        linear = SimpleNamespace(ndim=2, shape=(128, 64))
+        source = {path + ".weight": linear for path in paths}
+        source.update({
+            "time_embedding.linear_1.weight": linear,
+            "down_block_0.resnets.0.time_emb_proj.weight": linear,
+            "mid_attn.proj_out.bias": linear,
+            "mid_attn.norm.weight": SimpleNamespace(ndim=1, shape=(128,)),
+            "down_block_0.attentions.0.conv.weight": SimpleNamespace(ndim=4, shape=(128, 3, 3, 64)),
+        })
+        self.assertEqual(verify_modules(item, source), set(paths))
+        item["quantization"]["module_paths"] = paths[:-1] + ["mid_attn.unknown"]
+        with self.assertRaisesRegex(ValueError, "layer set"):
+            verify_modules(item, source)
+        source["mid_attn.proj_out.weight"] = SimpleNamespace(ndim=2, shape=(128, 63))
+        with self.assertRaisesRegex(ValueError, "width"):
+            verify_modules(item, source)
+        del source["mid_attn.proj_out.weight"]
+        with self.assertRaisesRegex(ValueError, "480"):
+            verify_modules(item, source)
 
     def test_lean_reference_rejects_unused_layers(self):
         with self.assertRaisesRegex(ValueError, "lean reference"):

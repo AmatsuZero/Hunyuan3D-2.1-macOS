@@ -30,6 +30,7 @@ package enum ModelBundle {
     private static let conditionerID = "shape-conditioner-dinov2l-float16"
     private static let vaeID = "shape-vae-decoder-float16"
     private static let paintDINOID = "dino-giant-q8"
+    private static let paintInnerID = "paint-inner-q8-transformers"
     // Hash sorted UTF-8 rows of name, dtype and comma-separated dimensions,
     // with tab separators and LF endings.
     // Offsets and payload contents are validated independently.
@@ -39,6 +40,7 @@ package enum ModelBundle {
         ShapeBundle.DiT.q8.componentID: "907e1802babceff34c4b0af193db4c8f6866a72189f931b34b05d7c3fd81bab8",
         vaeID: "927ab8e89c82e3bfce61f2c0be91d2e35aea05a1d18775f6e3a90aebd484c161",
         paintDINOID: "28f22482cdcaf96db8d035697e823d77f7edfe8b2301784a1b9c80da95148ec8",
+        paintInnerID: "40ec5f53e1aebc07c30ac772a342418756b3301c5653b551bbea141d3e6428df",
     ]
     private static let documentLimit = 4 * 1024 * 1024
     private static let fileNameCharacters = CharacterSet(
@@ -197,6 +199,23 @@ package enum ModelBundle {
         return (result.url, url)
     }
 
+    package static func paintInnerQ8(at directory: URL) throws -> URL {
+        let root = directory.standardizedFileURL.resolvingSymlinksInPath()
+        let manifest = try readManifest(in: root)
+        let source = "paint-inner-unet-fp16.safetensors"
+        guard let component = manifest.components[paintInnerID],
+              component.payload.file == "\(paintInnerID).safetensors",
+              component.source.relative_path == "mlx-bundles/paint/\(source)",
+              component.source.file == source, component.config == nil, component.tensor_count == 2014 else {
+            throw invalid("invalid Paint Inner UNet manifest entry")
+        }
+        let result = try validatePayload(in: root, component: component)
+        guard result.url.lastPathComponent == component.payload.file, result.layout == alphaLayouts[paintInnerID] else {
+            throw invalid("unsupported Paint Inner UNet tensor layout")
+        }
+        return result.url
+    }
+
     private static func file(_ name: String, in root: URL) throws -> URL {
         guard !name.isEmpty, name != ".", name != "..",
               name.unicodeScalars.allSatisfy(fileNameCharacters.contains) else {
@@ -287,13 +306,21 @@ package enum ModelBundle {
         let label = component.id
         var affineKeys = Set<String>()
         let paintDINO = label == paintDINOID
+        let paintInner = label == paintInnerID
+        if paintInner {
+            guard metadata["source_schema"] == "hy3d-inner-unet-mlx-v1",
+                  metadata["layout"] == "conv2d=OHWI;linear=OI;norm=channels" else {
+                throw invalid("unexpected Paint Inner UNet metadata")
+            }
+        }
         let dit = ShapeBundle.DiT.allCases.first(where: { $0.componentID == label })
-        if let bits = paintDINO ? 8 : dit?.rawValue {
+        if let bits = (paintDINO || paintInner) ? 8 : dit?.rawValue {
             guard let quant = component.quantization.affine, quant.scheme == "affine", quant.bits == bits,
                   quant.group_size == 64, quant.packed_weight == "uint32",
                   !paintDINO || quant.module_paths.count == 240,
+                  !paintInner || quant.module_paths.count == 480,
                   !quant.module_paths.isEmpty, Set(quant.module_paths).count == quant.module_paths.count else {
-                let scope = paintDINO ? "encoder-only" : "block-only"
+                let scope = paintInner ? "transformer-only" : (paintDINO ? "encoder-only" : "block-only")
                 throw invalid("expected \(scope) affine q\(bits)/g64: \(label)")
             }
             let wordsPerGroup = quant.group_size / (32 / quant.bits)
@@ -301,7 +328,13 @@ package enum ModelBundle {
                 let weight = "\(module).weight"
                 let scales = "\(module).scales"
                 let biases = "\(module).biases"
-                guard module.hasPrefix(paintDINO ? "encoder.layer." : "blocks."), !module.hasSuffix(".moe.gate"),
+                let eligible: Bool
+                switch label {
+                case paintInnerID: eligible = module.contains(".attentions.") || module.hasPrefix("mid_attn.")
+                case paintDINOID: eligible = module.hasPrefix("encoder.layer.")
+                default: eligible = module.hasPrefix("blocks.") && !module.hasSuffix(".moe.gate")
+                }
+                guard eligible,
                       let packed = tensors[weight], packed.dtype == "U32", packed.shape.count == 2,
                       packed.shape[1] > 0, packed.shape[1].isMultiple(of: wordsPerGroup),
                       let scale = tensors[scales], scale.dtype == "F16",
