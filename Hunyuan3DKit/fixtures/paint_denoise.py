@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from safetensors import SafetensorError
+from safetensors import SafetensorError, safe_open
 from safetensors.numpy import load_file
 
 STEPS = 15
@@ -41,6 +41,32 @@ def metrics(expected, actual):
         "nrmse": nrmse,
         "cosine": cosine,
         "passed": nrmse <= 0.01 and cosine >= 0.9999,
+    }
+
+
+def compare_dino(expected, actual):
+    if expected.samefile(actual):
+        raise ValueError("Expected an independent Swift output file")
+    candidate = load_file(actual)
+    tensor(candidate, "pixel_values", (1, 3, 224, 224), np.float32)
+    tensor(candidate, "hidden", (1, 257, 1536), np.float16)
+    shape = (3, 1028, 1024)
+    with safe_open(expected, framework="np") as capture:
+        keys = set(capture.keys())
+        if not {"model_input", "paint_text", "paint_dino"} <= keys or keys.intersection({"hidden", "pixel_values"}):
+            raise ValueError("Expected a Quality conditions capture as the DINO reference")
+        reference = {"paint_dino": capture.get_tensor("paint_dino")}
+    left = tensor(reference, "paint_dino", shape, np.float16)
+    right = tensor(candidate, "paint_dino", shape, np.float16)
+    results = {}
+    for branch, ref, value in zip(BRANCHES, left, right, strict=True):
+        results[branch] = dict(metrics(ref, value), bitwise=ref.tobytes() == value.tobytes())
+    return {
+        "expected_sha256": sha256(expected),
+        "swift_sha256": sha256(actual),
+        "mode": "dino",
+        "metrics": results,
+        "passed": all(row["passed"] for row in results.values()),
     }
 
 
@@ -85,10 +111,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("expected", type=Path)
     parser.add_argument("actual", type=Path)
-    parser.add_argument("--scheduler", action="store_true", help="Compare only guided predictions and latents")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--scheduler", action="store_true", help="Compare only guided predictions and latents")
+    mode.add_argument("--dino", action="store_true", help="Compare the three DINO branches with conditions.safetensors")
     args = parser.parse_args()
     try:
-        report = compare(args.expected, args.actual, args.scheduler)
+        if args.dino:
+            report = compare_dino(args.expected, args.actual)
+        else:
+            report = compare(args.expected, args.actual, args.scheduler)
     except (OSError, SafetensorError, ValueError) as error:
         report = {"passed": False, "error": str(error)}
     print(json.dumps(report, indent=2, allow_nan=False))

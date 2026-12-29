@@ -275,6 +275,30 @@ errors and device coverage. The CLI reports 50 ms footprint samples plus MLX
 metrics at stage boundaries. These peaks cover the replay process only.
 For streaming, `load_end` marks initialization. Weight reads occur inside the steps.
 
+### Paint DINOv2-Giant from RGB pixels
+
+Use the same Quality capture and precise Release executable from above. New captures
+include `reference.rgb8`, the packed RGB bytes from `reference.png`. For older captures,
+use `Image.open(path).convert("RGB").tobytes()` in Pillow to extract the same 512 × 512
+image. Pass a fresh output path on a local filesystem that supports hard links.
+
+```sh
+DINO="$HUNYUAN3D_ARTIFACTS_ROOT/dinov2-giant"
+"$CLI" --paint-dino "$RUN/inputs/reference.rgb8" "$DINO/model.safetensors" \
+  "$DINO/config.json" "$BUNDLES/conditions.safetensors" "$RUN/dino.safetensors" \
+  > "$RUN/dino-telemetry.jsonl"
+python Hunyuan3DKit/fixtures/paint_denoise.py "$RUN/inputs/conditions.safetensors" \
+  "$RUN/dino.safetensors" --dino
+```
+
+The Swift fixture resizes to 256, crops the central 224 pixels, and records normalized
+pixels, 257 hidden tokens and the three projected CFG branches. Shape and Paint share
+the patch embedding, attention and residual path. Paint interpolates positional
+embeddings in FP32 and uses SwiGLU. Its projector follows Python's fused linear
+operation, including the bias on both zero-input branches. The CPU comparison
+checks each projected branch against the live Quality capture at NRMSE ≤ 0.01 and
+cosine ≥ 0.9999, and reports bitwise agreement separately.
+
 ### Isolating Paint conditioning errors
 
 For a paired CPU experiment, set `NATIVE` to an independently captured

@@ -6,10 +6,10 @@ import TextureProcessing
 
 /// DINOv2-Large conditioning as used by Hunyuan3D 2.1 Shape.
 public struct ShapeCondition {
-    private let weights: ModelWeights
+    private let backbone: DinoV2Backbone
 
     public init(safetensors source: URL) throws {
-        weights = try ModelWeights(safetensors: source)
+        backbone = DinoV2Backbone(weights: try ModelWeights(safetensors: source), variant: .shapeLarge)
     }
 
     public func encode(foreground: URL) throws -> MLXArray {
@@ -20,32 +20,7 @@ public struct ShapeCondition {
         guard pixelValues.shape == [1, 3, 518, 518] else {
             throw RuntimeError.invalidInput("Shape DINOv2 expects [1,3,518,518] pixels")
         }
-        let embedding = weights.scoped(to: "embeddings")
-        let prefix = "patch_embeddings.projection"
-        let patchWeights = try embedding.tensor(prefix + ".weight").transposed(0, 2, 3, 1)
-        let patchBias = try embedding.tensor(prefix + ".bias")
-        let pixels = pixelValues.asType(.float16).transposed(0, 2, 3, 1)
-        let patches = conv2d(pixels, patchWeights, stride: 14) + patchBias
-        let tokens = try concatenated([embedding.tensor("cls_token"), patches.reshaped(1, -1, 1024)], axis: 1)
-        var hidden = try tokens + embedding.tensor("position_embeddings").asType(.float16)
-
-        for index in 0..<24 {
-            let layer = weights.scoped(to: "encoder.layer.\(index)")
-            let normalized = try layer.norm("norm1", hidden, eps: 1e-6)
-            let projections = layer.scoped(to: "attention.attention")
-            let q = try headLayout(projections.linear("query", normalized), heads: 16)
-            let k = try headLayout(projections.linear("key", normalized), heads: 16)
-            let v = try headLayout(projections.linear("value", normalized), heads: 16)
-            let attended = try layer.linear("attention.output.dense", attention(q, k, v))
-            hidden = try hidden + attended * layer.tensor("layer_scale1.lambda1")
-            let ff = try layer.linear("mlp.fc1", layer.norm("norm2", hidden, eps: 1e-6))
-            let activation = ff * Float(0.5) * (Float(1) + erf(ff * Float(1 / sqrt(2.0))))
-            hidden = try hidden + layer.linear("mlp.fc2", activation) * layer.tensor("layer_scale2.lambda1")
-            eval(hidden)
-        }
-        let result = try weights.norm("layernorm", hidden, eps: 1e-6)
-        eval(result)
-        return result
+        return try backbone.encode(pixelValues)
     }
 
     /// Decode an already segmented foreground and reuse the native resize operators.
