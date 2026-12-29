@@ -75,9 +75,18 @@ if reportsMLX {
     try report("start")
 }
 switch command {
-case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino":
+case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-bake":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
+        if command == "--paint-bake" {
+            guard paths.count == 2, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected a Paint bake fixture and a new output directory")
+            }
+            try withFootprintSampling { progress in
+                try PaintBakeFixture.run(input: paths[0], output: paths[1], progress: progress)
+            }
+            break
+        }
         if command == "--paint-dino" {
             guard paths.count == 5, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
                 throw RuntimeError.invalidInput("Expected reference RGB8, weights, config, conditions and output")
@@ -176,6 +185,7 @@ case _ where args.count == 3:
     try BlockFixture.run(input: URL(fileURLWithPath: args[1]), output: URL(fileURLWithPath: args[2]))
     print("rasterizer functions \(library.functionNames.sorted())")
 default:
+    print("BlockParity --paint-bake INPUT OUTPUT")
     print("BlockParity --paint-dino REFERENCE_RGB8 WEIGHTS CONFIG CONDITIONS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")

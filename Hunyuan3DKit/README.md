@@ -326,4 +326,31 @@ Replay the untouched candidate with the same binary and flags for the control.
 To isolate the encoder, hold the 13 RGB8 images and all RoPE tensors fixed.
 For native rendering, geometry includes any pixel differences introduced before encoding.
 
+### Bake six fixed view pairs into a PBR GLB
+
+Use a completed macOS Quality output directory containing `textured_mlx_torchfree.glb`
+and `paint_views/generated_0.png` through `generated_11.png`. From the repository
+root, run the Release BlockParity executable built above. Choose new directories
+for the fixture and the bake.
+
+```sh
+python -B Hunyuan3DKit/fixtures/paint_bake.py prepare "$QUALITY_OUTPUT" "$FIXTURE"
+"$CLI" --paint-bake "$FIXTURE" "$BAKE" > "$RUN/bake.jsonl"
+python -B Hunyuan3DKit/fixtures/paint_bake.py verify "$FIXTURE" "$BAKE"
+```
+
+The fixture reads the exported mesh, including rounding from the OBJ conversion.
+For an exact replay, append `--uv "$INPUT/uv.npz"` to `prepare` to supply the original
+vertices, faces and UV coordinates. The first six RGB8 images contain color and
+the next six contain material channels in the same camera order.
+
+The Swift path uses the package's compiled Metal rasterizer, native visibility
+filters and mesh and UV inpainting. It writes `paint.glb`, two 1024² raw RGB8
+atlases and a 2048² coverage mask. The structural check compares ordered triangle
+positions and UVs with the fixture, verifies the nonempty mask, and compares the
+two embedded PNGs with the raw atlases, including roughness in green and metallic
+in blue. Append `--reference-coverage "$ORACLE/coverage.u8"` to `verify` to require
+coverage IoU of at least 0.995. Texture quality and seam changes require a separate
+comparison with independently baked Python atlases from the same input views.
+
 This package is scoped to the checkout. Full Paint, production surface extraction and decimation have separate acceptance gates.

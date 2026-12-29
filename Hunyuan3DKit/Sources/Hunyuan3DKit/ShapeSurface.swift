@@ -71,7 +71,7 @@ public struct ShapeSurface {
         let indexOffset = binary.count
         for index in indices { binary.appendWord(index) }
 
-        var json = try JSONSerialization.data(withJSONObject: [
+        try writeEmbeddedGLB(document: [
             "asset": ["version": "2.0", "generator": "Hunyuan3DKit"],
             "scene": 0, "scenes": [["nodes": [0]]], "nodes": [["mesh": 0]],
             "meshes": [["primitives": [["attributes": ["POSITION": 0], "indices": 1, "mode": 4]]]],
@@ -85,19 +85,7 @@ public struct ShapeSurface {
                  "min": [lower.x, lower.y, lower.z], "max": [upper.x, upper.y, upper.z]],
                 ["bufferView": 1, "componentType": 5125, "count": indices.count, "type": "SCALAR"],
             ],
-        ], options: .sortedKeys)
-        while json.count % 4 != 0 { json.append(0x20) }
-        var glb = Data()
-        glb.appendWord(0x46546C67)
-        glb.appendWord(2)
-        glb.appendWord(UInt32(28 + json.count + binary.count))
-        glb.appendWord(UInt32(json.count))
-        glb.appendWord(0x4E4F534A)
-        glb.append(json)
-        glb.appendWord(UInt32(binary.count))
-        glb.appendWord(0x004E4942)
-        glb.append(binary)
-        try glb.write(to: file, options: .withoutOverwriting)
+        ], binary: binary, to: file)
     }
 }
 
@@ -123,7 +111,28 @@ private struct Grid {
     }
 }
 
-private extension Data {
+func writeEmbeddedGLB(document: [String: Any], binary: Data, to file: URL) throws {
+    var json = try JSONSerialization.data(withJSONObject: document, options: .sortedKeys)
+    while json.count % 4 != 0 { json.append(0x20) }
+    let binSize = (binary.count + 3) & ~3
+    guard let length = UInt32(exactly: 28 + json.count + binSize) else {
+        throw RuntimeError.invalidInput("GLB exceeds its maximum file size")
+    }
+    var glb = Data()
+    glb.appendWord(0x46546C67)
+    glb.appendWord(2)
+    glb.appendWord(length)
+    glb.appendWord(UInt32(json.count))
+    glb.appendWord(0x4E4F534A)
+    glb.append(json)
+    glb.appendWord(UInt32(binSize))
+    glb.appendWord(0x004E4942)
+    glb.append(binary)
+    glb.append(contentsOf: repeatElement(0, count: binSize - binary.count))
+    try glb.write(to: file, options: .withoutOverwriting)
+}
+
+extension Data {
     mutating func appendWord(_ word: UInt32) {
         var littleEndian = word.littleEndian
         Swift.withUnsafeBytes(of: &littleEndian) { append(contentsOf: $0) }
