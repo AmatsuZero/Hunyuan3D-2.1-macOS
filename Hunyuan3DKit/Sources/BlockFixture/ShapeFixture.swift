@@ -13,10 +13,46 @@ public enum ShapeFixture {
     }
 
     public static func runBlock(directory: URL, output: URL) throws {
+        try runBlock(directory: directory, output: output, precision: .q8)
+    }
+
+    // Validate even the experts that this short fixture may never route to.
+    private static func checkPackedBlock(_ weights: ModelWeights, bits: Int) throws {
+        func check(_ name: String, input: Int, output: Int) throws {
+            let matrix = try weights.tensor(name + ".weight")
+            let scales = try weights.tensor(name + ".scales")
+            let biases = try weights.tensor(name + ".biases")
+            guard matrix.dtype == .uint32, matrix.shape == [output, input * bits / 32],
+                  scales.dtype == .float16, scales.shape == [output, input / 64],
+                  biases.dtype == .float16, biases.shape == scales.shape else {
+                throw RuntimeError.invalidInput("Invalid q\(bits)/g64 block projection: \(name)")
+            }
+        }
+        try check("skip_linear", input: 4096, output: 2048)
+        for attention in ["attn1", "attn2"] {
+            let context = attention == "attn1" ? 2048 : 1024
+            try check(attention + ".to_q", input: 2048, output: 2048)
+            try check(attention + ".to_k", input: context, output: 2048)
+            try check(attention + ".to_v", input: context, output: 2048)
+            try check(attention + ".out_proj", input: 2048, output: 2048)
+        }
+        let experts = (0..<8).map { "moe.experts.\($0)" } + ["moe.shared_experts"]
+        for expert in experts {
+            try check(expert + ".proj_in", input: 2048, output: 8192)
+            try check(expert + ".proj_out", input: 8192, output: 2048)
+        }
+        let gate = try weights.tensor("moe.gate.weight")
+        guard gate.dtype == .float16, gate.shape == [8, 2048] else {
+            throw RuntimeError.invalidInput("Expected FP16 MoE gate")
+        }
+    }
+
+    package static func runBlock(directory: URL, output: URL, precision: ShapeBundle.DiT) throws {
         try requireFresh(output)
         let input = try ModelWeights(safetensors: directory.appendingPathComponent("input.safetensors"))
-        let weights = try ModelWeights(safetensors: directory.appendingPathComponent("shape-q8-block.safetensors"),
-                                       affineBits: 8)
+        let file = directory.appendingPathComponent("shape-q\(precision.rawValue)-block.safetensors")
+        let weights = try ModelWeights(safetensors: file, affineBits: precision.rawValue)
+        try checkPackedBlock(weights, bits: precision.rawValue)
         let block = ShapeMoEBlock(weights: weights, heads: 16)
         let result = try block.forward(input.tensor("shape_input"), condition: input.tensor("shape_condition"),
                                        skip: input.tensor("shape_skip"), expertRows: alphaExpertRows)
@@ -91,17 +127,28 @@ public enum ShapeFixture {
                                 didReserve: ((URL) throws -> Void)? = nil,
                                 didValidate: ((String) throws -> Void)? = nil,
                                 progress: @escaping (String) throws -> Void) throws -> URL {
+        try runAlpha(directory: directory, outputRoot: outputRoot, runID: runID, precision: .q8,
+                     profile: profile, didReserve: didReserve, didValidate: didValidate, progress: progress)
+    }
+
+    package static func runAlpha(directory: URL, outputRoot: URL, runID: UUID, precision: ShapeBundle.DiT,
+                                 profile: ShapeAlphaProfile = .baseline,
+                                 didReserve: ((URL) throws -> Void)? = nil,
+                                 didValidate: ((String) throws -> Void)? = nil,
+                                 progress: @escaping (String) throws -> Void) throws -> URL {
         let output = try ShapeAlphaOutput.create(under: outputRoot, runID: runID)
         try didReserve?(output.directory)
         try progress("validation")
         let settings = try ShapeAlphaRequest.readSettings(
             at: directory.appendingPathComponent("settings.json"), profile: profile)
         let foreground = try ShapeAlphaRequest.validateForeground(at: directory.appendingPathComponent("foreground.png"))
-        let bundle = try ShapeBundle.validate(at: directory.appendingPathComponent("bundle", isDirectory: true))
+        let bundle = try ShapeBundle.validate(at: directory.appendingPathComponent("bundle", isDirectory: true),
+                                              dit: precision)
         try didValidate?(bundle.manifestSHA256)
         let shape = try ShapeOnly.generate(
             foreground: foreground, conditioner: bundle.conditioner, dit: bundle.dit, vae: bundle.vae,
-            steps: settings.steps, resolution: settings.resolution, seed: settings.seed, expertRows: alphaExpertRows
+            steps: settings.steps, resolution: settings.resolution, seed: settings.seed,
+            expertRows: alphaExpertRows, precision: precision
         ) { event in
             switch event {
             case "conditioning_start": try progress("conditioning")
@@ -119,8 +166,15 @@ public enum ShapeFixture {
 
     public static func runAlphaParity(directory: URL, output: URL, profile: ShapeAlphaProfile = .baseline,
                                       progress: @escaping (String) throws -> Void) throws {
+        try runAlphaParity(directory: directory, output: output, precision: .q8, profile: profile, progress: progress)
+    }
+
+    package static func runAlphaParity(directory: URL, output: URL, precision: ShapeBundle.DiT,
+                                       profile: ShapeAlphaProfile = .baseline,
+                                       progress: @escaping (String) throws -> Void) throws {
         try requireFresh(output)
-        let bundle = try ShapeBundle.validate(at: directory.appendingPathComponent("bundle", isDirectory: true))
+        let bundle = try ShapeBundle.validate(at: directory.appendingPathComponent("bundle", isDirectory: true),
+                                              dit: precision)
         let input = try ModelWeights(safetensors: directory.appendingPathComponent("input.safetensors"))
         let latent = try input.tensor("latent")
         guard latent.shape == [1, 4096, 64], latent.dtype == .float16 else {
@@ -136,7 +190,7 @@ public enum ShapeFixture {
             at: directory.appendingPathComponent("settings.json"), profile: profile)
         let schedule = try ShapeDiT.schedule(steps: settings.steps)
         var firstPrediction: MLXArray?
-        let denoised = try ShapeDiT(safetensors: bundle.dit, affineBits: 8, expertRows: alphaExpertRows)
+        let denoised = try ShapeDiT(safetensors: bundle.dit, affineBits: precision.rawValue, expertRows: alphaExpertRows)
             .denoise(latent, condition: condition, steps: settings.steps,
                      captureFirstPrediction: { firstPrediction = $0 }) { step, pass, block in
                 try progress("dit_\(step)_\(pass)_\(block)")

@@ -4,20 +4,27 @@ import Foundation
 
 /// The three offline payloads selected by the Shape Only runtime.
 public struct ShapeBundle: Sendable {
+    package enum DiT: Int, CaseIterable, Sendable {
+        case q4 = 4
+        case q8 = 8
+
+        fileprivate var componentID: String { "shape-dit-q\(rawValue)-blocks-only" }
+    }
+
     public let conditioner: URL
     public let dit: URL
     public let vae: URL
     public let manifestSHA256: String
 
     private static let conditionerID = "shape-conditioner-dinov2l-float16"
-    private static let ditID = "shape-dit-q8-blocks-only"
     private static let vaeID = "shape-vae-decoder-float16"
     // Alpha implements these three fixed architectures. Hash sorted UTF-8 rows of
     // name, dtype and comma-separated dimensions, with tab separators and LF endings.
     // Offsets and payload contents are validated independently.
     private static let alphaLayouts = [
         conditionerID: "c766d86cbfe2aae58c81a8266e44e3e411df8283d3b7fe6305201e00bb30092b",
-        ditID: "907e1802babceff34c4b0af193db4c8f6866a72189f931b34b05d7c3fd81bab8",
+        DiT.q4.componentID: "d88a971d9c4a0a776f71e9293e6ad411cf988cbf6e91b789bde96e7ab7301a9a",
+        DiT.q8.componentID: "907e1802babceff34c4b0af193db4c8f6866a72189f931b34b05d7c3fd81bab8",
         vaeID: "927ab8e89c82e3bfce61f2c0be91d2e35aea05a1d18775f6e3a90aebd484c161",
     ]
     private static let documentLimit = 4 * 1024 * 1024
@@ -97,6 +104,10 @@ public struct ShapeBundle: Sendable {
     }
 
     public static func validate(at directory: URL) throws -> ShapeBundle {
+        try validate(at: directory, dit: .q8)
+    }
+
+    package static func validate(at directory: URL, dit: DiT) throws -> ShapeBundle {
         let root = directory.standardizedFileURL.resolvingSymlinksInPath()
         let manifestURL = try file("manifest.json", in: root)
         let manifestStream = try FileHandle(forReadingFrom: manifestURL)
@@ -139,7 +150,7 @@ public struct ShapeBundle: Sendable {
         }
 
         let bundle = try ShapeBundle(
-            conditioner: payload(conditionerID), dit: payload(ditID), vae: payload(vaeID),
+            conditioner: payload(conditionerID), dit: payload(dit.componentID), vae: payload(vaeID),
             manifestSHA256: hexadecimal(SHA256.hash(data: bytes))
         )
         guard unsupportedLayouts.isEmpty else {
@@ -229,21 +240,22 @@ public struct ShapeBundle: Sendable {
                                        metadata: [String: String]) throws {
         let label = component.id
         var affineKeys = Set<String>()
-        if label == ditID {
-            guard let quant = component.quantization.affine, quant.scheme == "affine", quant.bits == 8,
+        if let dit = DiT.allCases.first(where: { $0.componentID == label }) {
+            guard let quant = component.quantization.affine, quant.scheme == "affine", quant.bits == dit.rawValue,
                   quant.group_size == 64, quant.packed_weight == "uint32",
                   !quant.module_paths.isEmpty, Set(quant.module_paths).count == quant.module_paths.count else {
-                throw invalid("expected block-only affine q8/g64: \(label)")
+                throw invalid("expected block-only affine q\(dit.rawValue)/g64: \(label)")
             }
+            let wordsPerGroup = quant.group_size / (32 / quant.bits)
             for module in quant.module_paths {
                 let weight = "\(module).weight"
                 let scales = "\(module).scales"
                 let biases = "\(module).biases"
                 guard module.hasPrefix("blocks."), !module.hasSuffix(".moe.gate"),
                       let packed = tensors[weight], packed.dtype == "U32", packed.shape.count == 2,
-                      packed.shape[1] > 0, packed.shape[1].isMultiple(of: 16),
+                      packed.shape[1] > 0, packed.shape[1].isMultiple(of: wordsPerGroup),
                       let scale = tensors[scales], scale.dtype == "F16",
-                      scale.shape == [packed.shape[0], packed.shape[1] / 16],
+                      scale.shape == [packed.shape[0], packed.shape[1] / wordsPerGroup],
                       let bias = tensors[biases], bias.dtype == "F16", bias.shape == scale.shape else {
                     throw invalid("invalid packed Linear: \(module)")
                 }

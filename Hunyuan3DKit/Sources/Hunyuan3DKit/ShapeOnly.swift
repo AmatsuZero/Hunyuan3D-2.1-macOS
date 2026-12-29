@@ -15,17 +15,17 @@ public enum ShapeOnly {
 
     package static func generate(foreground: CGImage, conditioner: URL, dit: URL, vae: URL,
                                  steps: Int, resolution: Int, seed: UInt64,
-                                 expertRows: ShapeExpertRows,
+                                 expertRows: ShapeExpertRows, precision: ShapeBundle.DiT = .q8,
                                  progress: @escaping (String) throws -> Void) throws -> ShapeSurface {
         try generate(dit: dit, vae: vae, steps: steps, resolution: resolution, seed: seed,
-                     expertRows: expertRows, progress: progress) {
+                     expertRows: expertRows, precision: precision, progress: progress) {
             let pixels = try ShapeCondition.pixelValues(foreground: foreground)
             return try ShapeCondition(safetensors: conditioner).encode(pixelValues: pixels)
         }
     }
 
     private static func generate(dit: URL, vae: URL, steps: Int, resolution: Int, seed: UInt64,
-                                 expertRows: ShapeExpertRows,
+                                 expertRows: ShapeExpertRows, precision: ShapeBundle.DiT = .q8,
                                  progress: ((String) throws -> Void)?,
                                  conditioning: () throws -> MLXArray) throws -> ShapeSurface {
         try progress?("conditioning_start")
@@ -33,17 +33,17 @@ public enum ShapeOnly {
         Memory.clearCache()
         try progress?("conditioning_done")
         let latent = try denoise(condition: condition, weights: dit, steps: steps, seed: seed,
-                                 expertRows: expertRows, progress: progress)
+                                 expertRows: expertRows, precision: precision, progress: progress)
         Memory.clearCache()
         try progress?("denoise_done")
         return try decode(latent: latent, weights: vae, resolution: resolution, progress: progress)
     }
 
     private static func denoise(condition: MLXArray, weights: URL, steps: Int, seed: UInt64,
-                                expertRows: ShapeExpertRows,
+                                expertRows: ShapeExpertRows, precision: ShapeBundle.DiT,
                                 progress: ((String) throws -> Void)?) throws -> MLXArray {
         let initial = MLXRandom.normal([1, 4096, 64], type: Float16.self, key: MLXRandom.key(seed))
-        let dit = try ShapeDiT(safetensors: weights, affineBits: 8, expertRows: expertRows)
+        let dit = try ShapeDiT(safetensors: weights, affineBits: precision.rawValue, expertRows: expertRows)
         return try dit.denoise(initial, condition: condition, steps: steps) { step, pass, block in
             try progress?("dit_\(step)_\(pass)_\(block)")
         }
