@@ -2,6 +2,7 @@ import BlockFixture
 import CryptoKit
 import Foundation
 import Darwin
+import Hunyuan3DKit
 import Metal
 import MLX
 import UIKit
@@ -197,12 +198,12 @@ final class MemoryProbeRunner: ObservableObject {
     }
 
     func verifyRasterizerLibrary(runFixture: Bool = false) {
-        guard let device, let library = Bundle.main.url(forResource: "rasterizer", withExtension: "metallib") else {
+        guard let device else {
             record("rasterizer_library_not_found")
             return
         }
         do {
-            let kernels = try device.makeLibrary(URL: library)
+            let kernels = try loadRasterizer(device: device)
             let required: Set<String> = ["rasterize_depth", "assign_faces", "assign_faces_tiebreak", "compute_barycentric"]
             guard required.isSubset(of: Set(kernels.functionNames)) else {
                 record("rasterizer_kernel_missing")
@@ -214,6 +215,8 @@ final class MemoryProbeRunner: ObservableObject {
                 record(result.matchesExpected ? "rasterizer_fixture_passed" : "rasterizer_fixture_failed",
                        rasterizerFixture: result)
             }
+        } catch RuntimeError.missingRasterizer {
+            record("rasterizer_library_not_found")
         } catch {
             NSLog("rasterizer metallib: %@", error.localizedDescription)
             record(runFixture ? "rasterizer_fixture_failed" : "rasterizer_library_load_failed")

@@ -20,13 +20,18 @@ The signed iOS MemoryProbe linked this package and the remote 0.33.1 dependency 
 
 The [rasterizer fixture](fixtures/RasterizerFixture.swift) is shared by the macOS CLI below and the iPhone MemoryProbe. Both produced six covered pixels and zero barycentric error on the same overlapping equal-depth triangle fixture. See the macOS receipt (`fixtures/rasterizer-macos.json` in the research worktree) and iPhone receipt (`../experiments/apple-mobile-runtime/memory-probe/evidence/device-rasterizer-fixture-01/rasterizer-fixture.jsonl` in the research worktree).
 
+Build from the full Git checkout with Xcode and its Metal Toolchain component. The package resource links to the same `rasterizer.metal` used by the Python renderer. Xcode compiles the shader for the selected SDK and embeds `default.metallib` in the Hunyuan3DKit resource bundle. MemoryProbe uses that same package resource. Install the component with `xcodebuild -downloadComponent MetalToolchain` if `xcrun --find metal` fails.
+
+After building `BlockParity` as shown above, run the standalone fixture from the repository root against the generated macOS library.
+
 ```sh
 xcrun swiftc Hunyuan3DKit/fixtures/RasterizerFixture.swift \
   Hunyuan3DKit/fixtures/run_rasterizer_fixture.swift -o /tmp/hunyuan-rasterizer-fixture
-/tmp/hunyuan-rasterizer-fixture Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/rasterizer-macos.metallib
+/tmp/hunyuan-rasterizer-fixture \
+  /tmp/hunyuan-kit-build/Build/Products/Debug/Hunyuan3DKit_Hunyuan3DKit.bundle/Contents/Resources/default.metallib
 ```
 
-The commands below build both platform libraries from the shared Metal source. They require Xcode and the Metal Toolchain component.
+To inspect the compiler output independently of Xcode's build, compile both platform libraries into a temporary directory.
 
 ```sh
 out=$(mktemp -d)
@@ -38,7 +43,7 @@ xcrun --sdk macosx metallib "$out/rasterizer-macos.air" -o "$out/rasterizer-maco
 shasum -a 256 "$src" "$out"/*.metallib
 ```
 
-The checked-in iOS package resource and the [MemoryProbe resource](../experiments/apple-mobile-runtime/metal-poc/round2/rasterizer.metallib) share SHA-256 `333baa42e8d5cf0fc4808b5ad4835a1d7217f680a2235980e3a31288a8efd036`. The macOS package resource has SHA-256 `f1f6f817035648ed99412f842a7fbfccae042c21111d5aff0b4c4895f2c8d489`.
+The historical fixtures used precalculated iOS and macOS libraries with SHA-256 `333baa42e8d5cf0fc4808b5ad4835a1d7217f680a2235980e3a31288a8efd036` and `f1f6f817035648ed99412f842a7fbfccae042c21111d5aff0b4c4895f2c8d489`, respectively.
 
 ## Validate an offline Shape bundle
 
