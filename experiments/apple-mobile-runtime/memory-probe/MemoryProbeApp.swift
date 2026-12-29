@@ -55,6 +55,10 @@ struct MemoryProbeApp: App {
                     case "--probe-shape-generate": await probe.runShapeGeneration()
                     case "--probe-paint-engine", "--probe-paint-engine-series":
                         await probe.runPaintValidation(.engine)
+                    case PaintStopTest.cancel.argument:
+                        await probe.runPaintValidation(.engine, testStop: .cancel)
+                    case PaintStopTest.warning.argument:
+                        await probe.runPaintValidation(.engine, testStop: .warning)
                     case "--probe-paint-trajectory": await probe.runPaintValidation(.trajectory)
                     case "--probe-paint-bake": await probe.runPaintValidation(.bake)
                     default: break
