@@ -6,7 +6,7 @@ import SwiftUI
 struct MemoryProbeApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var probe = MemoryProbeRunner()
-    @State private var startedShapeLaunch = false
+    @State private var startedGenerationLaunch = false
 
     var body: some Scene {
         WindowGroup {
@@ -32,6 +32,9 @@ struct MemoryProbeApp: App {
                     Section {
                         action("Generate Shape GLB") { await probe.runShapeGeneration() }
                             .disabled(probe.isRunning || scenePhase != .active)
+                        if probe.isRunningPaint {
+                            Button("Cancel Paint validation", role: .cancel) { probe.cancelPaintValidation() }
+                        }
                         if probe.isGeneratingShape {
                             Button("Cancel Shape generation", role: .cancel) { probe.cancelShapeGeneration() }
                         }
@@ -42,12 +45,18 @@ struct MemoryProbeApp: App {
             }
             .onChange(of: scenePhase, initial: true) {
                 guard scenePhase == .active else {
-                    probe.leaveShapeForeground()
+                    probe.leaveGenerationForeground()
                     return
                 }
-                if ProcessInfo.processInfo.arguments.last == "--probe-shape-generate", !startedShapeLaunch {
-                    startedShapeLaunch = true
-                    Task { await probe.runShapeGeneration() }
+                Task { @MainActor in
+                    guard !startedGenerationLaunch, UIApplication.shared.applicationState == .active else { return }
+                    startedGenerationLaunch = true
+                    switch ProcessInfo.processInfo.arguments.last {
+                    case "--probe-shape-generate": await probe.runShapeGeneration()
+                    case "--probe-paint-trajectory": await probe.runPaintValidation(.trajectory)
+                    case "--probe-paint-bake": await probe.runPaintValidation(.bake)
+                    default: break
+                    }
                 }
             }
             .task {

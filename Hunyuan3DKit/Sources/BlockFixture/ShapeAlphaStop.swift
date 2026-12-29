@@ -12,13 +12,19 @@ public final class ShapeAlphaStop: @unchecked Sendable {
 
     private let lock = NSLock()
     private var reason: Reason?
+    private var memoryWarning = false
 
     public init() {}
 
     public func request(_ reason: Reason) {
         lock.withLock {
+            if reason == .memoryWarning { memoryWarning = true }
             if self.reason == nil { self.reason = reason }
         }
+    }
+
+    public var didReceiveMemoryWarning: Bool {
+        lock.withLock { memoryWarning }
     }
 
     public func check(availableMiB: Double, thermalState: String) throws {
