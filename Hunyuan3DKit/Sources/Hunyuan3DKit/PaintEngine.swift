@@ -9,19 +9,17 @@ package struct PaintEngine {
     package struct Assets {
         let vae: URL
         let vaeConfig: URL
-        let dino: URL
-        let dinoConfig: URL
+        let dino: PaintDINOCondition.Source
         let conditions: URL
         let referenceUNet: URL
         let innerUNet: URL
         let scheduler: URL
 
-        package init(vae: URL, vaeConfig: URL, dino: URL, dinoConfig: URL, conditions: URL,
+        package init(vae: URL, vaeConfig: URL, dino: PaintDINOCondition.Source, conditions: URL,
                      referenceUNet: URL, innerUNet: URL, scheduler: URL) {
             self.vae = vae
             self.vaeConfig = vaeConfig
             self.dino = dino
-            self.dinoConfig = dinoConfig
             self.conditions = conditions
             self.referenceUNet = referenceUNet
             self.innerUNet = innerUNet
@@ -146,8 +144,7 @@ package struct PaintEngine {
     private static func dino(assets: Assets, reference: [UInt8],
                              progress: (String) throws -> Void) throws -> MLXArray {
         try progress("dino_load_start")
-        let encoder = try PaintDINOCondition(safetensors: assets.dino, config: assets.dinoConfig,
-                                             conditions: assets.conditions)
+        let encoder = try PaintDINOCondition(source: assets.dino, conditions: assets.conditions)
         try progress("dino_start")
         let pixels = try PaintDINOCondition.pixelValues(referenceRGB: reference)
         let projected = try encoder.projectCFG(hidden: encoder.encode(pixelValues: pixels))
