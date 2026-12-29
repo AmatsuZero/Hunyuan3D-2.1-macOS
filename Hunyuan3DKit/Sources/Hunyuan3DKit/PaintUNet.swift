@@ -13,7 +13,8 @@ struct PaintUNet {
         materializeStages = false
     }
 
-    init(streaming tensors: [String: MLXArray], fusedDenseBias: Bool, affineBits: Int? = nil) throws {
+    init(streaming tensors: [String: MLXArray], fusedDenseBias: Bool, affineBits: Int? = nil,
+         weightAccess: ((String, Int) -> Void)? = nil) throws {
         var stageWeights: [String: [String: MLXArray]] = [:]
         for (name, tensor) in tensors {
             guard let delimiter = name.firstIndex(of: ".") else {
@@ -24,8 +25,9 @@ struct PaintUNet {
         // Each stage consumes its lazy weight arrays. Evaluation detaches them
         // from the activations before the next stage uses its own weights.
         weightsForStage = { stage in
-            ModelWeights(tensors: stageWeights.removeValue(forKey: stage) ?? [:],
-                         affineBits: affineBits, fusedDenseBias: fusedDenseBias)
+            let tensors = stageWeights.removeValue(forKey: stage) ?? [:]
+            weightAccess?(stage, tensors.values.reduce(0) { $0 + $1.nbytes })
+            return ModelWeights(tensors: tensors, affineBits: affineBits, fusedDenseBias: fusedDenseBias)
         }
         materializeStages = true
     }
@@ -34,6 +36,25 @@ struct PaintUNet {
         sample: MLXArray, timestep: MLXArray,
         transform: (String, ModelWeights, MLXArray) throws -> MLXArray
     ) throws -> MLXArray {
+        try forward(samples: [sample], timestep: timestep) { _, key, weights, hidden in
+            try transform(key, weights, hidden)
+        }[0]
+    }
+
+    private struct Branch {
+        var hidden: MLXArray
+        var skips: [MLXArray] = []
+    }
+
+    // Every branch keeps its own skip connections. Only weights and the scalar
+    // time projection are shared, so image operations retain their batch shapes.
+    func forward(
+        samples: [MLXArray], timestep: MLXArray,
+        transform: (Int, String, ModelWeights, MLXArray) throws -> MLXArray
+    ) throws -> [MLXArray] {
+        guard let sample = samples.first else {
+            throw RuntimeError.invalidInput("Expected at least one Paint UNet input")
+        }
         // The scalar timestep is shared by all CFG branches. Preserve the batched
         // FP16 matrix dimensions while evaluating image features one branch at a time.
         let rows = alignSequentialQuality ? 3 * sample.dim(0) : sample.dim(0)
@@ -48,60 +69,82 @@ struct PaintUNet {
         let resnetTime = silu(temb)
         finishStage(resnetTime)
 
-        var hidden = try conv("conv_in", sample.transposed(0, 2, 3, 1), weights: weightsForStage("conv_in"))
-        finishStage(hidden)
-        var skips = [hidden]
-        for level in 0 ..< 4 {
-            let prefix = "down_block_\(level)"
-            let weights = weightsForStage(prefix)
-            for layer in 0 ..< 2 {
-                hidden = try residual("\(prefix).resnets.\(layer)", hidden, time: resnetTime, weights: weights)
-                if level < 3 {
-                    hidden = try spatialTransformer("\(prefix).attentions.\(layer)",
-                                                    key: "down_\(level)_\(layer)_0", hidden,
-                                                    weights: weights, transform: transform)
-                }
-                skips.append(hidden)
+        var branches = samples.map { Branch(hidden: $0) }
+        func stage(_ name: String, _ run: (Int, inout Branch, ModelWeights) throws -> Void) throws {
+            let weights = weightsForStage(name)
+            for index in branches.indices {
+                try run(index, &branches[index], weights)
+                finishStage(branches[index].hidden)
             }
-            if level < 3 {
-                hidden = try conv(prefix + ".downsample.conv", hidden, weights: weights, stride: 2)
-                skips.append(hidden)
-            }
-            finishStage(hidden)
         }
 
-        hidden = try residual("mid_resnet_0", hidden, time: resnetTime, weights: weightsForStage("mid_resnet_0"))
-        finishStage(hidden)
-        hidden = try spatialTransformer("mid_attn", key: "mid_0_0", hidden,
-                                        weights: weightsForStage("mid_attn"), transform: transform)
-        finishStage(hidden)
-        hidden = try residual("mid_resnet_1", hidden, time: resnetTime, weights: weightsForStage("mid_resnet_1"))
-        finishStage(hidden)
+        try stage("conv_in") { _, branch, weights in
+            branch.hidden = try conv("conv_in", branch.hidden.transposed(0, 2, 3, 1), weights: weights)
+            branch.skips.append(branch.hidden)
+        }
+        for level in 0 ..< 4 {
+            let prefix = "down_block_\(level)"
+            try stage(prefix) { index, branch, weights in
+                for layer in 0 ..< 2 {
+                    branch.hidden = try residual("\(prefix).resnets.\(layer)", branch.hidden,
+                                                 time: resnetTime, weights: weights)
+                    if level < 3 {
+                        branch.hidden = try spatialTransformer("\(prefix).attentions.\(layer)",
+                                                               key: "down_\(level)_\(layer)_0", branch.hidden, weights: weights) {
+                            try transform(index, $0, $1, $2)
+                        }
+                    }
+                    branch.skips.append(branch.hidden)
+                }
+                if level < 3 {
+                    branch.hidden = try conv(prefix + ".downsample.conv", branch.hidden, weights: weights, stride: 2)
+                    branch.skips.append(branch.hidden)
+                }
+            }
+        }
+
+        try stage("mid_resnet_0") { _, branch, weights in
+            branch.hidden = try residual("mid_resnet_0", branch.hidden, time: resnetTime, weights: weights)
+        }
+        try stage("mid_attn") { index, branch, weights in
+            branch.hidden = try spatialTransformer("mid_attn", key: "mid_0_0", branch.hidden, weights: weights) {
+                try transform(index, $0, $1, $2)
+            }
+        }
+        try stage("mid_resnet_1") { _, branch, weights in
+            branch.hidden = try residual("mid_resnet_1", branch.hidden, time: resnetTime, weights: weights)
+        }
 
         for level in 0 ..< 4 {
             let prefix = "up_block_\(level)"
-            let weights = weightsForStage(prefix)
-            for layer in 0 ..< 3 {
-                hidden = try residual("\(prefix).resnets.\(layer)",
-                                      concatenated([hidden, skips.removeLast()], axis: -1),
-                                      time: resnetTime, weights: weights)
-                if level > 0 {
-                    hidden = try spatialTransformer("\(prefix).attentions.\(layer)",
-                                                    key: "up_\(level)_\(layer)_0", hidden,
-                                                    weights: weights, transform: transform)
+            try stage(prefix) { index, branch, weights in
+                for layer in 0 ..< 3 {
+                    branch.hidden = try residual("\(prefix).resnets.\(layer)",
+                                                 concatenated([branch.hidden, branch.skips.removeLast()], axis: -1),
+                                                 time: resnetTime, weights: weights)
+                    if level > 0 {
+                        branch.hidden = try spatialTransformer("\(prefix).attentions.\(layer)",
+                                                               key: "up_\(level)_\(layer)_0", branch.hidden, weights: weights) {
+                            try transform(index, $0, $1, $2)
+                        }
+                    }
+                }
+                if level < 3 {
+                    let hidden = branch.hidden
+                    let batch = hidden.dim(0), height = hidden.dim(1), width = hidden.dim(2), channels = hidden.dim(3)
+                    let expanded = broadcast(hidden.reshaped(batch, height, 1, width, 1, channels),
+                                             to: [batch, height, 2, width, 2, channels])
+                    branch.hidden = try conv(prefix + ".upsample.conv",
+                                             expanded.reshaped(batch, 2 * height, 2 * width, channels), weights: weights)
                 }
             }
-            if level < 3 {
-                let batch = hidden.dim(0), height = hidden.dim(1), width = hidden.dim(2), channels = hidden.dim(3)
-                let expanded = broadcast(hidden.reshaped(batch, height, 1, width, 1, channels),
-                                         to: [batch, height, 2, width, 2, channels])
-                hidden = try conv(prefix + ".upsample.conv", expanded.reshaped(batch, 2 * height, 2 * width, channels),
-                                  weights: weights)
-            }
-            finishStage(hidden)
         }
-        let normalized = try groupNorm("conv_norm_out", hidden, weights: weightsForStage("conv_norm_out"))
-        return try conv("conv_out", silu(normalized), weights: weightsForStage("conv_out")).transposed(0, 3, 1, 2)
+        let norm = weightsForStage("conv_norm_out")
+        let output = weightsForStage("conv_out")
+        return try branches.map { branch in
+            let normalized = try groupNorm("conv_norm_out", branch.hidden, weights: norm)
+            return try conv("conv_out", silu(normalized), weights: output).transposed(0, 3, 1, 2)
+        }
     }
 
     private func finishStage(_ value: MLXArray) {

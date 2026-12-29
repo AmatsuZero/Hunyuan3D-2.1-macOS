@@ -11,7 +11,7 @@ package enum PaintDenoising {
 
     package static func run(
         initial: MLXArray, condition: PaintDenoisingCondition, schedule: inout PaintScheduler,
-        network: PaintInnerUNet, sequentialCFG: Bool, bounded: Bool,
+        network: PaintInnerUNet, sequentialCFG: Bool, bounded: Bool, reuseStages: Bool = false,
         frozen: [String: MLXArray]? = nil, progress: (String) throws -> Void,
         trajectory: (([String: MLXArray]) throws -> Void)? = nil
     ) throws -> MLXArray {
@@ -33,7 +33,7 @@ package enum PaintDenoising {
                 : concatenated([concatenated([latents, latents, latents], axis: 0), geometry], axis: 1)
             let noise = try sequentialCFG
                 ? network.predictSequential(sample: input, timestep: timestep, conditions: condition,
-                                            bounded: bounded,
+                                            bounded: bounded, reuseStages: reuseStages,
                                             blockCompleted: { branch, key in
                     try progress("step_\(index)_branch_\(branch)_\(key)_end")
                 }, branchCompleted: { branch in
