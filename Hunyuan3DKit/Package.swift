@@ -26,6 +26,8 @@ let package = Package(
             .process("Resources/ConditionRaster.metal"),
             .process("Resources/NormPow.metal"),
             .process("Resources/RoPE.metal"),
+            .process("Resources/ReferenceGelu.metal"),
+            .copy("Resources/ReferenceGelu-LICENSE.txt"),
         ]),
         .target(name: "BlockFixture", dependencies: [
             "Hunyuan3DKit", .product(name: "MLX", package: "mlx-swift"),
