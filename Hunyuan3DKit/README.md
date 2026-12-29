@@ -258,4 +258,31 @@ errors and device coverage. The CLI reports 50 ms footprint samples plus MLX
 metrics at stage boundaries. These peaks cover the replay process only.
 For streaming, `load_end` marks initialization. Weight reads occur inside the steps.
 
+### Isolating Paint conditioning errors
+
+For a paired CPU experiment, set `NATIVE` to an independently captured
+`conditions.safetensors` from the same case. A candidate snapshot needs the same
+27 tensors as the Quality capture above. Check image hashes, camera order, weights
+and initial noise before pairing the files. Identical text and noise alone cannot
+establish that two snapshots describe the same object.
+
+```sh
+python Hunyuan3DKit/fixtures/paint_conditions.py \
+  "$NATIVE" "$RUN/inputs/conditions.safetensors" "$RUN/mixed" \
+  --replace geometry reference > "$RUN/substitution.json"
+"$CLI" --paint-denoise "$RUN/mixed/conditions.safetensors" \
+  "$BUNDLES/paint-inner-unet-fp16.safetensors" "$CONFIG" "$RUN/mixed-output.safetensors" \
+  --batched-stream-inner-weights
+python Hunyuan3DKit/fixtures/paint_denoise.py "$ORACLE" "$RUN/mixed-output.safetensors"
+```
+
+Choose a new directory per substitution. `geometry` replaces the eight normal
+and position channels, `reference` the 16 Ref UNet caches, `dino` the three
+projected branches, and `rotary` the four RoPE pairs. The tool checks shape,
+dtype, finite values and byte-identical initial latents and text. Its JSON
+records both input hashes, the output hash and the keys that actually changed.
+Replay the untouched candidate with the same binary and flags for the control.
+To isolate the encoder, hold the 13 RGB8 images and all RoPE tensors fixed.
+For native rendering, geometry includes any pixel differences introduced before encoding.
+
 This package is scoped to the checkout. Full Paint, production surface extraction and decimation have separate acceptance gates.
