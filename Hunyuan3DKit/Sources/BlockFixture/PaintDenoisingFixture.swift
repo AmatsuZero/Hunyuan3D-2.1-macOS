@@ -43,18 +43,13 @@ public enum PaintDenoisingFixture {
         try progress("load_start")
         let network = try PaintInnerUNet(safetensors: weights, streamWeights: streamWeights)
         try progress("load_end")
-        var result = scheduleArrays(schedule)
         let frozen = try frozenTrajectory.map { try loadArrays(url: $0) }
         _ = try PaintDenoising.run(
             initial: initial, condition: condition, schedule: &schedule, network: network,
             sequentialCFG: sequentialCFG, bounded: bounded, frozen: frozen, progress: progress
-        ) { index, noise, guided, latents in
-            result["noise_\(index)"] = noise
-            result["guided_\(index)"] = guided
-            result["latent_\(index)"] = latents
+        ) { trajectory in
+            try save(arrays: trajectory, url: output)
         }
-        eval(result)
-        try save(arrays: result, url: output)
     }
 
     public static func replayScheduler(input: URL, config: URL, output: URL) throws {
@@ -65,7 +60,7 @@ public enum PaintDenoisingFixture {
         }
         var schedule = try PaintScheduler(config: config, steps: steps)
         let guidance = try PaintGuidance(guidance: 3, azimuths: azimuths)
-        var result = scheduleArrays(schedule)
+        var result = PaintDenoising.scheduleArrays(schedule)
         for (index, timestep) in schedule.timesteps.enumerated() {
             guard let noise = fixture["noise_\(index)"], noise.shape == [36, 4, 64, 64] else {
                 throw RuntimeError.invalidInput("Missing or invalid noise for Paint step \(index)")
@@ -77,10 +72,6 @@ public enum PaintDenoisingFixture {
             result["latent_\(index)"] = latent
         }
         try save(arrays: result, url: output)
-    }
-
-    private static func scheduleArrays(_ schedule: PaintScheduler) -> [String: MLXArray] {
-        ["timestep": MLXArray(schedule.timesteps.map(Int32.init)), "sigma": MLXArray(schedule.sigmas)]
     }
 
     private static func validateOutput(_ output: URL) throws {

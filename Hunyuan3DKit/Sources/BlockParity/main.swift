@@ -80,11 +80,14 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
         if command == "--paint-engine" {
-            guard paths.count == 3, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
-                throw RuntimeError.invalidInput("Expected a Paint fixture, assets JSON and new output directory")
+            let capture = paths.count == 4 && args.last == "--capture-trajectory"
+            guard paths.count == 3 || capture,
+                  !args.dropFirst(2).prefix(3).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected Paint fixture, assets JSON, new output and optional --capture-trajectory")
             }
             try withFootprintSampling { progress in
-                try PaintEngineFixture.run(input: paths[0], assets: paths[1], output: paths[2], progress: progress)
+                try PaintEngineFixture.run(input: paths[0], assets: paths[1], output: paths[2],
+                                           captureTrajectory: capture, progress: progress)
             }
             break
         }
@@ -217,7 +220,7 @@ case _ where args.count == 3:
     print("rasterizer functions \(library.functionNames.sorted())")
 default:
     print("BlockParity --paint-bake INPUT OUTPUT")
-    print("BlockParity --paint-engine INPUT ASSETS_JSON OUTPUT")
+    print("BlockParity --paint-engine INPUT ASSETS_JSON OUTPUT [--capture-trajectory]")
     print("BlockParity --paint-geometry INPUT OUTPUT")
     print("BlockParity --paint-reference LATENTS WEIGHTS CONDITIONS OUTPUT")
     print("BlockParity --paint-vae-encode INPUT WEIGHTS CONFIG OUTPUT")

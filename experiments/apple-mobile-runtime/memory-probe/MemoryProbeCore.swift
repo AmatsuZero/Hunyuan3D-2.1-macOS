@@ -565,10 +565,16 @@ final class MemoryProbeRunner: ObservableObject {
 enum PaintValidationMode: String, Sendable {
     case bake = "paint-bake"
     case trajectory = "paint-trajectory"
+    case engine = "paint-engine"
 }
 
 private enum PaintValidationRun {
     static func run(root: URL, mode: PaintValidationMode, stop: ShapeAlphaStop) throws -> Bool {
+        if mode == .engine {
+            guard try root.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
+                throw CocoaError(.fileReadInvalidFileName)
+            }
+        }
         let receiptURL = root.appendingPathComponent("receipt.json")
         let output = root.appendingPathComponent("output", isDirectory: true)
         let staging = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -600,7 +606,7 @@ private enum PaintValidationRun {
             try log.write(contentsOf: data)
             if validate {
                 try log.synchronize()
-                if mode == .trajectory && (snapshot.osProcAvailableMiB < 512 ||
+                if mode != .bake && (snapshot.osProcAvailableMiB < 512 ||
                     (label == "paint_preflight" && snapshot.osProcAvailableMiB < 5500)) {
                     stop.request(.lowMemory)
                 }
@@ -637,6 +643,11 @@ private enum PaintValidationRun {
             switch mode {
             case .bake:
                 try PaintBakeFixture.run(input: input, output: staging, progress: progress)
+            case .engine:
+                try validateEngineInput(input)
+                try PaintEngineFixture.run(input: input, assets: input.appendingPathComponent("assets.json"),
+                                           output: staging, assetRoot: .documentsDirectory,
+                                           captureTrajectory: true, progress: progress)
             case .trajectory:
                 try replayDenoising(input: input, output: staging, progress: progress)
             }
@@ -676,6 +687,20 @@ private enum PaintValidationRun {
             try finalize(status: "success", reason: "completed")
         } recordFailure: { error in
             try fail(error)
+        }
+    }
+
+    // The mesh, foreground, noise and manifest are read by fixed names at the fixture root.
+    private static func validateEngineInput(_ input: URL) throws {
+        guard try input.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
+            throw CocoaError(.fileReadInvalidFileName)
+        }
+        let files = try FileManager.default.contentsOfDirectory(
+            at: input, includingPropertiesForKeys: [.isSymbolicLinkKey])
+        for file in files {
+            guard try file.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
+                throw CocoaError(.fileReadInvalidFileName)
+            }
         }
     }
 

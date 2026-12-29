@@ -13,13 +13,24 @@ from safetensors.numpy import load_file, save_file
 import paint_geometry
 from paint_bake import MESH, check_output, verify
 from paint_conditions import validate
-from paint_denoise import STEPS, sha256, tensor
+from paint_denoise import SHAPES, STEPS, sha256, tensor
 from paint_vae import LATENTS, PIXELS
 
 
 def capture_latent(trajectory, key):
     with safe_open(trajectory, framework="numpy") as capture:
         return tensor({key: capture.get_tensor(key)}, key, LATENTS, np.float16)
+
+
+def check_trajectory(path, final):
+    expected = {"sigma", "timestep"} | {f"{name}_{step}" for name in SHAPES for step in range(STEPS)}
+    with safe_open(path, framework="numpy") as capture:
+        if set(capture.keys()) != expected:
+            raise ValueError("Incomplete or unexpected Paint trajectory keys")
+        key = f"latent_{STEPS - 1}"
+        last = tensor({key: capture.get_tensor(key)}, key, LATENTS, np.float16)
+    if last.tobytes() != final.tobytes():
+        raise ValueError("Paint trajectory and decoder input differ")
 
 
 def prepare(source, capture, output):
@@ -59,6 +70,11 @@ def compare(capture, fixture, output, reference_coverage):
         raise ValueError("Expected only latent and rgb from Swift Paint")
     final = tensor(result, "latent", LATENTS, np.float16)
     pixels = tensor(result, "rgb", PIXELS, np.uint8)
+    trace = output / "trajectory.safetensors"
+    trace_sha256 = None
+    if trace.exists():
+        check_trajectory(trace, final)
+        trace_sha256 = sha256(trace)
     reference = capture_latent(trajectory, f"latent_{STEPS - 1}")
     latent_exact = reference.tobytes() == final.tobytes()
     return {
@@ -73,6 +89,7 @@ def compare(capture, fixture, output, reference_coverage):
         "trajectory_sha256": sha256(trajectory),
         "swift_conditions_sha256": sha256(snapshot),
         "swift_diffusion_sha256": sha256(diffusion),
+        "swift_trajectory_sha256": trace_sha256,
     }
 
 
