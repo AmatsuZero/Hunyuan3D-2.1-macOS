@@ -23,7 +23,11 @@ public enum PaintDenoisingFixture {
     public static func run(input: URL, weights: URL, config: URL, output: URL,
                            mode: Mode, frozenTrajectory: URL? = nil,
                            weightAccess: ((String, Int) -> Void)? = nil,
+                           stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
                            progress: (String) throws -> Void) throws {
+        guard stageCacheBytes == 0 || mode == .sequentialStaged else {
+            throw RuntimeError.invalidInput("Stage residency is limited to sequential streaming")
+        }
         let bounded = mode.streamWeights || mode == .bounded || mode == .sequentialBounded
         let sequentialCFG = mode == .sequential || mode == .sequentialBounded
             || mode == .sequentialStaged || mode == .reuseStages
@@ -48,7 +52,8 @@ public enum PaintDenoisingFixture {
         var schedule = try PaintScheduler(config: config, steps: steps)
         try progress("load_start")
         let network = try PaintInnerUNet(safetensors: weights, streamWeights: mode.streamWeights,
-                                         weightAccess: weightAccess)
+                                         weightAccess: weightAccess, stageCacheBytes: stageCacheBytes,
+                                         cacheAccess: cacheAccess)
         try progress("load_end")
         let frozen = try frozenTrajectory.map { try loadArrays(url: $0) }
         _ = try PaintDenoising.run(

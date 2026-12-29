@@ -13,9 +13,14 @@ private final class DenoisingMetrics {
     private var loads = 0
     private var stages = 0
     private var logicalBytes = 0
+    private var retainedBytes = 0
+    private var hitCount = 0
+    private var hitBytes = 0
     let streamWeights: Bool
+    let stageCacheBytes: Int
 
-    init(streamWeights: Bool) {
+    init(streamWeights: Bool, stageCacheBytes: Int) {
+        self.stageCacheBytes = stageCacheBytes
         self.streamWeights = streamWeights
     }
 
@@ -25,11 +30,23 @@ private final class DenoisingMetrics {
         logicalBytes += bytes
     }
 
+    func recordCache(bytes: Int, hit: Bool) {
+        retainedBytes = bytes
+        if hit {
+            hitCount += 1
+            hitBytes += bytes
+        }
+    }
+
     func append(to row: inout [String: Any]) {
         if streamWeights {
             row["inner_weight_loads"] = loads
             row["inner_stage_accesses"] = stages
             row["inner_logical_bytes"] = logicalBytes
+            row["inner_cache_limit_bytes"] = stageCacheBytes
+            row["inner_retained_bytes"] = retainedBytes
+            row["inner_cache_hits"] = hitCount
+            row["inner_cache_hit_bytes"] = hitBytes
         }
         #if os(macOS)
         row["thermal_state"] = switch ProcessInfo.processInfo.thermalState {
@@ -206,15 +223,32 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
         let frozen = command == "--paint-denoise-frozen"
         let required = frozen ? 5 : 4
         guard (required ... required + 1).contains(paths.count),
-              !args.dropFirst(2).prefix(required).contains(where: { $0.hasPrefix("--") }),
-              let mode = PaintDenoisingFixture.Mode(rawValue: args.dropFirst(required + 2).first ?? "batched") else {
+              !args.dropFirst(2).prefix(required).contains(where: { $0.hasPrefix("--") }) else {
             throw RuntimeError.invalidInput("Expected conditions, weights, config, output, optional trajectory and one mode")
         }
-        let metrics = DenoisingMetrics(streamWeights: mode.streamWeights)
+        let option = args.dropFirst(required + 2).first ?? "batched"
+        let prefix = "--retain-inner-mib="
+        let mode: PaintDenoisingFixture.Mode
+        let budget: Int
+        if option.hasPrefix(prefix) {
+            let unit = 1024 * 1024
+            guard let mib = Int(option.dropFirst(prefix.count)), (0 ... Int.max / unit).contains(mib) else {
+                throw RuntimeError.invalidInput("Expected a nonnegative Inner UNet budget in MiB")
+            }
+            mode = .sequentialStaged
+            budget = mib * unit
+        } else if let selected = PaintDenoisingFixture.Mode(rawValue: option) {
+            mode = selected
+            budget = 0
+        } else {
+            throw RuntimeError.invalidInput("Unknown Paint denoising mode")
+        }
+        let metrics = DenoisingMetrics(streamWeights: mode.streamWeights, stageCacheBytes: budget)
         try withFootprintSampling(denoising: metrics) { progress in
             try PaintDenoisingFixture.run(input: paths[0], weights: paths[1], config: paths[2], output: paths[3],
                                           mode: mode, frozenTrajectory: frozen ? paths[4] : nil,
-                                          weightAccess: mode.streamWeights ? metrics.record : nil, progress: progress)
+                                          weightAccess: mode.streamWeights ? metrics.record : nil,
+                                          stageCacheBytes: budget, cacheAccess: metrics.recordCache, progress: progress)
         }
     } catch {
         FileHandle.standardError.write(Data("Paint replay: \(error)\n".utf8))
@@ -302,7 +336,7 @@ default:
     print("BlockParity --paint-dino-q8 REFERENCE_RGB8 BUNDLE CONDITIONS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")
-    print("  Sequential streaming modes: --stream-inner-weights or --reuse-inner-stages")
+    print("  Sequential streaming modes: --stream-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")
     print("BlockParity [--shape-alpha-self-test|--shape-alpha-generation-self-test] FIXTURES")
