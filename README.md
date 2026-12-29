@@ -45,6 +45,15 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 
 Omit the flag or pass `--execution-policy default` to use the default policy. The [Quality validation report](docs/macos-quality-validation.md) includes the measured memory, latency, and output comparisons.
 
+For an untextured GLB, use `--execution-policy shape-only` or its alias `--no-texture`. This mode uses the full pipeline's Shape settings and writes `shape_mlx_torchfree.glb`, `foreground.png` and `report.json` in a fresh directory.
+
+If you have only the three Shape bundles, run `uv run --no-project --python 3.11.16 tools/setup_mlx_runtime.py --skip-model-check` for the initial installation. The CLI checks all three bundles in `artifacts/mlx-bundles/shape` at launch. Use `--shape-bundles-dir` to specify another location.
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
+  --output-dir outputs/shape-run --execution-policy shape-only
+```
+
 The first explicit `--backend torch` request creates `.venv-torch-runtime` automatically. You can preinstall it with Gradio before launching the UI:
 
 ```bash

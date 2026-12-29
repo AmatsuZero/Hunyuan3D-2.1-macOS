@@ -144,21 +144,26 @@ def main() -> None:
     parser.add_argument("--shape-guidance", type=float, default=5.0)
     parser.add_argument("--octree-resolution", type=int, default=256)
     parser.add_argument("--paint-steps", type=int, default=15)
-    parser.add_argument(
-        "--execution-policy", choices=("default", "quality"), default="default",
-        help="quality uses a lean FP32 reference UNet and VAE chunks of one with batched CFG.",
+    policy = parser.add_mutually_exclusive_group()
+    policy.add_argument(
+        "--execution-policy", choices=("default", "quality", "shape-only"),
+        help="quality reduces Paint memory use. shape-only exports the untextured mesh and skips Paint.",
     )
+    policy.add_argument("--no-texture", dest="execution_policy", action="store_const", const="shape-only",
+                        help="Alias for --execution-policy shape-only.")
     parser.add_argument("--paint-guidance", type=float, default=3.0)
     parser.add_argument("--render-size", type=int, default=1024)
     parser.add_argument("--texture-size", type=int, default=2048)
     parser.add_argument("--remesh-faces", type=int, default=40000)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
+    args.execution_policy = args.execution_policy or "default"
+    shape_only = args.execution_policy == "shape-only"
     try:
         require_torch_free()
         args = resolve_model_paths(args)
         image_ops = NativeImageOps()
-        if meshVerticeInpaint is None:
+        if not shape_only and meshVerticeInpaint is None:
             raise RuntimeError(
                 "Missing native vertex repair extension (DifferentiableRenderer.mesh_inpaint_processor). "
                 f"Build it with: python tools/setup_mlx_runtime.py --env {sys.prefix} --build-only"
@@ -207,6 +212,85 @@ def main() -> None:
     gc.collect()
     mx.clear_cache()
 
+    paint_sections = {} if shape_only else _run_paint(args, out_dir, shape_glb_path, foreground_image, image_ops)
+    total_wall_s = time.perf_counter() - t_all0
+    rembg_requested = args.foreground_model in ("u2net", "u2netp")
+    audit = audit_runtime_environment(
+        image_ops_backend=NATIVE_IMAGE_OPS_BACKEND,
+        image_ops_library_path=image_ops.library_path,
+        rembg_compatibility_requested=rembg_requested,
+    )
+    if audit["forbidden_modules_loaded"]:
+        raise RuntimeError(f"Forbidden modules loaded: {audit['forbidden_modules_loaded']}")
+    if audit["forbidden_packages_installed"]:
+        raise RuntimeError(f"Forbidden packages installed in Torch-free runtime: {audit['forbidden_packages_installed']}")
+    if audit["cv2_loaded"] and foreground.get("action") != "rembg":
+        raise RuntimeError("cv2 was unexpectedly loaded on the macos-native path")
+    for name, info in audit["native_extension_audit"].items():
+        if info["links_libtorch"]:
+            raise RuntimeError(f"Native extension links libtorch: {name}")
+
+    report = {
+        "stage": "R7-torch-free-shape-only" if shape_only else "R7-torch-free-end-to-end",
+        "input_image": str(args.image.resolve()),
+        "input_image_sha256": sha256_file(args.image),
+        "foreground": foreground,
+        "config": {
+            "shape_steps": args.shape_steps,
+            "shape_guidance": args.shape_guidance,
+            "octree_resolution": args.octree_resolution,
+            "execution_policy": args.execution_policy,
+            "seed": args.seed,
+            "foreground": args.foreground,
+            "foreground_model": args.foreground_model,
+        },
+        "shape": {
+            "load_timings_s": shape_load_s,
+            "timings_s": shape_res["timings_s"],
+            "mlx_peak_mib": shape_peak_mib,
+            "vertices": shape_res["vertices"],
+            "faces": shape_res["faces"],
+            "glb_path": str(shape_glb_path),
+            "glb_bytes": shape_glb_path.stat().st_size,
+            "glb_sha256": sha256_file(shape_glb_path),
+        },
+        **paint_sections,
+        "total_wall_s": total_wall_s,
+        "max_rss_bytes": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss),
+        "audit": audit,
+    }
+    summary = {
+        "total_wall_s": round(total_wall_s, 2),
+        "shape_s": round(shape_res["timings_s"]["total"], 2),
+        "shape_verts_faces": [shape_res["vertices"], shape_res["faces"]],
+        "shape_peak_mib": shape_peak_mib,
+        "image_ops_backend": audit["image_ops_backend"],
+        "cv2_loaded": audit["cv2_loaded"],
+        "forbidden_pkgs": audit["forbidden_packages_installed"],
+        "forbidden_loaded": audit["forbidden_modules_loaded"],
+    }
+    if not shape_only:
+        export = report["bake_and_export"]
+        export["textured_glb_sha256"] = sha256_file(Path(export["textured_glb_path"]))
+        report["config"].update({
+            "paint_steps": args.paint_steps,
+            "paint_guidance": args.paint_guidance,
+            "render_size": args.render_size,
+            "texture_size": args.texture_size,
+            "remesh_faces": args.remesh_faces,
+        })
+        summary.update({
+            "paint_s": round(report["paint"]["timings_s"]["total"], 2),
+            "paint_peak_mib": report["paint"]["mlx_peak_mib"],
+            "bake_glb_s": round(export["bake_inpaint_glb_s"], 2),
+            "textured_glb_bytes": export["textured_glb_bytes"],
+        })
+    (out_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(summary, indent=2))
+
+
+def _run_paint(args: argparse.Namespace, out_dir: Path, shape_glb_path: Path,
+               foreground_image: Image.Image, image_ops: NativeImageOps) -> dict:
     # ── Stage 2: Remesh & UV Wrap (CPU PyMeshLab + xatlas) ──
     t_uv0 = time.perf_counter()
     remeshed_obj = out_dir / "white_mesh_remesh.obj"
@@ -298,52 +382,7 @@ def main() -> None:
     preview_path = out_dir / "textured_4view_preview.png"
     render_4view_contact_sheet(mesh, inpainted_alb, preview_path, size=512)
 
-    total_wall_s = time.perf_counter() - t_all0
-    rembg_requested = args.foreground_model in ("u2net", "u2netp")
-    audit = audit_runtime_environment(
-        image_ops_backend=NATIVE_IMAGE_OPS_BACKEND,
-        image_ops_library_path=image_ops.library_path,
-        rembg_compatibility_requested=rembg_requested,
-    )
-    if audit["forbidden_modules_loaded"]:
-        raise RuntimeError(f"Forbidden modules loaded: {audit['forbidden_modules_loaded']}")
-    if audit["forbidden_packages_installed"]:
-        raise RuntimeError(f"Forbidden packages installed in Torch-free runtime: {audit['forbidden_packages_installed']}")
-    if audit["cv2_loaded"] and foreground.get("action") != "rembg":
-        raise RuntimeError("cv2 was unexpectedly loaded on the macos-native path")
-    for name, info in audit["native_extension_audit"].items():
-        if info["links_libtorch"]:
-            raise RuntimeError(f"Native extension links libtorch: {name}")
-
-    report = {
-        "stage": "R7-torch-free-end-to-end",
-        "input_image": str(args.image.resolve()),
-        "input_image_sha256": sha256_file(args.image),
-        "foreground": foreground,
-        "config": {
-            "shape_steps": args.shape_steps,
-            "shape_guidance": args.shape_guidance,
-            "octree_resolution": args.octree_resolution,
-            "paint_steps": args.paint_steps,
-            "execution_policy": args.execution_policy,
-            "paint_guidance": args.paint_guidance,
-            "render_size": args.render_size,
-            "texture_size": args.texture_size,
-            "remesh_faces": args.remesh_faces,
-            "seed": args.seed,
-            "foreground": args.foreground,
-            "foreground_model": args.foreground_model,
-        },
-        "shape": {
-            "load_timings_s": shape_load_s,
-            "timings_s": shape_res["timings_s"],
-            "mlx_peak_mib": shape_peak_mib,
-            "vertices": shape_res["vertices"],
-            "faces": shape_res["faces"],
-            "glb_path": str(shape_glb_path),
-            "glb_bytes": shape_glb_path.stat().st_size,
-            "glb_sha256": sha256_file(shape_glb_path),
-        },
+    return {
         "uv_and_render": {
             "remesh_and_uv_s": t_uv,
             "render_6views_s": t_ren,
@@ -359,28 +398,9 @@ def main() -> None:
             "bake_inpaint_glb_s": t_bake,
             "textured_glb_path": str(textured_glb),
             "textured_glb_bytes": textured_glb.stat().st_size,
-            "textured_glb_sha256": sha256_file(textured_glb),
             "preview_4view_path": str(preview_path),
         },
-        "total_wall_s": total_wall_s,
-        "max_rss_bytes": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss),
-        "audit": audit,
     }
-    (out_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({
-        "total_wall_s": round(total_wall_s, 2),
-        "shape_s": round(shape_res["timings_s"]["total"], 2),
-        "shape_verts_faces": [shape_res["vertices"], shape_res["faces"]],
-        "shape_peak_mib": shape_peak_mib,
-        "paint_s": round(paint_res["timings_s"]["total"], 2),
-        "paint_peak_mib": paint_peak_mib,
-        "bake_glb_s": round(t_bake, 2),
-        "textured_glb_bytes": textured_glb.stat().st_size,
-        "image_ops_backend": audit["image_ops_backend"],
-        "cv2_loaded": audit["cv2_loaded"],
-        "forbidden_pkgs": audit["forbidden_packages_installed"],
-        "forbidden_loaded": audit["forbidden_modules_loaded"],
-    }, indent=2))
 
 
 if __name__ == "__main__":
