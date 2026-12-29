@@ -6,6 +6,10 @@ import Metal
 import MLX
 
 func report(_ event: String) throws {
+    try FileHandle.standardOutput.write(contentsOf: telemetry(event, includeMLX: true))
+}
+
+private func telemetry(_ event: String, includeMLX: Bool) throws -> Data {
     var info = task_vm_info_data_t()
     var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
     let capacity = Int(count)
@@ -17,14 +21,38 @@ func report(_ event: String) throws {
     guard status == KERN_SUCCESS, count >= 38 else {
         throw RuntimeError.invalidInput("TASK_VM_INFO footprint unavailable")
     }
-    let row: [String: Any] = [
+    var row: [String: Any] = [
         "event": event, "returned_count": count, "phys_footprint_bytes": info.phys_footprint,
-        "mlx_active_bytes": Memory.activeMemory, "mlx_cache_bytes": Memory.cacheMemory,
-        "mlx_peak_bytes": Memory.peakMemory, "system_uptime_s": ProcessInfo.processInfo.systemUptime,
+        "system_uptime_s": ProcessInfo.processInfo.systemUptime,
     ]
+    if includeMLX {
+        row["mlx_active_bytes"] = Memory.activeMemory
+        row["mlx_cache_bytes"] = Memory.cacheMemory
+        row["mlx_peak_bytes"] = Memory.peakMemory
+    }
     var data = try JSONSerialization.data(withJSONObject: row, options: .sortedKeys)
     data.append(0x0A)
-    try FileHandle.standardOutput.write(contentsOf: data)
+    return data
+}
+
+private func withFootprintSampling(_ operation: ((String) throws -> Void) throws -> Void) throws {
+    let queue = DispatchQueue(label: "hunyuan.footprint")
+    let sampler = DispatchSource.makeTimerSource(queue: queue)
+    sampler.schedule(deadline: .now(), repeating: .milliseconds(50), leeway: .milliseconds(5))
+    sampler.setEventHandler {
+        try? FileHandle.standardOutput.write(contentsOf: telemetry("sample", includeMLX: false))
+    }
+    sampler.resume()
+    defer {
+        sampler.cancel()
+        queue.sync {}
+    }
+    try operation { event in
+        let data = try telemetry(event, includeMLX: true)
+        try queue.sync {
+            try FileHandle.standardOutput.write(contentsOf: data)
+        }
+    }
 }
 
 func runAlphaCommand(_ operation: () throws -> Void) {
@@ -47,6 +75,31 @@ if reportsMLX {
     try report("start")
 }
 switch command {
+case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler":
+    do {
+        let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
+        if command == "--paint-scheduler" {
+            guard paths.count == 3 else {
+                throw RuntimeError.invalidInput("Expected Python trajectory, scheduler config and output")
+            }
+            try PaintDenoisingFixture.replayScheduler(input: paths[0], config: paths[1], output: paths[2])
+            break
+        }
+        let frozen = command == "--paint-denoise-frozen"
+        let required = frozen ? 5 : 4
+        guard (required ... required + 1).contains(paths.count),
+              !args.dropFirst(2).prefix(required).contains(where: { $0.hasPrefix("--") }),
+              let mode = PaintDenoisingFixture.Mode(rawValue: args.dropFirst(required + 2).first ?? "batched") else {
+            throw RuntimeError.invalidInput("Expected conditions, weights, config, output, optional trajectory and one mode")
+        }
+        try withFootprintSampling { progress in
+            try PaintDenoisingFixture.run(input: paths[0], weights: paths[1], config: paths[2], output: paths[3],
+                                          mode: mode, frozenTrajectory: frozen ? paths[4] : nil, progress: progress)
+        }
+    } catch {
+        FileHandle.standardError.write(Data("Paint replay: \(error)\n".utf8))
+        exit(EXIT_FAILURE)
+    }
 case "--shape-bundle-validate" where args.count == 3:
     runAlphaCommand {
         let bundle = try ShapeBundle.validate(at: URL(fileURLWithPath: args[2], isDirectory: true))
@@ -113,6 +166,9 @@ case _ where args.count == 3:
     try BlockFixture.run(input: URL(fileURLWithPath: args[1]), output: URL(fileURLWithPath: args[2]))
     print("rasterizer functions \(library.functionNames.sorted())")
 default:
+    print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
+    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")
+    print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     fatalError("usage: BlockParity --shape-bundle-validate BUNDLE or --shape-alpha-self-test FIXTURES or --shape-alpha-generation-self-test FIXTURES or BlockParity [--packed-block|--packed-prediction|--shape-condition|--shape-decode|--shape-vae-parity|--shape-generate|--shape-alpha|--shape-alpha-parity|--shape-surface-parity] INPUT OUTPUT")
 }
 if reportsMLX {

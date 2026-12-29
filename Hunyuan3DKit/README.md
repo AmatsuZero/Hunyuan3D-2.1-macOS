@@ -202,4 +202,60 @@ To create an isolated run directory from the repository root, use a fresh path a
 
 **Verified on iPhone 16 Pro Max.** Baseline generated the robot GLB (`fixtures/evidence/shape-only-01/shape.glb` in the research worktree) from a segmented RGBA input using three local checkpoints. The 15-step run took 820.54 seconds. The stage-sampled XNU peak was 740.08 MiB and the MLX allocator peak was 1,169.03 MiB. The mesh contained 20,360 triangles and passed watertightness, winding and positive-volume checks. Comparison with the separate 30-step macOS Python pipeline shows visible detail loss and four-view silhouette IoU of 0.854–0.903. See the device summary (`fixtures/evidence/shape-only-01/device-shape-summary.json` in the research worktree), geometry report (`fixtures/evidence/shape-only-01/device-shape-geometry.json` in the research worktree) and contact sheet (`fixtures/evidence/shape-only-01/device-shape-four-views.png` in the research worktree).
 
+## Paint denoising parity
+
+This optional fixture runs the FP16 Inner UNet, three-way CFG and UniPC for 15 steps.
+It starts at the six-view conditioning boundary. Use the Python MLX Quality environment
+and the local Paint assets. Supply 512×512 RGB PNG files named `reference.png`,
+`normal_0.png` … `normal_5.png` and `position_0.png` … `position_5.png` in one directory.
+The camera (elevation, azimuth) pairs are (0, 0), (0, 90), (0, 180), (0, 270),
+(90, 0) and (−90, 180). Choose a fresh capture path outside the inputs and model tree.
+
+From the checkout root, set `IMAGES` to that directory and run the following commands.
+The precise Metal setting applies to this isolated build. Python records the first
+model input, text, DINO, 16 reference caches, four RoPE pairs and the full trajectory.
+It verifies the replayed final latent against the live pipeline before saving.
+
+```sh
+export HUNYUAN3D_ARTIFACTS_ROOT="${HUNYUAN3D_ARTIFACTS_ROOT:-$PWD/artifacts}"
+BUNDLES="${HUNYUAN3D_MLX_BUNDLES:-$HUNYUAN3D_ARTIFACTS_ROOT/mlx-bundles}/paint"
+CONFIG="$HUNYUAN3D_ARTIFACTS_ROOT/Hunyuan3D-2.1-modelscope/hunyuan3d-paintpbr-v2-1/scheduler/scheduler_config.json"
+RUN="$(mktemp -d)"
+python Hunyuan3DKit/fixtures/capture_paint_denoise.py "$IMAGES" "$RUN/inputs"
+(cd Hunyuan3DKit && xcodebuild -scheme BlockParity -configuration Release \
+  -destination 'platform=macOS,arch=arm64' -derivedDataPath "$RUN/build" MTL_FAST_MATH=NO build)
+CLI="$RUN/build/Build/Products/Release/BlockParity"
+ORACLE="$RUN/inputs/python-output.safetensors"
+"$CLI" --paint-scheduler "$ORACLE" "$CONFIG" "$RUN/scheduler.safetensors"
+python Hunyuan3DKit/fixtures/paint_denoise.py "$ORACLE" "$RUN/scheduler.safetensors" --scheduler
+"$CLI" --paint-denoise "$RUN/inputs/conditions.safetensors" \
+  "$BUNDLES/paint-inner-unet-fp16.safetensors" "$CONFIG" "$RUN/denoised.safetensors" \
+  --batched-stream-inner-weights > "$RUN/telemetry.jsonl"
+python Hunyuan3DKit/fixtures/paint_denoise.py "$ORACLE" "$RUN/denoised.safetensors"
+```
+
+Each replay needs a fresh output file. Select one execution mode per run.
+
+| CFG | Resident | Resident with per-block evaluation | Streamed with per-block evaluation |
+|---|---|---|---|
+| Batched | omit the option | `--bounded-eval` | `--batched-stream-inner-weights` |
+| Sequential | `--sequential-cfg` | `--sequential-cfg-bounded` | `--stream-inner-weights` |
+
+`--paint-denoise` feeds the Swift latent back into each subsequent prediction.
+For diagnosis, use `--paint-denoise-frozen` and insert `"$ORACLE"` immediately after
+the output path, before the mode. This injects Python latents from step two onward
+while retaining the Swift solver history. The scheduler-only command consumes the
+Python noise predictions. The comparator checks the exact timestep and sigma arrays,
+then requires NRMSE ≤ 0.01 and cosine ≥ 0.9999 for every branch, guided prediction
+and latent (75 checks, or 30 for scheduler-only). A failed comparison exits nonzero.
+
+**Verified on M5 Pro, 48 GiB.** With frozen input conditions, Robot and Aloe matched
+all 47 trajectory tensors byte for byte in both bounded batched modes. Streaming
+reduced sampled XNU peaks from 5038 to 3016 MiB and from 5005 to 2930 MiB in this run.
+Sequential CFG still exceeds the guidance tolerance on late steps. See the
+[Paint experiment log](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Paint-Engine-Alpha) for timing variation, native condition
+errors and device coverage. The CLI reports 50 ms footprint samples plus MLX
+metrics at stage boundaries. These peaks cover the replay process only.
+For streaming, `load_end` marks initialization. Weight reads occur inside the steps.
+
 This package is scoped to the checkout. Full Paint, production surface extraction and decimation have separate acceptance gates.
