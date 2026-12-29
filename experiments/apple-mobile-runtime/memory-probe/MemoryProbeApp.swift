@@ -53,7 +53,8 @@ struct MemoryProbeApp: App {
                     startedGenerationLaunch = true
                     switch ProcessInfo.processInfo.arguments.last {
                     case "--probe-shape-generate": await probe.runShapeGeneration()
-                    case "--probe-paint-engine": await probe.runPaintValidation(.engine)
+                    case "--probe-paint-engine", "--probe-paint-engine-series":
+                        await probe.runPaintValidation(.engine)
                     case "--probe-paint-trajectory": await probe.runPaintValidation(.trajectory)
                     case "--probe-paint-bake": await probe.runPaintValidation(.bake)
                     default: break

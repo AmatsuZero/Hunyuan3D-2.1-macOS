@@ -115,6 +115,51 @@ python -B Hunyuan3DKit/fixtures/paint_engine.py compare "$RUN/inputs" "$FIXTURE"
 
 `REFERENCE_COVERAGE` 指向对应 Python 烘焙产生的 `coverage.u8`。去噪和完整生成要求预检时可用内存至少 5,500 MiB，运行检查点低于 512 MiB 时停止。烘焙使用 384 MiB 保护线。收到内存告警、检查点进入 critical 热状态、离开前台或点击取消后在检查点停止。输入和终态记录按 UUID 隔离，只有收到成功回执才采用该目录的结果。
 
+### 同一进程连续生成三轮
+
+用相同的完整引擎夹具准备三个目录，八个资产共用一份。只启动一次 App，保持前台。每轮单独预检和释放，沿用上面的内存及热状态门槛。任一轮停止或失败后，后续轮次跳过。
+
+```sh
+ID1=$(uuidgen)
+ID2=$(uuidgen)
+ID3=$(uuidgen)
+RESULT=$(mktemp -d)
+(
+  set -eu
+  for ID in "$ID1" "$ID2" "$ID3"; do
+    xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
+      --domain-identifier "$BUNDLE" --source "$FIXTURE" --destination "Documents/paint-engine-$ID/fixture"
+  done
+  xcrun devicectl device process launch --device "$DEVICE" --terminate-existing \
+    "$BUNDLE" -- "$ID1" "$ID2" "$ID3" --probe-paint-engine-series
+)
+```
+
+按启动顺序检查每个目录。出现终态回执后，用前面的 `pull_paint` 逐轮取回文件。若本轮停止或失败，核对设备上本轮没有 `output`、后续目录只有 `fixture`，保留设备目录清单。
+
+```sh
+(
+  set -eu
+  ID="$ID1"  # 后两轮依次使用 ID2、ID3
+  REMOTE="Documents/paint-engine-$ID"
+  RESULT="$RESULT/paint-engine-$ID"
+  mkdir "$RESULT"
+  pull_paint receipt.json
+  pull_paint telemetry.jsonl
+  if jq -e '.status == "success"' "$RESULT/receipt.json"; then
+    pull_paint output
+  fi
+)
+```
+
+用 Python 3.11 或更新版本按原顺序传入三个路径，跳过的轮次允许目录缺失。汇总器核对进程、批次、运行顺序、45 次分支完成事件、释放记录及七件输出，记录热状态、内存和文件 SHA-256。三轮都成功才返回 0。停止、失败或证据异常时返回 1，保留已完成轮次。对每次成功的结果另行执行上面的轨迹和画质检查。
+
+```sh
+python -B experiments/apple-mobile-runtime/memory-probe/summarize_paint_series.py \
+  "$RESULT/paint-engine-$ID1" "$RESULT/paint-engine-$ID2" "$RESULT/paint-engine-$ID3" \
+  > "$RESULT/resources.json"
+```
+
 ## 证据状态
 
 - **Verified**。项目生成、iOS 17 部署目标的 Baseline 和 Increased 链接，以及本地开发 Baseline 签名通过。当前工程以工作树中的 Hunyuan3DKit 和远程锁定的 mlx-swift 0.33.1 复现了 Increased 无签名构建。见 Baseline 真机单块构建 (`evidence/device-block-parity-01/build.log` in the research worktree) 和 Increased 无签名构建 (`evidence/increased-final-unsigned-build.log` in the research worktree)。
