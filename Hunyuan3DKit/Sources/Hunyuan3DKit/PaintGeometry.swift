@@ -32,26 +32,29 @@ package enum PaintGeometry {
         normalViews.reserveCapacity(cameras.count * outputSize * outputSize * 3)
         positionViews.reserveCapacity(cameras.count * outputSize * outputSize * 3)
         for angles in cameras {
-            let camera = try PaintViewRenderer.Camera(elevation: angles.elevation, azimuth: angles.azimuth)
-            let raster = try renderer.rasterize(clip: normalized.map(camera.clip), width: size, height: size)
-            var normalRGB = [UInt8](repeating: 255, count: size * size * 3)
-            var positionRGB = normalRGB
-            for pixel in raster.faceIDs.indices where raster.faceIDs[pixel] > 0 {
-                let face = Int(raster.faceIDs[pixel]) - 1
-                let w = raster.weights(pixel)
-                guard w.x.isFinite, w.y.isFinite, w.z.isFinite else { continue }
-                let p = w.x * positions[Int(faces[3 * face])]
-                      + w.y * positions[Int(faces[3 * face + 1])]
-                      + w.z * positions[Int(faces[3 * face + 2])]
-                for channel in 0..<3 {
-                    normalRGB[3 * pixel + channel] = rgb8(normals[face][channel])
-                    positionRGB[3 * pixel + channel] = rgb8(p[channel])
+            // Drain the Metal command and its buffers after consuming this view.
+            try autoreleasepool {
+                let camera = try PaintViewRenderer.Camera(elevation: angles.elevation, azimuth: angles.azimuth)
+                let raster = try renderer.rasterize(clip: normalized.map(camera.clip), width: size, height: size)
+                var normalRGB = [UInt8](repeating: 255, count: size * size * 3)
+                var positionRGB = normalRGB
+                for pixel in raster.faceIDs.indices where raster.faceIDs[pixel] > 0 {
+                    let face = Int(raster.faceIDs[pixel]) - 1
+                    let w = raster.weights(pixel)
+                    guard w.x.isFinite, w.y.isFinite, w.z.isFinite else { continue }
+                    let p = w.x * positions[Int(faces[3 * face])]
+                          + w.y * positions[Int(faces[3 * face + 1])]
+                          + w.z * positions[Int(faces[3 * face + 2])]
+                    for channel in 0..<3 {
+                        normalRGB[3 * pixel + channel] = rgb8(normals[face][channel])
+                        positionRGB[3 * pixel + channel] = rgb8(p[channel])
+                    }
                 }
+                normalViews += try PaintConditionPixels.resizeRGB(normalRGB, width: size, height: size,
+                                                                   outputSize: outputSize)
+                positionViews += try PaintConditionPixels.resizeRGB(positionRGB, width: size, height: size,
+                                                                     outputSize: outputSize)
             }
-            normalViews += try PaintConditionPixels.resizeRGB(normalRGB, width: size, height: size,
-                                                               outputSize: outputSize)
-            positionViews += try PaintConditionPixels.resizeRGB(positionRGB, width: size, height: size,
-                                                                 outputSize: outputSize)
         }
         return (normalViews, positionViews)
     }

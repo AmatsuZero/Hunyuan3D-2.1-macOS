@@ -25,6 +25,9 @@ private func telemetry(_ event: String, includeMLX: Bool) throws -> Data {
         "event": event, "returned_count": count, "phys_footprint_bytes": info.phys_footprint,
         "system_uptime_s": ProcessInfo.processInfo.systemUptime,
     ]
+    if let rasterDevice {
+        row["metal_allocated_bytes"] = rasterDevice.currentAllocatedSize
+    }
     if includeMLX {
         row["mlx_active_bytes"] = Memory.activeMemory
         row["mlx_cache_bytes"] = Memory.cacheMemory
@@ -66,6 +69,10 @@ func runAlphaCommand(_ operation: () throws -> Void) {
 
 let args = CommandLine.arguments
 let command = args.dropFirst().first
+private let rasterDevice: (any MTLDevice)? = switch command {
+case "--paint-geometry", "--paint-bake", "--paint-engine": MTLCreateSystemDefaultDevice()
+default: nil
+}
 let reportsMLX = command?.hasPrefix("--") == true
     && command != "--shape-bundle-validate" && command != "--shape-bundle-validate-q4"
     && command != "--shape-alpha-self-test" && command != "--shape-alpha-generation-self-test"

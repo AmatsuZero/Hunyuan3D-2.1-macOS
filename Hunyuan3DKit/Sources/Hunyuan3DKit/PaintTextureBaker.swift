@@ -70,7 +70,8 @@ package struct PaintTextureBaker {
               }) else {
             throw RuntimeError.invalidInput("Invalid Paint bake views or extent")
         }
-        let texels = try atlasTexels(size: atlasSize)
+        // Keep the CPU result and release the UV raster before projecting the cameras.
+        let texels = try autoreleasepool { try atlasTexels(size: atlasSize) }
         let pixelCount = atlasSize * atlasSize
         var albedo = [SIMD3<Float>](repeating: .zero, count: pixelCount)
         var material = albedo
@@ -79,7 +80,9 @@ package struct PaintTextureBaker {
         for (index, pair) in views.enumerated() {
             try checkpoint("bake_view_\(index)_start")
             let camera = try PaintViewRenderer.Camera(elevation: pair.elevation, azimuth: pair.azimuth)
-            let projected = try project(texels: texels, camera: camera, size: renderSize, viewWeight: pair.weight)
+            let projected = try autoreleasepool {
+                try project(texels: texels, camera: camera, size: renderSize, viewWeight: pair.weight)
+            }
             let alreadyPainted = projected.reduce(into: 0) { count, sample in
                 if weights[sample.texel] > 0 { count += 1 }
             }
