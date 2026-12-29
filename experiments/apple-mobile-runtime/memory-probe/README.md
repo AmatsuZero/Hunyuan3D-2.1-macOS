@@ -39,6 +39,60 @@ xcrun devicectl device process launch --device "$DEVICE" \
 
 个人团队的独立测试 App 启动后，用 `collect_device.py --device-details DEVICE_DETAILS_JSON --evidence FRESH_DIR --probe cpu --bundle-id org.hunyuan3d.experiments.MemoryProbe.personal` 采集安全 CPU 探测。对已有 Baseline App 运行同一命令时省略 `--bundle-id`，使用另一个结果目录。设备详情由 `xcrun devicectl device info details --device DEVICE --json-output DEVICE_DETAILS_JSON` 获取。
 
+## iPhone 上的 Paint 分段验收
+
+`BlockFixture.PaintBakeFixture.run(input:output:progress:)` 是两端共用的固定视图入口。底层烘焙和 PBR 导出属于 Swift 包内部实现，原生图像与几何处理分别使用 TextureProcessing、NativeGeometry 的 C 接口。烘焙从已有 UV 网格和 12 张视图开始。去噪回放用 Python 冻结条件，顺序执行三路 CFG，按阶段加载 Inner UNet。完整原生条件与端到端成品另行验收。
+
+先按 [Hunyuan3DKit 夹具说明](../../../Hunyuan3DKit/README.md#bake-six-fixed-view-pairs-into-a-pbr-glb) 生成 `FIXTURE` 和 Mac 对照目录 `BAKE`。设备上安装使用 `MTL_FAST_MATH=NO` 构建的 Increased 签名包，验签后设置 `DEVICE` 和 `BUNDLE`。以下命令从仓库根目录运行。每次使用新 UUID，保持 App 在前台，上一轮收到终态回执后再启动下一轮。
+
+```sh
+MODE=paint-bake
+ID=$(uuidgen)
+REMOTE="Documents/$MODE-$ID"
+RESULT=$(mktemp -d)
+xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
+  --domain-identifier "$BUNDLE" --source "$FIXTURE" --destination "$REMOTE/fixture"
+xcrun devicectl device process launch --device "$DEVICE" --terminate-existing \
+  "$BUNDLE" -- "$ID" "--probe-$MODE"
+xcrun devicectl device info files --device "$DEVICE" --domain-type appDataContainer \
+  --domain-identifier "$BUNDLE" --subdirectory "$REMOTE" --no-recurse
+```
+
+重复最后一条命令，待 `receipt.json` 出现后取回证据。先核对状态，再处理输出。采样目标为 50 ms，检查点会同步写盘。回执可能为 `success`、`stopped` 或 `failed`。缺少回执时保留现场，根据系统日志判断原因。
+
+```sh
+pull_paint() {
+  xcrun devicectl device copy from --device "$DEVICE" --domain-type appDataContainer \
+    --domain-identifier "$BUNDLE" --source "$REMOTE/$1" --destination "$RESULT/$1"
+}
+(
+  set -eu
+  pull_paint receipt.json
+  pull_paint telemetry.jsonl
+  jq -e '.status == "success"' "$RESULT/receipt.json"
+  pull_paint output
+  if [ "$MODE" = paint-bake ]; then
+    python -B Hunyuan3DKit/fixtures/paint_bake.py verify "$FIXTURE" "$RESULT/output"
+    for file in albedo.rgb8 material.rgb8 coverage.u8 paint.glb; do
+      cmp "$BAKE/$file" "$RESULT/output/$file"
+    done
+  else
+    python -B Hunyuan3DKit/fixtures/paint_denoise.py "$ORACLE" "$RESULT/output/trajectory.safetensors"
+  fi
+)
+```
+
+回放去噪时，按 [条件捕获说明](../../../Hunyuan3DKit/README.md#paint-denoising-parity) 生成 `conditions.safetensors` 和 `ORACLE`。在新的 `FIXTURE` 目录中只放 `conditions.safetensors` 和下列 `assets.json`。模型与调度配置在设备 App 的 Documents 中预先放置一次，示例使用 `Documents/paint-assets`。文件名分别对应 `paint-inner-unet-fp16.safetensors` 和 `scheduler_config.json`。两条路径都相对于设备上的 fixture 目录。将第一行改为 `MODE=paint-trajectory` 再执行上传和启动。回放比较器逐步核对 75 个指标，并检查时间步与 sigma。
+
+```json
+{
+  "inner_unet": "../../paint-assets/paint-inner-unet-fp16.safetensors",
+  "scheduler": "../../paint-assets/scheduler_config.json"
+}
+```
+
+去噪要求预检时可用内存至少 5,500 MiB，运行检查点低于 512 MiB 时停止。烘焙使用 384 MiB 保护线。收到内存告警、进入 critical 热状态、离开前台或点击取消后在检查点停止。输入和终态记录按 UUID 隔离，只有收到成功回执才采用该目录的结果。
+
 ## 证据状态
 
 - **Verified**。项目生成、iOS 17 部署目标的 Baseline 和 Increased 链接，以及本地开发 Baseline 签名通过。当前工程以工作树中的 Hunyuan3DKit 和远程锁定的 mlx-swift 0.33.1 复现了 Increased 无签名构建。见 Baseline 真机单块构建 (`evidence/device-block-parity-01/build.log` in the research worktree) 和 Increased 无签名构建 (`evidence/increased-final-unsigned-build.log` in the research worktree)。

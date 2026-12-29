@@ -137,6 +137,7 @@ final class MemoryProbeRunner: ObservableObject {
     private var sawMemoryWarning = false
     private var log: FileHandle?
     private var shapeStop: ShapeAlphaStop?
+    private var paintStop: ShapeAlphaStop?
 
     init() {
         if FileManager.default.createFile(atPath: logURL.path, contents: nil) {
@@ -151,6 +152,7 @@ final class MemoryProbeRunner: ObservableObject {
             Task { @MainActor in
                 self?.sawMemoryWarning = true
                 self?.shapeStop?.request(.memoryWarning)
+                self?.paintStop?.request(.memoryWarning)
                 self?.record("didReceiveMemoryWarning")
             }
         }
@@ -317,9 +319,54 @@ final class MemoryProbeRunner: ObservableObject {
 
     func cancelShapeGeneration() { shapeStop?.request(.userCancelled) }
 
-    func leaveShapeForeground() { shapeStop?.request(.leftForeground) }
+    func leaveGenerationForeground() {
+        shapeStop?.request(.leftForeground)
+        paintStop?.request(.leftForeground)
+    }
+
+    var isRunningPaint: Bool { isRunning && paintStop != nil }
+
+    func cancelPaintValidation() { paintStop?.request(.userCancelled) }
 
     var isGeneratingShape: Bool { isRunning && shapeStop != nil }
+
+    func runPaintValidation(_ mode: PaintValidationMode) async {
+        guard !isRunning, UIApplication.shared.applicationState == .active else { return }
+        let stop = ShapeAlphaStop()
+        paintStop = stop
+        isRunning = true
+        let previousIdleTimer = UIApplication.shared.isIdleTimerDisabled
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer {
+            UIApplication.shared.isIdleTimerDisabled = previousIdleTimer
+            paintStop = nil
+            isRunning = false
+        }
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.count >= 3,
+              let runID = UUID(uuidString: arguments[arguments.count - 2]) else {
+            statusMessage = "Paint fixture requires an experiment UUID"
+            return
+        }
+        let stage = mode.rawValue
+        statusMessage = "Running Paint validation"
+        let root = URL.documentsDirectory.appendingPathComponent("\(stage)-\(runID.uuidString)", isDirectory: true)
+        let task = Task.detached(priority: .userInitiated) {
+            do {
+                return try PaintValidationRun.run(root: root, mode: mode, stop: stop)
+            } catch {
+                NSLog("Paint validation: %@", String(describing: error))
+                return false
+            }
+        }
+        let success = await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            stop.request(.userCancelled)
+        }
+        record(success ? "\(stage)_complete" : "\(stage)_failed")
+        statusMessage = success ? "Paint validation finished" : "Paint validation stopped"
+    }
 
     /// Steps CPU or Metal shared buffer allocation in `stepMiB` increments until
     /// either `maxProbeMiB` is reached, `os_proc_available_memory() < safetyReserveMiB`,
@@ -512,6 +559,147 @@ final class MemoryProbeRunner: ObservableObject {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("memory_probe_report.json")
         try? data.write(to: url)
         return url
+    }
+}
+
+enum PaintValidationMode: String, Sendable {
+    case bake = "paint-bake"
+    case trajectory = "paint-trajectory"
+}
+
+private enum PaintValidationRun {
+    static func run(root: URL, mode: PaintValidationMode, stop: ShapeAlphaStop) throws -> Bool {
+        let receiptURL = root.appendingPathComponent("receipt.json")
+        let output = root.appendingPathComponent("output", isDirectory: true)
+        let staging = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        guard !FileManager.default.fileExists(atPath: receiptURL.path),
+              !FileManager.default.fileExists(atPath: output.path) else {
+            throw CocoaError(.fileWriteFileExists)
+        }
+        let logURL = root.appendingPathComponent("telemetry.jsonl")
+        try Data().write(to: logURL, options: .withoutOverwriting)
+        let log = try FileHandle(forWritingTo: logURL)
+        let encoder = JSONEncoder()
+        let io = DispatchQueue(label: "PaintValidation.telemetry")
+        let start = ProcessInfo.processInfo.systemUptime
+        let device = MTLCreateSystemDefaultDevice()
+        let oldCacheLimit = Memory.cacheLimit
+        Memory.cacheLimit = 64 * 1024 * 1024
+        Memory.peakMemory = 0
+        // Only accessed on the telemetry queue until the timer is drained.
+        var samplingError: Error?
+
+        func record(_ label: String, validate: Bool) throws {
+            let snapshot = MemoryProbeTelemetry.capture(
+                label: label, device: device, cpuAllocatedBytes: 0, metalAllocatedBytes: 0,
+                warningFlag: stop.didReceiveMemoryWarning, elapsedSeconds: ProcessInfo.processInfo.systemUptime - start,
+                iterations: nil, rasterizerFixture: nil)
+            guard snapshot.physFootprintMiB > 0 else { throw CocoaError(.fileReadUnknown) }
+            var data = try encoder.encode(snapshot)
+            data.append(0x0a)
+            try log.write(contentsOf: data)
+            if validate {
+                try log.synchronize()
+                if mode == .trajectory && (snapshot.osProcAvailableMiB < 512 ||
+                    (label == "paint_preflight" && snapshot.osProcAvailableMiB < 5500)) {
+                    stop.request(.lowMemory)
+                }
+                try stop.check(availableMiB: snapshot.osProcAvailableMiB, thermalState: snapshot.thermalState)
+            }
+        }
+
+        func progress(_ event: String) throws {
+            try io.sync {
+                if let samplingError { throw samplingError }
+                try record(event, validate: true)
+            }
+        }
+        let sampler = DispatchSource.makeTimerSource(queue: io)
+        sampler.schedule(deadline: .now(), repeating: .milliseconds(50), leeway: .milliseconds(5))
+        sampler.setEventHandler {
+            guard samplingError == nil else { return }
+            do {
+                try record("sample", validate: false)
+            } catch {
+                samplingError = error
+            }
+        }
+        sampler.resume()
+        defer {
+            try? FileManager.default.removeItem(at: staging)
+            try? log.close()
+            Memory.clearCache()
+            Memory.cacheLimit = oldCacheLimit
+        }
+        let outcome = Result {
+            try progress("paint_preflight")
+            let input = root.appendingPathComponent("fixture", isDirectory: true)
+            switch mode {
+            case .bake:
+                try PaintBakeFixture.run(input: input, output: staging, progress: progress)
+            case .trajectory:
+                try replayDenoising(input: input, output: staging, progress: progress)
+            }
+        }
+        sampler.cancel()
+        io.sync {}
+
+        func finalize(status: String, reason: String) throws {
+            try record("paint_\(status)", validate: false)
+            Memory.clearCache()
+            try record("released", validate: false)
+            try log.synchronize()
+            let receipt = try JSONSerialization.data(withJSONObject: ["status": status, "reason": reason],
+                                                     options: [.sortedKeys])
+            let temporary = root.appendingPathComponent(UUID().uuidString)
+            try receipt.write(to: temporary, options: .withoutOverwriting)
+            defer { try? FileManager.default.removeItem(at: temporary) }
+            try FileManager.default.moveItem(at: temporary, to: receiptURL)
+        }
+
+        func fail(_ error: Error) throws {
+            if let stop = error as? ShapeAlphaStop.Reason {
+                try finalize(status: "stopped", reason: stop.rawValue)
+            } else {
+                try finalize(status: "failed", reason: String(describing: error))
+            }
+        }
+        do {
+            try outcome.get()
+            try progress("output_saved")
+            try FileManager.default.moveItem(at: staging, to: output)
+        } catch {
+            try fail(error)
+            return false
+        }
+        return try ShapeRunPublication.finish(log: log, output: output) {
+            try finalize(status: "success", reason: "completed")
+        } recordFailure: { error in
+            try fail(error)
+        }
+    }
+
+    private static func replayDenoising(input: URL, output: URL,
+                                        progress: (String) throws -> Void) throws {
+        let assets = try JSONDecoder().decode([String: String].self,
+                                             from: Data(contentsOf: input.appendingPathComponent("assets.json")))
+        let documents = URL.documentsDirectory.resolvingSymlinksInPath().path + "/"
+        func asset(_ key: String) -> URL? {
+            guard let path = assets[key], !path.isEmpty, !path.hasPrefix("/") else { return nil }
+            let url = URL(fileURLWithPath: path, relativeTo: input).resolvingSymlinksInPath()
+            return url.path.hasPrefix(documents) && FileManager.default.isReadableFile(atPath: url.path) ? url : nil
+        }
+        guard let weights = asset("inner_unet"), let scheduler = asset("scheduler") else {
+            throw CocoaError(.fileReadCorruptFile, userInfo: [
+                NSLocalizedDescriptionKey: "Paint denoising fixture requires inner_unet and scheduler assets",
+            ])
+        }
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: false)
+        try PaintDenoisingFixture.run(input: input.appendingPathComponent("conditions.safetensors"),
+                                      weights: weights, config: scheduler,
+                                      output: output.appendingPathComponent("trajectory.safetensors"),
+                                      mode: .sequentialStaged,
+                                      progress: progress)
     }
 }
 
