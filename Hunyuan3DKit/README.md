@@ -249,10 +249,27 @@ Python noise predictions. The comparator checks the exact timestep and sigma arr
 then requires NRMSE ≤ 0.01 and cosine ≥ 0.9999 for every branch, guided prediction
 and latent (75 checks, or 30 for scheduler-only). A failed comparison exits nonzero.
 
-**Verified on M5 Pro, 48 GiB.** With frozen input conditions, Robot and Aloe matched
-all 47 trajectory tensors byte for byte in both bounded batched modes. Streaming
-reduced sampled XNU peaks from 5038 to 3016 MiB and from 5005 to 2930 MiB in this run.
-Sequential CFG still exceeds the guidance tolerance on late steps. See the
+To check sequential streaming against the same capture, run
+
+```sh
+"$CLI" --paint-denoise "$RUN/inputs/conditions.safetensors" \
+  "$BUNDLES/paint-inner-unet-fp16.safetensors" "$CONFIG" "$RUN/sequential.safetensors" \
+  --stream-inner-weights > "$RUN/sequential.jsonl"
+python Hunyuan3DKit/fixtures/paint_denoise.py "$ORACLE" "$RUN/sequential.safetensors"
+```
+
+All three sequential modes keep the six-view Quality time projections at 36 rows.
+Each branch processes 12 rows. The 16×16 stride-one 3×3 convolutions temporarily
+use 16 rows to meet the MLX Metal Winograd input-size threshold. The 8×8
+transformer uses 36 rows and keeps only the current branch's result. These
+shapes reduce FP16 rounding differences from switching kernels across batches.
+
+**Verified on M5 Pro, 48 GiB.** With the precise Metal build and frozen input
+conditions, sequential streaming matched all 47 Python trajectory tensors byte
+for byte on Robot and Aloe across 15 closed-loop steps. Sampled XNU peaks were
+2247 and 2256 MiB, up from about 1692 MiB for the earlier sequential path that
+missed the guidance tolerance. In the earlier batched replay, streaming reduced
+peaks from 5038 to 3016 MiB and from 5005 to 2930 MiB. See the
 [Paint experiment log](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Paint-Engine-Alpha) for timing variation, native condition
 errors and device coverage. The CLI reports 50 ms footprint samples plus MLX
 metrics at stage boundaries. These peaks cover the replay process only.
