@@ -1,0 +1,66 @@
+# Hunyuan3D Apple Mobile Runtime (`Hunyuan3DKit`) — 技术预研文档索引
+
+> 调研日期：2026-12-28 · 基线仓库：`HEAD = 54f20ee` · 测试主机：Apple M5 Pro (`applegpu_g17s`), 48 GiB, macOS 27.3.1, Xcode 27.3, `mlx==0.32.4`  
+> 实验与证据位于 [`experiments/apple-mobile-runtime/`](../../../experiments/apple-mobile-runtime/)，共享原生 PoC 位于 [`Hunyuan3DKit/`](../../../Hunyuan3DKit/)。两者复用现有模型权重，生产 macOS 入口采用原有默认策略。
+
+## Round 2 结果入口
+
+- macOS 独立验收见 [优化实测](23-macos-optimization-opportunities.md) 与 [容量和性能矩阵](25-macos-benchmark-matrix.md)。
+- iOS/iPadOS 可行性见 [设备矩阵](17-device-feasibility-matrix.md)、[PoC 实测](15-poc-results.md) 与 [风险登记](18-risk-register.md)。
+- iPhone 16 Pro Max 的首个水密 [Shape GLB](../../../Hunyuan3DKit/fixtures/evidence/shape-only-01/shape.glb)、[四视角参考](../../../Hunyuan3DKit/fixtures/evidence/shape-only-01/device-shape-four-views.png) 与 [原始真机遥测](../../../Hunyuan3DKit/fixtures/evidence/shape-only-01/shape-generate.jsonl) 已归档。
+- 共享 Runtime 见 [跨平台契约](24-cross-platform-optimization-strategy.md) 与 [独立交付路线图](26-optimization-delivery-roadmap.md)。
+- 最终交叉核验与定向单测见 [交付核验日志](../../../experiments/apple-mobile-runtime/round2-low-memory/results/reference/round2-final-validation.log) 和 [单测原始日志](../../../experiments/apple-mobile-runtime/round2-low-memory/results/reference/round2-focused-tests.log)。
+
+## 证据等级约定
+
+- **Verified**：已通过源码审计、本机 M5 Pro 实测、交叉编译或工具输出验证。
+- **Documented**：由官方源码、文档、许可证或历史交接明确支持。
+- **Estimated**：基于模型字节数、实测增量或硬件规格估算。
+- **Hypothesis**：尚未验证的技术假设。
+- **Blocked**：受真机硬件、签名环境或缺失工具链组件限制，当前无法验证。
+
+## 文档导航
+
+| 编号 | 文档 | 核心内容 |
+|---|---|---|
+| 00 | [00-executive-summary.md](00-executive-summary.md) | **总览、15 个必答问题与 Conditional Go 决策** |
+| 01 | [01-background-and-objectives.md](01-background-and-objectives.md) | 项目背景、长期目标与硬件规格复核 |
+| 02 | [02-current-runtime-audit.md](02-current-runtime-audit.md) | 现有 Runtime 架构图、时序图与依赖矩阵 |
+| 03 | [03-model-and-operator-inventory.md](03-model-and-operator-inventory.md) | 精确参数量、权重字节数、内存对象分类 |
+| 04 | [04-mlx-swift-compatibility.md](04-mlx-swift-compatibility.md) | `mlx-swift 0.33.1` 与 51 个 MLX API 兼容矩阵 |
+| 05 | [05-ios-memory-and-jetsam.md](05-ios-memory-and-jetsam.md) | Jetsam、Entitlements、设备预算与 Memory Probe |
+| 06 | [06-memory-profiling-results.md](06-memory-profiling-results.md) | M5 Pro 24 阶段内存与耗时 Profiling + 图表 |
+| 07 | [07-quantization-research.md](07-quantization-research.md) | DiT / UNet / DINOv2-Giant 量化实测（含 `t_embedder` 陷阱与 30 步 GLB 评测） |
+| 08 | [08-low-memory-inference.md](08-low-memory-inference.md) | 分块、顺序 CFG、死权重剔除、生命周期与参数降级 |
+| 09 | [09-native-dependency-audit.md](09-native-dependency-audit.md) | 2,137 行原生代码审计与 iOS 17 arm64 编译验证 |
+| 10 | [10-runtime-architecture-options.md](10-runtime-architecture-options.md) | 方案 A / B / C / D 横向对比 |
+| 11 | [11-target-runtime-architecture.md](11-target-runtime-architecture.md) | `Hunyuan3DKit` 分层架构与阶段释放契约 |
+| 12 | [12-adaptive-device-profiles.md](12-adaptive-device-profiles.md) | 7 档 Adaptive Device Profile 与降级恢复 |
+| 13 | [13-model-distribution.md](13-model-distribution.md) | Managed Background Assets、分片存储与 Model Manifest |
+| 14 | [14-community-and-prior-art.md](14-community-and-prior-art.md) | Draw Things、Core ML、DiT 量化论文与 3D 生态 |
+| 15 | [15-poc-results.md](15-poc-results.md) | iOS 编译 PoC、MemoryProbe 与 `mlx-swift` 骨架验证 |
+| 16 | [16-quality-and-performance.md](16-quality-and-performance.md) | 评估体系、30 步 Shape 量化几何指标与基准命令 |
+| 17 | [17-device-feasibility-matrix.md](17-device-feasibility-matrix.md) | 最终 12×4 跨设备可行性矩阵 |
+| 18 | [18-risk-register.md](18-risk-register.md) | 技术、硬件、工具链与法务风险登记册 |
+| 19 | [19-implementation-roadmap.md](19-implementation-roadmap.md) | Phase 0–4 分阶段路线图 |
+| 20 | [20-license-and-distribution.md](20-license-and-distribution.md) | Hunyuan3D 地域限制、RAIL++、GPL 规避与合规清单 |
+| 21 | [21-open-questions.md](21-open-questions.md) | OQ-01 至 OQ-10 开放问题清单 |
+| 22 | [22-next-round-research-plan.md](22-next-round-research-plan.md) | 第二轮验证计划与 Go/No-Go 门禁 |
+| 23 | [23-macos-optimization-opportunities.md](23-macos-optimization-opportunities.md) | macOS 低内存、画质、持续性能与批量收益 |
+| 24 | [24-cross-platform-optimization-strategy.md](24-cross-platform-optimization-strategy.md) | 共享 Runtime、平台适配与可配置执行策略 |
+| 25 | [25-macos-benchmark-matrix.md](25-macos-benchmark-matrix.md) | Mac 容量矩阵、四种 Runtime 与指标口径 |
+| 26 | [26-optimization-delivery-roadmap.md](26-optimization-delivery-roadmap.md) | macOS 优化与移动端移植的独立验收和交付 |
+| 28 | [28-paint-device-validation-20261230.md](28-paint-device-validation-20261230.md) | iPhone 16 Pro Max 新 UUID Paint 真机双样本验收（Robot + Aloe） |
+
+## 实验资产目录
+
+- [`experiments/apple-mobile-runtime/memory-profiling/`](../../../experiments/apple-mobile-runtime/memory-profiling/)：分阶段 Profiling 脚本与绘图工具。
+- [`experiments/apple-mobile-runtime/quantization/`](../../../experiments/apple-mobile-runtime/quantization/)：优化对比微基准与 30 步量化评测脚本（含生成的 `shape_*.glb`）。
+- [`experiments/apple-mobile-runtime/metal-poc/`](../../../experiments/apple-mobile-runtime/metal-poc/)：4 个零 OpenCV 算子的 iOS 17 arm64 `.o` 交叉编译产物。
+- [`experiments/apple-mobile-runtime/memory-probe/`](../../../experiments/apple-mobile-runtime/memory-probe/)：真机 MemoryProbe 工程、Entitlements 和原始 JSONL。
+- [`experiments/apple-mobile-runtime/mlx-swift-poc/`](../../../experiments/apple-mobile-runtime/mlx-swift-poc/)：`Hunyuan3DKitPoC` `Package.swift` 骨架。
+- [`experiments/apple-mobile-runtime/benchmark-results/`](../../../experiments/apple-mobile-runtime/benchmark-results/)：原始 JSON 报告与 PNG 图表。
+- [`experiments/apple-mobile-runtime/round2-low-memory/`](../../../experiments/apple-mobile-runtime/round2-low-memory/)：第二轮 macOS 三图低内存对照脚本、日志、XNU 内存曲线与 GLB。
+- [`experiments/apple-mobile-runtime/metal-poc/round2/`](../../../experiments/apple-mobile-runtime/metal-poc/round2/)：iOS 17 AOT Metal 编译产物和核验日志。
+- [`experiments/apple-mobile-runtime/round2-quantization/`](../../../experiments/apple-mobile-runtime/round2-quantization/)：七类 Shape 的 21 份结果、八图 15 步 PBR 的 48 份结果与评审图。
+- [`experiments/apple-mobile-runtime/model-bundle-v2/`](../../../experiments/apple-mobile-runtime/model-bundle-v2/)：只读离线转换、manifest 和包验证。
