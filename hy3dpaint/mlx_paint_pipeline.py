@@ -127,9 +127,10 @@ class MLXPaintPipeline:
         mx.eval(self.dino_projector.parameters(), self.learned_text_clip_albedo,
                 self.learned_text_clip_mr, self.learned_text_clip_ref)
 
-        reference_model = (
-            HunyuanInnerUNet(input_channels=4, reference_only=True)
-            if lean_reference_unet else HunyuanInnerUNet()
+        reference_model = HunyuanInnerUNet(
+            input_channels=4,
+            transformer_norm_eps=1e-6,
+            reference_only=lean_reference_unet,
         )
         reference_load_options = {"strict": True} if lean_reference_unet else {}
         self.reference_unet = load_reference_model_weights(

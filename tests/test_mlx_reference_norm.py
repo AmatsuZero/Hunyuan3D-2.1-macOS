@@ -37,9 +37,15 @@ class ReferenceNormTests(unittest.TestCase):
 
     def test_reference_configuration_covers_all_layers_without_changing_generation(self):
         reference = HunyuanInnerUNet(input_channels=4, transformer_norm_eps=1e-6)
+        lean_reference = HunyuanInnerUNet(
+            input_channels=4, transformer_norm_eps=1e-6, reference_only=True
+        )
         reference_norms = transformer_norms(reference)
+        lean_reference_norms = transformer_norms(lean_reference)
         self.assertEqual(len(reference_norms), 16)
+        self.assertEqual(len(lean_reference_norms), 16)
         self.assertTrue(all(norm.eps == 1e-6 for norm in reference_norms))
+        self.assertTrue(all(norm.eps == 1e-6 for norm in lean_reference_norms))
         self.assertEqual(reference.mid_resnet_0.norm1.eps, 1e-5)
         self.assertEqual(reference.conv_norm_out.eps, 1e-5)
         del reference

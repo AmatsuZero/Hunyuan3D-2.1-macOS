@@ -8,7 +8,7 @@
 
 `quality` 策略启用以下跨平台可复用优化：
 
-- Reference UNet 使用 `reference_only` lean 结构，严格加载与 bundle 的 686 个参数对齐。
+- Reference UNet 使用 `reference_only` lean 结构，严格加载与 bundle 的 686 个参数对齐，且 reference Transformer GroupNorm 显式使用 `1e-6`。
 - Paint VAE encode 使用 chunk=1，并在每个 chunk 后执行 `mx.eval()`。
 - Paint VAE decode 使用 chunk=1。
 - launcher 接受 `--execution-policy quality`，默认仍为 `default`。
@@ -21,6 +21,7 @@
 - `tests.test_launchers` 通过，26/26。
 - Paint fixture 单元测试通过，6/6。
 - VAE chunk 顺序测试覆盖逐 chunk `encode` 与 `mx.eval()` 调用顺序。
+- Reference norm 测试覆盖完整与 lean Reference UNet 的 `1e-6` 配置。
 - 新增参数均有向后兼容默认值。`default` 继续使用原有 decode chunk=2、未分块 encode 和完整 Reference UNet。
 - `git diff --check` 通过。
 
