@@ -195,12 +195,17 @@ print('r7_import_clean')
         mx = paint.mx
         pipeline = paint.MLXPaintPipeline.__new__(paint.MLXPaintPipeline)
         pipeline.staged_loading = True
-        pipeline.dino = pipeline.reference_unet = None
-        pipeline._setup_timings_s = {"dino": 0.0, "reference_unet": 1.0, "total": 4.0}
+        pipeline.dino = pipeline.reference_unet = pipeline.inner_unet = None
+        pipeline._setup_timings_s = {"dino": 0.0, "reference_unet": 1.0, "inner_unet": 0.0, "total": 4.0}
         pipeline.vae_encode_chunk_size = pipeline.vae_decode_chunk_size = 1
+
+        def decode(latents, **kwargs):
+            self.assertIsNone(refs[-1]())
+            return latents[..., :3]
+
         vae = SimpleNamespace(
             encode=lambda images, **kwargs: mx.zeros((len(images), 8, 8, 4)),
-            decode=lambda latents, **kwargs: latents[..., :3],
+            decode=decode,
             scaling_factor=1,
         )
         pipeline.reference_dtype = mx.float32
@@ -210,6 +215,7 @@ print('r7_import_clean')
             "beta_schedule": "scaled_linear", "prediction_type": "v_prediction", "timestep_spacing": "trailing",
             "rescale_betas_zero_snr": True, "num_train_timesteps": 1000, "beta_start": 0.00085, "beta_end": 0.012,
         }
+        inner_steps = []
         loads = []
         refs = []
         clock = 0
@@ -225,6 +231,11 @@ print('r7_import_clean')
                 reference_cache["layer"] = sample
                 return sample
 
+        class Inner:
+            def __call__(self, inputs, *args, condition_embed_dict, **kwargs):
+                inner_steps.append(condition_embed_dict["layer"].dtype)
+                return inputs[:, :4]
+
         def load(model, seconds):
             nonlocal clock
             self.assertTrue(all(ref() is None for ref in refs))
@@ -238,38 +249,48 @@ print('r7_import_clean')
                 raise RuntimeError("injected eval failure")
             evaluate(*arrays)
 
-        def inner(inputs, *args, condition_embed_dict, **kwargs):
-            self.assertIsNone(refs[-1]())
-            self.assertEqual(condition_embed_dict["layer"].dtype, mx.float16)
-            return inputs[:, :4]
-
         self.enterContext(patch.multiple(
-            pipeline, create=True, vae=vae, dino_projector=lambda values: values, inner_unet=inner,
+            pipeline, create=True, vae=vae, dino_projector=lambda values: values, _load_inner=lambda: load(Inner(), 5),
             _load_dino=lambda: load(Dino(), 2), _load_reference=lambda: load(Reference(), 3),
         ))
         image = Image.new("RGB", (64, 64))
 
         def generate():
             return pipeline.generate(image, [image], [image], camera_azims=[0], width=64, height=64,
-                                     num_inference_steps=1)
+                                     num_inference_steps=2)
 
         with patch.object(paint, "time", SimpleNamespace(perf_counter=lambda: clock)), \
              patch.object(mx, "eval", check_eval), \
              patch.object(paint, "calc_multires_voxel_idxs_mlx", return_value={}):
-            for failure in (Dino, Reference):
+            stages = [Dino, Reference, Inner]
+            for count, failure in enumerate(stages, start=1):
+                loads.clear()
                 try:
                     generate()
                 except RuntimeError as error:
                     self.assertEqual(str(error), "injected eval failure")
+                    self.assertEqual(loads, stages[:count])
                     # Check while the caller still owns the traceback.
                     self.assertIsNone(refs[-1]())
                 else:
                     self.fail("stage evaluation should have failed")
             failure = None
+            loads.clear()
+            with (
+                patch.object(pipeline, "_load_inner", side_effect=OSError("missing inner bundle")),
+                self.assertRaisesRegex(OSError, "missing inner bundle"),
+            ):
+                generate()
+            self.assertEqual(loads, [Dino, Reference])
             for _ in range(2):
-                self.assertEqual(generate()["timings_s"]["total"], 0)
-                self.assertEqual(pipeline.load_timings_s, {"dino": 2, "reference_unet": 4, "total": 9})
-        self.assertEqual(loads, [Dino, Dino, Reference, Dino, Reference, Dino, Reference])
+                loads.clear()
+                inner_steps.clear()
+                timings = generate()["timings_s"]
+                self.assertEqual(loads, stages)
+                self.assertEqual(inner_steps, [mx.float16, mx.float16])
+                self.assertEqual(timings["denoise_15steps"], 0)
+                self.assertEqual(timings["total"], 0)
+                self.assertEqual(pipeline.load_timings_s, {"dino": 2, "reference_unet": 4, "inner_unet": 5, "total": 14})
 
     def test_render_4view_contact_sheet_on_textured_box(self):
         root = Path(__file__).resolve().parents[1]

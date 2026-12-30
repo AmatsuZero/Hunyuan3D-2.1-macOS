@@ -148,7 +148,7 @@ def main() -> None:
     policy.add_argument(
         "--execution-policy", choices=("default", "quality", "ultra", "low-memory", "shape-only"),
         help="quality reduces Paint memory use. ultra uses quality with a finer Shape grid and larger "
-             "texture atlas. low-memory stages DINO and the reference UNet on top of quality. "
+             "texture atlas. low-memory uses quality and loads DINO and both UNets one at a time. "
              "shape-only exports the untextured mesh and skips Paint.",
     )
     policy.add_argument("--no-texture", dest="execution_policy", action="store_const", const="shape-only",
