@@ -18,10 +18,12 @@ private final class DenoisingMetrics {
     private var hitBytes = 0
     let streamWeights: Bool
     let stageCacheBytes: Int
+    let residency: PaintResidency?
 
-    init(streamWeights: Bool, stageCacheBytes: Int) {
+    init(streamWeights: Bool, stageCacheBytes: Int, residency: PaintResidency?) {
         self.stageCacheBytes = stageCacheBytes
         self.streamWeights = streamWeights
+        self.residency = residency
     }
 
     func record(_ stage: String, bytes: Int) {
@@ -47,6 +49,7 @@ private final class DenoisingMetrics {
             row["inner_retained_bytes"] = retainedBytes
             row["inner_cache_hits"] = hitCount
             row["inner_cache_hit_bytes"] = hitBytes
+            residency?.append(to: &row)
         }
         #if os(macOS)
         row["thermal_state"] = switch ProcessInfo.processInfo.thermalState {
@@ -240,7 +243,12 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
         let prefix = "--retain-inner-mib="
         let mode: PaintDenoisingFixture.Mode
         let budget: Int
-        if option.hasPrefix(prefix) {
+        let adaptive = option == "--adaptive-inner-weights"
+        let device = adaptive ? MTLCreateSystemDefaultDevice() : nil
+        if adaptive {
+            mode = .sequentialStaged
+            budget = PaintResidency.cacheLimit
+        } else if option.hasPrefix(prefix) {
             let unit = 1024 * 1024
             guard let mib = Int(option.dropFirst(prefix.count)), (0 ... Int.max / unit).contains(mib) else {
                 throw RuntimeError.invalidInput("Expected a nonnegative Inner UNet budget in MiB")
@@ -254,7 +262,9 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
             throw RuntimeError.invalidInput("Unknown Paint denoising mode")
         }
         func replay(output: URL, round: Int? = nil) throws {
-            let metrics = DenoisingMetrics(streamWeights: mode.streamWeights, stageCacheBytes: budget)
+            let residency = adaptive ? PaintResidency { .live(device: device) } : nil
+            let metrics = DenoisingMetrics(streamWeights: mode.streamWeights, stageCacheBytes: budget,
+                                           residency: residency)
             func boundary(_ event: String) throws {
                 let data = try telemetry(event, includeMLX: true, denoising: metrics, round: round)
                 try FileHandle.standardOutput.write(contentsOf: data)
@@ -264,7 +274,8 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
                     try PaintDenoisingFixture.run(input: paths[0], weights: paths[1], config: paths[2], output: output,
                                                   mode: mode, frozenTrajectory: frozen ? paths[4] : nil,
                                                   weightAccess: mode.streamWeights ? metrics.record : nil,
-                                                  stageCacheBytes: budget, cacheAccess: metrics.recordCache, progress: progress)
+                                                  stageCacheBytes: budget, cacheAccess: metrics.recordCache,
+                                                  canRetain: residency?.permits, progress: progress)
                 }
             }
             guard round != nil else { return try run() }
@@ -280,7 +291,7 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
             guard !frozen, mode == .sequentialStaged, flag.hasPrefix(repeatPrefix),
                   let count = Int(flag.dropFirst(repeatPrefix.count)), (2...10).contains(count),
                   flag == "\(repeatPrefix)\(count)" else {
-                throw RuntimeError.invalidInput("Expected --stream-inner-weights or --retain-inner-mib=N followed by --repeat=2...10")
+                throw RuntimeError.invalidInput("Expected --stream-inner-weights, --adaptive-inner-weights or --retain-inner-mib=N followed by --repeat=2...10")
             }
             let directory = paths[3]
             guard mkdir(directory.path, 0o700) == 0 else {
@@ -383,9 +394,9 @@ default:
     print("BlockParity --paint-dino REFERENCE_RGB8 WEIGHTS CONFIG CONDITIONS OUTPUT")
     print("BlockParity --paint-dino-q8 REFERENCE_RGB8 BUNDLE CONDITIONS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
-    print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--retain-inner-mib=N) --repeat=2...10")
+    print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")
-    print("  Sequential streaming modes: --stream-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
+    print("  Sequential streaming modes: --stream-inner-weights, --adaptive-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")
     print("BlockParity [--shape-alpha-self-test|--shape-alpha-generation-self-test] FIXTURES")

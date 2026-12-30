@@ -7,16 +7,28 @@ import MLXNN
 final class PaintStageCache {
     private let byteLimit: Int
     private let record: ((Int, Bool) -> Void)?
+    private let canRetain: ((Int) -> Bool)?
+    private var streamingOnly = false
     private var retained: [String: MLXArray]?
 
-    init(byteLimit: Int, record: ((Int, Bool) -> Void)?) {
+    init(byteLimit: Int, record: ((Int, Bool) -> Void)?, canRetain: ((Int) -> Bool)?) {
         self.byteLimit = byteLimit
         self.record = record
+        self.canRetain = canRetain
     }
 
     func resolve(_ stage: String, tensors: [String: MLXArray]) -> [String: MLXArray] {
-        guard stage == "up_block_1" else { return tensors }
-        let bytes = tensors.values.reduce(0) { $0 + $1.nbytes }
+        guard !streamingOnly else { return tensors }
+        let candidate = stage == "up_block_1"
+        let bytes = candidate ? tensors.values.reduce(0) { $0 + $1.nbytes } : 0
+        // Resident tensors already count against the live device budget. Once
+        // revoked, stream for the rest of this replay to avoid cache churn.
+        if let canRetain, !canRetain(retained == nil ? bytes : 0) {
+            streamingOnly = true
+            retained = nil
+            record?(0, false)
+            return tensors
+        }
         guard bytes > 0, bytes <= byteLimit else { return tensors }
         if let retained {
             record?(bytes, true)
