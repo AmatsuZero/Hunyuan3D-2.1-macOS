@@ -1,0 +1,60 @@
+{
+  "app": null,
+  "checks": [
+    {
+      "name": "macOS minimum version declared",
+      "status": "Verified",
+      "value": 14
+    },
+    {
+      "name": "iOS minimum version declared",
+      "status": "Verified",
+      "value": 17
+    },
+    {
+      "name": "visionOS minimum version declared",
+      "status": "Verified",
+      "value": 1
+    },
+    {
+      "count": 5,
+      "name": "Metal source inventory",
+      "status": "Verified"
+    },
+    {
+      "name": "Generated default.metallib",
+      "required": true,
+      "status": "Verified"
+    },
+    {
+      "name": "No tracked metallib binaries",
+      "paths": [],
+      "status": "Verified"
+    }
+  ],
+  "classification": "Verified",
+  "package": {
+    "generated_default_metallib": {
+      "exists": true,
+      "path": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/default.metallib"
+    },
+    "metal_sources": [
+      "ConditionRaster.metal",
+      "NormPow.metal",
+      "ReferenceGelu.metal",
+      "RoPE.metal",
+      "rasterizer.metal"
+    ],
+    "path": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/Hunyuan3DKit/Package.swift",
+    "platforms": {
+      "iOS": 17,
+      "macOS": 14,
+      "visionOS": 1
+    },
+    "tracked_metallib": {
+      "command_status": 0,
+      "paths": []
+    }
+  },
+  "schema": "apple-mobile-runtime.hunyuan3dkit-delivery-preflight.v1"
+}

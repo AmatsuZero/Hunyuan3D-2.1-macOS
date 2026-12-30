@@ -59,6 +59,14 @@
         "macos": "c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31",
         "iphoneos": "4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe"
       }
+    },
+    {
+      "name": "delivery_preflight_with_direct_metallib",
+      "classification": "Verified",
+      "passed": true,
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/delivery-preflight-direct-metallib-20261231.json",
+      "scope": "Generated default.metallib outside Git with the cryptex compiler, passed platform/source/tracking checks, then removed the generated binary from the checkout",
+      "sha256": "c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31"
     }
   ],
   "blocked": [
@@ -133,6 +141,14 @@
     {
       "file": "31-paint-engine-build-status-20261231.md",
       "url": "https://docs.google.com/document/d/1Hs9tGQZ8QC4vc0BnAI96MHqYQyOmLrzd/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    {
+      "file": "delivery-preflight-direct-metallib-20261231.json",
+      "url": "https://drive.google.com/file/d/1Xk3zJsmgTrQI4T2_bZvFWuUL5ntI5pCl/view?usp=drivesdk"
+    },
+    {
+      "file": "delivery-preflight-direct-metallib-stdout.log",
+      "url": "https://drive.google.com/file/d/1FrlZC4zXJenpnJ8thi96Y2opw2zkHVV4/view?usp=drivesdk"
     }
   ],
   "next_replay_gate": "Make SwiftPM/Xcode consume the mounted MetalToolchain or obtain an official registered component, then rebuild BlockParity and run macOS and iPhone 16 Pro Max Paint replay from this checkout."
