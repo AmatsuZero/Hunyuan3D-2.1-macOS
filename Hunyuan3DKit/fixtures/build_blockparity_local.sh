@@ -11,6 +11,9 @@ temporary path-dependency manifest is removed when the command exits.
 Environment overrides:
   MLX_SWIFT_CHECKOUT     mlx-swift 0.33.1 checkout
   SWIFT_NUMERICS_CHECKOUT swift-numerics 1.1.1 checkout
+  SWIFT_TOOLCHAIN        optional absolute Swift toolchain path. This controls
+                         Swift compiler discovery and does not replace Xcode's
+                         Metal compiler registration.
 USAGE
   exit 2
 }
@@ -45,6 +48,11 @@ package="$tmp/package"
 mlx="$tmp/mlx-swift"
 mkdir -p "$package" "$mlx"
 export SWIFTPM_MODULECACHE_OVERRIDE="${SWIFTPM_MODULECACHE_OVERRIDE:-$tmp/module-cache}"
+swift_toolchain=${SWIFT_TOOLCHAIN:-}
+swift_toolchain_args=()
+if [[ -n "$swift_toolchain" ]]; then
+  swift_toolchain_args+=(--toolchain "$swift_toolchain")
+fi
 
 for entry in "$mlx_checkout"/* "$mlx_checkout"/.[!.]*; do
   [[ -e "$entry" ]] || continue
@@ -69,6 +77,7 @@ swift build \
   --disable-sandbox \
   --package-path "$package" \
   --scratch-path "$tmp/build" \
+  "${swift_toolchain_args[@]}" \
   --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)" \
   --triple "$triple" \
   --configuration "$configuration" \
@@ -78,6 +87,7 @@ bin=$(swift build \
   --disable-sandbox \
   --package-path "$package" \
   --scratch-path "$tmp/build" \
+  "${swift_toolchain_args[@]}" \
   --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)" \
   --triple "$triple" \
   --configuration "$configuration" \

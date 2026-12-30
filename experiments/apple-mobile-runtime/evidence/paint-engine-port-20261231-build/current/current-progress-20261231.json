@@ -2,7 +2,7 @@
   "schema": "apple-mobile-runtime.paint-engine-current-progress.v1",
   "run_date": "2026-12-31",
   "classification": "PartiallyVerified",
-  "scope": "Current source checkout after Drive evidence upload",
+  "scope": "Current source checkout after selective Drive evidence upload",
   "verified": [
     {
       "name": "python_fixture_unittest",
@@ -45,6 +45,20 @@
       "passed": true,
       "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/native-targets-build-20261231.json",
       "scope": "TextureProcessing and NativeGeometry static archives for arm64-apple-macos14.0 and arm64-apple-ios17.0"
+    },
+    {
+      "name": "paint_metal_direct_compile_macos_iphoneos",
+      "classification": "Verified",
+      "passed": true,
+      "scope": "Paint MSL compiled with the mounted Apple MetalToolchain cryptex using absolute metal/metallib paths",
+      "logs": [
+        "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/paint-metallib-direct-macos.log",
+        "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/paint-metallib-direct-iphoneos.log"
+      ],
+      "sha256": {
+        "macos": "c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31",
+        "iphoneos": "4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe"
+      }
     }
   ],
   "blocked": [
@@ -84,12 +98,38 @@
       "passed": false,
       "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-localdeps-blockparity-macos-current.log",
       "bytes": 26118,
-      "reason": "Current checkout reached MLX Metal compilation, then failed because the Xcode MetalToolchain component is unavailable"
+      "reason": "SwiftPM generated an absolute path to the XcodeDefault.xctoolchain Metal wrapper. The mounted cryptex compiler works by absolute path, but SwiftPM/Xcode did not select it. The official xcodebuild -downloadComponent MetalToolchain retry returned exit code 70 while fetching the Apple catalog."
     }
   ],
   "evidence": {
     "delivery_preflight": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/delivery-preflight-20261231.json",
     "metaltoolchain_download": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/metaltoolchain-download-current.log"
   },
-  "next_replay_gate": "Generate default.metallib, rebuild BlockParity, then run macOS and iPhone 16 Pro Max Paint replay from this checkout."
+  "drive_uploads": [
+    {
+      "file": "current-progress-20261231.json",
+      "url": "https://drive.google.com/file/d/1N_McnPv-qNocJBiIyEpDSQb0kWmzOCKn/view?usp=drivesdk"
+    },
+    {
+      "file": "native-targets-build-20261231.json",
+      "url": "https://drive.google.com/file/d/1W3MnoXp59XwVnx3qjGxV6gIpNZ3inqdJ/view?usp=drivesdk"
+    },
+    {
+      "file": "delivery-preflight-20261231.json",
+      "url": "https://drive.google.com/file/d/1vg8ZwNWn6LRJ1tQCwvn08S4f1ivjPjme/view?usp=drivesdk"
+    },
+    {
+      "file": "paint-metallib-direct-macos.log",
+      "url": "https://drive.google.com/file/d/16w5bi8NceYRcN09iZHhqh-Nfq-_7MI48/view?usp=drivesdk"
+    },
+    {
+      "file": "paint-metallib-direct-iphoneos.log",
+      "url": "https://drive.google.com/file/d/1qM1-TzFaa6tFNq-emtaCYuZEh3msivCV/view?usp=drivesdk"
+    },
+    {
+      "file": "swift-localdeps-blockparity-metal-toolchain-macos.log",
+      "url": "https://drive.google.com/file/d/1ywFQm3q7gzjmWzoawhmyvNBr2wOJIZ4V/view?usp=drivesdk"
+    }
+  ],
+  "next_replay_gate": "Make SwiftPM/Xcode consume the mounted MetalToolchain or obtain an official registered component, then rebuild BlockParity and run macOS and iPhone 16 Pro Max Paint replay from this checkout."
 }
