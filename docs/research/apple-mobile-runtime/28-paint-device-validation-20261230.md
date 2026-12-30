@@ -43,7 +43,7 @@ Documents/paint-engine-6C2E36DD-AFDC-47E1-8EFE-69C95C40B3E2/fixture
 
 ## 验收口径
 
-本轮已满足终态成功和完整输出回读门槛，计入 iPhone 16 Pro Max Paint 单轮验收。完整原始证据保存在 `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261230-robot/`，包括 fixture、receipt、telemetry、output、哈希和结构校验 JSON。
+本轮已满足终态成功和完整输出回读门槛，计入 iPhone 16 Pro Max Paint 的 Robot 样本验收。完整原始证据保存在 `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261230-robot/`，包括 fixture、receipt、telemetry、output、哈希和结构校验 JSON。
 
 ## 归档
 
