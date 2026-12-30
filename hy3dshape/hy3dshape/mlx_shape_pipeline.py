@@ -200,6 +200,7 @@ class MLXShapePipeline:
             num_moe_layers=int(dit_meta.get("num_moe_layers", "6")),
             num_experts=int(dit_meta.get("num_experts", "8")),
             moe_top_k=int(dit_meta.get("moe_top_k", "2")),
+            evaluate_routed_experts=self.staged_loading,
         )
         model.load_weights([(k, v.astype(self.dtype)) for k, v in dit_arrays.items()], strict=True)
         mx.eval(model.parameters())
