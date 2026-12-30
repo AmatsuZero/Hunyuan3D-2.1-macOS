@@ -37,6 +37,41 @@ print('r5_torch_free_import_ok')
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn("r5_torch_free_import_ok", completed.stdout)
 
+    def test_staged_shape_evaluates_only_routed_experts(self):
+        from importlib import import_module
+        from unittest.mock import patch
+
+        root = Path(__file__).resolve().parents[1]
+        with patch.object(sys, "path", [str(root / "hy3dshape"), *sys.path]):
+            shape = import_module("hy3dshape.mlx_shape_pipeline")
+
+        self.addCleanup(mx.set_default_device, mx.default_device())
+        mx.set_default_device(mx.cpu)
+        metadata = {"depth": "3", "num_moe_layers": "2", "num_experts": "4",
+                    "num_heads": "2", "hidden_size": "8", "context_dim": "8"}
+        pipeline = shape.MLXShapePipeline.__new__(shape.MLXShapePipeline)
+        pipeline.dtype = mx.float32
+        pipeline._dit_bundle = Path("tiny.safetensors")
+        inputs = mx.arange(48, dtype=mx.float32).reshape(2, 3, 8) / 48
+        with patch.object(mx, "load", return_value=({}, metadata)), patch.object(
+            shape.MLXHunYuanDiTPlain, "load_weights"
+        ):
+            pipeline.staged_loading = False
+            baseline = pipeline._load_dit()
+            pipeline.staged_loading = True
+            staged = pipeline._load_dit()
+
+        for original, candidate in zip(baseline.blocks[1:], staged.blocks[1:]):
+            candidate.moe.update(original.moe.parameters())
+            with patch.object(mx, "eval", wraps=mx.eval) as evaluate:
+                expected = original.moe(inputs)
+                evaluate.assert_not_called()
+                actual = candidate.moe(inputs)
+                self.assertEqual(evaluate.call_count, 4)
+                for call in evaluate.call_args_list:
+                    self.assertEqual(call.args[0].shape, (12, 8))
+            np.testing.assert_array_equal(np.asarray(actual), np.asarray(expected))
+
     def test_staged_shape_releases_models_and_reloads_on_retry(self):
         import tempfile
         import weakref
