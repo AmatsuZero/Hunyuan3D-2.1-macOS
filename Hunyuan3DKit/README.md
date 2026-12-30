@@ -315,6 +315,27 @@ The replay records `inner_cache_limit_bytes`, `inner_retained_bytes`,
 logical bytes to count the tensor payload served by fresh stage dictionaries.
 Compare the final `released` event to check MLX memory after cache cleanup.
 
+For 2–10 closed-loop replays in one process, pass a **new directory** as
+the output and put `--repeat=N` last, after `--stream-inner-weights` or
+`--retain-inner-mib=N`. The parent directory must exist.
+
+```sh
+"$CLI" --paint-denoise "$RUN/inputs/conditions.safetensors" \
+  "$BUNDLES/paint-inner-unet-fp16.safetensors" "$CONFIG" "$RUN/series" \
+  --retain-inner-mib=662 --repeat=3 > "$RUN/series.jsonl"
+for round in 1 2 3; do
+  python Hunyuan3DKit/fixtures/paint_denoise.py "$ORACLE" "$RUN/series/round-$round.safetensors" || exit 1
+done
+```
+
+Each round reloads the fixture and model, resets the MLX peak and counters,
+then releases the model and clears the MLX cache. Group JSON lines by the
+one-based `round` field, including the 50 ms footprint samples. Compare
+`round_start` and `round_released` for MLX memory and macOS thermal state.
+Process events `start`, `complete` and `released` apply to the whole series.
+The first error stops the series and preserves completed files. Use a new
+directory for a retry.
+
 All sequential modes keep the six-view Quality time projections at 36 rows.
 Each branch processes 12 rows. The 16×16 stride-one 3×3 convolutions temporarily
 use 16 rows to meet the MLX Metal Winograd input-size threshold. The 8×8
