@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "sample": "aloe",
+  "command": "BlockParity --paint-geometry",
+  "output_sha256": "bd0aae8efb15aff2a3b7efe856c10ccce89463517e60d4a4369f612c04b1683f",
+  "tensor_keys": [
+    "cos_1536",
+    "cos_24576",
+    "cos_384",
+    "cos_6144",
+    "rgb",
+    "sin_1536",
+    "sin_24576",
+    "sin_384",
+    "sin_6144"
+  ],
+  "tensor_shapes": {
+    "sin_6144": [
+      6,
+      6144,
+      64
+    ],
+    "cos_1536": [
+      6,
+      1536,
+      64
+    ],
+    "sin_1536": [
+      6,
+      1536,
+      64
+    ],
+    "sin_24576": [
+      6,
+      24576,
+      64
+    ],
+    "sin_384": [
+      6,
+      384,
+      64
+    ],
+    "cos_6144": [
+      6,
+      6144,
+      64
+    ],
+    "rgb": [
+      13,
+      512,
+      512,
+      3
+    ],
+    "cos_384": [
+      6,
+      384,
+      64
+    ],
+    "cos_24576": [
+      6,
+      24576,
+      64
+    ]
+  },
+  "telemetry_samples": 363,
+  "peak_phys_footprint_bytes": 278643504,
+  "peak_phys_footprint_mib": 265.7351531982422,
+  "complete_phys_footprint_bytes": 278643504,
+  "released_phys_footprint_bytes": 278643504,
+  "mlx_peak_bytes": 131923968
+}

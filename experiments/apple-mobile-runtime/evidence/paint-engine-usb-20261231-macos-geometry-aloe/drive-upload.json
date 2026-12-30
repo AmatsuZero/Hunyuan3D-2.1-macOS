@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "destination": "Google Drive",
+  "files": {
+    "geometry_archive": {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-macos-geometry-aloe/geometry.safetensors.gz",
+      "sha256": "2c8ede7f09280d4a3aa4f26da1d522593dd4cd6538921d142ba232c4c3b6792d",
+      "drive_id": "1XqZ_9PJsPGgfH_d0OSR-se3BXjDKvsxY"
+    },
+    "receipt": {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-macos-geometry-aloe/receipt.json",
+      "sha256": "698938d8b621fa9774df47a0172a8b1ae14f3f8e6372f9f4599427f62c26bc7a",
+      "drive_id": "1DhakWBBVu-Lcy_wUxC5m5vXBPrVPHMpm"
+    },
+    "device_compare": {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-macos-geometry-aloe/device-compare.json",
+      "sha256": "c2b0b5ced09d5fac4f21256d5bf154214f3352fc8fb3cba4f5bebfd416a10ec3",
+      "drive_id": "1fDL9mg5S6oklU6OEjLbcW4w9u8bBUE1i"
+    },
+    "telemetry": {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-macos-geometry-aloe/telemetry.jsonl",
+      "sha256": "ba150ec3d5c3313a6e0bafebc2d398b151234da9716e13f52e62e5aa0e86b54e",
+      "drive_id": "1x2FZYqwSllwXl4F_tef2nc_ov1f8HatB"
+    },
+    "build_log": {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-macos-geometry-aloe/xcodebuild.log",
+      "sha256": "393fada6b05f0b3a007ec6c8cb37deb917f0fd8fd20e6d593eddd5d3ec6cf7cb",
+      "drive_id": "1JsdxgaKcvrfcqaPxG0LdW9gnaQDPrBlg"
+    },
+    "compressed_sha256": {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-macos-geometry-aloe/compressed-output.sha256",
+      "sha256": "5f8a7b5972a4ca4bc4b447fbdd315ca7d917fca79ffd63305119c320f27da179",
+      "drive_id": "1hUCa8WXlUHvx2mjuifim1mvoio8L8l-H"
+    }
+  }
+}

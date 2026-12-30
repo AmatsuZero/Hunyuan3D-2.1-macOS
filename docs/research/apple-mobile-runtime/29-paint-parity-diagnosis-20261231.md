@@ -143,3 +143,12 @@ Robot/Aloe 原始证据和本报告已上传到 Google Drive。Drive 单文件�
 - `PaintGeometry.swift`、`PaintDINOCondition.swift`、`PaintViewRenderer.swift`、`PaintConditionTensors.swift`、`PaintEngine.swift` 五个输入/条件文件逐字节一致。
 - 当前运行时相对 v23 有变化的文件集中在 `Blocks.swift`、`PaintInnerUNet.swift`、`PaintUNet.swift`、`PaintDenoisingFixture.swift` 和 `BlockParity/main.swift`。
 - 这些变化主要包括 trace 保留/移除、阶段缓存和重复运行控制。它们不改变 `PaintGeometry` 或 DINO 源码，因此下一轮不应先改几何或 DINO 算法。应先构建一个只恢复 v23 trace/评估边界的对照包，验证 MLX lazy graph / Metal kernel 调度是否是 `model_input` 之后差异的触发因素。
+
+## 2026-12-31 macOS Geometry 构建与回放
+
+状态：**Verified**。在主工作树 `Hunyuan3D-2.1-macOS/Hunyuan3DKit` 使用 Xcode 27.3 和 pinned `mlx-swift 0.33.1` 完成 `BlockParity` macOS arm64 构建，随后对保存的 Aloe fixture 执行 `--paint-geometry`。原始构建日志在 `/private/tmp/hy3d-paint-blockparity-build.log`，回放证据在 `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-macos-geometry-aloe/`。
+
+- `xcodebuild` 构建成功，产物为 `/private/tmp/hy3d-paint-blockparity-build/Build/Products/Debug/BlockParity`。
+- Geometry-only 回放生成 9 个条件张量和 13-view RGB，MLX peak 为 131,923,968 bytes，XNU `phys_footprint` 峰值为 265.74 MiB。
+- 当前 macOS 产物与历史 Aloe 条件文件中的 RoPE 张量形状一致，但存在约 `7.6e-06` 以内的浮点差异。该结果只能说明 macOS 几何路径可独立构建和回放，不能把微小 RoPE 差异当作 iPhone parity 根因。
+- 下一次 macOS 回放应在同一构建中增加 `model_input` 和 DINO hidden/projector 的保存点，再与两份原始 iPhone 条件文件逐阶段比较。
