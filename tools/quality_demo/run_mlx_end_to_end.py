@@ -146,9 +146,10 @@ def main() -> None:
     parser.add_argument("--paint-steps", type=int, default=15)
     policy = parser.add_mutually_exclusive_group()
     policy.add_argument(
-        "--execution-policy", choices=("default", "quality", "ultra", "shape-only"),
+        "--execution-policy", choices=("default", "quality", "ultra", "low-memory", "shape-only"),
         help="quality reduces Paint memory use. ultra uses quality with a finer Shape grid and larger "
-             "texture atlas. shape-only exports the untextured mesh and skips Paint.",
+             "texture atlas. low-memory stages DINO and the reference UNet on top of quality. "
+             "shape-only exports the untextured mesh and skips Paint.",
     )
     policy.add_argument("--no-texture", dest="execution_policy", action="store_const", const="shape-only",
                         help="Alias for --execution-policy shape-only.")
@@ -327,7 +328,7 @@ def _run_paint(args: argparse.Namespace, out_dir: Path, shape_glb_path: Path,
     white.paste(foreground_image, mask=foreground_image.getchannel("A"))
     ref_rgb = white.resize((512, 512))
 
-    use_quality_policy = args.execution_policy in ("quality", "ultra")
+    use_quality_policy = args.execution_policy in ("quality", "ultra", "low-memory")
     paint_pipe = MLXPaintPipeline(
         vae_bundle=args.paint_vae_bundle,
         vae_config=args.paint_model_dir / "vae" / "config.json",
@@ -339,6 +340,7 @@ def _run_paint(args: argparse.Namespace, out_dir: Path, shape_glb_path: Path,
         vae_decode_chunk_size=1 if use_quality_policy else 2,
         vae_encode_chunk_size=1 if use_quality_policy else 0,
         lean_reference_unet=use_quality_policy,
+        staged_loading=args.execution_policy == "low-memory",
         rowwise_reference_linear2=True,
         cache_limit_mib=1024,
     )

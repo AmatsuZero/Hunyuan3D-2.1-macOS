@@ -68,6 +68,7 @@ print('r7_import_clean')
             ([], (0, 2, False), defaults),
             (["--execution-policy", "default"], (0, 2, False), defaults),
             (["--execution-policy", "quality"], (1, 1, True), defaults),
+            (["--execution-policy", "low-memory"], (1, 1, True), defaults),
             (["--execution-policy", "ultra"], (1, 1, True), (30, 5.0, 384, 42, 15, 3.0, 1024, 4096, 40000)),
             (["--octree-resolution", "256", "--execution-policy", "ultra", "--texture-size", "2048"],
              (1, 1, True), defaults),
@@ -163,6 +164,7 @@ print('r7_import_clean')
                         "vae_encode_chunk_size", "vae_decode_chunk_size", "lean_reference_unet",
                     )), expected)
                     self.assertTrue(kwargs["rowwise_reference_linear2"])
+                    self.assertEqual(kwargs["staged_loading"], "low-memory" in flags)
                     self.assertFalse(kwargs.get("sequential_cfg", False))
                     call = paint.return_value.generate.call_args
                     ref, normals, positions = call.args
@@ -183,6 +185,91 @@ print('r7_import_clean')
                         runner.main()
                     self.assertEqual(error.exception.code, 2)
                     runtime_check.assert_not_called()
+
+    def test_staged_paint_releases_models_on_failure_and_reuse(self):
+        import weakref
+        from types import SimpleNamespace
+
+        from hy3dpaint import mlx_paint_pipeline as paint
+
+        mx = paint.mx
+        pipeline = paint.MLXPaintPipeline.__new__(paint.MLXPaintPipeline)
+        pipeline.staged_loading = True
+        pipeline.dino = pipeline.reference_unet = None
+        pipeline._setup_timings_s = {"dino": 0.0, "reference_unet": 1.0, "total": 4.0}
+        pipeline.vae_encode_chunk_size = pipeline.vae_decode_chunk_size = 1
+        vae = SimpleNamespace(
+            encode=lambda images, **kwargs: mx.zeros((len(images), 8, 8, 4)),
+            decode=lambda latents, **kwargs: latents[..., :3],
+            scaling_factor=1,
+        )
+        pipeline.reference_dtype = mx.float32
+        pipeline.learned_text_clip_ref = mx.zeros((77, 1024))
+        pipeline.learned_text_clip_albedo = pipeline.learned_text_clip_mr = pipeline.learned_text_clip_ref
+        pipeline.scheduler_config = {
+            "beta_schedule": "scaled_linear", "prediction_type": "v_prediction", "timestep_spacing": "trailing",
+            "rescale_betas_zero_snr": True, "num_train_timesteps": 1000, "beta_start": 0.00085, "beta_end": 0.012,
+        }
+        loads = []
+        refs = []
+        clock = 0
+        failure = None
+        evaluate = mx.eval
+
+        class Dino:
+            def encode_paint_images(self, images):
+                return mx.zeros((1, 1, 1))
+
+        class Reference:
+            def __call__(self, sample, *args, reference_cache, **kwargs):
+                reference_cache["layer"] = sample
+                return sample
+
+        def load(model, seconds):
+            nonlocal clock
+            self.assertTrue(all(ref() is None for ref in refs))
+            refs.append(weakref.ref(model))
+            loads.append(type(model))
+            clock += seconds
+            return model
+
+        def check_eval(*arrays):
+            if failure and refs and isinstance(refs[-1](), failure):
+                raise RuntimeError("injected eval failure")
+            evaluate(*arrays)
+
+        def inner(inputs, *args, condition_embed_dict, **kwargs):
+            self.assertIsNone(refs[-1]())
+            self.assertEqual(condition_embed_dict["layer"].dtype, mx.float16)
+            return inputs[:, :4]
+
+        self.enterContext(patch.multiple(
+            pipeline, create=True, vae=vae, dino_projector=lambda values: values, inner_unet=inner,
+            _load_dino=lambda: load(Dino(), 2), _load_reference=lambda: load(Reference(), 3),
+        ))
+        image = Image.new("RGB", (64, 64))
+
+        def generate():
+            return pipeline.generate(image, [image], [image], camera_azims=[0], width=64, height=64,
+                                     num_inference_steps=1)
+
+        with patch.object(paint, "time", SimpleNamespace(perf_counter=lambda: clock)), \
+             patch.object(mx, "eval", check_eval), \
+             patch.object(paint, "calc_multires_voxel_idxs_mlx", return_value={}):
+            for failure in (Dino, Reference):
+                try:
+                    generate()
+                except RuntimeError as error:
+                    self.assertEqual(str(error), "injected eval failure")
+                    # Check while the caller still owns the traceback.
+                    self.assertIsNone(refs[-1]())
+                else:
+                    self.fail("stage evaluation should have failed")
+            failure = None
+            for _ in range(2):
+                self.assertEqual(generate()["timings_s"]["total"], 0)
+                self.assertEqual(pipeline.load_timings_s, {"dino": 2, "reference_unet": 4, "total": 9})
+        self.assertEqual(loads, [Dino, Dino, Reference, Dino, Reference, Dino, Reference])
 
     def test_render_4view_contact_sheet_on_textured_box(self):
         root = Path(__file__).resolve().parents[1]
