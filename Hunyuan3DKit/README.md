@@ -315,9 +315,23 @@ The replay records `inner_cache_limit_bytes`, `inner_retained_bytes`,
 logical bytes to count the tensor payload served by fresh stage dictionaries.
 Compare the final `released` event to check MLX memory after cache cleanup.
 
+For an adaptive replay, use `--adaptive-inner-weights`. It permits up to
+662 MiB of retained weights when Metal's reported working-set headroom covers
+the measured stage size plus a 3 GiB experimental reserve. On iOS and visionOS,
+it also checks the current process memory allowance. Nominal and fair thermal
+states permit retention. If a check fails, the replay drops its reference to
+the stage tensors and streams through the rest of the replay. The next replay
+starts with a new budget decision.
+
+The step telemetry includes `inner_budget_checks`, the lowest headroom seen
+through the last policy check (`inner_min_headroom_bytes`), and, after fallback,
+`inner_fallback` with `thermal` or `headroom`. Hit counters remain cumulative,
+while `inner_retained_bytes` falls to zero. The 3 GiB reserve is based on the
+Mac replay and needs device-specific validation before use in an app.
+
 For 2–10 closed-loop replays in one process, pass a **new directory** as
-the output and put `--repeat=N` last, after `--stream-inner-weights` or
-`--retain-inner-mib=N`. The parent directory must exist.
+the output and put `--repeat=N` last, after `--stream-inner-weights`,
+`--retain-inner-mib=N` or `--adaptive-inner-weights`. The parent directory must exist.
 
 ```sh
 "$CLI" --paint-denoise "$RUN/inputs/conditions.safetensors" \

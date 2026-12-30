@@ -55,12 +55,14 @@ package struct PaintInnerUNet {
     }
 
     package init(safetensors: URL, streamWeights: Bool, weightAccess: ((String, Int) -> Void)? = nil,
-                 stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil) throws {
+                 stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
+                 canRetain: ((Int) -> Bool)? = nil) throws {
         guard stageCacheBytes >= 0, streamWeights || stageCacheBytes == 0 else {
             throw RuntimeError.invalidInput("Stage residency requires a nonnegative streaming budget")
         }
         if streamWeights {
-            let cache = stageCacheBytes > 0 ? PaintStageCache(byteLimit: stageCacheBytes, record: cacheAccess) : nil
+            let cache = stageCacheBytes > 0
+                ? PaintStageCache(byteLimit: stageCacheBytes, record: cacheAccess, canRetain: canRetain) : nil
             // All predictions in this replay use the same immutable weight file.
             networkForPrediction = {
                 try PaintUNet(streaming: Self.loadWeights(safetensors), fusedDenseBias: true,

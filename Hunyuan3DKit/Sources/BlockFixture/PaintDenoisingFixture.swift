@@ -24,6 +24,7 @@ public enum PaintDenoisingFixture {
                            mode: Mode, frozenTrajectory: URL? = nil,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
+                           canRetain: ((Int) -> Bool)? = nil,
                            progress: (String) throws -> Void) throws {
         guard stageCacheBytes == 0 || mode == .sequentialStaged else {
             throw RuntimeError.invalidInput("Stage residency is limited to sequential streaming")
@@ -53,7 +54,7 @@ public enum PaintDenoisingFixture {
         try progress("load_start")
         let network = try PaintInnerUNet(safetensors: weights, streamWeights: mode.streamWeights,
                                          weightAccess: weightAccess, stageCacheBytes: stageCacheBytes,
-                                         cacheAccess: cacheAccess)
+                                         cacheAccess: cacheAccess, canRetain: canRetain)
         try progress("load_end")
         let frozen = try frozenTrajectory.map { try loadArrays(url: $0) }
         _ = try PaintDenoising.run(
