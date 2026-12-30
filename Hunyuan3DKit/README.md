@@ -508,13 +508,16 @@ them with the timesteps and sigmas to a third file. Check the 75 metrics on CPU.
 ```sh
 "$CLI" --paint-engine "$RUN/engine-input" "$RUN/assets.json" "$RUN/trace-output" \
   --capture-trajectory > "$RUN/trace.jsonl"
-python Hunyuan3DKit/fixtures/paint_denoise.py "$RUN/inputs/python-output.safetensors" \
-  "$RUN/trace-output/trajectory.safetensors"
+python Hunyuan3DKit/fixtures/paint_engine.py compare "$RUN/inputs" "$RUN/engine-input" \
+  "$RUN/trace-output" --require-trajectory
 ```
 
 The engine comparison requires bitwise agreement for all 27 conditions and the final
-latent. When a trajectory is present it checks the exact set of 47 keys and verifies
-that the last latent matches the decoder input byte for byte.
+latent. Use `--require-trajectory` when the run must include a trace. Whenever a trace
+is present, the comparator checks its 47 keys, the timesteps and sigmas, and the
+byte-for-byte match between the last latent and the decoder input. It reports the
+75 metrics under `trajectory.metrics`. Every step must meet NRMSE ≤ 0.01 and
+cosine similarity ≥ 0.9999 for all three noise predictions, guided noise and latent.
 It also checks the RGB layout, mesh and UV order, embedded textures and
 coverage mask. Supply `--reference-coverage PATH` to check IoU ≥ 0.995.
 The [Paint acceptance report](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Paint-Engine-Alpha)
