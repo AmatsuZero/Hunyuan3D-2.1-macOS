@@ -129,6 +129,10 @@
     {
       "file": "swift-localdeps-blockparity-metal-toolchain-macos.log",
       "url": "https://drive.google.com/file/d/1ywFQm3q7gzjmWzoawhmyvNBr2wOJIZ4V/view?usp=drivesdk"
+    },
+    {
+      "file": "31-paint-engine-build-status-20261231.md",
+      "url": "https://docs.google.com/document/d/1Hs9tGQZ8QC4vc0BnAI96MHqYQyOmLrzd/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
     }
   ],
   "next_replay_gate": "Make SwiftPM/Xcode consume the mounted MetalToolchain or obtain an official registered component, then rebuild BlockParity and run macOS and iPhone 16 Pro Max Paint replay from this checkout."
