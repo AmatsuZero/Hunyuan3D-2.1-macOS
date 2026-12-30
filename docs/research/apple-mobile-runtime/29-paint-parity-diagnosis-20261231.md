@@ -152,3 +152,17 @@ Robot/Aloe 原始证据和本报告已上传到 Google Drive。Drive 单文件�
 - Geometry-only 回放生成 9 个条件张量和 13-view RGB，MLX peak 为 131,923,968 bytes，XNU `phys_footprint` 峰值为 265.74 MiB。
 - 当前 macOS 产物与历史 Aloe 条件文件中的 RoPE 张量形状一致，但存在约 `7.6e-06` 以内的浮点差异。该结果只能说明 macOS 几何路径可独立构建和回放，不能把微小 RoPE 差异当作 iPhone parity 根因。
 - 下一次 macOS 回放应在同一构建中增加 `model_input` 和 DINO hidden/projector 的保存点，再与两份原始 iPhone 条件文件逐阶段比较。
+
+## 2026-12-31 临时 macOS 中间张量探针
+
+状态：**Blocked（环境） / Hypothesis unchanged**。为保存 `geometry_normals_rgb8`、`geometry_positions_rgb8`、`paint_dino_pixels`、`paint_dino_hidden` 和 `paint_dino_projected`，创建了只读临时副本 `/private/tmp/hy3d-paint-stage-probe-src`，并修复了副本内失效的 `Resources/rasterizer.metal` 相对软链。源码副本未写回主仓。
+
+离线依赖已核对为 `mlx-swift 0.33.1`，revision `4838dd67987ffb10bfa75005cdf5f8766171d3e8`。SwiftPM 解析和本地 checkout 复用已成功进入 MLX Metal 编译阶段，但当前 Xcode 27.3 缺少 Metal Toolchain。直接调用 `metal` 的原始错误为：
+
+```text
+error: cannot execute tool 'metal' due to missing Metal Toolchain; use: xcodebuild -downloadComponent MetalToolchain
+```
+
+因此本次没有生成新的中间张量，也没有把 Aloe macOS Paint replay 标记为 Verified。原始日志已上传 Drive，见 `paint-stage-probe-local-build.log`。下一次可执行动作是安装 Apple MetalToolchain 后，复用同一临时副本和本地依赖重新构建，不需要改动模型或主运行时。
+
+MetalToolchain 下载尝试也已实测。`xcodebuild -downloadComponent MetalToolchain` 在 2026-12-31 02:45 CST 开始下载，但无法获取 `com.apple.MobileAsset.MetalToolchain` catalog，原始错误为 `Failed fetching catalog ... RequestedBuild 27C47`。`metal` 仍不可执行。该结果标记为 **Blocked（Apple MobileAsset catalog/network）**，不是代码编译失败。

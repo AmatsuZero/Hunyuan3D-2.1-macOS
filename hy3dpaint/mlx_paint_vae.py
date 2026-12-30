@@ -338,7 +338,23 @@ class PaintVAEEncoder:
         return mean, logvar, std
 
     def encode(self, images_nhwc: mx.array | np.ndarray, *, noise_nhwc: mx.array | np.ndarray | None = None,
-               deterministic: bool = False, scale: bool = True) -> mx.array:
+               deterministic: bool = False, scale: bool = True, chunk_size: int = 0) -> mx.array:
+        if chunk_size < 0:
+            raise ValueError("VAE encode chunk size must be nonnegative")
+        if chunk_size and not deterministic:
+            raise ValueError("chunked VAE encoding requires deterministic latents")
+        if chunk_size and len(images_nhwc):
+            chunks = []
+            for start in range(0, len(images_nhwc), chunk_size):
+                images = images_nhwc[start:start + chunk_size]
+                latent = self._encode_batch(images, noise_nhwc=None, deterministic=True, scale=scale)
+                mx.eval(latent)
+                chunks.append(latent)
+            return chunks[0] if len(chunks) == 1 else mx.concatenate(chunks, axis=0)
+        return self._encode_batch(images_nhwc, noise_nhwc=noise_nhwc,
+                                  deterministic=deterministic, scale=scale)
+
+    def _encode_batch(self, images_nhwc, *, noise_nhwc, deterministic, scale) -> mx.array:
         mean, _, std = self.encode_distribution(images_nhwc)
         if deterministic:
             latents = mean

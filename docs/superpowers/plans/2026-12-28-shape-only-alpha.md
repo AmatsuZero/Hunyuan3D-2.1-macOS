@@ -10,6 +10,12 @@
 
 **Spec:** [Apple Runtime · macOS Quality 与 Shape Only Alpha](../specs/2026-12-28-apple-runtime-production-design.md)
 
+## 当前状态
+
+**Verified**。独立候选 `feat/hunyuan3dkit-shape-alpha@8e8283c` 完成任务 1、2。任务 3 的停止夹具、宿主实现和无签名 iOS 17 构建，以及任务 4 的合成采集和 Mac 参考对照通过。Mac 共享入口从预分割 robot 和 aloe 生成水密 GLB，采样 XNU 峰值约 1.28 GiB。两个输入的 DINO、首步 21 块预测和匹配 latent 的 VAE 占据值 NRMSE 均 ≤0.01。四视角对照观察到细节和拓扑差异。共享 Bundle v2 重用三份 Shape 权重，验证和生成结果见 [原始证据目录](../../../experiments/apple-mobile-runtime/model-bundle-v2/alpha-acceptance-RmDCps/REPORT.md)。
+
+**Blocked**。任务 3 尚缺本候选的设备签名和运行回执。任务 4 尚缺同一进程连跑三次、真机四项负例以及人工几何签收。已有单次真机白模属于历史 PoC。独立的个人团队 Increased 探针在设备信任后已通过安全分配验证，Alpha 候选仍使用 Baseline 验收。
+
 ## Global Constraints
 
 - Alpha 仅接收本地预分割 RGBA 和本地 Shape bundle，一次一个前台请求。验收参数固定 15 步、32 格、seed 42。
@@ -40,10 +46,10 @@
 
 **接口**。新增 `ShapeBundle.validate(at directory: URL) throws -> ShapeBundle`，返回 `conditioner`、`dit`、`vae` 三个已校验的 `URL` 与 `manifestSHA256`。生产 ID 为 `shape-conditioner-dinov2l-float16`、`shape-dit-q8-blocks-only`、`shape-vae-decoder-float16`。Manifest 保持 `version: 2`。
 
-- [ ] 从 `feat/apple-mobile-runtime` 当前 spec 派生 `feat/hunyuan3dkit-shape-alpha` worktree。按路径复制 Package、必要夹具、Baseline 宿主和 v2 工具，复用 `tools/quality_demo/native_*` 下被 C/C++ 包装层引用的源码。保留从同一份 MSL 生成的 Package 和宿主所需 `.metallib`。归档构建产物、原始证据、权重和签名材料留在实验位置。
-- [ ] 在 `ShapeAlphaFixture.swift` 加入只读小型 manifest 样本场景。`BlockParity --shape-alpha-self-test FIXTURE_DIR` 对缺组件、重复 ID、`..`、symlink 越界、错误字节长、错误 SHA-256、非 affine q8/g64、受保护投影 packed 和 sidecar 类型错误逐一失败。以有效小样本验证三个路径及清单摘要。
-- [ ] 为转换器登记现有 `mlx-bundles/shape/shape-conditioner-dinov2l-float16.safetensors` 和 `shape-vae-decoder-float16.safetensors`。使用已有 v2 metadata 和同名张量。保留 DINO 位置嵌入 FP32 及 `dinov2_config_json`，VAE 保持 FP16。`verify.py` 核对源文件和输出，SHA-256 流式计算。Swift 校验格式、所选单文件路径、大小、摘要和 Safetensors header。只读使用 bundle 并在计时前完成验证。
-- [ ] 用真实的三个组件生成与校验。Swift 可执行文件由任务 2 的 macOS 构建命令产出，此处先构建 `BlockParity`，再执行 `--shape-bundle-validate`。记录新 manifest、payload 摘要和两个校验器的回执。提交 bundle 与本地验收更改。
+- [x] 从 `feat/apple-mobile-runtime` 当前 spec 派生 `feat/hunyuan3dkit-shape-alpha` worktree。按路径复制 Package、必要夹具、Baseline 宿主和 v2 工具，复用 `tools/quality_demo/native_*` 下被 C/C++ 包装层引用的源码。保留从同一份 MSL 生成的 Package 和宿主所需 `.metallib`。归档构建产物、原始证据、权重和签名材料留在实验位置。
+- [x] 在 `ShapeAlphaFixture.swift` 加入只读小型 manifest 样本场景。`BlockParity --shape-alpha-self-test FIXTURE_DIR` 对缺组件、重复 ID、`..`、symlink 越界、错误字节长、错误 SHA-256、非 affine q8/g64、受保护投影 packed 和 sidecar 类型错误逐一失败。以有效小样本验证三个路径及清单摘要。
+- [x] 为转换器登记现有 `mlx-bundles/shape/shape-conditioner-dinov2l-float16.safetensors` 和 `shape-vae-decoder-float16.safetensors`。使用已有 v2 metadata 和同名张量。保留 DINO 位置嵌入 FP32 及 `dinov2_config_json`，VAE 保持 FP16。`verify.py` 核对源文件和输出，SHA-256 流式计算。Swift 校验格式、所选单文件路径、大小、摘要和 Safetensors header。只读使用 bundle 并在计时前完成验证。
+- [x] 用真实的三个组件生成与校验。Swift 可执行文件由任务 2 的 macOS 构建命令产出，此处先构建 `BlockParity`，再执行 `--shape-bundle-validate`。记录新 manifest、payload 摘要和两个校验器的回执。提交 bundle 与本地验收更改。
 
   ```sh
   rtk proxy "$PYTHON" experiments/apple-mobile-runtime/model-bundle-v2/convert.py \
@@ -60,24 +66,24 @@
 
 **接口**。保留 `ShapeOnly.generate(foreground:conditioner:dit:vae:steps:resolution:seed:progress:)`。新增 `ShapeFixture.runAlpha(directory: URL, outputRoot: URL, runID: UUID, progress: (String) throws -> Void) throws -> URL`。`directory` 中包含 `foreground.png`、`settings.json` 与 `bundle/manifest.json`，返回 `outputRoot/<runID>/shape.glb`。`BlockParity --shape-alpha INPUT_ROOT OUTPUT_ROOT` 复用此入口并生成 run ID。
 
-- [ ] 扩展 self-test 检查无 alpha／无法解码的图片、错误 `steps/resolution/seed`、空网格、NaN、开边、绕序冲突、非正体积及重复 run ID。构造临时输出写入失败场景，断言没有发布该次 `shape.glb` 且先前文件哈希不变。
-- [ ] 把生成限于已校验的 bundle 和输入。沿用 `ShapeOnly` 主线，按 `validation`、`conditioning`、`denoising`、`decoding`、`surface`、`export` 发阶段事件。保留块和 query 批次事件以支持采样与取消。为 `ShapeSurface` 增加拓扑和有符号体积检查。使用新运行目录中的同卷临时文件，经检查后原子发布 `shape.glb`。已存在目标路径则失败。所有失败保留阶段信息。
-- [ ] 为 macOS 夹具添加固定 FP16 初始 latent、由 PoC `ShapeDiT.denoise` 生成的同一时间表和实际网格坐标。保留公共 seed API。`shape_port.py` 和 `shape_packed.py` 读取相同张量与量化权重，分开比较 conditioning、首步 21 块预测、去噪后 latent、VAE 占据值、固定占据值的表面提取与完整 GLB。Swift 与 Python 共享输入和坐标约定，输出各阶段 NRMSE 与几何指标。数值门槛为 conditioning、首步预测、VAE 占据值各≤0.01。
-- [ ] 在 `Hunyuan3DKit/` 用 `xcodebuild -scheme BlockParity -destination 'platform=macOS' -derivedDataPath "$MAC_BUILD" build` 构建。执行 `--shape-alpha-self-test` 及真实 DINO、q8 prediction 和 VAE 的既有 fixture 命令，归档 JSON 和日志。提交共享生成与 fixture 更改。
+- [x] 扩展 self-test 检查无 alpha／无法解码的图片、错误 `steps/resolution/seed`、空网格、NaN、开边、绕序冲突、非正体积及重复 run ID。构造临时输出写入失败场景，断言没有发布该次 `shape.glb` 且先前文件哈希不变。
+- [x] 把生成限于已校验的 bundle 和输入。沿用 `ShapeOnly` 主线，按 `validation`、`conditioning`、`denoising`、`decoding`、`surface`、`export` 发阶段事件。保留块和 query 批次事件以支持采样与取消。为 `ShapeSurface` 增加拓扑和有符号体积检查。使用新运行目录中的同卷临时文件，经检查后原子发布 `shape.glb`。已存在目标路径则失败。所有失败保留阶段信息。
+- [x] 为 macOS 夹具添加固定 FP16 初始 latent、由 PoC `ShapeDiT.denoise` 生成的同一时间表和实际网格坐标。保留公共 seed API。`shape_port.py` 和 `shape_packed.py` 读取相同张量与量化权重，分开比较 conditioning、首步 21 块预测、去噪后 latent、VAE 占据值、固定占据值的表面提取与完整 GLB。Swift 与 Python 共享输入和坐标约定，输出各阶段 NRMSE 与几何指标。数值门槛为 conditioning、首步预测、VAE 占据值各≤0.01。
+- [x] 在 `Hunyuan3DKit/` 用 `xcodebuild -scheme BlockParity -destination 'platform=macOS' -derivedDataPath "$MAC_BUILD" build` 构建。执行 `--shape-alpha-self-test` 及真实 DINO、q8 prediction 和 VAE 的既有 fixture 命令，归档 JSON 和日志。提交共享生成与 fixture 更改。
 
 ## 任务 3 · MemoryProbe 前台会话与回执
 
 **接口**。继续用 `--probe-shape-generate`，输入 `Documents/shape-generate/{foreground.png,settings.json,bundle/}`。输出每次的 `Documents/shape-runs/<runID>/{shape.glb,receipt.json,telemetry.jsonl}`。成功精确记录一个终态，取消／失败只保留该次回执与遥测。初始阶段、核心推理阶段、释放后的内存分别采样。
 
 - [ ] 在共享 fixture 用确定性的事件序列和注入的停止信号验证 383 MiB 停止、384 MiB 可继续、thermal `critical` 停止、取消和切后台在下一块或查询边界生效。测试导出前的最后一次停止检查、同一前台会话拒绝第二个并发请求、资源释放只执行一次。
-- [ ] 在 `MemoryProbeApp.swift` 接入取消操作和前台状态，在 `MemoryProbeCore.swift` 将停止原因经线程安全状态传给生成回调。每个请求分配新 ID，完成时恢复缓存策略并 `Memory.clearCache()`。校验、核心生成和总等待时间分别计量，核心计时从 conditioning 到 GLB 发布。`receipt.json` 记录设备／系统、二进制和模型摘要、输入摘要、实际策略、seed／采样参数、阶段耗时、采样峰值、MLX allocator、内存余量、热状态、终止原因与成功 GLB 哈希。日志含 PID、运行 ID、块／查询序号和释放采样。
+- [x] 在 `MemoryProbeApp.swift` 接入取消操作和前台状态，在 `MemoryProbeCore.swift` 将停止原因经线程安全状态传给生成回调。每个请求分配新 ID，完成时恢复缓存策略并 `Memory.clearCache()`。校验、核心生成和总等待时间分别计量，核心计时从 conditioning 到 GLB 发布。`receipt.json` 记录设备／系统、二进制和模型摘要、输入摘要、实际策略、seed／采样参数、阶段耗时、采样峰值、MLX allocator、内存余量、热状态、终止原因与成功 GLB 哈希。日志含 PID、运行 ID、块／查询序号和释放采样。
 - [ ] 运行 `xcodebuild -project "$PROBE/MemoryProbe.xcodeproj" -scheme MemoryProbeBaseline -configuration Baseline -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$IOS_BUILD" CODE_SIGNING_ALLOWED=NO build`。检查部署目标 `17.0`、锁定 MLX 依赖、链接清单与运行权限。用已有开发签名对单个测试设备验收，记录签名检查结论。签名或设备不可用时，将真机步骤标记 **Blocked**，继续完成 macOS 夹具。提交宿主更改。
 
 ## 任务 4 · 真机连续生成与几何签收
 
 **接口**。`collect_device.py` 保留每次的原始 device JSON 和退出依据。`shape_port.py summarize-alpha RUNS_DIR` 读取三份有序 robot 回执和 JSONL，检验同一 PID、独立 run ID、完整事件与阈值。`review-glb` 生成两行四视角和结果 JSON。
 
-- [ ] 用合成日志验证汇总器对 PID 变化、事件截断、缺释放记录、缺少 630 个块或末批 35,937 坐标查询、任一轮超 900 s 或超过 1,536 MiB、任一 `critical`／资源停止均返回失败。三轮同进程且均达标时才签出通过。
-- [ ] 固定 `round2-low-memory/results/full-02/{robot,aloe}/baseline/foreground.png` 的 RGBA 输入哈希。评审前保存关键结构清单，包括 robot 的眼部、附件和至少一个主要开口，aloe 的细叶与叶片间隙。用同一输入、latents、时间表和网格坐标建立 Python q8 参考。分别保存两行四视角法线图、轮廓 IoU、对称 Chamfer 20k 点、欧拉数和连通分量。单独记录固定占据值时的提取差异。
+- [x] 用合成日志验证汇总器对 PID 变化、事件截断、缺释放记录、缺少 630 个块或末批 35,937 坐标查询、任一轮超 900 s 或超过 1,536 MiB、任一 `critical`／资源停止均返回失败。三轮同进程且均达标时才签出通过。
+- [x] 固定 `round2-low-memory/results/full-02/{robot,aloe}/baseline/foreground.png` 的 RGBA 输入哈希。评审前保存关键结构清单，包括 robot 的眼部、附件和至少一个主要开口，aloe 的细叶与叶片间隙。用同一输入、latents、时间表和网格坐标建立 Python q8 参考。分别保存两行四视角法线图、轮廓 IoU、对称 Chamfer 20k 点、欧拉数和连通分量。单独记录固定占据值时的提取差异。
 - [ ] 在 iPhone 16 Pro Max Baseline 上用本地权重离线验证 q8 MoE 单块及两个前景样本。robot 从 `nominal` 启动，在同一前台进程依次执行三次，释放后立即触发下一轮。每轮核心时间≤900 s，计算阶段采样峰值≤1,536 MiB，全程无 `critical`、资源停止或崩溃。归档冷读与暖读、每步耗时、阶段采样及物理回落。每次生成用 `shape_port.py check-glb` 独立验收有限顶点、非空、水密、绕序和正体积。
 - [ ] 运行切后台、用户取消、模型缺失及模型损坏四个真机测试。用复制到测试目录的权重构造错误。对照已有 GLB 哈希、失败分类和释放日志。核对两张前景的人工签收，任何预先确认的关键结构缺失均暂停 Alpha 签收。将摘要、重放命令、候选 SHA、签名条件、运行 ID 和已知限制更新到 `Hunyuan3DKit/README.md`，原始证据归档在新运行目录。

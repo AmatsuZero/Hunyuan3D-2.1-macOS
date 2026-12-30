@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import mlx.core as mx
 
@@ -55,6 +56,34 @@ print('mlx_paint_vae_torch_free')
         weight = mx.zeros((4, 1, 1, 4), dtype=mx.float32)
         bias = mx.zeros((4,), dtype=mx.float32)
         self.assertEqual(module._conv1(value, weight, bias).shape, (1, 8, 8, 4))
+
+    def test_deterministic_encode_evaluates_each_chunk_in_order(self):
+        encoder = self.module().PaintVAEEncoder({}, {}, {})
+        events = []
+        with mx.stream(mx.cpu):
+            images = mx.arange(5, dtype=mx.float32).reshape(5, 1, 1, 1)
+
+            def distribution(batch):
+                events.append(("encode", len(batch)))
+                return batch, batch, batch
+
+            evaluate = mx.eval
+
+            def evaluate_chunk(chunk):
+                events.append(("eval", len(chunk)))
+                evaluate(chunk)
+
+            with patch.object(encoder, "encode_distribution", side_effect=distribution):
+                expected = encoder.encode(images, deterministic=True)
+                events.clear()
+                with patch.object(mx, "eval", side_effect=evaluate_chunk):
+                    actual = encoder.encode(images, deterministic=True, chunk_size=2)
+
+            self.assertEqual(events, [
+                ("encode", 2), ("eval", 2), ("encode", 2), ("eval", 2),
+                ("encode", 1), ("eval", 1),
+            ])
+            self.assertTrue(mx.array_equal(actual, expected).item())
 
     def test_fp16_group_norm_accumulates_without_overflow(self):
         module = self.module()

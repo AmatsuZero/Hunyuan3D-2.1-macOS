@@ -44,7 +44,7 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 3. 通过 launcher、MLX 入口、VAE 分块、Torch-free 导入及 CFG 定向回归。检查今次快照新增的报告字段可由现有读取方处理。PR 带代码、测试、README 使用说明及短验收摘要。完整测量目录和权重软链留在实验工作树。
 4. 出现严格等价或时延门槛失败时，暂停 Quality 合入并保留证据。使用方通过省略参数或显式 `default` 回退。合入后发现回归时独立回退该 PR。
 
-**Round 2 Verified**。实验路径三图的 GLB、PBR 和四视角一致。正常 CLI 的 robot XNU 峰值 16.02 → 12.58 GiB，定向测试 45 项通过。实验入口的 ABBA 耗时均值 216.75 → 217.33 s。正式合入验收尚缺正常 CLI 的 coffee、aloe 两组配对及 robot ABBA。
+**Verified**。独立候选 `feat/macos-mlx-quality@76b2b71` 通过正常 CLI 的 robot、coffee、aloe 严格等价和旧版默认兼容检查。robot 受控 ABBA 平均 XNU 峰值 17.20 → 12.54 GiB（−27.10%），端到端耗时 174.66 → 172.23 s（−1.39%）。首次 ABBA 耗时增加 7.18%，保留未通过回执。候选可独立评审合入。
 
 ## Hunyuan3DKit Shape Only Alpha
 
@@ -71,18 +71,23 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 4. **几何评审。** 对 robot 与细结构样本保存双行四视角法线图、轮廓 IoU、20k 点对称 Chamfer、欧拉数和连通分量。验收前固定细结构样本及各输入的关键结构清单。用同输入、固定初始 latent、相同采样配置的 Python q8 结果作参考。两份样本均需人工签收，任何预先列入的关键结构缺失均暂停 Alpha 签收。没有同配置真机对照的 iPad、12 GiB iPhone 仍为 **Blocked**。
 5. **发布边界。** Alpha 可在内部以隔离的本地模型与签名配置验收。移动构建排除 `pymeshlab`。后续减面沿用 `meshoptimizer` 候选。面向用户的交付须另行验收普通图像输入、体验时延和目标设备，并审核模型授权地域、分发条款与完整依赖。Full Paint 继续单独立项。Increased entitlement 与系统 Jetsam 证据为独立门槛，使用 Baseline 完成 Alpha。
 
-**Round 2 Verified**。预分割 robot 在 iPhone 16 Pro Max Baseline 单次生成 820.54 s，阶段采样 XNU 峰值 740.08 MiB，网格 20,360 面且水密。跨参数的 macOS 参考四视角 IoU 为 0.854–0.903，并观察到细节损失。原始结果支持功能可行性，连续生成和同配置几何差异仍待测。
+**Verified**。历史 PoC 在 iPhone 16 Pro Max Baseline 从预分割 robot 前景单次生成水密 GLB，820.54 s、阶段采样 XNU 峰值 740.08 MiB。独立 Alpha 候选 `8e8283c` 通过 macOS 和 iOS 17 无签名构建，Mac 共享入口生成 robot、aloe 两份水密 GLB。固定 latent 对照的 DINO、首步预测和同 latent VAE 三个数值门槛通过。完整去噪后的 latent NRMSE 为 0.223–0.269。固定占据值仍有拓扑差异，正式几何签收和候选真机连续三轮为 **Blocked**。
 
 ## 共享落点与验收归档
 
 从共享数据开始收敛。Bundle v2 记录模型版本和 affine 规则。回归夹具同时供 Python MLX 和 Swift 使用。C/C++ 和 MSL 同源，编译产物按平台生成。先记录宿主请求与实际执行策略，随后按经过验证的峰值和余量确定 Adaptive Device Profile。跨平台共享 Swift 实现的覆盖范围随 Shape 和 Paint 各自通过验收逐步扩大。
 
+Apple 平台的长期生产核心统一到 Hunyuan3DKit。macOS、iOS、iPadOS 使用同一套 Swift Shape 和 Paint 模型实现与编排。平台适配负责设备能力、生命周期、存储和执行策略。Python MLX 在迁移期间提供生产入口，也为 Swift 提供数值基线与回退。macOS 的默认入口在共享实现通过同参数画质、速度、稳定性及兼容性验收后再迁移。
+
+需要移动端 PBR 时，在同一个包中开发可独立调用的 Paint 阶段，以 Shape GLB 和参考前景为输入。先在 Mac 用固定网格对齐多视角条件、去噪、VAE 解码、UV 烘焙和材质导出，再验证真机的内存和持续热状态。调度先提交 Shape GLB 并释放 Shape 模型，再按资源预算启动 Paint。对白模到贴图的宿主交接，可用现有 Mac Paint 管线做集成验证。移动端全流程验收独立推进。
+
 macOS 后续以独立 PR 验收驻留与回收、量化和可选配置。沿用 [macOS Benchmark Matrix](../../research/apple-mobile-runtime/25-macos-benchmark-matrix.md) 对比内存、模型体积、时延、画质、持续性能和批量吞吐。Ultra、Balanced、Low Memory 与 macOS Shape Only 继续逐档验证。16 GiB 容量可行性及其他未实测容量档保持 **Estimated**。这些优化的验收不依赖移动端 Full Paint 或对外发布。
 
 原始 JSONL、失败回执、生成物、同配置对照与人工评审记录按运行 ID 留存。报告分别标注 **Verified**、**Documented**、**Estimated**、**Hypothesis** 或 **Blocked**。合并每条线时附独立验收摘要，注明测试基线、候选提交、输入与权重摘要、运行 ID 和原始证据路径。当前证据位置如下，完整目录保存在实验工作树。
 
-- macOS 正常 CLI 与 ABBA 位于 `experiments/apple-mobile-runtime/round2-low-memory/results/quality-production-cli-01/` 和 `quality-abba-01/`。
+- macOS 候选正常 CLI、两轮 ABBA 和测试回执位于 `experiments/apple-mobile-runtime/round2-low-memory/results/quality-release-9394D5/`。
 - 真机遥测、GLB、配对图与 Mac 分阶段对照位于 `Hunyuan3DKit/fixtures/evidence/shape-only-01/`。
+- Alpha 候选的真实 bundle、构建、共享入口跑图和固定 latent 对照位于 `experiments/apple-mobile-runtime/model-bundle-v2/alpha-acceptance-RmDCps/`。
 - 现有 v2 清单、转换和重载证据位于 `experiments/apple-mobile-runtime/model-bundle-v2/`。
 
 ### 已确认的交付约定

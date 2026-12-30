@@ -85,13 +85,13 @@ def load_model_weights(model, path: str | Path, expected_source_sha256: str | No
 
 def load_reference_model_weights(model, path: str | Path, expected_source_sha256: str | None = None,
                                  expected_dtype: str | None = None,
-                                 expected_config_sha256: str | None = None):
+                                 expected_config_sha256: str | None = None, *, strict: bool = False):
     """Load a validated unet_dual reference bundle into a HunyuanInnerUNet without Torch."""
     arrays, _ = load_bundle(
         path, expected_source_sha256, expected_dtype, expected_config_sha256,
         expected_schema=REFERENCE_BUNDLE_SCHEMA,
     )
-    # Reference UNet maps the 686 unet_dual parameters (a subset of HunyuanInnerUNet).
-    model.load_weights(list(arrays.items()), strict=False)
+    # The lean model matches the bundle exactly. The legacy model has extra parameters.
+    model.load_weights(list(arrays.items()), strict=strict)
     mx.eval(model.parameters())
     return model

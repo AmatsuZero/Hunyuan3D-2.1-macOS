@@ -144,6 +144,10 @@ def main() -> None:
     parser.add_argument("--shape-guidance", type=float, default=5.0)
     parser.add_argument("--octree-resolution", type=int, default=256)
     parser.add_argument("--paint-steps", type=int, default=15)
+    parser.add_argument(
+        "--execution-policy", choices=("default", "quality"), default="default",
+        help="quality uses a lean FP32 reference UNet and VAE chunks of one with batched CFG.",
+    )
     parser.add_argument("--paint-guidance", type=float, default=3.0)
     parser.add_argument("--render-size", type=int, default=1024)
     parser.add_argument("--texture-size", type=int, default=2048)
@@ -233,6 +237,7 @@ def main() -> None:
     white.paste(foreground_image, mask=foreground_image.getchannel("A"))
     ref_rgb = white.resize((512, 512))
 
+    use_quality_policy = args.execution_policy == "quality"
     paint_pipe = MLXPaintPipeline(
         vae_bundle=args.paint_vae_bundle,
         vae_config=args.paint_model_dir / "vae" / "config.json",
@@ -241,7 +246,9 @@ def main() -> None:
         inner_unet_bundle=args.paint_bundles_dir / "paint-inner-unet-fp16.safetensors",
         reference_unet_bundle=args.paint_bundles_dir / "paint-reference-unet-fp32.safetensors",
         scheduler_config=args.paint_model_dir / "scheduler" / "scheduler_config.json",
-        vae_decode_chunk_size=2,
+        vae_decode_chunk_size=1 if use_quality_policy else 2,
+        vae_encode_chunk_size=1 if use_quality_policy else 0,
+        lean_reference_unet=use_quality_policy,
         rowwise_reference_linear2=True,
         cache_limit_mib=1024,
     )
@@ -318,6 +325,7 @@ def main() -> None:
             "shape_guidance": args.shape_guidance,
             "octree_resolution": args.octree_resolution,
             "paint_steps": args.paint_steps,
+            "execution_policy": args.execution_policy,
             "paint_guidance": args.paint_guidance,
             "render_size": args.render_size,
             "texture_size": args.texture_size,
