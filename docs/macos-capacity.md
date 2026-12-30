@@ -74,3 +74,23 @@ Stage times exclude loading. End-to-end time runs from foreground preparation th
 The first request in each process started at 0.087 GiB. Later requests started at 1.73–1.98 GiB. After garbage collection and MLX cache clearing, XNU measured 1.73–1.98 GiB, MLX cache was empty and MLX active memory was 32 bytes. The sampler targeted 50 ms. Its largest observed gap was 6.05 s, so brief peaks could be higher. The budget uses the largest Low Memory sample across fresh and mixed sessions.
 
 Resident Shape was faster in 2 of 6 pairs. Of the 3 pairs with matching thermal states at all four endpoints and zero observed system swap-out during either request, 1 favored resident Shape. System-wide swap-out occurred during 2 of the 12 requests. Each input had two observations per mode. The observed timing advantage varied across pairs. The candidate missed the requirement to improve all three inputs in both orders, so it remains experimental. [Pair measurements and per-request data](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/macOS-MLX-Quality-2026-12-29#low-memory-连续生成与-shape-常驻对照)
+
+### Activation lifetime in Low Memory
+
+**Verified** on a 48 GiB M5 Pro at `e63ce49`. Low Memory evaluates each denoising step. We screened four additional evaluation points on Robot. Each candidate needed to preserve the outputs and lower **both** sampled physical footprint and MLX peak by at least 128 MiB to advance to a multi-input trial. All four preserved the outputs. The Paint reference trial showed the largest savings, 81.47 MiB for XNU and 20.82 MiB for MLX.
+
+| Stage and evaluation point | XNU peak (MiB) | MLX peak (MiB) | Stage wall time (s) | Thermal state |
+| --- | ---: | ---: | ---: | --- |
+| Shape · per step | 8231.65 | 7214.02 | 79.55 | nominal → fair |
+| Shape · self-attention | 8261.75 | 7215.54 | 84.42 | fair → fair |
+| Shape · DiT block | 8198.41 | 7279.57 | 84.46 | nominal → fair |
+| Paint · per step | 7241.00 | 5968.76 | 94.04 | fair → fair |
+| Paint · reference block | 7159.53 | 5947.93 | 93.78 | fair → fair |
+| Paint · inner block | 7878.94 | 5968.76 | 94.38 | fair → fair |
+
+Each row used a fresh process with the same instrumentation, once per configuration. Each candidate evaluated the named output on every invocation using the existing attention kernels. Sampling targeted 50 ms. Periodic sampling gaps reached 0.18 s in Shape and 1.46 s in Paint, so short peaks may be higher. Thermal snapshots bracket the launch queue and run. Timings include diagnostic overhead such as Paint latent hashing.
+
+- **Shape** started with a fixed RGBA foreground. The timer covered pipeline construction, 30 steps of batched guidance, mesh extraction at resolution 256, GLB export and cleanup. Each run recorded 630 self-attention calls and 630 DiT blocks. All three final latent arrays and watertight GLBs matched the archived Low Memory run byte for byte.
+- **Paint** started with the fixed foreground and white mesh. The timer covered remeshing through PBR export and preview. Each run recorded 16 reference blocks and 240 inner blocks. The initial noise and all 15 latent states matched across schedules. Each run reproduced 20 archived files byte for byte, including both texture types and the PBR GLB. Evaluating after every reference block reduced the sampled peak during reference loading and execution from 7196.46 to 6623.55 MiB. All three Paint runs reached their highest sampled footprint during denoising.
+
+These measurements cover the Python MLX stages independently. The [experiment log and per-run data](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/macOS-MLX-Quality-2026-12-29#shape-与-paint-逐块求值) include the input, output and telemetry hashes.
