@@ -1,0 +1,61 @@
+{
+  "schema": "apple-mobile-runtime.paint-engine-port.v1",
+  "run_date": "2026-12-31",
+  "status": "PartiallyVerified",
+  "scope": "shared Hunyuan3DKit Paint Engine source port into the mobile-runtime PoC",
+  "source_of_truth": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/Hunyuan3DKit",
+  "destination": "Hunyuan3DKit",
+  "components": [
+    "PaintGeometry",
+    "PaintConditionPixels",
+    "PaintConditionTensors",
+    "PaintDINOCondition",
+    "PaintReferenceUNet",
+    "PaintInnerUNet",
+    "PaintScheduler",
+    "PaintDenoising",
+    "PaintVAEEncoder",
+    "PaintVAEDecoder",
+    "PaintTextureBaker",
+    "PaintPBRExport",
+    "PaintEngine",
+    "BlockFixture Paint fixtures",
+    "DinoV2Backbone",
+    "NormPower",
+    "ReferenceGelu"
+  ],
+  "verified": {
+    "swift_package_manifest": true,
+    "python_fixture_compileall": true,
+    "metal_script_syntax": true,
+    "git_diff_check": true,
+    "weights_modified": false,
+    "macos_default_runtime_modified": false,
+    "python_paint_fixture_unittests": "6 tests passed"
+  },
+  "resource_contract": {
+    "shape_rasterizer": "rasterizer-ios.metallib or rasterizer-macos.metallib",
+    "paint_kernel_bundle": "generated default.metallib",
+    "paint_kernel_sources": [
+      "rasterizer.metal",
+      "ConditionRaster.metal",
+      "NormPow.metal",
+      "RoPE.metal",
+      "ReferenceGelu.metal"
+    ],
+    "generated_binary_git_tracked": false
+  },
+  "blocked": [
+    "MetalToolchain missing",
+    "xcodebuild -downloadComponent MetalToolchain failed to fetch MobileAsset catalog",
+    "full Swift compile not reverified after port",
+    "macOS Paint replay not reverified after port",
+    "iPhone/iPad Paint replay not reverified after port"
+  ],
+  "next_gate": "Generate default.metallib, compile BlockParity, then replay Aloe on macOS and iPhone 16 Pro Max",
+  "drive_uploads": {
+    "report": "https://docs.google.com/document/d/1g4e3F4I6wuj_wH21VnS6FJzZ9hJ49o4X/edit?usp=drivesdk",
+    "receipt": "https://drive.google.com/file/d/1meOhlpLiAKadGK-T04VG1fspFcNk3sWL/view?usp=drivesdk",
+    "receipt_revision": "https://drive.google.com/file/d/16vGYTEqTBFzg4cMCeZvYumiNIHk_AkT_/view?usp=drivesdk"
+  }
+}

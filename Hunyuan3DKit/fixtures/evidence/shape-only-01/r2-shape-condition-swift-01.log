@@ -1,0 +1,3 @@
+{"event":"start","mlx_active_bytes":0,"mlx_cache_bytes":0,"mlx_peak_bytes":0,"phys_footprint_bytes":5276200,"returned_count":93,"system_uptime_s":518781.96027387504}
+{"event":"complete","mlx_active_bytes":0,"mlx_cache_bytes":69517318,"mlx_peak_bytes":683888646,"phys_footprint_bytes":330040496,"returned_count":93,"system_uptime_s":518783.12536754168}
+{"event":"released","mlx_active_bytes":0,"mlx_cache_bytes":0,"mlx_peak_bytes":683888646,"phys_footprint_bytes":313263280,"returned_count":93,"system_uptime_s":518783.12553558336}

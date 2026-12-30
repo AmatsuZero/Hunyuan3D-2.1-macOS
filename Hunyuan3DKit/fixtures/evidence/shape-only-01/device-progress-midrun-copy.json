@@ -1,0 +1,38 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "copy",
+      "from",
+      "--device",
+      "00008140-0008703436D3001C",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "org.hunyuan3d.experiments.MemoryProbe",
+      "--source",
+      "Documents/shape-generate/shape-telemetry-B79C11CC-5251-4391-916C-0B578832E155.jsonl",
+      "--destination",
+      "/tmp/hy3d-shape-live-03.jsonl",
+      "--timeout",
+      "12",
+      "--json-output",
+      "/tmp/hy3d-shape-live-03-copy.json"
+    ],
+    "commandType" : "devicectl.device.copy.from",
+    "environment" : {
+      "TERM" : "xterm-256color"
+    },
+    "jsonVersion" : 6,
+    "outcome" : "success",
+    "version" : "699.4"
+  },
+  "result" : {
+    "destination" : "file:///tmp/hy3d-shape-live-03.jsonl",
+    "deviceIdentifier" : "1D0EA54B-8379-5147-84DF-A86534DADE1C",
+    "domain" : "appDataContainer",
+    "domainIdentifier" : "org.hunyuan3d.experiments.MemoryProbe",
+    "source" : "Documents/shape-generate/shape-telemetry-B79C11CC-5251-4391-916C-0B578832E155.jsonl"
+  }
+}

@@ -1,0 +1,5 @@
+Fetching https://github.com/apple/swift-numerics
+Fetching https://github.com/ml-explore/mlx-swift.git
+Fetching https://github.com/ml-explore/mlx-swift.git
+Fetching https://github.com/ml-explore/mlx-swift.git
+error: Git command 'git -C /private/tmp/hy3d-cache/repositories/mlx-swift-eecb5611 config --get remote.origin.url' failed: fatal: cannot change to '/private/tmp/hy3d-cache/repositories/mlx-swift-eecb5611': No such file or directory

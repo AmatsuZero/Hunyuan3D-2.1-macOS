@@ -1,0 +1,28 @@
+{
+  "python_sha256": "036c85789d612c7d34bd9337021786a5f328f489abbacd615e8e8e54ec655ca4",
+  "swift_sha256": "46e9fad06bc2043021adfcce3b48bcbcf8e599815a8e4ffc678ab4638ed384c3",
+  "metrics": {
+    "shape": {
+      "shape": [
+        1,
+        20,
+        2048
+      ],
+      "max_abs": 0.015625,
+      "nrmse": 0.0018163042972815357,
+      "cosine": 0.9999983508184264
+    },
+    "paint": {
+      "shape": [
+        4,
+        8,
+        320
+      ],
+      "max_abs": 0.00390625,
+      "nrmse": 0.0006124744848058103,
+      "cosine": 0.999999812544224
+    }
+  },
+  "nrmse_limit": 0.01,
+  "passed": true
+}

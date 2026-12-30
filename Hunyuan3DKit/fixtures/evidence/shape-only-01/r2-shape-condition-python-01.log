@@ -1,0 +1,10 @@
+{
+  "pixels_nrmse": 0.000475706186017576,
+  "same_pixels_condition_nrmse": 0.0023625963969138874,
+  "foreground_condition_nrmse": 0.005792668469872934,
+  "condition_shape": [
+    1,
+    1370,
+    1024
+  ]
+}

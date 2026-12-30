@@ -1,0 +1,24 @@
+2026-12-31 03:14:30.354 xcodebuild[50546:69948941]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-31 03:14:30.496 xcodebuild[50546:69948940] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-12-31 03:14:30.752 xcodebuild[50546:69948943] CoreSimulatorService connection became invalid.  Simulator services will no longer be available.
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme BlockParity -destination platform=macOS,arch=arm64 -derivedDataPath /Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/macos-derived -clonedSourcePackagesDirPath /tmp/hy3d-r2-swift-deps -disableAutomaticPackageResolution -jobs 3 CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+2026-12-31 03:14:30.818 xcodebuild[50546:69948940] [MT] DVTAssertions: Warning in DVTFrameworks/DVTFoundation/FileTypes/DVTFileDataTypeDetection.m:80
+Details:  detectedTypeIdentifier (com.apple.binary-property-list) does not conform to matchedTypeIdentifier in MagicFileDataTypeDetector extenson com.apple.property-list. When both are specified, this conformance is required unless overridden by setting allowNonInheritance. extension.identifier:Xcode.MagicFileDataTypeDetector.BinaryPlist
+Object:   <DVTFileDataTypeDetectionMagicCache: 0x778a33fcc0>
+Method:   -initWithExtension:
+Thread:   <_NSMainThread: 0x100a6d590>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-31 03:14:30.820 xcodebuild[50546:69948940] [MT] DVTAssertions: Warning in DVTFrameworks/DVTFoundation/FileTypes/DVTFileDataTypeDetection.m:80
+Details:  detectedTypeIdentifier (com.apple.xml-property-list) does not conform to matchedTypeIdentifier in MagicFileDataTypeDetector extenson com.apple.property-list. When both are specified, this conformance is required unless overridden by setting allowNonInheritance. extension.identifier:Xcode.MagicFileDataTypeDetector.XMLPlist
+Object:   <DVTFileDataTypeDetectionMagicCache: 0x778a3fcd50>
+Method:   -initWithExtension:
+Thread:   <_NSMainThread: 0x100a6d590>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-31 03:14:30.823 xcodebuild[50546:69948940] Writing error result bundle to /var/folders/_6/qw1yx_zd065f_22q9pm54_d80000gn/T/ResultBundle_2026-31-12_03-14-0030.xcresult
+xcodebuild: error: The directory /Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/Hunyuan3DKit does not contain an Xcode project, workspace or package.
+

@@ -1,0 +1,32 @@
+{
+  "guard_version": 2,
+  "time": "2026-12-28T20:38:15+08:00",
+  "argv": [
+    "/Users/daubert/Github/.venvs/hunyuan3d-mlx-runtime/bin/python",
+    "Hunyuan3DKit/fixtures/shape_packed.py",
+    "prediction",
+    "/tmp/hy3d-shape-packed-prediction-01",
+    "--bundle",
+    "/tmp/hy3d-r2-model-bundle-v2",
+    "--foreground",
+    "experiments/apple-mobile-runtime/round2-low-memory/results/quality-abba-01/1-baseline/foreground.png",
+    "--native-image-library",
+    "/Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/lib/hunyuan3d_mlx_image_ops.dylib"
+  ],
+  "cwd": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime",
+  "queue_url": "http://127.0.0.1:8188/queue",
+  "queue_running": 0,
+  "queue_pending": 0,
+  "processes": [
+    "4498 python3.11       /Users/daubert/ComfyUI/venv/bin/python main.py --listen 0.0.0.0 --port 8188 --enable-cors-header",
+    "4501 ollama           /opt/homebrew/opt/ollama/bin/ollama serve",
+    "9917 python3.12       /Users/daubert/Github/ondevice-ai-kit/.venv/bin/python /Users/daubert/.vscode/extensions/ms-python.autopep8-2026.6.0/bundled/tool/lsp_server.py",
+    "9951 python3.12       /Users/daubert/Github/ondevice-ai-kit/.venv/bin/python /Users/daubert/.vscode/extensions/ms-python.black-formatter-2026.8.0/bundled/tool/lsp_server.py",
+    "9953 python3.12       /Users/daubert/Github/ondevice-ai-kit/.venv/bin/python /Users/daubert/.vscode/extensions/ms-python.isort-2026.8.0/bundled/tool/lsp_server.py"
+  ],
+  "other_candidates": [],
+  "status": "completed",
+  "start": "2026-12-28T20:38:15+08:00",
+  "exit_code": 0,
+  "end": "2026-12-28T20:38:19+08:00"
+}

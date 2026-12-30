@@ -1,0 +1,37 @@
+{
+  "run_date": "2026-12-31",
+  "scope": "TextureProcessing and NativeGeometry source compilation outside SwiftPM",
+  "sources": [
+    "Hunyuan3DKit/Sources/TextureProcessing/depth_canny.cpp",
+    "Hunyuan3DKit/Sources/TextureProcessing/mask_dilate.c",
+    "Hunyuan3DKit/Sources/TextureProcessing/resize.cpp",
+    "Hunyuan3DKit/Sources/TextureProcessing/uv_inpaint.cpp",
+    "Hunyuan3DKit/Sources/NativeGeometry/mesh_inpaint_core.cpp"
+  ],
+  "targets": {
+    "macos-arm64": {
+      "target_triple": "arm64-apple-macos14.0",
+      "sdk": "macosx",
+      "object_files": 5,
+      "passed": true
+    },
+    "iphoneos-arm64": {
+      "target_triple": "arm64-apple-ios17.0",
+      "sdk": "iphoneos",
+      "object_files": 5,
+      "passed": true
+    }
+  },
+  "classification": "Verified",
+  "note": "These object-level C/C++ compile checks do not prove SwiftPM or MLX/Metal linkage.",
+  "static_archives": {
+    "macos-arm64": {
+      "passed": true,
+      "sha256": "2023fabb9f7e898df1fe31ad95fe72d952278342fcab2179192af657784d3dad"
+    },
+    "iphoneos-arm64": {
+      "passed": true,
+      "sha256": "7fa89875bf0974097f92db9378dcd855ef667c0abdc78bcc6b6facf0e286678a"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "apple-mobile-runtime.drive-upload.v1",
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "scope": "Paint Engine port build/replay evidence and status",
+  "uploads": {
+    "evidence_archive_r2": {
+      "drive_id": "19FMwa0JvGpS-qEXS1jpb9_-GRSmcy199",
+      "url": "https://drive.google.com/file/d/19FMwa0JvGpS-qEXS1jpb9_-GRSmcy199/view?usp=drivesdk",
+      "sha256": "c4f3963be1dd9a1e8f158cba68468ae45858e940db1f1bf3649bbfcee815b977"
+    },
+    "build_status_report": {
+      "drive_id": "1-BjL4akj_JmlV3U8XBaL3GTEvRHsDI_q",
+      "url": "https://docs.google.com/document/d/1-BjL4akj_JmlV3U8XBaL3GTEvRHsDI_q/edit?usp=drivesdk"
+    },
+    "build_status_json": {
+      "drive_id": "18pC__tmUEPikLpJpXyiGideYTKEGsQrm",
+      "url": "https://drive.google.com/file/d/18pC__tmUEPikLpJpXyiGideYTKEGsQrm/view?usp=drivesdk"
+    },
+    "evidence_archive_r3": {
+      "drive_id": "12z9xgcuoxOepSbJi4WcG5aMb38YOn2Rl",
+      "url": "https://drive.google.com/file/d/12z9xgcuoxOepSbJi4WcG5aMb38YOn2Rl/view?usp=drivesdk",
+      "sha256": "be0b6ab92f343ee7234ef42a8e29441498bab794e0e7b16a5fda0f0a372f9612"
+    },
+    "manifest_r3": {
+      "drive_id": "1pOaQI_J2YLirLoHmdF2CwfglF-r4nUEH",
+      "url": "https://drive.google.com/file/d/1pOaQI_J2YLirLoHmdF2CwfglF-r4nUEH/view?usp=drivesdk"
+    },
+    "sha256_r3": {
+      "drive_id": "131Qt1gGpTcgxVdx9xDDJ7FNk6pev41fw",
+      "url": "https://drive.google.com/file/d/131Qt1gGpTcgxVdx9xDDJ7FNk6pev41fw/view?usp=drivesdk"
+    },
+    "resource_boundary": {
+      "drive_id": "1RUHbzkJjw7fJzis9Yw6nL1O8rySpzDrA",
+      "url": "https://drive.google.com/file/d/1RUHbzkJjw7fJzis9Yw6nL1O8rySpzDrA/view?usp=drivesdk"
+    },
+    "launcher_regression_log": {
+      "drive_id": "1-11IgssnwfWMfF4K-yG31lhkggw4vCSIT",
+      "url": "https://drive.google.com/file/d/1-11IgssnwfWMf4K-yG31lhkggw4vCSIT/view?usp=drivesdk"
+    },
+    "github_sync": {
+      "drive_id": "1vQh0ltrOL66FOqeG_Z8OlVzNujk1XR4C",
+      "url": "https://drive.google.com/file/d/1vQh0ltrOL66FOqeG_Z8OlVzNujk1XR4C/view?usp=drivesdk"
+    }
+  },
+  "rejected_upload": {
+    "name": "hy3d-paint-progress-20261231.tar.gz",
+    "reason": "Automatic review rejected the archive because it contained complete Swift source code. The evidence-only archives above were accepted."
+  }
+}

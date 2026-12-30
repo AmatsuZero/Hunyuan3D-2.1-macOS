@@ -1,0 +1,5 @@
+/.build/
+/fixtures/*.safetensors
+
+!*.log
+/Sources/Hunyuan3DKit/Resources/*.metallib

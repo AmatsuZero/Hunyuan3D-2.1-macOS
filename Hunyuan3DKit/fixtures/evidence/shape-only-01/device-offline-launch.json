@@ -1,0 +1,63 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "process",
+      "launch",
+      "--device",
+      "00008140-0008703436D3001C",
+      "--terminate-existing",
+      "org.hunyuan3d.experiments.MemoryProbe",
+      "--json-output",
+      "Hunyuan3DKit/fixtures/evidence/shape-only-01/device-offline-launch.json",
+      "--probe-shape-generate"
+    ],
+    "commandType" : "devicectl.device.process.launch",
+    "environment" : {
+      "TERM" : "xterm-256color"
+    },
+    "jsonVersion" : 6,
+    "outcome" : "success",
+    "version" : "699.4"
+  },
+  "result" : {
+    "deviceIdentifier" : "1D0EA54B-8379-5147-84DF-A86534DADE1C",
+    "launchOptions" : {
+      "activatedWhenStarted" : true,
+      "arguments" : [
+        "--probe-shape-generate"
+      ],
+      "backgroundContentFetchingEnabled" : false,
+      "enableAddressSanitizer" : false,
+      "enableMemoryTaggingAddressSanitizer" : false,
+      "enableThreadSanitizer" : false,
+      "enableUndefinedBehaviorSanitizer" : false,
+      "environmentVariables" : {
+        "TERM" : "xterm-256color"
+      },
+      "platformSpecificOptions" : {
+
+      },
+      "startStopped" : false,
+      "terminateExistingInstances" : true,
+      "user" : {
+        "active" : true
+      }
+    },
+    "process" : {
+      "auditToken" : [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        13142,
+        0,
+        33413
+      ],
+      "executable" : "file:///private/var/containers/Bundle/Application/20A393A4-7C86-4349-8890-42327E2AEDA7/hy3d-shape-offline-signed-01.app/MemoryProbe",
+      "processIdentifier" : 13142
+    }
+  }
+}

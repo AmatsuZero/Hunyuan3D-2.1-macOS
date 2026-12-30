@@ -1,0 +1,5 @@
+/tmp/hy3d-r2-depth_canny.cpp.o:  Mach-O 64-bit object arm64
+/tmp/hy3d-r2-mask_dilate.c.o:    Mach-O 64-bit object arm64
+/tmp/hy3d-r2-mesh-inpaint-ios.o: Mach-O 64-bit object arm64
+/tmp/hy3d-r2-resize.cpp.o:       Mach-O 64-bit object arm64
+/tmp/hy3d-r2-uv_inpaint.cpp.o:   Mach-O 64-bit object arm64

@@ -1,0 +1,3 @@
+/tmp/hy3d-shape-offline-01/shape-conditioner-dinov2l-float16.safetensors 611591763 bytes 1 link(s)
+/tmp/hy3d-shape-offline-01/shape-dit-q8-blocks-only.safetensors 3274439513 bytes 1 link(s)
+/tmp/hy3d-shape-offline-01/shape-vae-decoder-float16.safetensors 428451428 bytes 1 link(s)

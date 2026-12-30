@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/Hunyuan3DKit/fixtures/shape_port.py", line 182, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/Hunyuan3DKit/fixtures/shape_port.py", line 175, in main
+    return vae_parity(args.directory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/Hunyuan3DKit/fixtures/shape_port.py", line 80, in vae_parity
+    model.load_weights(list(weights.items()), strict=True)
+  File "/Users/daubert/Github/.venvs/hunyuan3d-mlx-runtime/lib/python3.11/site-packages/mlx/nn/layers/base.py", line 191, in load_weights
+    raise ValueError(f"Missing {num_missing} parameters: \n{missing}.")
+ValueError: Missing 1 parameters: 
+geo_decoder.fourier_embedder.frequencies.

@@ -1,0 +1,13 @@
+{
+  "shape": [
+    1,
+    4096,
+    64
+  ],
+  "python_sha256": "6a88291c3d4e0da27c9e4c3dbd43b11ff83e8cc0b41c55687884dbc5680ef4b0",
+  "swift_sha256": "323958c8b9d05b6ec9cb1e30b0a503cfe5b80bf6c3667010365050101ad9c89c",
+  "max_abs": 0.00390625,
+  "nrmse": 0.0005931112518406732,
+  "threshold": 0.01,
+  "passed": true
+}

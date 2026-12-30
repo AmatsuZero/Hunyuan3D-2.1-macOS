@@ -1,0 +1,96 @@
+import Foundation
+import Hunyuan3DKit
+import MLX
+
+public enum PaintDenoisingFixture {
+    private static let steps = PaintDenoising.steps
+    private static let azimuths = PaintDenoising.azimuths
+
+    public enum Mode: String {
+        case batched
+        case bounded = "--bounded-eval"
+        case staged = "--batched-stream-inner-weights"
+        case sequential = "--sequential-cfg"
+        case sequentialBounded = "--sequential-cfg-bounded"
+        case sequentialStaged = "--stream-inner-weights"
+        case reuseStages = "--reuse-inner-stages"
+
+        public var streamWeights: Bool {
+            self == .staged || self == .sequentialStaged || self == .reuseStages
+        }
+    }
+
+    public static func run(input: URL, weights: URL, config: URL, output: URL,
+                           mode: Mode, frozenTrajectory: URL? = nil,
+                           weightAccess: ((String, Int) -> Void)? = nil,
+                           stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
+                           canRetain: ((Int) -> Bool)? = nil,
+                           progress: (String) throws -> Void) throws {
+        guard stageCacheBytes == 0 || mode == .sequentialStaged else {
+            throw RuntimeError.invalidInput("Stage residency is limited to sequential streaming")
+        }
+        let bounded = mode.streamWeights || mode == .bounded || mode == .sequentialBounded
+        let sequentialCFG = mode == .sequential || mode == .sequentialBounded
+            || mode == .sequentialStaged || mode == .reuseStages
+        try validateOutput(output)
+        let fixture = try loadArrays(url: input)
+        func tensor(_ key: String) throws -> MLXArray {
+            guard let value = fixture[key] else { throw RuntimeError.missingTensor(key) }
+            return value
+        }
+        let initial = try tensor("model_input")
+        guard initial.shape == [36, 12, 64, 64], initial.dtype == .float16 else {
+            throw RuntimeError.invalidInput("Expected Paint Quality model input")
+        }
+        var rope: [Int: (cos: MLXArray, sin: MLXArray)] = [:]
+        for size in [384, 1536, 6144, 24576] {
+            rope[size] = try (tensor("cos_\(size)"), tensor("sin_\(size)"))
+        }
+        let condition = try PaintDenoisingCondition(
+            text: tensor("paint_text"), dino: tensor("paint_dino"),
+            references: fixture.filter { $0.key.hasPrefix("down_") || $0.key.hasPrefix("mid_") || $0.key.hasPrefix("up_") },
+            rotary: rope, referenceScales: MLXArray([Float(0), 1, 1]).asType(.float16), views: azimuths.count)
+        var schedule = try PaintScheduler(config: config, steps: steps)
+        try progress("load_start")
+        let network = try PaintInnerUNet(safetensors: weights, streamWeights: mode.streamWeights,
+                                         weightAccess: weightAccess, stageCacheBytes: stageCacheBytes,
+                                         cacheAccess: cacheAccess, canRetain: canRetain)
+        try progress("load_end")
+        let frozen = try frozenTrajectory.map { try loadArrays(url: $0) }
+        _ = try PaintDenoising.run(
+            initial: initial, condition: condition, schedule: &schedule, network: network,
+            sequentialCFG: sequentialCFG, bounded: bounded, reuseStages: mode == .reuseStages,
+            frozen: frozen, progress: progress
+        ) { trajectory in
+            try save(arrays: trajectory, url: output)
+        }
+    }
+
+    public static func replayScheduler(input: URL, config: URL, output: URL) throws {
+        try validateOutput(output)
+        let fixture = try loadArrays(url: input)
+        guard var latent = fixture["initial_latents"], latent.shape == [12, 4, 64, 64], latent.dtype == .float16 else {
+            throw RuntimeError.invalidInput("Expected Paint scheduler starting latents")
+        }
+        var schedule = try PaintScheduler(config: config, steps: steps)
+        let guidance = try PaintGuidance(guidance: 3, azimuths: azimuths)
+        var result = PaintDenoising.scheduleArrays(schedule)
+        for (index, timestep) in schedule.timesteps.enumerated() {
+            guard let noise = fixture["noise_\(index)"], noise.shape == [36, 4, 64, 64] else {
+                throw RuntimeError.invalidInput("Missing or invalid noise for Paint step \(index)")
+            }
+            let guided = try guidance.combine(noise)
+            latent = try schedule.step(prediction: guided, timestep: timestep, sample: latent)
+            eval(guided, latent)
+            result["guided_\(index)"] = guided
+            result["latent_\(index)"] = latent
+        }
+        try save(arrays: result, url: output)
+    }
+
+    private static func validateOutput(_ output: URL) throws {
+        guard !FileManager.default.fileExists(atPath: output.path) else {
+            throw RuntimeError.invalidInput("Paint denoising output already exists")
+        }
+    }
+}

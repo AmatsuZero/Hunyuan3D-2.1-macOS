@@ -1,0 +1,4 @@
+Fetching https://github.com/apple/swift-numerics
+Fetching https://github.com/apple/swift-numerics
+error: Git command 'git -C /private/tmp/hy3d-cache/repositories/swift-numerics-d936ec6c config --get remote.origin.url' failed: fatal: cannot change to '/private/tmp/hy3d-cache/repositories/swift-numerics-d936ec6c': No such file or directory
+warning: '--build-system xcode' has been deprecated and will be removed in a future release; please report an issue at https://github.com/swiftlang/swift-package-manager/issues if you are unable to adopt the default build system.

@@ -1,0 +1,36 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "copy",
+      "from",
+      "--device",
+      "00008140-0008703436D3001C",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "org.hunyuan3d.experiments.MemoryProbe",
+      "--source",
+      "Documents/shape-packed-block/swift-output.safetensors",
+      "--destination",
+      "/tmp/hy3d-shape-device-staging-01/shape-packed-block-local/swift-output.safetensors",
+      "--json-output",
+      "Hunyuan3DKit/fixtures/evidence/shape-only-01/device-packed-block-download.json"
+    ],
+    "commandType" : "devicectl.device.copy.from",
+    "environment" : {
+      "TERM" : "xterm-256color"
+    },
+    "jsonVersion" : 6,
+    "outcome" : "success",
+    "version" : "699.4"
+  },
+  "result" : {
+    "destination" : "file:///tmp/hy3d-shape-device-staging-01/shape-packed-block-local/swift-output.safetensors",
+    "deviceIdentifier" : "1D0EA54B-8379-5147-84DF-A86534DADE1C",
+    "domain" : "appDataContainer",
+    "domainIdentifier" : "org.hunyuan3d.experiments.MemoryProbe",
+    "source" : "Documents/shape-packed-block/swift-output.safetensors"
+  }
+}

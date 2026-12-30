@@ -1,0 +1,8 @@
+{
+  "run_date": "2026-12-31",
+  "archive": "/tmp/hy3d-paint-progress-20261231-rerun2.tar.gz",
+  "sha256": "da17a4e0ed708ddcdd4e655d1c7d0ca8a24f64159cd2fd0e6082af59bf95a422",
+  "drive_id": "1_HneUqUY9qal-ReTCklv4Tgbw_iQIFPo",
+  "drive_url": "https://drive.google.com/file/d/1_HneUqUY9qal-ReTCklv4Tgbw_iQIFPo/view?usp=drivesdk",
+  "contents": "Evidence and logs only, including simulator rasterizer fail-fast change verification."
+}

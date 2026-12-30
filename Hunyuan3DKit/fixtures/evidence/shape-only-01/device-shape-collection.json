@@ -1,0 +1,1 @@
+{"probe": "shape-generate", "samples": 672, "final": "shape_generation_complete", "peak_physical_mib": 740.0801086425781, "last_physical_mib": 146.18934631347656, "thermal_states": ["fair", "nominal", "serious"]}

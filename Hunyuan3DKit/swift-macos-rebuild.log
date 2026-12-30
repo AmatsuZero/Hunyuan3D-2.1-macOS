@@ -1,0 +1,219 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme BlockParity -destination platform=macOS -derivedDataPath /tmp/hy3d-r2-kit-local-build -jobs 4 CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+Invalid Exclude '/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/mlx/build': File not found.Invalid Exclude '/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/mlx/CODE_OF_CONDUCT.md': File not found.2026-12-28 17:45:14.939 xcodebuild[96759:47036239] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  mlx-swift: /tmp/hy3d-r2-pinned-local/mlx-swift @ local
+  swift-numerics: https://github.com/apple/swift-numerics @ 1.1.1
+  Hunyuan3DKit: /tmp/hy3d-r2-kit-local-package
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:00006050-000571CC0CEB401C, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00006050-000571CC0CEB401C, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00006050-000571CC0CEB401C, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00006050-000571CC0CEB401C, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00006050-000571CC0CEB401C, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00006050-000571CC0CEB401C, name:My Mac }
+{ platform:macOS, arch:arm64e.x1, variant:Designed for [iPad,iPhone], id:00006050-000571CC0CEB401C, name:My Mac }
+{ platform:macOS, arch:arm64_32, variant:Designed for [iPad,iPhone], id:00006050-000571CC0CEB401C, name:My Mac }
+Build Preparation
+Build task concurrency set to 4 via user default IDEBuildOperationMaxNumberOfConcurrentCompileTasks
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (16 targets)
+    Target 'BlockParity-product' in project 'Hunyuan3DKit'
+        ➜ Explicit dependency on target 'TextureProcessing' in project 'Hunyuan3DKit'
+        ➜ Explicit dependency on target 'NativeGeometry' in project 'Hunyuan3DKit'
+        ➜ Explicit dependency on target 'Hunyuan3DKit' in project 'Hunyuan3DKit'
+        ➜ Explicit dependency on target 'MLX-product' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'MLXNN-product' in project 'mlx-swift'
+    Target 'Hunyuan3DKit' in project 'Hunyuan3DKit'
+        ➜ Explicit dependency on target 'Hunyuan3DKit_Hunyuan3DKit' in project 'Hunyuan3DKit'
+        ➜ Explicit dependency on target 'TextureProcessing' in project 'Hunyuan3DKit'
+        ➜ Explicit dependency on target 'NativeGeometry' in project 'Hunyuan3DKit'
+        ➜ Explicit dependency on target 'MLX-product' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'MLXNN-product' in project 'mlx-swift'
+    Target 'MLXNN-product' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'MLXNN' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'Cmlx' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'MLX' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'Numerics-product' in project 'swift-numerics'
+    Target 'MLXNN' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'Cmlx' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'MLX' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'Numerics-product' in project 'swift-numerics'
+    Target 'MLX-product' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'MLX' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'Cmlx' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'Numerics-product' in project 'swift-numerics'
+    Target 'MLX' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'Cmlx' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'Numerics-product' in project 'swift-numerics'
+    Target 'Numerics-product' in project 'swift-numerics'
+        ➜ Explicit dependency on target 'Numerics' in project 'swift-numerics'
+        ➜ Explicit dependency on target '_NumericsShims' in project 'swift-numerics'
+        ➜ Explicit dependency on target 'RealModule' in project 'swift-numerics'
+        ➜ Explicit dependency on target 'ComplexModule' in project 'swift-numerics'
+    Target 'Numerics' in project 'swift-numerics'
+        ➜ Explicit dependency on target '_NumericsShims' in project 'swift-numerics'
+        ➜ Explicit dependency on target 'RealModule' in project 'swift-numerics'
+        ➜ Explicit dependency on target 'ComplexModule' in project 'swift-numerics'
+    Target 'ComplexModule' in project 'swift-numerics'
+        ➜ Explicit dependency on target '_NumericsShims' in project 'swift-numerics'
+        ➜ Explicit dependency on target 'RealModule' in project 'swift-numerics'
+    Target 'RealModule' in project 'swift-numerics'
+        ➜ Explicit dependency on target '_NumericsShims' in project 'swift-numerics'
+    Target '_NumericsShims' in project 'swift-numerics' (no dependencies)
+    Target 'Cmlx' in project 'mlx-swift'
+        ➜ Explicit dependency on target 'mlx-swift_Cmlx' in project 'mlx-swift'
+    Target 'mlx-swift_Cmlx' in project 'mlx-swift' (no dependencies)
+    Target 'Hunyuan3DKit_Hunyuan3DKit' in project 'Hunyuan3DKit' (no dependencies)
+    Target 'NativeGeometry' in project 'Hunyuan3DKit' (no dependencies)
+    Target 'TextureProcessing' in project 'Hunyuan3DKit' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -x c++ -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -x objective-c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ReadFileContents /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/share/docc/features.json
+
+Build description signature: 07e1ae7598236a87f95ef88cbbce88b3
+Build description path: /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/XCBuildData/07e1ae7598236a87f95ef88cbbce88b3.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk /tmp/hy3d-r2-kit-local-build/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache
+    cd /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -o /tmp/hy3d-r2-kit-local-build/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache
+
+ProcessInfoPlistFile /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/Hunyuan3DKit_Hunyuan3DKit.bundle/Contents/Info.plist /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit_Hunyuan3DKit-b.build/empty-Hunyuan3DKit_Hunyuan3DKit.plist (in target 'Hunyuan3DKit_Hunyuan3DKit' from project 'Hunyuan3DKit')
+    cd /tmp/hy3d-r2-kit-local-package
+    builtin-infoPlistUtility /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit_Hunyuan3DKit-b.build/empty-Hunyuan3DKit_Hunyuan3DKit.plist -producttype com.apple.product-type.bundle -expandbuildsettings -platform macosx -o /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/Hunyuan3DKit_Hunyuan3DKit.bundle/Contents/Info.plist
+
+ProcessInfoPlistFile /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/mlx-swift_Cmlx.bundle/Contents/Info.plist /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/mlx-swift.build/Debug/mlx-swift_Cmlx-b.build/empty-mlx-swift_Cmlx.plist (in target 'mlx-swift_Cmlx' from project 'mlx-swift')
+    cd /tmp/hy3d-r2-pinned-local/mlx-swift
+    builtin-infoPlistUtility /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/mlx-swift.build/Debug/mlx-swift_Cmlx-b.build/empty-mlx-swift_Cmlx.plist -producttype com.apple.product-type.bundle -expandbuildsettings -platform macosx -o /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/mlx-swift_Cmlx.bundle/Contents/Info.plist
+
+SwiftDriver Hunyuan3DKit normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+    cd /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name Hunyuan3DKit -Onone @/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/SourcePackages/checkouts/swift-numerics/Sources/_NumericsShims/include/module.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/include/module.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/GeneratedModuleMaps/NativeGeometry.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/GeneratedModuleMaps/TextureProcessing.modulemap -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-macos14.0 -g -module-cache-path /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/hy3d-r2-kit-local-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /tmp/hy3d-r2-kit-local-build/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/PackageFrameworks -F /tmp/hy3d-r2-kit-local-build/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j18 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/hy3d-r2-kit-local-build/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -output-file-map /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex -sdk-module-cache-path /tmp/hy3d-r2-kit-local-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name hy3d_r2_kit_local_package -emit-const-values -const-gather-protocols-list /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit_const_extract_protocols.json -Xcc -I/tmp/hy3d-r2-kit-local-build/SourcePackages/checkouts/swift-numerics/Sources/_NumericsShims/include -Xcc -I/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/include -Xcc -I/tmp/hy3d-r2-kit-local-package/Sources/NativeGeometry/include -Xcc -I/tmp/hy3d-r2-kit-local-package/Sources/TextureProcessing/include -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Products/Debug/include -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources-normal/arm64 -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources/arm64 -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit-Swift.h -working-directory /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ Blocks.swift /private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+
+SwiftCompile normal arm64 /private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+    cd /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode
+    builtin-SwiftPerFileCompile Blocks.swift
+
+/private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift:79:22: error: cannot find 'concatenate' in scope
+ 77 |         let v = try weights.linear(prefix + ".to_v", source)
+ 78 |         let parts = context == nil ? 3 : 2
+ 79 |         let joined = concatenate(context == nil ? [q, k, v] : [k, v], axis: -1)
+    |                      `- error: cannot find 'concatenate' in scope
+ 80 |         let fused = joined.reshaped(source.dim(0), source.dim(1), heads, -1)
+ 81 |         let splitHeads = MLX.split(fused, parts: parts, axis: -1)
+
+/private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift:119:24: error: cannot find 'concatenate' in scope
+117 |             try expert("moe.experts.\(index)", rows[(index * capacity)..<((index + 1) * capacity)])
+118 |         }
+119 |         let gathered = concatenate(outputs, axis: 0)[minimum(positions, tableSize - 1)]
+    |                        `- error: cannot find 'concatenate' in scope
+120 |         let factors = probabilities[permutation] * valid.expandedDimensions(axis: 1).asType(x.dtype)
+121 |         let combined = (gathered * factors)[argSort(permutation, axis: 0)]
+
+/private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift:131:22: error: cannot find 'concatenate' in scope
+129 |             throw RuntimeError.invalidInput("Shape block dimensions")
+130 |         }
+131 |         let joined = concatenate([skip, hidden], axis: -1)
+    |                      `- error: cannot find 'concatenate' in scope
+132 |         var x = try weights.norm("skip_norm", weights.linear("skip_linear", joined), eps: 1e-6)
+133 |         x = try x + attend("attn1", weights.norm("norm1", x, eps: 1e-6), context: nil)
+
+/private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift:198:26: error: cannot find 'concatenate' in scope
+196 |         let selfA = try attend("attn1", albedo, albedo).reshaped(batch, 1, views, seq, width)
+197 |         let selfM = try attend("attn1", mr, mr, suffix: "_mr").reshaped(batch, 1, views, seq, width)
+198 |         var x = hidden + concatenate([selfA, selfM], axis: 1).reshaped(hidden.shape)
+    |                          `- error: cannot find 'concatenate' in scope
+199 | 
+200 |         let q = try projection("attn_ref", "q", albedo.reshaped(batch, views * seq, width))
+
+/private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift:204:22: error: cannot find 'concatenate' in scope
+202 |         let vA = try projection("attn_ref", "v", reference)
+203 |         let vM = try projection("attn_ref", "v", reference, suffix: "_mr")
+204 |         let joined = concatenate([vA, vM], axis: -1).reshaped(batch, reference.dim(1), heads, -1)
+    |                      `- error: cannot find 'concatenate' in scope
+205 |         let values = MLX.split(joined, parts: 2, axis: -1)
+206 |         let referenceOutputs = try values.enumerated().map { index, value in
+
+/private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift:212:30: error: cannot find 'concatenate' in scope
+210 |                 .reshaped(batch, 1, views, seq, width)
+211 |         }
+212 |         x = referenceScale * concatenate(referenceOutputs, axis: 1).reshaped(hidden.shape) + x
+    |                              `- error: cannot find 'concatenate' in scope
+213 | 
+214 |         let mv = normalized.reshaped(batch * 2, views * seq, width)
+Failed frontend command:
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources/resource_bundle_accessor.swift -primary-file /private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift -emit-dependencies-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Blocks.d -emit-const-values-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Blocks.swiftconstvalues -emit-reference-dependencies-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Blocks.swiftdeps -serialize-diagnostics-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Blocks.dia -target arm64-apple-macos14.0 -disable-cross-import-overlay-search -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -I /tmp/hy3d-r2-kit-local-build/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/PackageFrameworks -F /tmp/hy3d-r2-kit-local-build/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -module-cache-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -swift-version 6 -Onone -D SWIFT_PACKAGE -D DEBUG -D SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -D Xcode -serialize-debugging-options -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode -enable-anonymous-context-mangled-names -file-compilation-dir /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/SourcePackages/checkouts/swift-numerics/Sources/_NumericsShims/include/module.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/include/module.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/GeneratedModuleMaps/NativeGeometry.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/GeneratedModuleMaps/TextureProcessing.modulemap -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /tmp/hy3d-r2-kit-local-build/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -I/tmp/hy3d-r2-kit-local-build/SourcePackages/checkouts/swift-numerics/Sources/_NumericsShims/include -Xcc -I/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/include -Xcc -I/tmp/hy3d-r2-kit-local-package/Sources/NativeGeometry/include -Xcc -I/tmp/hy3d-r2-kit-local-package/Sources/TextureProcessing/include -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Products/Debug/include -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources-normal/arm64 -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources/arm64 -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name Hunyuan3DKit -package-name hy3d_r2_kit_local_package -const-gather-protocols-file /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-macos27.3 -target-sdk-version 27.3 -target-sdk-name macosx27.3 -in-process-plugin-server-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -parse-as-library -o /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Blocks.o -debug-module-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit.swiftmodule -index-unit-output-path /Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Blocks.o -index-store-path /tmp/hy3d-r2-kit-local-build/Index.noindex/DataStore -index-system-modules
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Hunyuan3DKit (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+
+SwiftCompile normal arm64 (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+    cd /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Hunyuan3DKit (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+
+SwiftDriver\ Compilation\ Requirements Hunyuan3DKit normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+    cd /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name Hunyuan3DKit -Onone @/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/SourcePackages/checkouts/swift-numerics/Sources/_NumericsShims/include/module.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/include/module.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/GeneratedModuleMaps/NativeGeometry.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/GeneratedModuleMaps/TextureProcessing.modulemap -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-macos14.0 -g -module-cache-path /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/hy3d-r2-kit-local-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /tmp/hy3d-r2-kit-local-build/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/PackageFrameworks -F /tmp/hy3d-r2-kit-local-build/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j18 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/hy3d-r2-kit-local-build/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -output-file-map /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex -sdk-module-cache-path /tmp/hy3d-r2-kit-local-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name hy3d_r2_kit_local_package -emit-const-values -const-gather-protocols-list /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit_const_extract_protocols.json -Xcc -I/tmp/hy3d-r2-kit-local-build/SourcePackages/checkouts/swift-numerics/Sources/_NumericsShims/include -Xcc -I/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/include -Xcc -I/tmp/hy3d-r2-kit-local-package/Sources/NativeGeometry/include -Xcc -I/tmp/hy3d-r2-kit-local-package/Sources/TextureProcessing/include -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Products/Debug/include -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources-normal/arm64 -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources/arm64 -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit-Swift.h -working-directory /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/Hunyuan3DKit.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit.swiftsourceinfo (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+    cd /tmp/hy3d-r2-kit-local-package
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit.swiftsourceinfo /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/Hunyuan3DKit.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+Copy /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/Hunyuan3DKit.swiftmodule/arm64-apple-macos.abi.json /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit.abi.json (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+    cd /tmp/hy3d-r2-kit-local-package
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/Hunyuan3DKit-t.build/Objects-normal/arm64/Hunyuan3DKit.abi.json /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/Hunyuan3DKit.swiftmodule/arm64-apple-macos.abi.json
+
+SwiftDriver BlockParity normal arm64 com.apple.xcode.tools.swift.compiler (in target 'BlockParity-product' from project 'Hunyuan3DKit')
+    cd /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name BlockParity -Onone @/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/BlockParity-p.build/Objects-normal/arm64/BlockParity.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/SourcePackages/checkouts/swift-numerics/Sources/_NumericsShims/include/module.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/include/module.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/GeneratedModuleMaps/NativeGeometry.modulemap -Xcc -fmodule-map-file\=/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/GeneratedModuleMaps/TextureProcessing.modulemap -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-macos14.0 -g -module-cache-path /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/hy3d-r2-kit-local-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /tmp/hy3d-r2-kit-local-build/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /tmp/hy3d-r2-kit-local-build/Build/Products/Debug/PackageFrameworks -F /tmp/hy3d-r2-kit-local-build/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j18 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/hy3d-r2-kit-local-build/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -output-file-map /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/BlockParity-p.build/Objects-normal/arm64/BlockParity-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex -sdk-module-cache-path /tmp/hy3d-r2-kit-local-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/BlockParity-p.build/Objects-normal/arm64/BlockParity.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/BlockParity-p.build/Objects-normal/arm64/BlockParity-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/hy3d-r2-kit-local-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name hy3d_r2_kit_local_package -emit-const-values -const-gather-protocols-list /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/BlockParity-p.build/Objects-normal/arm64/BlockParity_const_extract_protocols.json -Xcc -I/tmp/hy3d-r2-kit-local-build/SourcePackages/checkouts/swift-numerics/Sources/_NumericsShims/include -Xcc -I/tmp/hy3d-r2-pinned-local/mlx-swift/Source/Cmlx/include -Xcc -I/tmp/hy3d-r2-kit-local-package/Sources/NativeGeometry/include -Xcc -I/tmp/hy3d-r2-kit-local-package/Sources/TextureProcessing/include -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Products/Debug/include -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/BlockParity-p.build/DerivedSources-normal/arm64 -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/BlockParity-p.build/DerivedSources/arm64 -Xcc -I/tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/Hunyuan3DKit.build/Debug/BlockParity-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /tmp/hy3d-r2-kit-local-package/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+PruneExplicitPrecompiledModules /tmp/hy3d-r2-kit-local-build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/hy3d-r2-kit-local-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 /private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+	SwiftCompile normal arm64 Compiling\ Blocks.swift /private/tmp/hy3d-r2-kit-local-package/Sources/Hunyuan3DKit/Blocks.swift (in target 'Hunyuan3DKit' from project 'Hunyuan3DKit')
+	Building workspace Hunyuan3DKit with scheme BlockParity
+(3 failures)

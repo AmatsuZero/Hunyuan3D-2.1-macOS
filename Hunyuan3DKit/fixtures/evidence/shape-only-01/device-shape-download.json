@@ -1,0 +1,38 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "copy",
+      "from",
+      "--device",
+      "00008140-0008703436D3001C",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "org.hunyuan3d.experiments.MemoryProbe",
+      "--source",
+      "Documents/shape-generate/shape.glb",
+      "--destination",
+      "Hunyuan3DKit/fixtures/evidence/shape-only-01/shape.glb",
+      "--timeout",
+      "20",
+      "--json-output",
+      "Hunyuan3DKit/fixtures/evidence/shape-only-01/device-shape-download.json"
+    ],
+    "commandType" : "devicectl.device.copy.from",
+    "environment" : {
+      "TERM" : "xterm-256color"
+    },
+    "jsonVersion" : 6,
+    "outcome" : "success",
+    "version" : "699.4"
+  },
+  "result" : {
+    "destination" : "file:///Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/Hunyuan3DKit/fixtures/evidence/shape-only-01/shape.glb",
+    "deviceIdentifier" : "1D0EA54B-8379-5147-84DF-A86534DADE1C",
+    "domain" : "appDataContainer",
+    "domainIdentifier" : "org.hunyuan3d.experiments.MemoryProbe",
+    "source" : "Documents/shape-generate/shape.glb"
+  }
+}
