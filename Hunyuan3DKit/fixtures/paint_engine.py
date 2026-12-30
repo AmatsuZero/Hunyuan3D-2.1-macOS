@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Pack mesh, foreground and initial noise, then check Swift Paint against Quality on CPU."""
 import argparse
 import json
@@ -7,14 +6,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
-from safetensors import SafetensorError, safe_open
-from safetensors.numpy import load_file, save_file
-
 import paint_geometry
 from paint_bake import MESH, check_output, verify
 from paint_conditions import validate
 from paint_denoise import SHAPES, STEPS, sha256, tensor
+from paint_denoise import compare as compare_trajectory
 from paint_vae import LATENTS, PIXELS
+from safetensors import SafetensorError, safe_open
+from safetensors.numpy import load_file, save_file
 
 
 def capture_latent(trajectory, key):
@@ -50,7 +49,7 @@ def prepare(source, capture, output):
         fixture.rename(output)
 
 
-def compare(capture, fixture, output, reference_coverage):
+def compare(capture, fixture, output, reference_coverage, *, require_trajectory=False):
     conditions = paint_geometry.checked_capture(capture, "conditions.safetensors")
     trajectory = paint_geometry.checked_capture(capture, "python-output.safetensors")
     snapshot = output / "conditions.safetensors"
@@ -71,13 +70,9 @@ def compare(capture, fixture, output, reference_coverage):
     final = tensor(result, "latent", LATENTS, np.float16)
     pixels = tensor(result, "rgb", PIXELS, np.uint8)
     trace = output / "trajectory.safetensors"
-    trace_sha256 = None
-    if trace.exists():
-        check_trajectory(trace, final)
-        trace_sha256 = sha256(trace)
     reference = capture_latent(trajectory, f"latent_{STEPS - 1}")
     latent_exact = reference.tobytes() == final.tobytes()
-    return {
+    report = {
         "scope": "bitwise conditions and final latent, RGB layout, GLB structure and optional coverage IoU",
         "passed": all(exact.values()) and latent_exact and export["passed"],
         "export": export,
@@ -89,8 +84,18 @@ def compare(capture, fixture, output, reference_coverage):
         "trajectory_sha256": sha256(trajectory),
         "swift_conditions_sha256": sha256(snapshot),
         "swift_diffusion_sha256": sha256(diffusion),
-        "swift_trajectory_sha256": trace_sha256,
+        "swift_trajectory_sha256": None,
     }
+    if trace.exists():
+        check_trajectory(trace, final)
+        trajectory_report = compare_trajectory(trajectory, trace, scheduler=False)
+        report["trajectory"] = trajectory_report
+        report["swift_trajectory_sha256"] = trajectory_report["swift_sha256"]
+        report["scope"] += ", 15-step trajectory"
+        report["passed"] = report["passed"] and trajectory_report["passed"]
+    elif require_trajectory or trace.is_symlink():
+        raise ValueError("Missing Paint trajectory.safetensors")
+    return report
 
 
 def main():
@@ -105,12 +110,15 @@ def main():
     check.add_argument("fixture", type=Path)
     check.add_argument("output", type=Path)
     check.add_argument("--reference-coverage", type=Path)
+    check.add_argument("--require-trajectory", action="store_true",
+                       help="Fail if the Swift run omitted trajectory.safetensors")
     args = parser.parse_args()
     try:
         if args.command == "prepare":
             prepare(args.source, args.capture, args.fixture)
             return 0
-        report = compare(args.capture, args.fixture, args.output, args.reference_coverage)
+        report = compare(args.capture, args.fixture, args.output, args.reference_coverage,
+                         require_trajectory=args.require_trajectory)
     except (OSError, ValueError, KeyError, IndexError, TypeError, struct.error, SafetensorError) as error:
         report = {"passed": False, "error": str(error)}
     print(json.dumps(report, indent=2, allow_nan=False))
