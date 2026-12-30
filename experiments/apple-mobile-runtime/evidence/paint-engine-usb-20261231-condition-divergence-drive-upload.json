@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "destination": "Google Drive",
+  "files": {
+    "report": {
+      "local_path": "docs/research/apple-mobile-runtime/29-paint-parity-diagnosis-20261231.md",
+      "sha256": "72a51da88461dbfe545a958b64481814d2eb3d44b1882e0c4a12eb0bed53ec71",
+      "drive_id": "1WOOApp0C_2tSmyzvZSLi-WBFmIHldmY-",
+      "url": "https://docs.google.com/document/d/1WOOApp0C_2tSmyzvZSLi-WBFmIHldmY-/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "condition_divergence": {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-condition-divergence-ranked.json",
+      "sha256": "5efa72d370b144b69022d847aefaca2e3b12925bd4a5dfcba1e5dfdb713b840d",
+      "drive_id": "1toxsjJH5B5bU2gNBk5ohQQWQyyjSvn0A",
+      "url": "https://drive.google.com/file/d/1toxsjJH5B5bU2gNBk5ohQQWQyyjSvn0A/view?usp=drivesdk"
+    }
+  }
+}

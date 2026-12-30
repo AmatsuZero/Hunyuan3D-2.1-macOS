@@ -1,0 +1,650 @@
+{
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "scope": "read-only reduction of preserved condition-diff receipts",
+  "inputs": {
+    "robot": {
+      "path": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261230-robot/condition-diff.json",
+      "sha256": "6ba27ccb511aed8610304609d7be7ef812638b5390e7d36f0280dc16054ad57d"
+    },
+    "aloe": {
+      "path": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261230-aloe/condition-diff.json",
+      "sha256": "b6e18bd4b477bae82763ea10724bfe4d67d4688e7979b58036b89713840ba9dd"
+    }
+  },
+  "sample_count": 2,
+  "exact_keys_all_samples": [
+    "cos_1536",
+    "cos_24576",
+    "cos_384",
+    "cos_6144",
+    "paint_text",
+    "sin_1536",
+    "sin_24576",
+    "sin_384",
+    "sin_6144"
+  ],
+  "first_non_exact_keys_by_max_nrmse": [
+    "up_2_0_0",
+    "up_1_2_0",
+    "up_2_1_0",
+    "up_2_2_0",
+    "up_3_2_0",
+    "up_3_0_0",
+    "paint_dino",
+    "up_3_1_0",
+    "down_1_0_0",
+    "down_1_1_0",
+    "down_0_1_0",
+    "down_2_0_0",
+    "down_0_0_0",
+    "mid_0_0",
+    "down_2_1_0",
+    "up_1_1_0",
+    "up_1_0_0",
+    "model_input"
+  ],
+  "first_non_exact_keys_by_pipeline_order": [
+    "model_input",
+    "paint_dino",
+    "down_0_0_0",
+    "down_0_1_0",
+    "down_1_0_0",
+    "down_1_1_0",
+    "down_2_0_0",
+    "down_2_1_0",
+    "mid_0_0",
+    "up_1_0_0",
+    "up_1_1_0",
+    "up_1_2_0",
+    "up_2_0_0",
+    "up_2_1_0",
+    "up_2_2_0",
+    "up_3_0_0",
+    "up_3_1_0",
+    "up_3_2_0"
+  ],
+  "earliest_pre_unet_divergence": [
+    "model_input",
+    "paint_dino"
+  ],
+  "ranked": [
+    {
+      "key": "up_2_0_0",
+      "area": "inner_unet_up",
+      "samples": {
+        "robot": {
+          "nrmse": 0.027194822546820055,
+          "max_abs": 0.51025390625,
+          "exact_fraction": 0.0220184326171875,
+          "cosine": 0.9996305635915265
+        },
+        "aloe": {
+          "nrmse": 0.03189429405380684,
+          "max_abs": 1.74609375,
+          "exact_fraction": 0.0320343017578125,
+          "cosine": 0.9994914543528413
+        }
+      },
+      "max_nrmse": 0.03189429405380684,
+      "mean_nrmse": 0.029544558300313446,
+      "all_samples_exact": false
+    },
+    {
+      "key": "up_1_2_0",
+      "area": "inner_unet_up",
+      "samples": {
+        "robot": {
+          "nrmse": 0.019176325894320518,
+          "max_abs": 0.2552490234375,
+          "exact_fraction": 0.034100341796875,
+          "cosine": 0.999816314456532
+        },
+        "aloe": {
+          "nrmse": 0.012389879900006912,
+          "max_abs": 0.181640625,
+          "exact_fraction": 0.0432159423828125,
+          "cosine": 0.9999232426290691
+        }
+      },
+      "max_nrmse": 0.019176325894320518,
+      "mean_nrmse": 0.015783102897163715,
+      "all_samples_exact": false
+    },
+    {
+      "key": "up_2_1_0",
+      "area": "inner_unet_up",
+      "samples": {
+        "robot": {
+          "nrmse": 0.017776428606529452,
+          "max_abs": 0.298828125,
+          "exact_fraction": 0.025396728515625,
+          "cosine": 0.999841987523602
+        },
+        "aloe": {
+          "nrmse": 0.01834551718407091,
+          "max_abs": 0.6962890625,
+          "exact_fraction": 0.03352508544921875,
+          "cosine": 0.9998317076560942
+        }
+      },
+      "max_nrmse": 0.01834551718407091,
+      "mean_nrmse": 0.018060972895300183,
+      "all_samples_exact": false
+    },
+    {
+      "key": "up_2_2_0",
+      "area": "inner_unet_up",
+      "samples": {
+        "robot": {
+          "nrmse": 0.013559448352615534,
+          "max_abs": 0.1669921875,
+          "exact_fraction": 0.02597198486328125,
+          "cosine": 0.9999080667478698
+        },
+        "aloe": {
+          "nrmse": 0.013883422367852949,
+          "max_abs": 0.25830078125,
+          "exact_fraction": 0.0314697265625,
+          "cosine": 0.9999036209346811
+        }
+      },
+      "max_nrmse": 0.013883422367852949,
+      "mean_nrmse": 0.013721435360234242,
+      "all_samples_exact": false
+    },
+    {
+      "key": "up_3_2_0",
+      "area": "inner_unet_up",
+      "samples": {
+        "robot": {
+          "nrmse": 0.01134893053549903,
+          "max_abs": 0.12109375,
+          "exact_fraction": 0.024254608154296874,
+          "cosine": 0.9999356047267727
+        },
+        "aloe": {
+          "nrmse": 0.011676480687242996,
+          "max_abs": 0.135528564453125,
+          "exact_fraction": 0.024553680419921876,
+          "cosine": 0.9999318336293328
+        }
+      },
+      "max_nrmse": 0.011676480687242996,
+      "mean_nrmse": 0.011512705611371014,
+      "all_samples_exact": false
+    },
+    {
+      "key": "up_3_0_0",
+      "area": "inner_unet_up",
+      "samples": {
+        "robot": {
+          "nrmse": 0.011344557736879816,
+          "max_abs": 0.373046875,
+          "exact_fraction": 0.02962646484375,
+          "cosine": 0.999935657459635
+        },
+        "aloe": {
+          "nrmse": 0.010619634097170393,
+          "max_abs": 0.328125,
+          "exact_fraction": 0.03442840576171875,
+          "cosine": 0.9999436172123329
+        }
+      },
+      "max_nrmse": 0.011344557736879816,
+      "mean_nrmse": 0.010982095917025104,
+      "all_samples_exact": false
+    },
+    {
+      "key": "paint_dino",
+      "area": "pre_unet_dino_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0010239809600749515,
+          "max_abs": 0.0283203125,
+          "exact_fraction": 0.7460424519698443,
+          "cosine": 0.9999994757346204
+        },
+        "aloe": {
+          "nrmse": 0.011234176556309837,
+          "max_abs": 0.7548828125,
+          "exact_fraction": 0.7302252426840142,
+          "cosine": 0.9999368965585268
+        }
+      },
+      "max_nrmse": 0.011234176556309837,
+      "mean_nrmse": 0.006129078758192394,
+      "all_samples_exact": false
+    },
+    {
+      "key": "up_3_1_0",
+      "area": "inner_unet_up",
+      "samples": {
+        "robot": {
+          "nrmse": 0.009098391919284275,
+          "max_abs": 0.146484375,
+          "exact_fraction": 0.031314849853515625,
+          "cosine": 0.9999586106889605
+        },
+        "aloe": {
+          "nrmse": 0.008616294408845038,
+          "max_abs": 0.150390625,
+          "exact_fraction": 0.035870361328125,
+          "cosine": 0.9999628914535028
+        }
+      },
+      "max_nrmse": 0.009098391919284275,
+      "mean_nrmse": 0.008857343164064656,
+      "all_samples_exact": false
+    },
+    {
+      "key": "down_1_0_0",
+      "area": "inner_unet_down_and_mid",
+      "samples": {
+        "robot": {
+          "nrmse": 0.008792202813252102,
+          "max_abs": 0.0367431640625,
+          "exact_fraction": 0.0265045166015625,
+          "cosine": 0.9999613949520559
+        },
+        "aloe": {
+          "nrmse": 0.008117161757268563,
+          "max_abs": 0.036865234375,
+          "exact_fraction": 0.02958221435546875,
+          "cosine": 0.9999670898060158
+        }
+      },
+      "max_nrmse": 0.008792202813252102,
+      "mean_nrmse": 0.008454682285260333,
+      "all_samples_exact": false
+    },
+    {
+      "key": "down_1_1_0",
+      "area": "inner_unet_down_and_mid",
+      "samples": {
+        "robot": {
+          "nrmse": 0.008539935273731867,
+          "max_abs": 0.0472412109375,
+          "exact_fraction": 0.0279937744140625,
+          "cosine": 0.9999635457442684
+        },
+        "aloe": {
+          "nrmse": 0.0081568172700545,
+          "max_abs": 0.0565185546875,
+          "exact_fraction": 0.0310272216796875,
+          "cosine": 0.9999667530988454
+        }
+      },
+      "max_nrmse": 0.008539935273731867,
+      "mean_nrmse": 0.008348376271893183,
+      "all_samples_exact": false
+    },
+    {
+      "key": "down_0_1_0",
+      "area": "inner_unet_down_and_mid",
+      "samples": {
+        "robot": {
+          "nrmse": 0.007914362822991567,
+          "max_abs": 0.08447265625,
+          "exact_fraction": 0.032718658447265625,
+          "cosine": 0.99996871423602
+        },
+        "aloe": {
+          "nrmse": 0.007957100952087699,
+          "max_abs": 0.1279296875,
+          "exact_fraction": 0.035578155517578126,
+          "cosine": 0.999968359509457
+        }
+      },
+      "max_nrmse": 0.007957100952087699,
+      "mean_nrmse": 0.007935731887539633,
+      "all_samples_exact": false
+    },
+    {
+      "key": "down_2_0_0",
+      "area": "inner_unet_down_and_mid",
+      "samples": {
+        "robot": {
+          "nrmse": 0.00682038083643789,
+          "max_abs": 0.016565799713134766,
+          "exact_fraction": 0.0350433349609375,
+          "cosine": 0.999976746014572
+        },
+        "aloe": {
+          "nrmse": 0.006144090742142574,
+          "max_abs": 0.0142822265625,
+          "exact_fraction": 0.041314697265625,
+          "cosine": 0.999981130268726
+        }
+      },
+      "max_nrmse": 0.00682038083643789,
+      "mean_nrmse": 0.0064822357892902315,
+      "all_samples_exact": false
+    },
+    {
+      "key": "down_0_0_0",
+      "area": "inner_unet_down_and_mid",
+      "samples": {
+        "robot": {
+          "nrmse": 0.006730144404030146,
+          "max_abs": 0.0589599609375,
+          "exact_fraction": 0.05597000122070313,
+          "cosine": 0.9999773528413247
+        },
+        "aloe": {
+          "nrmse": 0.005792703467350495,
+          "max_abs": 0.063873291015625,
+          "exact_fraction": 0.0669769287109375,
+          "cosine": 0.9999832221865588
+        }
+      },
+      "max_nrmse": 0.006730144404030146,
+      "mean_nrmse": 0.006261423935690321,
+      "all_samples_exact": false
+    },
+    {
+      "key": "mid_0_0",
+      "area": "inner_unet_down_and_mid",
+      "samples": {
+        "robot": {
+          "nrmse": 0.006602976421075855,
+          "max_abs": 0.009033203125,
+          "exact_fraction": 0.03680419921875,
+          "cosine": 0.9999782163812683
+        },
+        "aloe": {
+          "nrmse": 0.006301223192898247,
+          "max_abs": 0.01171875,
+          "exact_fraction": 0.04188232421875,
+          "cosine": 0.9999801687131887
+        }
+      },
+      "max_nrmse": 0.006602976421075855,
+      "mean_nrmse": 0.006452099806987051,
+      "all_samples_exact": false
+    },
+    {
+      "key": "down_2_1_0",
+      "area": "inner_unet_down_and_mid",
+      "samples": {
+        "robot": {
+          "nrmse": 0.006171607765799019,
+          "max_abs": 0.013916015625,
+          "exact_fraction": 0.0374847412109375,
+          "cosine": 0.999980988915501
+        },
+        "aloe": {
+          "nrmse": 0.005675452410012791,
+          "max_abs": 0.0118408203125,
+          "exact_fraction": 0.04454345703125,
+          "cosine": 0.9999839271118403
+        }
+      },
+      "max_nrmse": 0.006171607765799019,
+      "mean_nrmse": 0.0059235300879059045,
+      "all_samples_exact": false
+    },
+    {
+      "key": "up_1_1_0",
+      "area": "inner_unet_up",
+      "samples": {
+        "robot": {
+          "nrmse": 0.005722303776214807,
+          "max_abs": 0.0147705078125,
+          "exact_fraction": 0.0405303955078125,
+          "cosine": 0.9999836461591358
+        },
+        "aloe": {
+          "nrmse": 0.005220727169956942,
+          "max_abs": 0.013427734375,
+          "exact_fraction": 0.04874267578125,
+          "cosine": 0.999986414265031
+        }
+      },
+      "max_nrmse": 0.005722303776214807,
+      "mean_nrmse": 0.005471515473085874,
+      "all_samples_exact": false
+    },
+    {
+      "key": "up_1_0_0",
+      "area": "inner_unet_up",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0055711547374015435,
+          "max_abs": 0.015045166015625,
+          "exact_fraction": 0.0414825439453125,
+          "cosine": 0.9999844961604079
+        },
+        "aloe": {
+          "nrmse": 0.0051566439582529195,
+          "max_abs": 0.013916015625,
+          "exact_fraction": 0.0480194091796875,
+          "cosine": 0.9999867387600534
+        }
+      },
+      "max_nrmse": 0.0055711547374015435,
+      "mean_nrmse": 0.0053638993478272315,
+      "all_samples_exact": false
+    },
+    {
+      "key": "model_input",
+      "area": "pre_unet_geometry_and_latent_input",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0013580104304313563,
+          "max_abs": 0.185546875,
+          "exact_fraction": 0.6150309244791666,
+          "cosine": 0.9999990779530749
+        },
+        "aloe": {
+          "nrmse": 0.001378581158865625,
+          "max_abs": 0.205078125,
+          "exact_fraction": 0.6410895453559028,
+          "cosine": 0.9999990498574507
+        }
+      },
+      "max_nrmse": 0.001378581158865625,
+      "mean_nrmse": 0.0013682957946484905,
+      "all_samples_exact": false
+    },
+    {
+      "key": "cos_1536",
+      "area": "exact_shared_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0
+        },
+        "aloe": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 0.9999999999999998
+        }
+      },
+      "max_nrmse": 0.0,
+      "mean_nrmse": 0.0,
+      "all_samples_exact": true
+    },
+    {
+      "key": "cos_24576",
+      "area": "exact_shared_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 0.9999999999999999
+        },
+        "aloe": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0
+        }
+      },
+      "max_nrmse": 0.0,
+      "mean_nrmse": 0.0,
+      "all_samples_exact": true
+    },
+    {
+      "key": "cos_384",
+      "area": "exact_shared_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0
+        },
+        "aloe": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0
+        }
+      },
+      "max_nrmse": 0.0,
+      "mean_nrmse": 0.0,
+      "all_samples_exact": true
+    },
+    {
+      "key": "cos_6144",
+      "area": "exact_shared_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0
+        },
+        "aloe": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0000000000000002
+        }
+      },
+      "max_nrmse": 0.0,
+      "mean_nrmse": 0.0,
+      "all_samples_exact": true
+    },
+    {
+      "key": "paint_text",
+      "area": "exact_shared_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0000000000000002
+        },
+        "aloe": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0000000000000002
+        }
+      },
+      "max_nrmse": 0.0,
+      "mean_nrmse": 0.0,
+      "all_samples_exact": true
+    },
+    {
+      "key": "sin_1536",
+      "area": "exact_shared_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 0.9999999999999999
+        },
+        "aloe": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0
+        }
+      },
+      "max_nrmse": 0.0,
+      "mean_nrmse": 0.0,
+      "all_samples_exact": true
+    },
+    {
+      "key": "sin_24576",
+      "area": "exact_shared_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0
+        },
+        "aloe": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0000000000000002
+        }
+      },
+      "max_nrmse": 0.0,
+      "mean_nrmse": 0.0,
+      "all_samples_exact": true
+    },
+    {
+      "key": "sin_384",
+      "area": "exact_shared_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 0.9999999999999999
+        },
+        "aloe": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 0.9999999999999999
+        }
+      },
+      "max_nrmse": 0.0,
+      "mean_nrmse": 0.0,
+      "all_samples_exact": true
+    },
+    {
+      "key": "sin_6144",
+      "area": "exact_shared_condition",
+      "samples": {
+        "robot": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0
+        },
+        "aloe": {
+          "nrmse": 0.0,
+          "max_abs": 0.0,
+          "exact_fraction": 1.0,
+          "cosine": 1.0000000000000002
+        }
+      },
+      "max_nrmse": 0.0,
+      "mean_nrmse": 0.0,
+      "all_samples_exact": true
+    }
+  ],
+  "interpretation": {
+    "highest_priority": "pre_unet_geometry_and_latent_input plus pre_unet_dino_condition",
+    "downstream_only": "inner_unet_down_and_mid and inner_unet_up are downstream symptoms, not the first divergence",
+    "next_replay_order": [
+      "PaintGeometry.render normals and positions",
+      "PaintDINOCondition backbone hidden",
+      "PaintDINOCondition projector output",
+      "Inner UNet first guided branch"
+    ]
+  }
+}

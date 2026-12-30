@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "old_root": "/Users/daubert/Github/hy3d-upgrade-evidence/20261229/paint-adaptive.lRkWHzO1/down2-trace.TfHB5MGB/v23/source/Hunyuan3DKit/Sources",
+  "current_root": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/Hunyuan3DKit/Sources",
+  "files": [
+    {
+      "path": "Hunyuan3DKit/PaintConditionTensors.swift",
+      "old_sha256": "4c155d131049b87ff45d515a0c08f412c541d30f6740b4e4906126c8950b9432",
+      "current_sha256": "4c155d131049b87ff45d515a0c08f412c541d30f6740b4e4906126c8950b9432",
+      "byte_identical": true,
+      "diff_lines": 0
+    },
+    {
+      "path": "Hunyuan3DKit/PaintDINOCondition.swift",
+      "old_sha256": "3ae9dd8f0c84ff1fd8faa53cc368e6df9a38f92082ecab9e4438795b9e51a70a",
+      "current_sha256": "3ae9dd8f0c84ff1fd8faa53cc368e6df9a38f92082ecab9e4438795b9e51a70a",
+      "byte_identical": true,
+      "diff_lines": 0
+    },
+    {
+      "path": "Hunyuan3DKit/PaintViewRenderer.swift",
+      "old_sha256": "91c3202e3dccb53350db5cdc27d83e5425a977d285b751e87efc3d610b3ad522",
+      "current_sha256": "91c3202e3dccb53350db5cdc27d83e5425a977d285b751e87efc3d610b3ad522",
+      "byte_identical": true,
+      "diff_lines": 0
+    },
+    {
+      "path": "Hunyuan3DKit/PaintGeometry.swift",
+      "old_sha256": "03a9515caa6e619d86773f9b7e96aee6d72f21161e32b817555d21905f9ea84f",
+      "current_sha256": "03a9515caa6e619d86773f9b7e96aee6d72f21161e32b817555d21905f9ea84f",
+      "byte_identical": true,
+      "diff_lines": 0
+    },
+    {
+      "path": "Hunyuan3DKit/PaintEngine.swift",
+      "old_sha256": "8171fc36f1182f5a061ad1f03bbc74d887a6249ca730bee8215d1770b030acce",
+      "current_sha256": "8171fc36f1182f5a061ad1f03bbc74d887a6249ca730bee8215d1770b030acce",
+      "byte_identical": true,
+      "diff_lines": 0
+    },
+    {
+      "path": "Hunyuan3DKit/Blocks.swift",
+      "old_sha256": "ca1e5ac3530fa4e6eed7e641ac665cf4ed33da0262d4b1a1459dba4fce27fe42",
+      "current_sha256": "d8a8476fae6469fb13a6f77ef59b069c4a45bf6aefa7deb521c370d0601f1b7f",
+      "byte_identical": false,
+      "diff_lines": 145
+    },
+    {
+      "path": "Hunyuan3DKit/PaintInnerUNet.swift",
+      "old_sha256": "abcb911612bdd14f3a9485aa5bf60a3e789e6916f5290f15c7155c23d92be967",
+      "current_sha256": "501f19bdb15bf49ac87490146ff2283a79ff67ad4fa057f8e2ba40613f272383",
+      "byte_identical": false,
+      "diff_lines": 155
+    },
+    {
+      "path": "Hunyuan3DKit/PaintUNet.swift",
+      "old_sha256": "275b3c3bcf5904c98f42ff1ae25c69045ecf8402dc3de9cfa107e5ca03b555b3",
+      "current_sha256": "07d1c3245ceadab7307c566576ec35c7b4806321ab8e69a33d6ef9f4503b0c02",
+      "byte_identical": false,
+      "diff_lines": 137
+    },
+    {
+      "path": "BlockFixture/PaintDenoisingFixture.swift",
+      "old_sha256": "8e12b49bb772d4f6859e0373a64a4ce7f0aba5e9d97c771dedc35269c2815029",
+      "current_sha256": "9e951f8153a98588f2d75a1b4643a9c95e13fa2ae2d315f4efe04b9ec0fccb60",
+      "byte_identical": false,
+      "diff_lines": 53
+    },
+    {
+      "path": "BlockParity/main.swift",
+      "old_sha256": "b124e9e113cbf8b2e73444adbab6e4029c885778c88fee1380bd4b556a8403bd",
+      "current_sha256": "da52b579d1674737794c79fe2bef7ff86c2cfe6ab68b9581e72ac2ab29d5a8bc",
+      "byte_identical": false,
+      "diff_lines": 198
+    }
+  ],
+  "conclusion": {
+    "geometry_and_dino_sources_identical": true,
+    "known_runtime_drift_files": [
+      "Hunyuan3DKit/Blocks.swift",
+      "Hunyuan3DKit/PaintInnerUNet.swift",
+      "Hunyuan3DKit/PaintUNet.swift",
+      "BlockFixture/PaintDenoisingFixture.swift",
+      "BlockParity/main.swift"
+    ]
+  }
+}

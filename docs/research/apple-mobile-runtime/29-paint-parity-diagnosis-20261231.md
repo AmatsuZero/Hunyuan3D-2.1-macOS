@@ -46,3 +46,100 @@ python Hunyuan3DKit/fixtures/paint_engine.py compare \
 - **Verified**：历史 v22 的 `MTL_FAST_MATH=NO` 签包曾在同一 iPhone 16 Pro Max 上达到逐项精确 block parity。
 - **Hypothesis**：当前双样本的首要风险是签包构建 provenance 漂移，优先检查 `MTL_FAST_MATH`、mlx-swift `default.metallib` 和 Hunyuan3DKit `default.metallib` 的 SHA-256，再与 v22 复现。
 - **下一步**：用当前主干源码重新生成 Increased 签包，显式传入 `MTL_FAST_MATH=NO`，保存 binary/metallib/build-command receipt，再用同一 Robot/Aloe fixture 重跑。若 parity 恢复，收敛为构建门禁修复。若仍失败，再进入 `ConditionRaster`、DINO 和 `model_input` 的算子级定位。
+
+## 2026-12-31 复现尝试与证据归档
+
+已保存本轮实际命令和完整日志：
+
+- `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-provenance/build-receipt.json`
+- `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-provenance/xcodebuild-fastmath-no.log`
+- `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-provenance/xcodebuild-initial.log`
+
+本轮命令确实传入了 `MTL_FAST_MATH=NO`，但没有进入源码编译。当前 Codex shell 的 `127.0.0.1:7897` 代理端口不可连接，Xcode 无法解析锁定的 `mlx-swift 0.33.1` 和 `swift-numerics 1.1.1`，因此该构建状态标记为 **Blocked**，不能据此判断 fast-math 是否修复 parity。
+
+Robot/Aloe 原始证据和本报告已上传到 Google Drive。Drive 单文件限制为 100 MiB，归档被分成 3 个分片并附 SHA-256 manifest。完整上传 receipt 位于 `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-drive-upload.json`。归档完整 SHA-256 为 `82d7d0e2990777c271ec5664684e813098d2c5cbd6376ca467ce924074888336`。
+
+## 进一步归因（同日复核）
+
+历史 `paint-metal-math` 实验提供了反证，不能把 `MTL_FAST_MATH` 当作唯一根因。该实验在同一 M5 Pro 上使用同一源码和 mlx-swift revision 对比 macOS precise/fast 两种 Metal 数学模式。Robot 两种模式对 Python 都未通过，Aloe 两种模式都通过，同时历史 iPhone Robot latent 仍与 macOS fast 有差异。也就是说，fast-math 需要固定为构建门禁，但它不能单独解释本轮双样本的条件差异。
+
+当前 `condition-diff.json` 给出更具体的定位边界。四组 `sin/cos` 和 `paint_text` 逐位一致，`model_input`、`paint_dino` 以及多组 `down_*` / `up_*` 发生差异。对源码历史版本的 diff 显示，当前 Paint 代码在这轮之后新增或替换了以下路径：
+
+- `PaintViewRenderer` 的 conditioning 缩放改为 Double 除法后转 Float，并切换到 `condition_` Metal kernel 前缀。
+- `PaintDINOCondition` 引入显式 fused dense+bias、分组 FP16 转换和 q8 bundle 分支。
+- `PaintConditionTensors` 将旋转频率生成移到 Metal kernel，但本轮四组旋转张量仍逐位一致。
+
+因此下一轮应按以下顺序做同一 fixture 的小范围回放。先锁定 `PaintGeometry.render` 输出的 normals/positions，再锁定 DINO backbone hidden 与 projector 输出，最后才重放 Inner UNet。若 `paint_dino` 已在进入 UNet 前偏离，优先收敛 DINO 输入预处理、backbone 数学模式和权重加载路径，不继续盲目修改 denoiser。
+
+另一个重要事实是，历史 v23 精确真机签包的 5 个关键 Swift 文件与当前 `Hunyuan3D-2.1-macOS` 工作树逐个 SHA-256 相同，包含 `PaintConditionTensors.swift`、`PaintDINOCondition.swift`、`PaintViewRenderer.swift`、`PaintEngine.swift` 和 `PaintGeometry.swift`。因此当前差异更像是构建配置、Metal 产物或运行时环境漂移，而不是这些 Swift 源文件在 v23 之后被改坏。这个事实提高了 `MTL_FAST_MATH` 与两个 `default.metallib` provenance 检查的优先级，但仍需同一源码重建并在真机复测才能定案。
+
+## 2026-12-31 精确构建复现
+
+状态：**Verified build / Verified Robot replay / Aloe replay pending**。
+
+已使用 macOS 主工作树中的 Paint-capable `MemoryProbeIncreased` 工程，复用仓库内 pinned 的 `mlx-swift 0.33.1` / `swift-numerics 1.1.1` 快照，显式传入 `MTL_FAST_MATH=NO`，完成 iPhoneOS 27.3、iOS 17.0 的个人开发签名构建。构建和签名原始日志位于：
+
+- `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-provenance/xcodebuild-paintprobe-fastmath-no-signed.log`
+- `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-provenance/paintprobe-signed-build-receipt.json`
+- `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-provenance/paintprobe-fastmath-no-artifact-receipt.json`
+
+该成品的可核对事实如下：
+
+- App 二进制 SHA-256 为 `0281b7b8000294affbee3a4fe6aa71ca9420dcabfefa76ea88f1039c9586863e`。
+- `Info.plist` 的 `MinimumOSVersion` 为 `17.0`，`DTSDKName` 为 `iphoneos27.3`。
+- `xcrun vtool -show-build` 的 `LC_BUILD_VERSION` 为 `minos 17.0`、`sdk 27.3`。
+- `mlx-swift_Cmlx.bundle/default.metallib` SHA-256 为 `34acf28976468aab11688f672c22001e94331645a5b84060ee68e1ff1ce497ba`。
+- `Hunyuan3DKit_Hunyuan3DKit.bundle/default.metallib` SHA-256 为 `0a0e375f4c6dbfca00c583b8bae9007dc723f8d805360e09a519a843b6c3912d`。
+- 宿主 `otool -L` 未出现 MLX 组件的 `LC_LOAD_DYLIB` 或 `LC_LOAD_WEAK_DYLIB`。MLX 以内嵌 SwiftPM 资源 bundle 形式存在。
+- 个人签名 entitlement 包含 `com.apple.developer.kernel.increased-memory-limit=true`。
+
+使用该成品在同一台 iPhone 16 Pro Max 上创建了新 UUID 的 Robot replay：
+
+- UUID `31BED6B6-CC5F-448D-96A0-587201FB9CAF`
+- 本地证据目录 `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-fastmath-no-robot-31BED6B6-CC5F-448D-96A0-587201FB9CAF/`
+- 设备已有的八个 Paint 模型资产目录保持只读复用，仍为 `Documents/paint-assets-BC960B81-1560-4824-A6A7-235C6CEC8087`。
+
+该 replay 已完成，原始回执、遥测、输出 SHA-256 和 Python trajectory comparison 均已回读。结构导出通过，Robot 的 15 步轨迹仍未通过严格门槛。Fast-Math-NO 构建本身没有恢复完整 parity，因此不能作为单独修复合入。
+
+### Fast-Math-NO Robot 回读
+
+**Verified**：`python-quality-compare.json` 的结果为：
+
+- GLB 结构、顶点顺序、UV、内嵌 albedo 和 metallic/roughness 全部通过。
+- 条件张量逐位相同为 `9/27`，仍只有四组 RoPE `sin/cos` 和 `paint_text` 相同。
+- 15 步轨迹首个超限仍发生在 `guided_3`，末步 latent `NRMSE=0.023826`、`cosine=0.999716`。
+- 轨迹汇总的最大 NRMSE 为 `0.054033`，最小 cosine 为 `0.998540`。
+- 设备回收后 footprint 为 `387.034 MiB`，MLX cache 为 `0`，无 memory warning。该内存结论来自同一 UUID 的原始 `summary.json` 和 `telemetry.jsonl`。
+
+原始对照文件：
+
+- `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-fastmath-no-robot-31BED6B6-CC5F-448D-96A0-587201FB9CAF/python-quality-compare.json`
+- `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-drive-upload-fastmath-robot.json`
+
+归档已拆成两个小于 100 MiB 的 Drive 分片并完成上传。分片的 Drive ID、SHA-256 和重组命令保存在上传回执中。原始 247 MiB 目录仍保留在本地，待下一轮需要重放时再删除，避免在 Aloe 复测前丢失可直接回读的设备原件。
+
+### 当前边界
+
+- **Verified**：`MTL_FAST_MATH=NO` 的签名构建在 iPhone 16 Pro Max 上可运行，低内存回收表现稳定。
+- **Verified**：构建选项没有消除进入 Inner UNet 之前的 `model_input`、`paint_dino` 和 geometry condition 差异。
+- **Hypothesis**：下一步优先级仍是 `PaintGeometry.render` 的 normals/positions、DINO backbone hidden 和 projector 输出。仅继续调整 fast-math 或 denoiser 不能解释当前边界。
+- **Blocked**：同一签名包的 Aloe replay 尚未完成。本机当前 `xcrun devicectl` 无法连接 CoreDeviceService，未伪造 Aloe 结果。
+- **Blocked**：GitHub connector 读取了 issue #8，但写入评论返回 `403 Resource not accessible by integration`。本轮同步请求和错误原文保存在 `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-github-sync.json`，因此 Milestone 8 尚未声称已完成线上回写。
+- **Blocked**：尝试在当前 shell 对同一 Robot fixture 做 macOS `BlockParity` 回放时，SwiftPM 被沙箱拒绝（`sandbox-exec: sandbox_apply: Operation not permitted`）。原始日志和回执保存在 `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-provenance/macos-blockparity-replay-build.log` 与同名 JSON，未把该次尝试计入 macOS parity。
+
+## 2026-12-31 条件差异排序
+
+状态：**Verified**。对两份已保存的 `condition-diff.json` 做了只读归并，原始输入 SHA-256 和归并结果保存在 `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-condition-divergence-ranked.json`。归并脚本为 `experiments/apple-mobile-runtime/diagnose_condition_divergence.py`。
+
+- 两个样本都逐位一致的条件仍为 9 个，包括四组 RoPE 正余弦和 `paint_text`。
+- 按流水线顺序，最早的非精确条件是 `model_input`，随后是 `paint_dino`。这两个条件都发生在 Inner UNet 的 `down_*` / `up_*` 输出之前。
+- `up_2_0_0` 的数值 NRMSE 最大，但它是下游放大结果，不能作为首个根因定位点。
+- 因此下一次复放的最小顺序固定为 `PaintGeometry.render` 的 positions/normals、DINO backbone hidden、DINO projector 输出，最后才检查 Inner UNet 首个 guided branch。
+
+## 2026-12-31 源码 provenance 审计
+
+状态：**Verified**。将历史 v23 精确构建快照与当前 macOS `Hunyuan3DKit/Sources` 的关键文件逐个计算 SHA-256，原始结果保存在 `experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-source-provenance-audit.json`。
+
+- `PaintGeometry.swift`、`PaintDINOCondition.swift`、`PaintViewRenderer.swift`、`PaintConditionTensors.swift`、`PaintEngine.swift` 五个输入/条件文件逐字节一致。
+- 当前运行时相对 v23 有变化的文件集中在 `Blocks.swift`、`PaintInnerUNet.swift`、`PaintUNet.swift`、`PaintDenoisingFixture.swift` 和 `BlockParity/main.swift`。
+- 这些变化主要包括 trace 保留/移除、阶段缓存和重复运行控制。它们不改变 `PaintGeometry` 或 DINO 源码，因此下一轮不应先改几何或 DINO 算法。应先构建一个只恢复 v23 trace/评估边界的对照包，验证 MLX lazy graph / Metal kernel 调度是否是 `model_input` 之后差异的触发因素。

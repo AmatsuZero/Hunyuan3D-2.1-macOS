@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "classification": "Blocked",
+  "device_inventory": {
+    "id": "00008140-0008703436D3001C",
+    "model": "iPhone17,2",
+    "version": "27.3.1",
+    "state": "online"
+  },
+  "launch": {
+    "bundle_id": "org.hunyuan3d.experiments.MemoryProbe",
+    "result": "launched"
+  },
+  "blocked_operations": [
+    {
+      "operation": "mobile_list_elements_on_screen",
+      "error": "failed to start agent on device: failed to wait for agent: timed out waiting for DeviceKit agent to be ready"
+    },
+    {
+      "operation": "xcrun devicectl list devices",
+      "error": "Unable to connect to CoreDeviceService"
+    }
+  ],
+  "conclusion": "The device is enumerated and the app launch request succeeded, but no screen or output was read. This is not a Paint acceptance result."
+}
