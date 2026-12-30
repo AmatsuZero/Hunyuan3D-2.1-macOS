@@ -1,0 +1,27 @@
+2026-12-31 04:52:10.379 xcodebuild[57617:70325012]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-31 04:52:10.595 xcodebuild[57617:70325011] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-12-31 04:52:10.867 xcodebuild[57617:70325031] CoreSimulatorService connection became invalid.  Simulator services will no longer be available.
+2026-12-31 04:52:10.872 xcodebuild[57617:70325032] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-31 04:52:10.872 xcodebuild[57617:70325032] The read-connection to the DB=/Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-31 04:52:10.872 xcodebuild[57617:70325032] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-31 04:52:10.873 xcodebuild[57617:70325032] DEBUG: there is no SQL cache DB located at /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db.
+2026-12-31 04:52:10.873 xcodebuild[57617:70325032] DEBUG: there is no SQL cache DB located at /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db-shm.
+2026-12-31 04:52:10.873 xcodebuild[57617:70325032] DEBUG: there is no SQL cache DB located at /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db-wal.
+Beginning asset download...
+2026-12-31 04:52:10.885 xcodebuild[57617:70325011] Writing error result bundle to /var/folders/_6/qw1yx_zd065f_22q9pm54_d80000gn/T/ResultBundle_2026-31-12_04-52-0010.xcresult
+2026-12-31 04:52:10.904 xcodebuild[57617:70325011] [MT] DVTAssertions: Warning in DVTFrameworks/DVTFoundation/FileTypes/DVTFileDataTypeDetection.m:80
+Details:  detectedTypeIdentifier (com.apple.binary-property-list) does not conform to matchedTypeIdentifier in MagicFileDataTypeDetector extenson com.apple.property-list. When both are specified, this conformance is required unless overridden by setting allowNonInheritance. extension.identifier:Xcode.MagicFileDataTypeDetector.BinaryPlist
+Object:   <DVTFileDataTypeDetectionMagicCache: 0x75318285d0>
+Method:   -initWithExtension:
+Thread:   <_NSMainThread: 0x105029590>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-31 04:52:10.906 xcodebuild[57617:70325011] [MT] DVTAssertions: Warning in DVTFrameworks/DVTFoundation/FileTypes/DVTFileDataTypeDetection.m:80
+Details:  detectedTypeIdentifier (com.apple.xml-property-list) does not conform to matchedTypeIdentifier in MagicFileDataTypeDetector extenson com.apple.property-list. When both are specified, this conformance is required unless overridden by setting allowNonInheritance. extension.identifier:Xcode.MagicFileDataTypeDetector.XMLPlist
+Object:   <DVTFileDataTypeDetectionMagicCache: 0x753182a100>
+Method:   -initWithExtension:
+Thread:   <_NSMainThread: 0x105029590>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+xcodebuild: error: Failed fetching catalog for assetType (com.apple.MobileAsset.MetalToolchain), serverParameters ({
+    RequestedBuild = 27C47;
+}) 
+

@@ -89,3 +89,16 @@ rasterizer metallib.
 The shared package exposes `PaintEngine` for external macOS, iOS and visionOS targets. Construct `PaintEngine.Assets` with dense or bundle-backed `PaintDINOCondition.Source`, `PaintReferenceUNet.Source` and `PaintInnerUNet.Source`, then call `PaintEngine.generate`. The returned `PaintEngine.Output` contains decoded six-view RGB8 pixels, final latents and the baked PBR atlas. Model loading, sequential CFG and cache residency remain internal to the package.
 
 The public API is source-compatible across the declared platforms. Full runtime linking still requires the local MLX Swift dependency and generated AOT `default.metallib`.
+
+Before an Archive or consumer integration, run the read-only delivery preflight
+from the repository root. It records the declared platform minimums, the MSL
+source inventory, whether `default.metallib` was generated, and whether any
+`*.metallib` is accidentally tracked by Git. Passing `--app` additionally
+checks the app `Info.plist`, `vtool -show-build`, `otool -l`, and `otool -L`
+without rewriting Mach-O metadata.
+
+```sh
+python experiments/apple-mobile-runtime/preflight/check_hunyuan3dkit_delivery.py \
+  --require-metallib \
+  --json-out experiments/apple-mobile-runtime/evidence/delivery-preflight.json
+```

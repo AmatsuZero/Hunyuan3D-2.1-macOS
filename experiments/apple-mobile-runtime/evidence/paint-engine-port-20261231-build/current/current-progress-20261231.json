@@ -1,0 +1,88 @@
+{
+  "schema": "apple-mobile-runtime.paint-engine-current-progress.v1",
+  "run_date": "2026-12-31",
+  "classification": "PartiallyVerified",
+  "scope": "Current source checkout after Drive evidence upload",
+  "verified": [
+    {
+      "name": "python_fixture_unittest",
+      "classification": "Verified",
+      "passed": true,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/python-fixture-unittest-current.log",
+      "bytes": 854
+    },
+    {
+      "name": "python_launcher_unittest",
+      "classification": "Verified",
+      "passed": true,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/python-launcher-unittest-current.log",
+      "bytes": 4660
+    },
+    {
+      "name": "python_compileall",
+      "classification": "Verified",
+      "passed": true,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/python-compileall-current.log",
+      "bytes": 0
+    },
+    {
+      "name": "swift_parse",
+      "classification": "Verified",
+      "passed": true,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-parse-current.log",
+      "bytes": 0
+    },
+    {
+      "name": "shell_syntax",
+      "classification": "Verified",
+      "passed": true,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/shell-syntax-current.log",
+      "bytes": 0
+    }
+  ],
+  "blocked": [
+    {
+      "name": "delivery_preflight",
+      "classification": "Blocked",
+      "passed": false,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/delivery-preflight-stdout.log",
+      "bytes": 1393
+    },
+    {
+      "name": "metaltoolchain_download",
+      "classification": "Blocked",
+      "passed": false,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/metaltoolchain-download-current.log",
+      "bytes": 3546
+    },
+    {
+      "name": "swift_textureprocessing_target",
+      "classification": "Blocked",
+      "passed": false,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-textureprocessing-current.log",
+      "bytes": 1038,
+      "reason": "SwiftPM attempted network fetch because the package manifest was used directly and the local proxy was unavailable"
+    },
+    {
+      "name": "swift_nativegeometry_target",
+      "classification": "Blocked",
+      "passed": false,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-nativegeometry-current.log",
+      "bytes": 1039,
+      "reason": "SwiftPM attempted network fetch because the package manifest was used directly and the local proxy was unavailable"
+    },
+    {
+      "name": "swift_localdeps_blockparity_macos",
+      "classification": "Blocked",
+      "passed": false,
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-localdeps-blockparity-macos-current.log",
+      "bytes": 26118,
+      "reason": "Current checkout reached MLX Metal compilation, then failed because the Xcode MetalToolchain component is unavailable"
+    }
+  ],
+  "evidence": {
+    "delivery_preflight": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/delivery-preflight-20261231.json",
+    "metaltoolchain_download": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/metaltoolchain-download-current.log"
+  },
+  "next_replay_gate": "Generate default.metallib, rebuild BlockParity, then run macOS and iPhone 16 Pro Max Paint replay from this checkout."
+}

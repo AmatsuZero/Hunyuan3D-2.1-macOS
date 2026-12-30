@@ -44,6 +44,10 @@ error: cannot execute tool 'metal' due to missing Metal Toolchain; use: xcodebui
 
 随后复用了本机缓存的 `mlx-swift 0.33.1` 与 `swift-numerics 1.1.1`，通过临时 path-dependency manifest 重新构建。SwiftPM 成功进入 434 项构建计划，并开始编译 MLX 生成的 Metal 源文件，随后因缺少 MetalToolchain 在 `scaled_dot_product_attention.metal`、`steel_attention.metal`、`rope.metal` 等文件处失败。该回执排除了网络依赖抓取和源码路径问题，原始输出见 `swift-localdeps-blockparity-rerun.log`。
 
+本轮继续推进时，新增了只读交付预检脚本 `experiments/apple-mobile-runtime/preflight/check_hunyuan3dkit_delivery.py`。它检查 Package.swift 的 macOS 14、iOS 17、visionOS 1 声明、5 个 MSL 源文件、生成的 `default.metallib` 和 Git 追踪状态。给定 `.app` 时还会检查 `MinimumOSVersion`、`vtool -show-build`、`otool -l` 与 `otool -L`，不会改写 Mach-O 的 `minos` 或启动链接。当前预检结果为 `PartiallyVerified` 的环境边界，未生成 `default.metallib` 因而不能放行完整交付。
+
+同一源码状态下重新运行了 Python fixture 单元测试 6/6、主仓 launcher 回归 26/26、Python `compileall`、Swift 全源码 `swiftc -parse` 和构建脚本 `bash -n`。原始回执集中在 `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/`。
+
 还记录了一次 `--triple arm64-apple-ios17.0` 的尝试。SwiftPM 在当前配置中仍生成了 `air64-apple-macos14.0` 的 MLX Metal 命令，因此该日志只能作为构建环境诊断，不能算作 iPhoneOS 编译或真机验收。
 
 本轮再次执行下载命令，仍失败于：
