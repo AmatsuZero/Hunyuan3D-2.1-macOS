@@ -31,6 +31,10 @@
     "macos_quality_policy_fix": {
       "title": "Hunyuan3DKit-macOS-Quality-Policy-Fix-20261231.json",
       "url": "https://drive.google.com/file/d/1pOLEFaPIvEZKGBF6EMKStXcMvRdG8v2r/view?usp=drivesdk"
+    },
+    "public_api_status": {
+      "title": "Hunyuan3DKit-Paint-Public-API-Status-20261231.json",
+      "url": "https://drive.google.com/file/d/1gS9QVZ6xGbBqiUKgVfhCw-18h6dNCDrx/view?usp=drivesdk"
     }
   }
 }
