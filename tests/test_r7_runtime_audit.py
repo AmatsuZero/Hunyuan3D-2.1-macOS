@@ -121,6 +121,7 @@ print('r7_import_clean')
                         }))
                         runner.main()
                         runtime_check.assert_called_once_with()
+                        self.assertFalse(shape.call_args.kwargs["staged_loading"])
                         clear.assert_called_once_with()
                         audit.assert_called_once()
                         for stage in (remesh, uv, render, views, paint):
@@ -144,6 +145,7 @@ print('r7_import_clean')
                     runtime_check.assert_called_once_with()
                     self.assertEqual(shape.call_args.kwargs["dtype"], "float16")
                     self.assertEqual(shape.call_args.kwargs["cache_limit_mib"], 1024)
+                    self.assertEqual(shape.call_args.kwargs["staged_loading"], "low-memory" in flags)
                     shape_args = shape.return_value.generate.call_args.kwargs
                     self.assertEqual(tuple(shape_args[k] for k in (
                         "num_inference_steps", "guidance_scale", "octree_resolution", "seed",

@@ -148,7 +148,8 @@ def main() -> None:
     policy.add_argument(
         "--execution-policy", choices=("default", "quality", "ultra", "low-memory", "shape-only"),
         help="quality reduces Paint memory use. ultra uses quality with a finer Shape grid and larger "
-             "texture atlas. low-memory uses quality and loads DINO and both UNets one at a time. "
+             "texture atlas. low-memory uses quality and loads Shape models one at a time, "
+             "then loads Paint DINO and both UNets one at a time. "
              "shape-only exports the untextured mesh and skips Paint.",
     )
     policy.add_argument("--no-texture", dest="execution_policy", action="store_const", const="shape-only",
@@ -200,6 +201,7 @@ def main() -> None:
         dtype="float16",
         cache_limit_mib=1024,
         image_ops=image_ops,
+        staged_loading=args.execution_policy == "low-memory",
     )
     shape_res = shape_pipe.generate(
         foreground_image,

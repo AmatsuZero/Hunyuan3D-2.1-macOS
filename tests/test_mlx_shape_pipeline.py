@@ -37,6 +37,109 @@ print('r5_torch_free_import_ok')
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn("r5_torch_free_import_ok", completed.stdout)
 
+    def test_staged_shape_releases_models_and_reloads_on_retry(self):
+        import tempfile
+        import weakref
+        from importlib import import_module
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from safetensors.numpy import save_file
+
+        root = Path(__file__).resolve().parents[1]
+        with patch.object(sys, "path", [str(root / "hy3dshape"), *sys.path]):
+            shape = import_module("hy3dshape.mlx_shape_pipeline")
+
+        refs = []
+        loads = []
+        batches = []
+        clock = 0
+        failure = None
+
+        class Conditioner:
+            def forward_pixel_values(self, pixels):
+                return mx.ones((1, 2, 3))
+
+        class DiT:
+            def __call__(self, latents, timestep, cond):
+                batches.append((latents.shape[0], cond.shape[0]))
+                return mx.zeros_like(latents)
+
+        class Decoder:
+            def latents_to_mesh(self, latents, **kwargs):
+                if failure is Decoder:
+                    raise ValueError("decode failed")
+                return SimpleNamespace(vertices=[0, 1, 2], faces=[0])
+
+        def load(kind, seconds):
+            nonlocal clock
+            self.assertTrue(all(ref() is None for ref in refs))
+            loads.append(kind)
+            if kind is failure and kind is not Decoder:
+                raise OSError("load failed")
+            model = kind()
+            refs.append(weakref.ref(model))
+            clock += seconds
+            return model
+
+        image = Image.new("RGB", (2, 2))
+        self.enterContext(patch.object(shape, "time", SimpleNamespace(perf_counter=lambda: clock)))
+        self.enterContext(patch.object(shape, "preprocess_for_shape", return_value=mx.zeros((1, 2, 2, 3))))
+        recenter = self.enterContext(patch.object(shape, "recenter_image_v2", return_value=image))
+        self.enterContext(patch.object(mx, "set_default_device"))
+        self.enterContext(patch.object(mx, "set_cache_limit"))
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        path = Path(directory) / "vae.safetensors"
+        save_file({"sample": np.zeros(1)}, path, metadata={"num_latents": "7", "embed_dim": "4"})
+        pipe = shape.MLXShapePipeline(
+            conditioner_bundle=path, dit_bundle=path, vae_bundle=path, staged_loading=True,
+        )
+        self.enterContext(patch.multiple(
+            pipe, _load_conditioner=lambda: load(Conditioner, 2),
+            _load_dit=lambda: load(DiT, 3), _load_vae=lambda: load(Decoder, 5),
+        ))
+        self.assertEqual(pipe.encode_image(image).shape, (1, 2, 3))
+        self.assertIsNone(refs[-1]())
+        recenter.assert_called_once()
+        stages = [Conditioner, DiT, Decoder]
+        for index, failure in enumerate(stages):
+            loads.clear()
+            with self.assertRaisesRegex((OSError, ValueError), "failed"):
+                pipe.generate(image, num_inference_steps=2, skip_recenter=True)
+            self.assertEqual(loads, stages[:index + 1])
+            self.assertTrue(all(ref() is None for ref in refs))
+        recenter.assert_called_once()
+        failure = None
+        evaluate = mx.eval
+
+        def fail_eval(*values):
+            if refs and isinstance(refs[-1](), DiT):
+                raise RuntimeError("sampling failed")
+            evaluate(*values)
+
+        with patch.object(mx, "eval", fail_eval):
+            try:
+                pipe.generate(image, num_inference_steps=2)
+            except RuntimeError as error:
+                self.assertEqual(str(error), "sampling failed")
+                self.assertIsNone(refs[-1]())
+            else:
+                self.fail("expected a sampling failure")
+
+        for initial in (None, np.ones((1, 5, 4), dtype=np.float16)):
+            loads.clear()
+            batches.clear()
+            result = pipe.generate(image, num_inference_steps=2, initial_latents=initial,
+                                   guidance_scale=5.0 if initial is None else -1.0)
+            self.assertEqual(loads, stages)
+            self.assertTrue(all(ref() is None for ref in refs))
+            self.assertEqual(batches, [(2, 2)] * 2 if initial is None else [(1, 1)] * 2)
+            expected = (np.random.default_rng(42).standard_normal((1, 7, 4)).astype(np.float16)
+                        if initial is None else initial)
+            np.testing.assert_array_equal(result["latents"], expected)
+            self.assertEqual(pipe.load_timings_s, {"conditioner": 2, "dit": 3, "vae": 5, "total": 10})
+            self.assertEqual(set(result["timings_s"].values()), {0})
+
     def test_flow_match_scheduler_matches_torch_reference(self):
         root = Path(__file__).resolve().parents[1]
         if str(root / "hy3dshape") not in sys.path:
