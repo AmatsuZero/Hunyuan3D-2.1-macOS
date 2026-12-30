@@ -39,7 +39,7 @@ Documents/paint-engine-6C2E36DD-AFDC-47E1-8EFE-69C95C40B3E2/fixture
 - **Verified**：XNU `phys_footprint` 峰值 `2,631.424 MiB`，最低 `os_proc_available_memory` `3,511.920 MiB`。最高 MLX active `2,455,292,812` bytes，最高 MLX cache `268,435,592` bytes。最终释放后 footprint `373.065 MiB`，headroom `5,770.935 MiB`，MLX active `6` bytes，cache `0` bytes。
 - **Verified**：15 步轨迹包含 47 个键，`latent_14` 与 decoder input bitwise 相同。输出包含 `paint.glb`、`albedo.rgb8`、`material.rgb8`、`coverage.u8`、`conditions.safetensors`、`diffusion-output.safetensors` 和 `trajectory.safetensors`。
 - **Verified**：使用相同网格、UV、相机和独立 coverage 参考做结构校验，GLB 几何与 UV 顺序精确，内嵌 albedo / metallic-roughness 精确，coverage IoU `1.0`，GLB SHA-256 为 `cfdddac8268fc05cf8e4bda51c42b4b2122c4f6449a11c5baeb13b33d0cb18d5`。
-- **Documented**：本轮未重新生成与当前设备资产完全配对的 Python oracle，因此没有把条件/最终 latent 数值一致性宣称为新的 bitwise parity。结构、释放、内存和完整输出门槛已通过。
+- **Verified**：用历史 Python Quality capture `paint-denoise-pr.5PQOwbic/{robot,aloe}/capture` 对本轮真机输出执行独立 `paint_engine.py compare --require-trajectory`。结构导出仍通过，但严格条件/轨迹 parity 未通过。Robot 仅 9/27 条条件逐位相同，首个失败 `guided_3`，42/75 轨迹项超限，末步 latent NRMSE `0.023826`。Aloe 仅 9/27 条条件逐位相同，首个失败 `guided_10`，8/75 轨迹项超限，末步 latent NRMSE `0.008467`。原始 JSON 保存在各证据目录的 `python-quality-compare.json`。
 
 ## 验收口径
 
@@ -72,7 +72,7 @@ Documents/paint-engine-6C2E36DD-AFDC-47E1-8EFE-69C95C40B3E2/fixture
 - **Verified**：XNU `phys_footprint` 峰值 `2,651.267 MiB`，最低 `os_proc_available_memory` `3,492.170 MiB`。最高 MLX active `2,455,292,812` bytes，最高 MLX cache `173,359,108` bytes。最终释放后 footprint `429.877 MiB`，headroom `5,714.123 MiB`，MLX active `6` bytes，cache `0` bytes。
 - **Verified**：15 步轨迹包含 47 个键，`latent_14` 与 decoder input bitwise 相同。输出包含 `paint.glb`、`albedo.rgb8`、`material.rgb8`、`coverage.u8`、`conditions.safetensors`、`diffusion-output.safetensors` 和 `trajectory.safetensors`。
 - **Verified**：GLB 几何与 UV 顺序精确，内嵌 albedo / metallic-roughness 精确，coverage IoU `1.0`，GLB SHA-256 为 `c1b6030d92563493ab6f3efc561018ae2ccee771df773509591f58a89066ee30`。
-- **Documented**：本轮未重新生成与当前设备资产完全配对的 Python oracle，因此没有把条件/最终 latent 数值一致性宣称为新的 bitwise parity。结构、释放、内存和完整输出门槛已通过。
+- **Verified**：用历史 Python Quality capture `paint-denoise-pr.5PQOwbic/aloe/capture` 对本轮真机输出执行独立 `paint_engine.py compare --require-trajectory`。结构导出通过，但严格 parity 未通过，9/27 条条件逐位相同，首个失败 `guided_10`，8/75 轨迹项超限，末步 latent NRMSE `0.008467`、cosine `0.999964`。原始 JSON 保存在证据目录的 `python-quality-compare.json`。
 
 ### 双样本口径
 
@@ -82,6 +82,10 @@ Documents/paint-engine-6C2E36DD-AFDC-47E1-8EFE-69C95C40B3E2/fixture
 | Aloe | `success/completed` | 1,050.778 s | 2,651.267 | 3,492.170 | 6 B / 0 B | 通过 | 1.0 |
 
 两例均完成完整 15 步 Paint、VAE 解码、贴图烘焙与 PBR GLB 导出，且释放后 MLX cache 为零。两例支持 **Verified：iPhone 16 Pro Max 8 GB 在固定 fixture、预置模型资产和 Increased Memory Limit 签名条件下可完成独立 Paint 端到端流程**。这不等同于对任意照片输入、任意设备或 App Store 默认签名的普遍承诺。
+
+### 严格 Python Quality 配对复核
+
+本轮新增的比较不是“只看成品”的复核，而是把真机输出与同 fixture 的 Python Quality capture 逐项对齐。两例的几何、UV、内嵌贴图和 GLB 结构均通过，条件张量和 15 步轨迹则保留为未通过项。Aloe 的末步仍处于较低误差区间，Robot 的中后段误差明显累积。该结果把下一阶段重点收敛到 `model_input`、`paint_dino` 以及首个失败 guided 分支之前的算子差异。
 
 ### Aloe 归档
 

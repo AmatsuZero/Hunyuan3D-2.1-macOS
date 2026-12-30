@@ -1,0 +1,1042 @@
+{
+  "scope": "bitwise conditions and final latent, RGB layout, GLB structure and optional coverage IoU, 15-step trajectory",
+  "passed": false,
+  "export": {
+    "passed": true,
+    "ordered_geometry_exact": true,
+    "ordered_uv_exact": true,
+    "embedded_albedo_exact": true,
+    "embedded_mr_exact": true,
+    "scope": "structure",
+    "glb_sha256": "cfdddac8268fc05cf8e4bda51c42b4b2122c4f6449a11c5baeb13b33d0cb18d5",
+    "coverage_fraction": 0.525174617767334
+  },
+  "conditions_bitwise": {
+    "cos_1536": true,
+    "cos_24576": true,
+    "cos_384": true,
+    "cos_6144": true,
+    "down_0_0_0": false,
+    "down_0_1_0": false,
+    "down_1_0_0": false,
+    "down_1_1_0": false,
+    "down_2_0_0": false,
+    "down_2_1_0": false,
+    "mid_0_0": false,
+    "model_input": false,
+    "paint_dino": false,
+    "paint_text": true,
+    "sin_1536": true,
+    "sin_24576": true,
+    "sin_384": true,
+    "sin_6144": true,
+    "up_1_0_0": false,
+    "up_1_1_0": false,
+    "up_1_2_0": false,
+    "up_2_0_0": false,
+    "up_2_1_0": false,
+    "up_2_2_0": false,
+    "up_3_0_0": false,
+    "up_3_1_0": false,
+    "up_3_2_0": false
+  },
+  "final_latents_bitwise": false,
+  "pixels_shape": [
+    12,
+    512,
+    512,
+    3
+  ],
+  "pixels_dtype": "uint8",
+  "conditions_sha256": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+  "trajectory_sha256": "43dd28ce6d8ed1a48595bbd394cdac9d269e12ad8bfd0747608dd69859f70253",
+  "swift_conditions_sha256": "b4612a1e0383ef4a5f0be36168642044db362a84bb3c883e7c83b962ad568598",
+  "swift_diffusion_sha256": "96c465b4a0a288ae4296b040bc838655135f1d7a72a1433670f5e0854920f9b0",
+  "swift_trajectory_sha256": "dd75b7c1c2aa4051c437737b38053750b41d56c35a2059351b435e0634d2d700",
+  "trajectory": {
+    "expected_sha256": "43dd28ce6d8ed1a48595bbd394cdac9d269e12ad8bfd0747608dd69859f70253",
+    "swift_sha256": "dd75b7c1c2aa4051c437737b38053750b41d56c35a2059351b435e0634d2d700",
+    "mode": "trajectory",
+    "sigma_max_abs_difference": 0.0,
+    "metrics": {
+      "noise_0/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3742777506510417,
+        "max_abs": 0.01171875,
+        "nrmse": 0.0009729414023429886,
+        "cosine": 0.9999995267010333,
+        "passed": true
+      },
+      "noise_0/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3090565999348958,
+        "max_abs": 0.029296875,
+        "nrmse": 0.002095272170825644,
+        "cosine": 0.9999978955910813,
+        "passed": true
+      },
+      "noise_0/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.340423583984375,
+        "max_abs": 0.03125,
+        "nrmse": 0.00179858576465385,
+        "cosine": 0.999998397799792,
+        "passed": true
+      },
+      "guided_0": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.19408671061197916,
+        "max_abs": 0.1328125,
+        "nrmse": 0.004585937941386966,
+        "cosine": 0.9999897504103674,
+        "passed": true
+      },
+      "latent_0": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.7201385498046875,
+        "max_abs": 0.00439453125,
+        "nrmse": 0.00028251347254243674,
+        "cosine": 0.9999999600935395,
+        "passed": true
+      },
+      "noise_1/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3519388834635417,
+        "max_abs": 0.02099609375,
+        "nrmse": 0.0016115779406489423,
+        "cosine": 0.9999987517715193,
+        "passed": true
+      },
+      "noise_1/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2994537353515625,
+        "max_abs": 0.05029296875,
+        "nrmse": 0.002029293305320357,
+        "cosine": 0.9999980227094907,
+        "passed": true
+      },
+      "noise_1/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3433583577473958,
+        "max_abs": 0.048828125,
+        "nrmse": 0.0017556928400887712,
+        "cosine": 0.9999985076195449,
+        "passed": true
+      },
+      "guided_1": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.17429606119791666,
+        "max_abs": 0.2421875,
+        "nrmse": 0.0066724260315759515,
+        "cosine": 0.9999781700015098,
+        "passed": true
+      },
+      "latent_1": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.5421905517578125,
+        "max_abs": 0.01678466796875,
+        "nrmse": 0.0005866851100517481,
+        "cosine": 0.9999998279043875,
+        "passed": true
+      },
+      "noise_2/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3343912760416667,
+        "max_abs": 0.06640625,
+        "nrmse": 0.0021855931345780536,
+        "cosine": 0.9999977157506347,
+        "passed": true
+      },
+      "noise_2/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3243611653645833,
+        "max_abs": 0.083984375,
+        "nrmse": 0.002322356124270119,
+        "cosine": 0.9999973832024309,
+        "passed": true
+      },
+      "noise_2/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3358917236328125,
+        "max_abs": 0.107421875,
+        "nrmse": 0.00236532591815839,
+        "cosine": 0.9999972864774027,
+        "passed": true
+      },
+      "guided_2": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.17679850260416666,
+        "max_abs": 0.5,
+        "nrmse": 0.008496246871820016,
+        "cosine": 0.9999641489380672,
+        "passed": true
+      },
+      "latent_2": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.41656494140625,
+        "max_abs": 0.05078125,
+        "nrmse": 0.001043385706608088,
+        "cosine": 0.9999994558400581,
+        "passed": true
+      },
+      "noise_3/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3251851399739583,
+        "max_abs": 0.40234375,
+        "nrmse": 0.004061949344319329,
+        "cosine": 0.99999181305456,
+        "passed": true
+      },
+      "noise_3/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3113759358723958,
+        "max_abs": 0.28125,
+        "nrmse": 0.00372786931900753,
+        "cosine": 0.9999931228476072,
+        "passed": true
+      },
+      "noise_3/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3252766927083333,
+        "max_abs": 0.3828125,
+        "nrmse": 0.004277475824536019,
+        "cosine": 0.9999909222750732,
+        "passed": true
+      },
+      "guided_3": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.16788736979166666,
+        "max_abs": 0.6875,
+        "nrmse": 0.010342242516525551,
+        "cosine": 0.9999467876767272,
+        "passed": false
+      },
+      "latent_3": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3458099365234375,
+        "max_abs": 0.091796875,
+        "nrmse": 0.001561297564043791,
+        "cosine": 0.9999987814663126,
+        "passed": true
+      },
+      "noise_4/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2900848388671875,
+        "max_abs": 0.5234375,
+        "nrmse": 0.006120902342786625,
+        "cosine": 0.9999813079396166,
+        "passed": true
+      },
+      "noise_4/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2991739908854167,
+        "max_abs": 0.509765625,
+        "nrmse": 0.006441854650917362,
+        "cosine": 0.9999793037179128,
+        "passed": true
+      },
+      "noise_4/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2980295817057292,
+        "max_abs": 0.51171875,
+        "nrmse": 0.00635111972209967,
+        "cosine": 0.9999799016586207,
+        "passed": true
+      },
+      "guided_4": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.14430745442708334,
+        "max_abs": 1.2099609375,
+        "nrmse": 0.015517057792827487,
+        "cosine": 0.99987984280771,
+        "passed": false
+      },
+      "latent_4": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2929484049479167,
+        "max_abs": 0.18359375,
+        "nrmse": 0.0025862697276613934,
+        "cosine": 0.9999966570054846,
+        "passed": true
+      },
+      "noise_5/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2907613118489583,
+        "max_abs": 0.4453125,
+        "nrmse": 0.006303609201481488,
+        "cosine": 0.999980227852697,
+        "passed": true
+      },
+      "noise_5/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2794952392578125,
+        "max_abs": 0.4765625,
+        "nrmse": 0.0060575289248961705,
+        "cosine": 0.9999817249617236,
+        "passed": true
+      },
+      "noise_5/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2858784993489583,
+        "max_abs": 0.4375,
+        "nrmse": 0.0061359218744764955,
+        "cosine": 0.999981242982277,
+        "passed": true
+      },
+      "guided_5": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.14762369791666666,
+        "max_abs": 1.396484375,
+        "nrmse": 0.017234311940672764,
+        "cosine": 0.9998517072409588,
+        "passed": false
+      },
+      "latent_5": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2525075276692708,
+        "max_abs": 0.1748046875,
+        "nrmse": 0.0033213339856812884,
+        "cosine": 0.9999944869624651,
+        "passed": true
+      },
+      "noise_6/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.24935404459635416,
+        "max_abs": 0.416015625,
+        "nrmse": 0.006451977823445827,
+        "cosine": 0.9999792153601287,
+        "passed": true
+      },
+      "noise_6/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.248443603515625,
+        "max_abs": 0.30078125,
+        "nrmse": 0.006224392969063271,
+        "cosine": 0.999980667763005,
+        "passed": true
+      },
+      "noise_6/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2529347737630208,
+        "max_abs": 0.28125,
+        "nrmse": 0.0060616357024031635,
+        "cosine": 0.9999816632495042,
+        "passed": true
+      },
+      "guided_6": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.1291961669921875,
+        "max_abs": 1.283203125,
+        "nrmse": 0.018376560838539044,
+        "cosine": 0.9998317627067663,
+        "passed": false
+      },
+      "latent_6": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.22182718912760416,
+        "max_abs": 0.2001953125,
+        "nrmse": 0.004330876442995797,
+        "cosine": 0.9999906264871992,
+        "passed": true
+      },
+      "noise_7/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.22951761881510416,
+        "max_abs": 0.935302734375,
+        "nrmse": 0.008306659098682733,
+        "cosine": 0.9999655288499464,
+        "passed": true
+      },
+      "noise_7/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.22313944498697916,
+        "max_abs": 1.19921875,
+        "nrmse": 0.010310973205274661,
+        "cosine": 0.9999468790618772,
+        "passed": false
+      },
+      "noise_7/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.223541259765625,
+        "max_abs": 1.231689453125,
+        "nrmse": 0.010627980635365412,
+        "cosine": 0.9999435560883669,
+        "passed": false
+      },
+      "guided_7": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.11392720540364583,
+        "max_abs": 3.103515625,
+        "nrmse": 0.029493395130301553,
+        "cosine": 0.9995650318683368,
+        "passed": false
+      },
+      "latent_7": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.19706217447916666,
+        "max_abs": 0.6771240234375,
+        "nrmse": 0.007242430747293334,
+        "cosine": 0.9999737839761158,
+        "passed": true
+      },
+      "noise_8/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.1915435791015625,
+        "max_abs": 1.631103515625,
+        "nrmse": 0.017293757878664075,
+        "cosine": 0.9998504639187971,
+        "passed": false
+      },
+      "noise_8/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.18722025553385416,
+        "max_abs": 1.358642578125,
+        "nrmse": 0.0149658019448145,
+        "cosine": 0.9998880144044207,
+        "passed": false
+      },
+      "noise_8/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.189788818359375,
+        "max_abs": 1.364013671875,
+        "nrmse": 0.013835178406141908,
+        "cosine": 0.9999042987472491,
+        "passed": false
+      },
+      "guided_8": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.0937957763671875,
+        "max_abs": 5.111328125,
+        "nrmse": 0.04582272102485354,
+        "cosine": 0.9989497630630411,
+        "passed": false
+      },
+      "latent_8": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.17293294270833334,
+        "max_abs": 0.734375,
+        "nrmse": 0.010417478051208809,
+        "cosine": 0.9999457504284903,
+        "passed": false
+      },
+      "noise_9/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.16162109375,
+        "max_abs": 1.0732421875,
+        "nrmse": 0.014315209849144375,
+        "cosine": 0.9998975325745058,
+        "passed": false
+      },
+      "noise_9/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.163482666015625,
+        "max_abs": 0.6298828125,
+        "nrmse": 0.010204956099010318,
+        "cosine": 0.9999479352724759,
+        "passed": false
+      },
+      "noise_9/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.1624298095703125,
+        "max_abs": 0.701171875,
+        "nrmse": 0.010472459759155126,
+        "cosine": 0.9999451723043542,
+        "passed": false
+      },
+      "guided_9": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.0778656005859375,
+        "max_abs": 3.421875,
+        "nrmse": 0.042473624635478706,
+        "cosine": 0.9990979892950907,
+        "passed": false
+      },
+      "latent_9": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.15305582682291666,
+        "max_abs": 0.6494140625,
+        "nrmse": 0.010575001115837904,
+        "cosine": 0.9999441240121216,
+        "passed": false
+      },
+      "noise_10/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.13582865397135416,
+        "max_abs": 0.6298828125,
+        "nrmse": 0.011315982895493163,
+        "cosine": 0.9999359779939071,
+        "passed": false
+      },
+      "noise_10/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.13623046875,
+        "max_abs": 0.6357421875,
+        "nrmse": 0.0106367851660849,
+        "cosine": 0.9999434329324972,
+        "passed": false
+      },
+      "noise_10/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.134918212890625,
+        "max_abs": 0.6416015625,
+        "nrmse": 0.01071173261050753,
+        "cosine": 0.9999426337266542,
+        "passed": false
+      },
+      "guided_10": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.06488545735677083,
+        "max_abs": 1.8486328125,
+        "nrmse": 0.03296200104739666,
+        "cosine": 0.9994566886086951,
+        "passed": false
+      },
+      "latent_10": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.13840230305989584,
+        "max_abs": 0.53662109375,
+        "nrmse": 0.010624536861911877,
+        "cosine": 0.9999435839163997,
+        "passed": false
+      },
+      "noise_11/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.11182657877604167,
+        "max_abs": 0.6826171875,
+        "nrmse": 0.011690251689163836,
+        "cosine": 0.9999316714281435,
+        "passed": false
+      },
+      "noise_11/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.11150105794270833,
+        "max_abs": 0.9482421875,
+        "nrmse": 0.011659193346758643,
+        "cosine": 0.9999320335260972,
+        "passed": false
+      },
+      "noise_11/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.113189697265625,
+        "max_abs": 0.943115234375,
+        "nrmse": 0.011904033585121264,
+        "cosine": 0.9999291474253733,
+        "passed": false
+      },
+      "guided_11": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.054621378580729164,
+        "max_abs": 2.861328125,
+        "nrmse": 0.03293580132339096,
+        "cosine": 0.999457617396444,
+        "passed": false
+      },
+      "latent_11": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.1219482421875,
+        "max_abs": 0.890625,
+        "nrmse": 0.012197980744354357,
+        "cosine": 0.9999256367374165,
+        "passed": false
+      },
+      "noise_12/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.08542378743489583,
+        "max_abs": 0.77734375,
+        "nrmse": 0.01394405522923558,
+        "cosine": 0.9999027777776246,
+        "passed": false
+      },
+      "noise_12/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.08598836263020833,
+        "max_abs": 1.079345703125,
+        "nrmse": 0.01354299590590995,
+        "cosine": 0.9999082895951733,
+        "passed": false
+      },
+      "noise_12/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.08579508463541667,
+        "max_abs": 1.0347900390625,
+        "nrmse": 0.013831079779947953,
+        "cosine": 0.9999043460537126,
+        "passed": false
+      },
+      "guided_12": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.044219970703125,
+        "max_abs": 3.15380859375,
+        "nrmse": 0.04100253424109477,
+        "cosine": 0.9991592417034072,
+        "passed": false
+      },
+      "latent_12": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.107208251953125,
+        "max_abs": 1.21240234375,
+        "nrmse": 0.015258784178181868,
+        "cosine": 0.9998836141000184,
+        "passed": false
+      },
+      "noise_13/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.062001546223958336,
+        "max_abs": 1.175537109375,
+        "nrmse": 0.01761220292300347,
+        "cosine": 0.9998448989509451,
+        "passed": false
+      },
+      "noise_13/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.062260945638020836,
+        "max_abs": 1.536376953125,
+        "nrmse": 0.01821298619846713,
+        "cosine": 0.9998341382490965,
+        "passed": false
+      },
+      "noise_13/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.061381022135416664,
+        "max_abs": 1.726318359375,
+        "nrmse": 0.018708152292344956,
+        "cosine": 0.9998249982884014,
+        "passed": false
+      },
+      "guided_13": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.035039265950520836,
+        "max_abs": 2.8291015625,
+        "nrmse": 0.045074366702964164,
+        "cosine": 0.9989841424393815,
+        "passed": false
+      },
+      "latent_13": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.0904083251953125,
+        "max_abs": 1.4697265625,
+        "nrmse": 0.018571443365354497,
+        "cosine": 0.9998275820817589,
+        "passed": false
+      },
+      "noise_14/unconditional": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.036524454752604164,
+        "max_abs": 1.591552734375,
+        "nrmse": 0.02255674448799525,
+        "cosine": 0.9997455895145925,
+        "passed": false
+      },
+      "noise_14/reference": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.036356608072916664,
+        "max_abs": 1.5833740234375,
+        "nrmse": 0.023677334428294314,
+        "cosine": 0.9997196792456713,
+        "passed": false
+      },
+      "noise_14/reference_dino": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.036493937174479164,
+        "max_abs": 1.71484375,
+        "nrmse": 0.023952829647702067,
+        "cosine": 0.9997131211275384,
+        "passed": false
+      },
+      "guided_14": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.024663289388020832,
+        "max_abs": 3.275390625,
+        "nrmse": 0.05403347402670029,
+        "cosine": 0.9985397962113736,
+        "passed": false
+      },
+      "latent_14": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.08547465006510417,
+        "max_abs": 1.7998046875,
+        "nrmse": 0.02382609151476594,
+        "cosine": 0.9997161446443013,
+        "passed": false
+      }
+    },
+    "max_nrmse": 0.05403347402670029,
+    "min_cosine": 0.9985397962113736,
+    "passed": false
+  }
+}
