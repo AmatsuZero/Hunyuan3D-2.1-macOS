@@ -38,8 +38,8 @@ private final class DenoisingMetrics {
         }
     }
 
-    func append(to row: inout [String: Any]) {
-        if streamWeights {
+    func append(to row: inout [String: Any], includeWeights: Bool) {
+        if streamWeights && includeWeights {
             row["inner_weight_loads"] = loads
             row["inner_stage_accesses"] = stages
             row["inner_logical_bytes"] = logicalBytes
@@ -77,7 +77,8 @@ private final class DenoisingMetrics {
     #endif
 }
 
-private func telemetry(_ event: String, includeMLX: Bool, denoising: DenoisingMetrics? = nil) throws -> Data {
+private func telemetry(_ event: String, includeMLX: Bool, denoising: DenoisingMetrics? = nil,
+                       round: Int? = nil) throws -> Data {
     var info = task_vm_info_data_t()
     var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
     let capacity = Int(count)
@@ -93,6 +94,7 @@ private func telemetry(_ event: String, includeMLX: Bool, denoising: DenoisingMe
         "event": event, "returned_count": count, "phys_footprint_bytes": info.phys_footprint,
         "system_uptime_s": ProcessInfo.processInfo.systemUptime,
     ]
+    if let round { row["round"] = round }
     if let rasterDevice {
         row["metal_allocated_bytes"] = rasterDevice.currentAllocatedSize
     }
@@ -101,21 +103,24 @@ private func telemetry(_ event: String, includeMLX: Bool, denoising: DenoisingMe
         row["mlx_cache_bytes"] = Memory.cacheMemory
         row["mlx_peak_bytes"] = Memory.peakMemory
     }
-    if let denoising, event.wholeMatch(of: /step_[0-9]+_(start|end)/) != nil {
-        denoising.append(to: &row)
+    if let denoising {
+        let step = event.wholeMatch(of: /step_[0-9]+_(start|end)/) != nil
+        if step || event == "round_start" || event == "round_released" {
+            denoising.append(to: &row, includeWeights: step)
+        }
     }
     var data = try JSONSerialization.data(withJSONObject: row, options: .sortedKeys)
     data.append(0x0A)
     return data
 }
 
-private func withFootprintSampling(denoising: DenoisingMetrics? = nil,
+private func withFootprintSampling(denoising: DenoisingMetrics? = nil, round: Int? = nil,
                                    _ operation: ((String) throws -> Void) throws -> Void) throws {
     let queue = DispatchQueue(label: "hunyuan.footprint")
     let sampler = DispatchSource.makeTimerSource(queue: queue)
     sampler.schedule(deadline: .now(), repeating: .milliseconds(50), leeway: .milliseconds(5))
     sampler.setEventHandler {
-        try? FileHandle.standardOutput.write(contentsOf: telemetry("sample", includeMLX: false))
+        try? FileHandle.standardOutput.write(contentsOf: telemetry("sample", includeMLX: false, round: round))
     }
     sampler.resume()
     defer {
@@ -123,7 +128,7 @@ private func withFootprintSampling(denoising: DenoisingMetrics? = nil,
         queue.sync {}
     }
     try operation { event in
-        let data = try telemetry(event, includeMLX: true, denoising: denoising)
+        let data = try telemetry(event, includeMLX: true, denoising: denoising, round: round)
         try queue.sync {
             try FileHandle.standardOutput.write(contentsOf: data)
         }
@@ -141,6 +146,11 @@ func runAlphaCommand(_ operation: () throws -> Void) {
 
 let args = CommandLine.arguments
 let command = args.dropFirst().first
+let repeatPrefix = "--repeat="
+if command != "--paint-denoise", args.dropFirst(2).contains(where: { $0.hasPrefix(repeatPrefix) }) {
+    FileHandle.standardError.write(Data("--repeat requires --paint-denoise\n".utf8))
+    exit(EXIT_FAILURE)
+}
 private let rasterDevice: (any MTLDevice)? = switch command {
 case "--paint-geometry", "--paint-bake", "--paint-engine": MTLCreateSystemDefaultDevice()
 default: nil
@@ -222,7 +232,7 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
         }
         let frozen = command == "--paint-denoise-frozen"
         let required = frozen ? 5 : 4
-        guard (required ... required + 1).contains(paths.count),
+        guard (required ... required + 2).contains(paths.count),
               !args.dropFirst(2).prefix(required).contains(where: { $0.hasPrefix("--") }) else {
             throw RuntimeError.invalidInput("Expected conditions, weights, config, output, optional trajectory and one mode")
         }
@@ -243,12 +253,50 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
         } else {
             throw RuntimeError.invalidInput("Unknown Paint denoising mode")
         }
-        let metrics = DenoisingMetrics(streamWeights: mode.streamWeights, stageCacheBytes: budget)
-        try withFootprintSampling(denoising: metrics) { progress in
-            try PaintDenoisingFixture.run(input: paths[0], weights: paths[1], config: paths[2], output: paths[3],
-                                          mode: mode, frozenTrajectory: frozen ? paths[4] : nil,
-                                          weightAccess: mode.streamWeights ? metrics.record : nil,
-                                          stageCacheBytes: budget, cacheAccess: metrics.recordCache, progress: progress)
+        func replay(output: URL, round: Int? = nil) throws {
+            let metrics = DenoisingMetrics(streamWeights: mode.streamWeights, stageCacheBytes: budget)
+            func boundary(_ event: String) throws {
+                let data = try telemetry(event, includeMLX: true, denoising: metrics, round: round)
+                try FileHandle.standardOutput.write(contentsOf: data)
+            }
+            func run() throws {
+                try withFootprintSampling(denoising: metrics, round: round) { progress in
+                    try PaintDenoisingFixture.run(input: paths[0], weights: paths[1], config: paths[2], output: output,
+                                                  mode: mode, frozenTrajectory: frozen ? paths[4] : nil,
+                                                  weightAccess: mode.streamWeights ? metrics.record : nil,
+                                                  stageCacheBytes: budget, cacheAccess: metrics.recordCache, progress: progress)
+                }
+            }
+            guard round != nil else { return try run() }
+            Memory.peakMemory = 0
+            try boundary("round_start")
+            do {
+                defer { Memory.clearCache() }
+                try autoreleasepool { try run() }
+            }
+            try boundary("round_released")
+        }
+        if paths.count == required + 2, let flag = args.last {
+            guard !frozen, mode == .sequentialStaged, flag.hasPrefix(repeatPrefix),
+                  let count = Int(flag.dropFirst(repeatPrefix.count)), (2...10).contains(count),
+                  flag == "\(repeatPrefix)\(count)" else {
+                throw RuntimeError.invalidInput("Expected --stream-inner-weights or --retain-inner-mib=N followed by --repeat=2...10")
+            }
+            let directory = paths[3]
+            guard mkdir(directory.path, 0o700) == 0 else {
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+            for round in 1...count {
+                let output = directory.appendingPathComponent("round-\(round).safetensors")
+                let temporary = directory.appendingPathComponent("\(UUID()).safetensors")
+                defer { try? FileManager.default.removeItem(at: temporary) }
+                try replay(output: temporary, round: round)
+                guard renamex_np(temporary.path, output.path, UInt32(RENAME_EXCL)) == 0 else {
+                    throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+                }
+            }
+        } else {
+            try replay(output: paths[3])
         }
     } catch {
         FileHandle.standardError.write(Data("Paint replay: \(error)\n".utf8))
@@ -335,6 +383,7 @@ default:
     print("BlockParity --paint-dino REFERENCE_RGB8 WEIGHTS CONFIG CONDITIONS OUTPUT")
     print("BlockParity --paint-dino-q8 REFERENCE_RGB8 BUNDLE CONDITIONS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
+    print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--retain-inner-mib=N) --repeat=2...10")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")
     print("  Sequential streaming modes: --stream-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
