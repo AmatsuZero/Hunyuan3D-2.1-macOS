@@ -83,3 +83,9 @@ macOS and iPhone fixtures have been run.
 Rasterizer execution is supported on macOS and physical iOS devices. iOS
 Simulator builds fail fast because this checkout does not ship a simulator
 rasterizer metallib.
+
+### Public Paint API
+
+The shared package exposes `PaintEngine` for external macOS, iOS and visionOS targets. Construct `PaintEngine.Assets` with dense or bundle-backed `PaintDINOCondition.Source`, `PaintReferenceUNet.Source` and `PaintInnerUNet.Source`, then call `PaintEngine.generate`. The returned `PaintEngine.Output` contains decoded six-view RGB8 pixels, final latents and the baked PBR atlas. Model loading, sequential CFG and cache residency remain internal to the package.
+
+The public API is source-compatible across the declared platforms. Full runtime linking still requires the local MLX Swift dependency and generated AOT `default.metallib`.

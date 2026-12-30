@@ -2,8 +2,8 @@ import Foundation
 import MLX
 
 /// Lean Paint reference forward with FP16 attention caches.
-package enum PaintReferenceUNet {
-    package enum Source {
+public enum PaintReferenceUNet {
+    public enum Source {
         case quality(URL)
         case fp16Bundle(URL)
     }

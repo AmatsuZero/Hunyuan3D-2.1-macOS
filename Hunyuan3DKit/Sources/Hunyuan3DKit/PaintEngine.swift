@@ -3,19 +3,19 @@ import Metal
 import MLX
 
 /// Six-view Quality Paint on a pre-unwrapped mesh and a white-composited 512 × 512 RGB8 reference.
-package struct PaintEngine {
-    package static let bakeWeights: [Float] = [1, 0.1, 0.5, 0.1, 0.05, 0.05]
+public struct PaintEngine {
+    public static let bakeWeights: [Float] = [1, 0.1, 0.5, 0.1, 0.05, 0.05]
 
-    package struct Assets {
-        let vae: URL
-        let vaeConfig: URL
-        let dino: PaintDINOCondition.Source
-        let conditions: URL
-        let referenceUNet: PaintReferenceUNet.Source
-        let innerUNet: PaintInnerUNet.Source
-        let scheduler: URL
+    public struct Assets {
+        public let vae: URL
+        public let vaeConfig: URL
+        public let dino: PaintDINOCondition.Source
+        public let conditions: URL
+        public let referenceUNet: PaintReferenceUNet.Source
+        public let innerUNet: PaintInnerUNet.Source
+        public let scheduler: URL
 
-        package init(vae: URL, vaeConfig: URL, dino: PaintDINOCondition.Source, conditions: URL,
+        public init(vae: URL, vaeConfig: URL, dino: PaintDINOCondition.Source, conditions: URL,
                      referenceUNet: PaintReferenceUNet.Source, innerUNet: PaintInnerUNet.Source, scheduler: URL) {
             self.vae = vae
             self.vaeConfig = vaeConfig
@@ -27,13 +27,13 @@ package struct PaintEngine {
         }
     }
 
-    package struct Output {
-        package let pixels: MLXArray
-        package let finalLatents: MLXArray
-        package let atlas: PaintTextureBaker.Atlas
+    public struct Output {
+        public let pixels: MLXArray
+        public let finalLatents: MLXArray
+        public let atlas: PaintTextureBaker.Atlas
     }
 
-    package static func generate(
+    public static func generate(
         device: any MTLDevice, assets: Assets, vertices: [SIMD3<Float>], faces: [Int32],
         uv: [SIMD2<Float>], referenceRGB: [UInt8], initialLatents: MLXArray,
         snapshot: (([String: MLXArray]) throws -> Void)? = nil,
