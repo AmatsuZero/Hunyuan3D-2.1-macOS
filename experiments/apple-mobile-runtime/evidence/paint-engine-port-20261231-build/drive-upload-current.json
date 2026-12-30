@@ -35,6 +35,10 @@
     "public_api_status": {
       "title": "Hunyuan3DKit-Paint-Public-API-Status-20261231.json",
       "url": "https://drive.google.com/file/d/1gS9QVZ6xGbBqiUKgVfhCw-18h6dNCDrx/view?usp=drivesdk"
+    },
+    "public_api_boundary_report": {
+      "title": "Hunyuan3DKit-Paint-API-Boundary-Status-20261231.md",
+      "url": "https://docs.google.com/document/d/1NBDFUHr-DuXfrwAAKSX_2vJ8unEP99pJ/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
     }
   }
 }
