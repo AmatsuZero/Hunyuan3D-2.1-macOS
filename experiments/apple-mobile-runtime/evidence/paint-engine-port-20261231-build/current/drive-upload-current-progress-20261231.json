@@ -21,6 +21,12 @@
       "sha256": "39c59df87580b3a8e826c7e1f2640a71459da6cd8e46a0f42db2f75871658955",
       "drive_id": "1QEcsh7ci9xpg1eCbeQIhGqhqkKRcieF4",
       "url": "https://drive.google.com/file/d/1QEcsh7ci9xpg1eCbeQIhGqhqkKRcieF4/view?usp=drivesdk"
+    },
+    {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/current-progress-20261231.json",
+      "sha256": "2ee32369f00f5bad80c4a714c54a2c36ee3f60c1b80d29f0dc1fe2abfa85a290",
+      "drive_id": "1ZxETvn16UaUrXWvTPxXzEO5Rhmg4i46Z",
+      "url": "https://drive.google.com/file/d/1ZxETvn16UaUrXWvTPxXzEO5Rhmg4i46Z/view?usp=drivesdk"
     }
   ]
 }

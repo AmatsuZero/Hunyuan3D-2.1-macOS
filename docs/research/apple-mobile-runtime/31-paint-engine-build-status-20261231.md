@@ -48,6 +48,8 @@ error: cannot execute tool 'metal' due to missing Metal Toolchain; use: xcodebui
 
 同一源码状态下重新运行了 Python fixture 单元测试 6/6、主仓 launcher 回归 26/26、Python `compileall`、Swift 全源码 `swiftc -parse` 和构建脚本 `bash -n`。原始回执集中在 `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/`。
 
+另外新增 `Hunyuan3DKit/fixtures/build_native_targets_local.sh`，用不含 MLX 依赖的临时 SwiftPM manifest 单独构建共享原生 target。`TextureProcessing` 的 4 个源文件和 `NativeGeometry` 的 1 个源文件在 `arm64-apple-macos14.0` 与 `arm64-apple-ios17.0` 均通过 SwiftPM 构建，并生成两套静态归档。该结果验证了跨平台原生层的 SwiftPM 集成，范围不包含 MLX 或 Metal 链接。原始日志和 SHA-256 见 `native-targets-build-20261231.json`。
+
 还记录了一次 `--triple arm64-apple-ios17.0` 的尝试。SwiftPM 在当前配置中仍生成了 `air64-apple-macos14.0` 的 MLX Metal 命令，因此该日志只能作为构建环境诊断，不能算作 iPhoneOS 编译或真机验收。
 
 本轮再次执行下载命令，仍失败于：

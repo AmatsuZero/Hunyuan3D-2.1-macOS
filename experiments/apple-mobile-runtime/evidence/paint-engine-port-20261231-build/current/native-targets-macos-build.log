@@ -1,0 +1,15 @@
+warning: /Users/daubert/Library/org.swift.swiftpm/configuration is not accessible or not writable, disabling user-level cache features.
+warning: /Users/daubert/Library/org.swift.swiftpm/security is not accessible or not writable, disabling user-level cache features.
+warning: /Users/daubert/Library/Caches/org.swift.swiftpm is not accessible or not writable, disabling user-level cache features.
+warning: 'package': failed storing manifest for 'package' in cache: attempt to write a readonly database
+Building for debugging...
+[23 / 33]
+[28 / 33] TextureProcessing
+[46 / 73]
+[48 / 73]
+[61 / 73]
+[65 / 73]
+[68 / 73]
+[70 / 73]
+Build complete! (2.48秒)
+Built native targets for macos under /Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-macos

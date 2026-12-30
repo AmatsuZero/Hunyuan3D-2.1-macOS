@@ -1,0 +1,99 @@
+{
+  "schema": "apple-mobile-runtime.native-target-build.v1",
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "source": "Hunyuan3DKit/Sources/TextureProcessing and Sources/NativeGeometry",
+  "results": [
+    {
+      "platform": "macOS",
+      "target": "arm64-apple-macos14.0",
+      "libraries": [
+        {
+          "path": ".native-build-macos/out/Products/Debug/libTextureProcessing.a",
+          "exists": true,
+          "bytes": 198032,
+          "sha256": "f7fa48bcd6afc05c89bb91180bb83c410ef8b336a8625bb1f759e0a64fb90dea",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-macos/out/Products/Debug/libTextureProcessing.a: current ar archive random library"
+        },
+        {
+          "path": ".native-build-macos/out/Products/Debug/libNativeGeometry.a",
+          "exists": true,
+          "bytes": 137208,
+          "sha256": "e10bd9a9a431e17b85a1e912d21b091743b1eb63456edfafa4e196ba83c01d36",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-macos/out/Products/Debug/libNativeGeometry.a: current ar archive random library"
+        }
+      ],
+      "objects": [
+        {
+          "path": ".native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/NativeGeometry-t.build/Objects-normal/arm64/mesh_inpaint_core.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/NativeGeometry-t.build/Objects-normal/arm64/mesh_inpaint_core.o: Mach-O 64-bit object arm64"
+        },
+        {
+          "path": ".native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/TextureProcessing-t.build/Objects-normal/arm64/depth_canny.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/TextureProcessing-t.build/Objects-normal/arm64/depth_canny.o: Mach-O 64-bit object arm64"
+        },
+        {
+          "path": ".native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/TextureProcessing-t.build/Objects-normal/arm64/mask_dilate.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/TextureProcessing-t.build/Objects-normal/arm64/mask_dilate.o: Mach-O 64-bit object arm64"
+        },
+        {
+          "path": ".native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/TextureProcessing-t.build/Objects-normal/arm64/resize.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/TextureProcessing-t.build/Objects-normal/arm64/resize.o: Mach-O 64-bit object arm64"
+        },
+        {
+          "path": ".native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/TextureProcessing-t.build/Objects-normal/arm64/uv_inpaint.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-macos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug/TextureProcessing-t.build/Objects-normal/arm64/uv_inpaint.o: Mach-O 64-bit object arm64"
+        }
+      ],
+      "status": "Verified"
+    },
+    {
+      "platform": "iPhoneOS",
+      "target": "arm64-apple-ios17.0",
+      "libraries": [
+        {
+          "path": ".native-build-iphoneos/out/Products/Debug-iphoneos/libTextureProcessing.a",
+          "exists": true,
+          "bytes": 197832,
+          "sha256": "d61c360aeab1d24794a3406bd913677ddb6c71eb171370982f75733c0db09c79",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-iphoneos/out/Products/Debug-iphoneos/libTextureProcessing.a: current ar archive random library"
+        },
+        {
+          "path": ".native-build-iphoneos/out/Products/Debug-iphoneos/libNativeGeometry.a",
+          "exists": true,
+          "bytes": 137352,
+          "sha256": "9befcdd761d2246fa9aa3dbaec8554eef2f057a5df6669c276d62320689a584d",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-iphoneos/out/Products/Debug-iphoneos/libNativeGeometry.a: current ar archive random library"
+        }
+      ],
+      "objects": [
+        {
+          "path": ".native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/NativeGeometry-t.build/Objects-normal/arm64/mesh_inpaint_core.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/NativeGeometry-t.build/Objects-normal/arm64/mesh_inpaint_core.o: Mach-O 64-bit object arm64"
+        },
+        {
+          "path": ".native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/TextureProcessing-t.build/Objects-normal/arm64/depth_canny.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/TextureProcessing-t.build/Objects-normal/arm64/depth_canny.o: Mach-O 64-bit object arm64"
+        },
+        {
+          "path": ".native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/TextureProcessing-t.build/Objects-normal/arm64/mask_dilate.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/TextureProcessing-t.build/Objects-normal/arm64/mask_dilate.o: Mach-O 64-bit object arm64"
+        },
+        {
+          "path": ".native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/TextureProcessing-t.build/Objects-normal/arm64/resize.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/TextureProcessing-t.build/Objects-normal/arm64/resize.o: Mach-O 64-bit object arm64"
+        },
+        {
+          "path": ".native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/TextureProcessing-t.build/Objects-normal/arm64/uv_inpaint.o",
+          "file": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/.native-build-iphoneos/out/Intermediates.noindex/Hunyuan3DKitNativeTargets.build/Debug-iphoneos/TextureProcessing-t.build/Objects-normal/arm64/uv_inpaint.o: Mach-O 64-bit object arm64"
+        }
+      ],
+      "status": "Verified"
+    }
+  ],
+  "commands": [
+    "bash Hunyuan3DKit/fixtures/build_native_targets_local.sh macos <output>",
+    "bash Hunyuan3DKit/fixtures/build_native_targets_local.sh iphoneos <output>"
+  ],
+  "scope": "SwiftPM target compilation only, no MLX or Metal linkage"
+}

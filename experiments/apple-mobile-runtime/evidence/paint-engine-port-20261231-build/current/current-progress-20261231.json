@@ -38,6 +38,13 @@
       "passed": true,
       "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/shell-syntax-current.log",
       "bytes": 0
+    },
+    {
+      "name": "swift_native_targets_macos_iphoneos",
+      "classification": "Verified",
+      "passed": true,
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/native-targets-build-20261231.json",
+      "scope": "TextureProcessing and NativeGeometry static archives for arm64-apple-macos14.0 and arm64-apple-ios17.0"
     }
   ],
   "blocked": [

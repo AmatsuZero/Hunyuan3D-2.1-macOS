@@ -75,6 +75,18 @@ The script expects the `mlx-swift 0.33.1` and `swift-numerics 1.1.1` checkouts
 under the standard SwiftPM cache paths, or the two environment overrides shown
 in the script usage.
 
+The native C/C++ targets can be checked independently of MLX and Metal. This
+uses a temporary SwiftPM manifest with the same source directories and the
+requested SDK target:
+
+```sh
+Hunyuan3DKit/fixtures/build_native_targets_local.sh macos
+Hunyuan3DKit/fixtures/build_native_targets_local.sh iphoneos
+```
+
+It produces `TextureProcessing` and `NativeGeometry` static libraries for the
+selected platform and leaves the main package manifest untouched.
+
 Both commands write the generated `Sources/Hunyuan3DKit/Resources/default.metallib`,
 which is ignored by git. The current checkout has not claimed a new Paint
 replay from this port until the MetalToolchain is available and the resulting
