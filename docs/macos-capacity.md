@@ -94,3 +94,25 @@ Each row used a fresh process with the same instrumentation, once per configurat
 - **Paint** started with the fixed foreground and white mesh. The timer covered remeshing through PBR export and preview. Each run recorded 16 reference blocks and 240 inner blocks. The initial noise and all 15 latent states matched across schedules. Each run reproduced 20 archived files byte for byte, including both texture types and the PBR GLB. Evaluating after every reference block reduced the sampled peak during reference loading and execution from 7196.46 to 6623.55 MiB. All three Paint runs reached their highest sampled footprint during denoising.
 
 These measurements cover the Python MLX stages independently. The [experiment log and per-run data](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/macOS-MLX-Quality-2026-12-29#shape-与-paint-逐块求值) include the input, output and telemetry hashes.
+
+### Routed experts in Low Memory
+
+**Verified** on the 48 GiB M5 Pro with Python MLX 0.32.4. Low Memory now evaluates each routed expert's output before running the next expert. The shared expert keeps its existing schedule. This costs 1,440 additional evaluation points for a 30-step Shape request with six MoE blocks and eight routed experts per block.
+
+| Input | XNU before → after (MiB) | MLX before → after (MiB) | Shape before → after (s) |
+| --- | ---: | ---: | ---: |
+| Robot | 8262.80 → 7970.82 | 7214.02 → 7026.15 | 80.88 → 92.93 |
+| Coffee | 8220.00 → 7923.94 | 7214.02 → 7026.15 | 84.89 → 97.49 |
+| Aloe | 8263.66 → 7966.74 | 7214.02 → 7026.15 | 89.80 → 94.25 |
+
+Each pair compared `86b528b` with `a54cb10` in fresh processes using the same RGBA foreground, FP16 weights, batched guidance, seed 42 and 256 grid. The candidate ran first for Robot and Aloe. Timing covered pipeline construction through GLB export and cleanup. All six runs matched the archived final latents and watertight GLBs byte for byte. Each pair saved over 128 MiB on both counters. Elapsed time rose by 5–15% in these single pairs. XNU sampling targeted 50 ms with a maximum observed gap of 0.32 s.
+
+Three fresh Low Memory CLI runs at `a54cb10` also reproduced all 66 archived files byte for byte, including the PBR GLBs and four-view previews. The arrows compare earlier [#61](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/pull/61) measurements with these runs.
+
+| Input | CLI XNU (GiB) | Shape MLX (MiB) | Paint MLX (MiB) | New CLI time (s) | System swap-out (GiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Robot | 8.055 → 7.600 | 7264.0 → 7076.1 | 5968.8 | 218.93 | 2.61 |
+| Coffee | 8.072 → 7.843 | 7214.0 → 7026.1 | 5968.8 | 198.80 | 1.67 |
+| Aloe | 8.149 → 7.683 | 7214.0 → 7026.1 | 5968.8 | 193.42 | 0.00 |
+
+The CLI runs used different measurement windows. System swap-out occurred during two new runs. Gaps between XNU samples reached 5.80 s, so short peaks may be higher. The capacity table retains the earlier 9.83 GiB mixed-session peak until repeated requests with this schedule have been measured. [Full data and telemetry summaries](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/macOS-MLX-Quality-2026-12-29#low-memory-逐个求值-shape-路由专家)
