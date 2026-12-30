@@ -102,9 +102,10 @@ class MLXPaintPipeline:
         self._dino_dtype = dino_dtype
         self._reference_bundle = Path(reference_unet_bundle).absolute()
         self._lean_reference = lean_reference_unet
-        self._reference_options = {
+        self._inner_bundle = Path(inner_unet_bundle).absolute()
+        self._reference_bundle_dtype = reference_dtype
+        self._unet_options = {
             "expected_source_sha256": unet_source_sha256,
-            "expected_dtype": reference_dtype,
             "expected_config_sha256": unet_config_sha256,
         }
 
@@ -140,13 +141,7 @@ class MLXPaintPipeline:
         self.reference_unet = None if staged_loading else self._load_reference()
         t_ref = time.perf_counter()
 
-        self.inner_unet = load_model_weights(
-            HunyuanInnerUNet(),
-            inner_unet_bundle,
-            expected_source_sha256=unet_source_sha256,
-            expected_dtype="float16",
-            expected_config_sha256=unet_config_sha256,
-        )
+        self.inner_unet = None if staged_loading else self._load_inner()
         t_inner = time.perf_counter()
 
         self._setup_timings_s = {
@@ -157,6 +152,14 @@ class MLXPaintPipeline:
             "total": t_inner - t0,
         }
         self.load_timings_s = self._setup_timings_s.copy()
+
+    def _load_inner(self):
+        return load_model_weights(
+            HunyuanInnerUNet(),
+            self._inner_bundle,
+            expected_dtype="float16",
+            **self._unet_options,
+        )
 
     def _load_dino(self):
         model = load_dinov2(self._dino_dir, dtype=self._dino_dtype)
@@ -169,7 +172,8 @@ class MLXPaintPipeline:
             if self._lean_reference else HunyuanInnerUNet()
         )
         model = load_reference_model_weights(
-            model, self._reference_bundle, strict=self._lean_reference, **self._reference_options,
+            model, self._reference_bundle, strict=self._lean_reference,
+            expected_dtype=self._reference_bundle_dtype, **self._unet_options,
         )
         if self.rowwise_reference_linear2:
             model._rowwise_time_linear_2 = True
@@ -329,25 +333,36 @@ class MLXPaintPipeline:
             raise ValueError(f"unexpected initial latents shape: {latents.shape}")
         mx.eval(latents, enc_gen, norm_cond, pos_cond, ref_scale_arr)
 
-        for step_idx, t_val in enumerate(scheduler.timesteps.tolist()):
-            # Expand latents for 3 CFG branches: [3*12, 4, H/8, W/8]
-            lat_cfg = mx.concatenate([latents, latents, latents], axis=0)
-            model_in = mx.concatenate([lat_cfg, norm_cond, pos_cond], axis=1)  # [36, 12, 64, 64]
-            noise_pred = self.inner_unet(
-                model_in,
-                mx.array([t_val], dtype=mx.float16),
-                enc_gen,
-                num_in_batch=n_views,
-                condition_embed_dict=reference_cache,
-                dino_hidden_states=dino_proj,
-                position_voxel_indices=position_voxel_indices,
-                ref_scale=ref_scale_arr,
-                mva_scale=mva_scale,
-            )
-            guided = combine_classifier_free(noise_pred, guidance_scale, camera_azims, n_pbr)
-            latents = scheduler.step(guided, t_val, latents)
-            mx.eval(latents)
-        t_denoise = time.perf_counter() - t0
+        inner = self.inner_unet
+        inner_load_s = 0.0
+        try:
+            if inner is None:
+                start_load = time.perf_counter()
+                inner = self._load_inner()
+                inner_load_s = time.perf_counter() - start_load
+            for t_val in scheduler.timesteps.tolist():
+                # Expand latents for 3 CFG branches: [3*12, 4, H/8, W/8]
+                lat_cfg = mx.concatenate([latents, latents, latents], axis=0)
+                model_in = mx.concatenate([lat_cfg, norm_cond, pos_cond], axis=1)  # [36, 12, 64, 64]
+                noise_pred = inner(
+                    model_in,
+                    mx.array([t_val], dtype=mx.float16),
+                    enc_gen,
+                    num_in_batch=n_views,
+                    condition_embed_dict=reference_cache,
+                    dino_hidden_states=dino_proj,
+                    position_voxel_indices=position_voxel_indices,
+                    ref_scale=ref_scale_arr,
+                    mva_scale=mva_scale,
+                )
+                guided = combine_classifier_free(noise_pred, guidance_scale, camera_azims, n_pbr)
+                latents = scheduler.step(guided, t_val, latents)
+                mx.eval(latents)
+        finally:
+            if self.staged_loading:
+                del inner
+                mx.clear_cache()
+        t_denoise = time.perf_counter() - t0 - inner_load_s
 
         # 6. VAE decode (chunked fp16)
         t0 = time.perf_counter()
@@ -359,12 +374,13 @@ class MLXPaintPipeline:
         t_vae_dec = time.perf_counter() - t0
 
         # Account for this call's deferred loads once, even on a reused pipeline.
-        deferred_s = dino_load_s + reference_load_s
+        deferred_s = dino_load_s + reference_load_s + inner_load_s
         total_s = time.perf_counter() - t_start - deferred_s
         if self.staged_loading:
             self.load_timings_s = self._setup_timings_s.copy()
             self.load_timings_s["dino"] += dino_load_s
             self.load_timings_s["reference_unet"] += reference_load_s
+            self.load_timings_s["inner_unet"] += inner_load_s
             self.load_timings_s["total"] += deferred_s
         peak_mem = int(mx.get_peak_memory())
         mx.clear_cache()

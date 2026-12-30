@@ -45,7 +45,7 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 
 Omit the flag or pass `--execution-policy default` to use the default policy. The [Quality validation report](docs/macos-quality-validation.md) includes the measured memory, latency, and output comparisons.
 
-For a lower peak on the same generation settings, use `--execution-policy low-memory`. This extends Quality by loading DINOv2 and the reference UNet one at a time. Paint keeps the projected features and attention cache for denoising. Reusing a pipeline reloads both models for each generation, which can add I/O time. Use `--execution-policy quality` to keep them resident.
+To reduce peak Paint memory with the same generation settings, use `--execution-policy low-memory`. Paint loads DINOv2, the reference UNet and the inner UNet one at a time. It retains the projected features and attention cache, loads the inner UNet once for all denoising steps, then releases it before VAE decoding. Reusing a pipeline reloads all three models for each generation, which can add I/O time. Use `--execution-policy quality` to keep them resident.
 
 For a finer Shape grid and larger textures, use `--execution-policy ultra`. Ultra uses Quality's memory settings and raises the octree resolution from 256 to 384. Paint generates six 512 × 512 views per map and bakes a 4096 × 4096 atlas. Export halves each dimension, so the GLB contains 2048 × 2048 textures (1024 × 1024 with Quality). The larger grid and atlas can cost extra time and memory. Override either setting with `--octree-resolution` or `--texture-size`, or switch back to `--execution-policy quality` for both standard sizes.
 
