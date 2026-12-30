@@ -1,0 +1,19 @@
+{
+  "schema": "apple-mobile-runtime.paint-engine-public-api.v1",
+  "run_date": "2026-12-31",
+  "classification": "Verified",
+  "commit": "9d8a3bf",
+  "verified": {
+    "public_paint_engine": true,
+    "public_assets_and_output": true,
+    "public_source_variants": ["PaintDINOCondition.Source", "PaintReferenceUNet.Source", "PaintInnerUNet.Source"],
+    "swift_parse": "swift-parse-public-api-20261231.log",
+    "script_syntax": "scripts-syntax-public-api-20261231.log",
+    "diff_check": true
+  },
+  "runtime_boundary": {
+    "full_swift_link": "Blocked: MetalToolchain unavailable",
+    "aot_metallib": "Blocked: metallib unavailable",
+    "macos_and_device_replay": "Pending full build"
+  }
+}
