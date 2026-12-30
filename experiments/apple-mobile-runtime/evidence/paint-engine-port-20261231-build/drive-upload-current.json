@@ -23,6 +23,14 @@
     "launcher_regression_log": {
       "title": "Hunyuan3DKit-Paint-Launcher-Regression-20261231.log",
       "url": "https://drive.google.com/file/d/1tROPWA9nhPEiSyQ3i6fJCljLys-FLGLM/view?usp=drivesdk"
+    },
+    "macos_quality_policy_report": {
+      "title": "Hunyuan3DKit-macOS-Quality-Policy-Status-20261231.md",
+      "url": "https://docs.google.com/document/d/1tWMeiKYFf6jMtbP0d8vEKKhvCvki0vzE/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "macos_quality_policy_fix": {
+      "title": "Hunyuan3DKit-macOS-Quality-Policy-Fix-20261231.json",
+      "url": "https://drive.google.com/file/d/1pOLEFaPIvEZKGBF6EMKStXcMvRdG8v2r/view?usp=drivesdk"
     }
   }
 }
