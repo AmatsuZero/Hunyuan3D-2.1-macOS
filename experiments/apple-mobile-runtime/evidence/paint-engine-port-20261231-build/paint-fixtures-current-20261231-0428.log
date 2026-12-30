@@ -1,0 +1,12 @@
+$ /Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/bin/python -m unittest discover -s Hunyuan3DKit/fixtures -p test_*.py -v
+test_rejects_different_latents_or_text (test_paint_conditions.PaintConditionsTest.test_rejects_different_latents_or_text) ... ok
+test_rejects_invalid_snapshot (test_paint_conditions.PaintConditionsTest.test_rejects_invalid_snapshot) ... ok
+test_substitutions_are_isolated (test_paint_conditions.PaintConditionsTest.test_substitutions_are_isolated) ... ok
+test_intermediate_failure_rejects_matching_final_latent (test_paint_engine.PaintEngineTrajectoryTest.test_intermediate_failure_rejects_matching_final_latent) ... ok
+test_optional_and_required_trace (test_paint_engine.PaintEngineTrajectoryTest.test_optional_and_required_trace) ... ok
+test_wrong_schedule_is_rejected (test_paint_engine.PaintEngineTrajectoryTest.test_wrong_schedule_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.134s
+
+OK

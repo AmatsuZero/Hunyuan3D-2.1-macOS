@@ -1,0 +1,19 @@
+$ /Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/bin/python -m unittest tests.test_mlx_paint_vae
+E
+======================================================================
+ERROR: test_mlx_paint_vae (unittest.loader._FailedTest.test_mlx_paint_vae)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_mlx_paint_vae
+Traceback (most recent call last):
+  File "/Users/daubert/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/unittest/loader.py", line 162, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/tests/test_mlx_paint_vae.py", line 12, in <module>
+    import mlx.core as mx
+ImportError: [metal::load_device] No Metal device available. This typically occurs in headless, sandboxed, or virtualized macOS sessions where the GPU is not accessible.
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
