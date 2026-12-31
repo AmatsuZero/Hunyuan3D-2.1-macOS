@@ -1,0 +1,159 @@
+{
+  "evidence_id": "memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2",
+  "captured_at": "2026-12-31",
+  "classification": "Verified / Documented / Blocked",
+  "scope": "MemoryProbe budget, release, thermal and system-event boundary review",
+  "device_scope": {
+    "observed_device": "iPhone17,2",
+    "physical_memory_mib": 7621.90625,
+    "device_mapping": "iPhone 16 Pro Max from existing handoff; model identifier is retained as the authoritative raw identifier",
+    "additional_devices": "Not measured in this stage"
+  },
+  "verified": [
+    {
+      "name": "baseline_safe_cpu_probe",
+      "initial_available_mib": 3365.295280456543,
+      "peak_phys_footprint_mib": 2580.2380981445312,
+      "peak_available_mib": 795.7619018554688,
+      "cpu_probe_allocated_mib": 2560,
+      "thermal_states": [
+        "nominal",
+        "serious"
+      ],
+      "source": "personal-increased-followup-yAC67c/baseline-cpu/cpu.jsonl and device-baseline-02/cpu.jsonl"
+    },
+    {
+      "name": "increased_safe_cpu_probe",
+      "initial_available_mib": 6133.013893127441,
+      "peak_phys_footprint_mib": 5014.224189758301,
+      "peak_available_mib": 1129.7758102416992,
+      "cpu_probe_allocated_mib": 4992,
+      "memory_warning_observed": true,
+      "source": "personal-increased-followup-yAC67c/personal-cpu/cpu.jsonl"
+    },
+    {
+      "name": "estimated_budget_delta",
+      "baseline_mib": 3376.0,
+      "increased_mib": 6144.0,
+      "delta_mib": 2768.0,
+      "method": "phys_footprint plus os_proc_available_memory at peak; estimate, not Jetsam limit"
+    },
+    {
+      "name": "mlx_release_and_cache_clear",
+      "active_bytes": 134217730,
+      "released_active_bytes": 0,
+      "cache_after_clear_bytes": 0,
+      "source": "device-baseline-03/mlx.jsonl"
+    },
+    {
+      "name": "jetsam_probe_last_observed_sample",
+      "cpu_probe_allocated_mib": 3328,
+      "phys_footprint_mib": 3349.426582336426,
+      "available_mib": 26.57341766357422,
+      "memory_warning_observed": true,
+      "process_after_probe": false,
+      "source": "device-jetsam-01/jetsam.jsonl and process-check.json"
+    },
+    {
+      "name": "system_crashlog_presence",
+      "jetsam_event_files": [
+        "JetsamEvent-2026-12-28-135101.ips",
+        "JetsamEvent-2026-12-28-162808.ips"
+      ],
+      "attribution_to_probe_run": "not established",
+      "source": "device-jetsam-01/final-system-crashlogs-check.json"
+    }
+  ],
+  "blocked_or_missing": [
+    {
+      "name": "exact_jetsam_threshold",
+      "status": "Blocked",
+      "reason": "No PID/time-correlated system event proves the probe process termination threshold."
+    },
+    {
+      "name": "12gb_iphone_extension",
+      "status": "Blocked",
+      "reason": "No available iPhone 17 Pro Max run in this stage."
+    },
+    {
+      "name": "ipad_extension",
+      "status": "Blocked",
+      "reason": "No physical iPad run in this stage."
+    }
+  ],
+  "source_manifest": [
+    {
+      "path": "experiments/apple-mobile-runtime/memory-probe/evidence/personal-increased-followup-yAC67c/baseline-cpu/cpu.jsonl",
+      "sha256": "7b463bb3b5ea57b0771199d465fd0c31b5e740eba2cec37c6b8c6fd0e05991f5",
+      "bytes": 13886,
+      "preserved_local": true,
+      "archive_path": "experiments/apple-mobile-runtime/evidence/memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2/raw/personal-increased-followup-yAC67c__baseline-cpu__cpu.jsonl",
+      "archive_sha256": "7b463bb3b5ea57b0771199d465fd0c31b5e740eba2cec37c6b8c6fd0e05991f5"
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/memory-probe/evidence/personal-increased-followup-yAC67c/personal-cpu/cpu.jsonl",
+      "sha256": "eb24961141391f67de86fc1deb9b5c94d228a39110f1868c33346322f56511de",
+      "bytes": 24654,
+      "preserved_local": true,
+      "archive_path": "experiments/apple-mobile-runtime/evidence/memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2/raw/personal-increased-followup-yAC67c__personal-cpu__cpu.jsonl",
+      "archive_sha256": "eb24961141391f67de86fc1deb9b5c94d228a39110f1868c33346322f56511de"
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/memory-probe/evidence/device-baseline-02/cpu.jsonl",
+      "sha256": "ce131316a4a8fdd2bbe6bde0c3b49891ecdbdb8507450c3547e289f64f111c11",
+      "bytes": 13259,
+      "preserved_local": true,
+      "archive_path": "experiments/apple-mobile-runtime/evidence/memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2/raw/evidence__device-baseline-02__cpu.jsonl",
+      "archive_sha256": "ce131316a4a8fdd2bbe6bde0c3b49891ecdbdb8507450c3547e289f64f111c11"
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/memory-probe/evidence/device-baseline-03/mlx.jsonl",
+      "sha256": "f5b24af3505fb7dda25c7b1600a0625e1ffadcddd9b292060978effcd140b012",
+      "bytes": 2673,
+      "preserved_local": true,
+      "archive_path": "experiments/apple-mobile-runtime/evidence/memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2/raw/evidence__device-baseline-03__mlx.jsonl",
+      "archive_sha256": "f5b24af3505fb7dda25c7b1600a0625e1ffadcddd9b292060978effcd140b012"
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/memory-probe/evidence/device-jetsam-01/jetsam.jsonl",
+      "sha256": "27150e79532279c4f329b92756088878f7d2d4f5334207b9a62535ac795784da",
+      "bytes": 57958,
+      "preserved_local": true,
+      "archive_path": "experiments/apple-mobile-runtime/evidence/memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2/raw/evidence__device-jetsam-01__jetsam.jsonl",
+      "archive_sha256": "27150e79532279c4f329b92756088878f7d2d4f5334207b9a62535ac795784da"
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/memory-probe/evidence/device-jetsam-01/process-check.json",
+      "sha256": "51aac09781206813e4c3768ff749eb3760d8647095fce43f626e5a03403fb9cc",
+      "bytes": 29,
+      "preserved_local": true,
+      "archive_path": "experiments/apple-mobile-runtime/evidence/memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2/raw/evidence__device-jetsam-01__process-check.json",
+      "archive_sha256": "51aac09781206813e4c3768ff749eb3760d8647095fce43f626e5a03403fb9cc"
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/memory-probe/evidence/device-jetsam-01/final-system-crashlogs-check.json",
+      "sha256": "3a3acebfa566997e13063fdb109527941aa4a697f2834447ffcaa2765f2b9f66",
+      "bytes": 407,
+      "preserved_local": true,
+      "archive_path": "experiments/apple-mobile-runtime/evidence/memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2/raw/evidence__device-jetsam-01__final-system-crashlogs-check.json",
+      "archive_sha256": "3a3acebfa566997e13063fdb109527941aa4a697f2834447ffcaa2765f2b9f66"
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/memory-probe/evidence/device-jetsam-01/delayed-system-crashlogs-check.json",
+      "sha256": "443c508558fb2b8e53337764b2cf76a54e98b1b83c96543648a92f16ab1b0edf",
+      "bytes": 133,
+      "preserved_local": true,
+      "archive_path": "experiments/apple-mobile-runtime/evidence/memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2/raw/evidence__device-jetsam-01__delayed-system-crashlogs-check.json",
+      "archive_sha256": "443c508558fb2b8e53337764b2cf76a54e98b1b83c96543648a92f16ab1b0edf"
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/memory-probe/evidence/personal-increased-followup-yAC67c/REPORT.md",
+      "sha256": "ab072047c76cd11da4effb7615c231085dabc4b6823968c74f543da690831bf6",
+      "bytes": 1250,
+      "preserved_local": true,
+      "archive_path": "experiments/apple-mobile-runtime/evidence/memoryprobe-budget-matrix-20261231-7F4B8B3A-1D9B-4E8D-A55A-7E17B1B4F7D2/raw/evidence__personal-increased-followup-yAC67c__REPORT.md",
+      "archive_sha256": "ab072047c76cd11da4effb7615c231085dabc4b6823968c74f543da690831bf6"
+    }
+  ],
+  "rebuild_note": "Raw JSONL, JSON, log and report sources remain in the original checkout and are referenced by relative path plus SHA-256. No model weights or artifacts were modified."
+}
