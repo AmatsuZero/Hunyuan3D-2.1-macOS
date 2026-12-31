@@ -32,11 +32,13 @@ jobs:
           : > "$git_config_system"
           GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
             git init "$source_root"
+          remote_url="https://x-access-token:${GH_TOKEN}@github.com/${SOURCE_REPO}.git"
           GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
-            git -C "$source_root" remote add origin "https://github.com/${SOURCE_REPO}.git"
+            git -C "$source_root" remote add origin "$remote_url"
           GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
-            git -C "$source_root" -c "http.extraheader=AUTHORIZATION: bearer ${GH_TOKEN}" \
-            fetch --depth=1 origin "$SOURCE_SHA"
+            git -C "$source_root" fetch --depth=1 origin "$SOURCE_SHA"
+          GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
+            git -C "$source_root" remote set-url origin "https://github.com/${SOURCE_REPO}.git"
           GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
             git -C "$source_root" checkout --detach FETCH_HEAD
 
