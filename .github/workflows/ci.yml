@@ -19,7 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # The self-hosted mirror may lag commit-object replication. Use the PR
+          # branch ref so checkout can resolve the branch advertised by the event.
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Build Hunyuan3DKit BlockParity
         working-directory: Hunyuan3DKit
