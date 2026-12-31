@@ -56,6 +56,7 @@
 | 39 | [39-paint-gpu-replay-20261231.md](39-paint-gpu-replay-20261231.md) | GPU-visible Paint 回放、dense baseline drift 与 q8 边界 |
 | 40 | [40-paint-engine-current-source-device-replay-20261231.md](40-paint-engine-current-source-device-replay-20261231.md) | current-source iPhone 16 Pro Max 回放、结构覆盖与 q8 跨主机门禁 |
 | 41 | [41-paint-baseline-drift-checkpoint-audit-20261231.md](41-paint-baseline-drift-checkpoint-audit-20261231.md) | 历史 dense baseline 的 checkpoint 级首个严格差异定位 |
+| 42 | [42-paint-project-state-and-cleanup-gate-20261231.md](42-paint-project-state-and-cleanup-gate-20261231.md) | Project/Milestone 状态、current-source 回放与证据清理门禁 |
 
 ## 实验资产目录
 
