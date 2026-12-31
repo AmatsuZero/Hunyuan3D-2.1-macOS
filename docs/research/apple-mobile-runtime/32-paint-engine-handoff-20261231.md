@@ -11,7 +11,8 @@ Scope: shared `Hunyuan3DKit` Paint Engine and the independent MemoryProbe accept
 - The app bundle layout fix is present. `Hunyuan3DKit_Hunyuan3DKit.bundle/default.metallib` is injected from an external AOT input by `build_paint_app.sh`.
 - A previously signed personal artifact completed Paint on iPhone 16 Pro Max. That receipt proves the resource lookup fix, but it is not a replay of the latest unsigned source checkout.
 - macOS Aloe Paint replay from the current source was recorded with a 140.52 second elapsed time, 2711.94 MiB sampled physical footprint peak, 2526.71 MiB MLX peak, and 0.999999 coverage IoU. The raw receipt is in `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/macos-aloe-engine-20261231/`.
-- The six Paint fixture unit tests pass. Shell syntax and delivery preflight pass. Generated `.metallib` files remain external and are not Git-tracked.
+- The Paint fixture and contract suite passes 10/10. Shell syntax, Swift parse, Python compile, diff checks and delivery preflight pass. Generated `.metallib` files remain external and are not Git-tracked.
+- The follow-up contract hardening is recorded in `33-paint-engine-contract-fix-20261231.md`. Atlas coverage dimensions are explicit, Paint trajectory capture has a bounded streaming callback, and visionOS is no longer advertised until its resource path is implemented.
 - `build_blockparity_local.sh` now checks local dependency rewriting, duplicate Metal basenames, and fails early when the Apple MetalToolchain cannot execute. `build_paint_metallib.sh` now validates explicit tool overrides and reports an actionable failure when `xcrun` cannot resolve `metallib`.
 
 ## Current blockers

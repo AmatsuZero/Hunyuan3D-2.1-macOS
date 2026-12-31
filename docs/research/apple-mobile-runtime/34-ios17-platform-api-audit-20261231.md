@@ -19,7 +19,7 @@
 
 ## 证据
 
-- `Hunyuan3DKit/Package.swift` 的最低平台为 macOS 14、iOS 17、visionOS 1。
+- `Hunyuan3DKit/Package.swift` 的最低平台为 macOS 14、iOS 17。
 - `rg` 扫描 `Hunyuan3DKit/Sources` 未发现 iOS 18 可用性标记或 iOS 18 专有框架调用。
 - `swiftc -parse` 已覆盖当前 Swift 源码。
 

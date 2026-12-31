@@ -20,7 +20,6 @@ from typing import Any
 PLATFORM_PATTERNS = {
     "macOS": r"\.macOS\(\.v(\d+)\)",
     "iOS": r"\.iOS\(\.v(\d+)\)",
-    "visionOS": r"\.visionOS\(\.v(\d+)\)",
 }
 
 
@@ -106,9 +105,14 @@ def main() -> int:
     resources = package_root / "Sources" / "Hunyuan3DKit" / "Resources"
     generated = resources / "default.metallib"
     source_files = sorted(path.name for path in resources.glob("*.metal"))
-    tracked_code, tracked_text = command_output(
-        "git", "-C", str(package_root.parent), "ls-files", "*.metallib"
+    tracked_result = subprocess.run(
+        ["git", "-C", str(package_root.parent), "ls-files", "*.metallib"],
+        capture_output=True,
+        text=True,
+        check=False,
     )
+    tracked_code = tracked_result.returncode
+    tracked_text = tracked_result.stdout
     tracked_binaries = [line for line in tracked_text.splitlines() if line.strip()]
 
     report: dict[str, Any] = {
@@ -125,6 +129,7 @@ def main() -> int:
             "tracked_metallib": {
                 "command_status": tracked_code,
                 "paths": tracked_binaries,
+                "stderr": tracked_result.stderr.strip(),
             },
         },
         "app": inspect_app(args.app.resolve()) if args.app else None,
@@ -160,7 +165,8 @@ def main() -> int:
     report["checks"].append(
         {
             "name": "No tracked metallib binaries",
-            "status": "Verified" if not tracked_binaries else "Blocked",
+            "status": "Verified" if tracked_code == 0 and not tracked_binaries else "Blocked",
+            "command_status": tracked_code,
             "paths": tracked_binaries,
         }
     )

@@ -1,0 +1,69 @@
+"""Source-level contract checks for bounded Paint Engine integration points.
+
+The package has no XCTest target yet, so these checks keep the public Swift
+contracts from regressing while the full MLX/Metal build remains environment
+dependent.
+"""
+import re
+import json
+import os
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCES = ROOT / "Sources" / "Hunyuan3DKit"
+
+
+class PaintContractTest(unittest.TestCase):
+    def test_atlas_declares_coverage_resolution_and_populates_it(self):
+        baker = (SOURCES / "PaintTextureBaker.swift").read_text(encoding="utf-8")
+        export = (SOURCES / "PaintPBRExport.swift").read_text(encoding="utf-8")
+        self.assertIn("public let coverageSize: Int", baker)
+        self.assertRegex(baker, r"Atlas\(size: atlasSize / 2,.*coverageSize: atlasSize")
+        self.assertIn("atlas.coverage.count == atlas.coverageSize * atlas.coverageSize", export)
+
+    def test_trajectory_capture_has_streaming_and_complete_modes(self):
+        denoise = (SOURCES / "PaintDenoising.swift").read_text(encoding="utf-8")
+        engine = (SOURCES / "PaintEngine.swift").read_text(encoding="utf-8")
+        self.assertIn("package struct TrajectoryStep", denoise)
+        self.assertIn("trajectoryStep: ((TrajectoryStep) throws -> Void)?", denoise)
+        self.assertIn("Choose complete or streaming Paint trajectory capture", denoise)
+        self.assertIn("public struct TrajectoryStep", engine)
+        self.assertIn("trajectoryStep: ((TrajectoryStep) throws -> Void)?", engine)
+
+    def test_current_package_does_not_advertise_unimplemented_visionos(self):
+        package = (ROOT / "Package.swift").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"\.visionOS\(", package))
+
+    def test_delivery_preflight_fails_closed_when_git_ls_files_fails(self):
+        checker = ROOT.parent / "experiments" / "apple-mobile-runtime" / "preflight" / "check_hunyuan3dkit_delivery.py"
+        checker = checker.resolve()
+        with tempfile.TemporaryDirectory() as directory:
+            fake_git = Path(directory) / "git"
+            fake_git.write_text("#!/bin/sh\necho 'fatal: simulated git failure' >&2\nexit 128\n", encoding="utf-8")
+            fake_git.chmod(fake_git.stat().st_mode | stat.S_IXUSR)
+            environment = os.environ.copy()
+            environment["PATH"] = f"{directory}:{environment['PATH']}"
+            result = subprocess.run(
+                [sys.executable, str(checker), "--package-root", str(ROOT)],
+                capture_output=True,
+                text=True,
+                env=environment,
+                check=False,
+            )
+        report = json.loads(result.stdout)
+        self.assertEqual(result.returncode, 2)
+        metallib_check = next(
+            item for item in report["checks"] if item["name"] == "No tracked metallib binaries"
+        )
+        self.assertEqual(metallib_check["status"], "Blocked")
+        self.assertEqual(metallib_check["command_status"], 128)
+
+
+if __name__ == "__main__":
+    unittest.main()

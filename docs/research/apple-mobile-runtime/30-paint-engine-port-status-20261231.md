@@ -12,7 +12,7 @@
 - 复用现有 `ModelWeights`、NativeGeometry、TextureProcessing 和 Shape Only 目标。
 - 保留 Shape Only 的公开入口，同时把 Paint 的 Metal kernel 加载与 Shape rasterizer 加载分开。
 - 新增 `Hunyuan3DKit/fixtures/build_paint_metallib.sh`。脚本从仓库内 MSL 生成平台 AOT `default.metallib`，生成文件由 `.gitignore` 排除。
-- `Package.swift` 仍声明 macOS 14、iOS 17 和 visionOS 1，资源目录继续使用 SwiftPM bundle。
+- `Package.swift` 声明 macOS 14 和 iOS 17，资源目录继续使用 SwiftPM bundle。visionOS 暂不列为已实现平台，因为当前 rasterizer 构建脚本与运行时没有 xros 资源路径。
 
 ## 验证证据
 

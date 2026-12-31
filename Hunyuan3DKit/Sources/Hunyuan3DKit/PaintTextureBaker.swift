@@ -22,10 +22,17 @@ public struct PaintTextureBaker {
     }
 
     public struct Atlas {
+        /// Width and height of the exported albedo and material textures.
         public let size: Int
         public let albedoRGB: [UInt8]
         /// Paint channel order: metallic in R, roughness in G.
         public let materialRGB: [UInt8]
+        /// Width and height of the coverage mask in `coverage`.
+        ///
+        /// Coverage is retained at the rasterization resolution so visibility
+        /// diagnostics and IoU checks do not lose thin projected regions. It
+        /// therefore does not necessarily equal `size`.
+        public let coverageSize: Int
         public let coverage: [UInt8]
     }
 
@@ -110,7 +117,7 @@ public struct PaintTextureBaker {
         let rgb = try finish(albedo, mask: coverage, size: atlasSize)
         try checkpoint("bake_material_inpaint_start")
         let mr = try finish(material, mask: coverage, size: atlasSize)
-        return Atlas(size: atlasSize / 2, albedoRGB: rgb, materialRGB: mr, coverage: coverage)
+        return Atlas(size: atlasSize / 2, albedoRGB: rgb, materialRGB: mr, coverageSize: atlasSize, coverage: coverage)
     }
 
     private func atlasTexels(size: Int) throws -> [Texel] {

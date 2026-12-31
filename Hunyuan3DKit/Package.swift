@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Hunyuan3DKit",
-    platforms: [.macOS(.v14), .iOS(.v17), .visionOS(.v1)],
+    platforms: [.macOS(.v14), .iOS(.v17)],
     products: [
         .library(name: "Hunyuan3DKit", targets: ["Hunyuan3DKit"]),
         .library(name: "TextureProcessing", targets: ["TextureProcessing"]),

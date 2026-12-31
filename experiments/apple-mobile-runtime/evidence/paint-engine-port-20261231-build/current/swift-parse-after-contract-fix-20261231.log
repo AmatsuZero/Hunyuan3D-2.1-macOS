@@ -1,0 +1,50 @@
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/ShapeOnly.swift
+2026-12-31 12:24:21.438 xcodebuild[73299:72636472]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-31 12:24:21.600 xcodebuild[73299:72636471] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-12-31 12:24:22.001 xcodebuild[73315:72636548]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-31 12:24:22.117 xcodebuild[73315:72636546] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintGeometry.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintDINOCondition.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintScheduler.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/DinoV2Backbone.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintInnerUNet.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintVAEEncoder.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintUNet.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintTextureBaker.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintVAEDecoder.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/FaceContour.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/ReferenceGelu.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintConditionPixels.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintConditionTensors.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintDenoising.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/ShapeCondition.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintPBRExport.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/ShapeSurface.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/Blocks.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintViewRenderer.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintVAEParameters.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/NormPower.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/ShapeVAE.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/ShapeMeshValidation.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/ShapeBundle.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintReferenceUNet.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/PaintEngine.swift
+parse Hunyuan3DKit/Sources/Hunyuan3DKit/ShapeDiT.swift
+parse Hunyuan3DKit/Sources/BlockParity/main.swift
+parse Hunyuan3DKit/Sources/BlockParity/PaintResidency.swift
+parse Hunyuan3DKit/Sources/BlockFixture/ShapeRunPublication.swift
+parse Hunyuan3DKit/Sources/BlockFixture/ShapeAlphaGenerationFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/PaintGeometryFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/ShapeAlphaStop.swift
+parse Hunyuan3DKit/Sources/BlockFixture/PaintDINOFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/ShapeFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/ShapeAlphaRequest.swift
+parse Hunyuan3DKit/Sources/BlockFixture/PaintBakeFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/PaintVAEFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/PaintReferenceFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/PaintDenoisingFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/BlockFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/PaintFixtureOutput.swift
+parse Hunyuan3DKit/Sources/BlockFixture/PaintEngineFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/PaintMeshFixture.swift
+parse Hunyuan3DKit/Sources/BlockFixture/ShapeAlphaFixture.swift

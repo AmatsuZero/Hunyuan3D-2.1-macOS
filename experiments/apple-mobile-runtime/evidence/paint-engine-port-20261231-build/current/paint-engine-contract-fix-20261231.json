@@ -1,0 +1,47 @@
+{
+  "schema": "apple-mobile-runtime.paint-engine-contract-fix.v1",
+  "classification": "VerifiedWithEnvironmentBlockers",
+  "changes": {
+    "atlas_coverage_contract": "Verified",
+    "trajectory_streaming_contract": "Verified",
+    "visionos_public_declaration": "Removed",
+    "delivery_preflight_fail_closed": "Verified"
+  },
+  "tests": {
+    "paint_fixture_and_contract_unittest": {
+      "status": "Verified",
+      "count": 10,
+      "log": "python-paint-fixtures-after-contract-fix-20261231.log"
+    },
+    "python_compile": {
+      "status": "Verified",
+      "log": "python-compile-after-contract-fix-20261231.log"
+    },
+    "swift_parse": {
+      "status": "Verified",
+      "log": "swift-parse-after-contract-fix-20261231.log"
+    },
+    "shell_syntax": {
+      "status": "Verified",
+      "log": "shell-syntax-after-contract-fix-20261231.log"
+    },
+    "delivery_preflight": {
+      "status": "Verified",
+      "json": "delivery-preflight-after-contract-fix-20261231.json"
+    },
+    "git_diff_check": {
+      "status": "Verified",
+      "log": "git-diff-check-after-contract-fix-20261231.log"
+    },
+    "launcher_regression": {
+      "status": "Verified",
+      "count": 26,
+      "log": "python-launcher-regression-after-contract-fix-20261231.log"
+    }
+  },
+  "blocked": [
+    "current-source signing identity unavailable",
+    "CoreDeviceService unavailable for current-source iPhone replay",
+    "MetalToolchain unavailable for full MLX/Metal link and replay"
+  ]
+}
