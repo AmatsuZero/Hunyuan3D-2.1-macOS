@@ -31,3 +31,16 @@ Raw telemetry, stderr, output hashes and comparator JSON are kept in
 The current binary is deterministic for the fixed fixture. Changing Debug to Release does not change the result. Switching between external AOT resource mode and normal Metal compilation also does not change the result. The q8 candidate still fails the strict trajectory gate, but the dense control fails against the preserved exact baseline at the same late step. Therefore the current evidence does not justify attributing the entire failure to affine q8 packing or to the current Metal resource packaging.
 
 The next replay must identify the difference between the preserved exact baseline and the current source/build inputs before changing the default Quality policy. The first available checkpoints remain `model_input`, `paint_dino`, and the first Inner UNet guided branch. q8 remains opt-in and outside the default Quality path.
+
+## Checkpoint audit
+
+**Verified / Hypothesis / Blocked.** A read-only audit of the preserved checkpoint receipts is recorded in
+`experiments/apple-mobile-runtime/evidence/paint-baseline-checkpoint-audit-878B1276-07E6-429F-B525-718E2976EAF0/receipt.json`.
+
+The available evidence establishes two different boundaries:
+
+- Against the preserved Python condition captures, the earliest non-exact checkpoint is `model_input`, followed by `paint_dino`. This is verified for both Robot and Aloe from the existing `condition-diff.json` files.
+- Against the preserved exact dense trajectory baseline, the current GPU-visible dense binary is deterministic and remains inside the strict gate until `guided_11`, where the first failure occurs with max NRMSE `0.0213061` and minimum cosine `0.9997730`.
+- The preserved exact baseline identifies the Python dense oracle and historical Swift trajectory, but does not contain historical Swift checkpoint tensors aligned to current `model_input` or `paint_dino`. Therefore the source-level cause of the baseline drift remains **Hypothesis**, rather than a proven geometry, DINO, kernel or build regression.
+
+The next checkpoint replay order remains `PaintGeometry.render` positions/normals, DINO backbone hidden, DINO projector output, then the first Inner UNet guided branch. q8 remains **Verified opt-in only** and stays outside the default Quality policy.

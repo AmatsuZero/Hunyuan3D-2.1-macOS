@@ -135,3 +135,24 @@ The source now accepts both bundle-root and `Resources/default.metallib` layouts
 **Verified**：bash 语法检查通过，6 个 Paint fixture unittest 通过，delivery preflight 通过，且未生成或追踪新的 `.metallib`。原始回执为 `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/build-script-hardening-20261231.json`。
 
 **Blocked**：本机 `metal --version` 仍报告 `missing Metal Toolchain`，`xcrun --find metallib` 无法解析工具，`xcodebuild -downloadComponent MetalToolchain` 仍因 `Failed fetching catalog for assetType com.apple.MobileAsset.MetalToolchain` 失败。新的脚本会在进入 SwiftPM 编译前明确停止，不再产生长串误导性的 Metal 编译错误。
+
+## Current MetalToolchain gate rerun
+
+状态为 **Verified** for the bounded resource-mode build gate。
+
+The mounted Xcode 27.3 MetalToolchain cryptex was executable at
+`/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.qCWPXo/Metal.xctoolchain/usr/bin`。
+Using its absolute `metal` and `metallib` paths, the five Paint MSL sources compiled and linked for both `air64-apple-macos14.0` and `air64-apple-ios17.0`。
+
+- AOT metallib evidence: `experiments/apple-mobile-runtime/evidence/paint-metaltoolchain-gate-B7DB1A16-BADC-42A2-A8DF-1E27D5F45661/`
+- macOS metallib SHA-256: `c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31`
+- iPhoneOS metallib SHA-256: `4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe`
+- Metal version: `32023.928 (metalfe-32023.928.1)`
+
+The local resource-mode `BlockParity` gate then completed for both targets with exit code 0, using the pinned local `mlx-swift` and `swift-numerics` checkouts. Binary hashes and raw logs are preserved in
+`experiments/apple-mobile-runtime/evidence/paint-blockparity-gate-E0E2EFF2-6163-49B9-B473-E5F751082097/`。
+
+- macOS BlockParity SHA-256: `fe776345e75a8f9e06448466acec94e506896b26b4e0624966ad451c9f34fa76`
+- iPhoneOS BlockParity SHA-256: `60b5ea19fb0284626b671b734c82661d42c6eb97a145438931431dfdfcf635dd`
+
+This closes the AOT and target compilation gate. It does not change the current-source iPhone replay boundary: signing identity and CoreDeviceService remain separate device gates.
