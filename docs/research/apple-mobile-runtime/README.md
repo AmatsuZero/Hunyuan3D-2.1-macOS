@@ -75,3 +75,4 @@
 - [`experiments/apple-mobile-runtime/metal-poc/round2/`](../../../experiments/apple-mobile-runtime/metal-poc/round2/)：iOS 17 AOT Metal 编译产物和核验日志。
 - [`experiments/apple-mobile-runtime/round2-quantization/`](../../../experiments/apple-mobile-runtime/round2-quantization/)：七类 Shape 的 21 份结果、八图 15 步 PBR 的 48 份结果与评审图。
 - [`experiments/apple-mobile-runtime/model-bundle-v2/`](../../../experiments/apple-mobile-runtime/model-bundle-v2/)：只读离线转换、manifest 和包验证。
+| 48 | [48-project-1-closeout-matrix-20261231.md](48-project-1-closeout-matrix-20261231.md) | Project #1 全局进度、Milestone 依赖与 closeout 门槛矩阵 |

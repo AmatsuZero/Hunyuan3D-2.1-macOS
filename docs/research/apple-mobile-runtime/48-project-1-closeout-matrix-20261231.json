@@ -1,0 +1,204 @@
+{
+  "project": {
+    "number": 1,
+    "owner": "AmatsuZero",
+    "title": "Hunyuan3D Apple Runtime",
+    "closed": false,
+    "item_count": 30,
+    "status_counts": {
+      "Done": 21,
+      "In Progress": 3,
+      "Blocked": 2,
+      "Backlog": 4
+    }
+  },
+  "items": [
+    {
+      "number": 3,
+      "title": "对齐流式顺序 CFG 的 15 步去噪轨迹",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 4,
+      "title": "验证共享 VAE Encoder 的 13 张输入",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 5,
+      "title": "验证 DINOv2-Giant 与三个 CFG 投影分支",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 6,
+      "title": "验证 Ref UNet 缓存与首块消费",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 7,
+      "title": "打通 Inner UNet 首步与 UniPC 调度回放",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 8,
+      "title": "验证 VAE Decoder 逐视角解码",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 9,
+      "title": "验证原生 UV 烘焙、补洞与 PBR GLB 导出",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 10,
+      "title": "验证 FP32 Ref 和 FP16 Inner UNet 按阶段加载",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 11,
+      "title": "定位 VAE 编码及 Ref 缓存对跨设备结果的影响",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 12,
+      "title": "验收 macOS Robot 与 Aloe 的完整 Swift Paint",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 13,
+      "title": "验收 iPhone 16 Pro Max 的双样本完整 Paint",
+      "status": "In Progress",
+      "labels": []
+    },
+    {
+      "number": 14,
+      "title": "复验 iPhone 连续生成、取消和资源释放",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 15,
+      "title": "验收 iPhone 17 Pro Max 的独立 Paint",
+      "status": "Blocked",
+      "labels": []
+    },
+    {
+      "number": 16,
+      "title": "验收实体 iPad 的独立 Paint",
+      "status": "Blocked",
+      "labels": []
+    },
+    {
+      "number": 17,
+      "title": "提交 Paint Engine Alpha 的主干集成与回归",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 18,
+      "title": "验收 macOS Quality CLI 的三图等价与峰值",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 19,
+      "title": "复核 MemoryProbe 系统事件与多设备资源预算",
+      "status": "Backlog",
+      "labels": []
+    },
+    {
+      "number": 20,
+      "title": "收敛共享 SwiftPM 入口和原生算子验收",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 21,
+      "title": "验收 Bundle v2 与分组件量化组合",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 22,
+      "title": "测量主干 Quality 的连续生成与批量吞吐",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 23,
+      "title": "维护 8 至 96+ GiB 的 Mac 容量矩阵",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 24,
+      "title": "验证 macOS 可选策略与默认入口兼容性",
+      "status": "In Progress",
+      "labels": []
+    },
+    {
+      "number": 25,
+      "title": "接通普通图片到 PBR GLB 的完整离线生成",
+      "status": "Backlog",
+      "labels": []
+    },
+    {
+      "number": 26,
+      "title": "建立共享 Swift Runtime 的生产迁移门槛",
+      "status": "Backlog",
+      "labels": []
+    },
+    {
+      "number": 27,
+      "title": "验收模型安装、恢复及分发条件",
+      "status": "Backlog",
+      "labels": []
+    },
+    {
+      "number": 28,
+      "title": "对照批量 CFG 与分阶段加载的精度和峰值",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 29,
+      "title": "评估三路 CFG 的分阶段权重复用",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 30,
+      "title": "评估 Attention 与 Metal 算子的激活内存",
+      "status": "Done",
+      "labels": []
+    },
+    {
+      "number": 31,
+      "title": "验证部分权重驻留及自适应设备策略",
+      "status": "In Progress",
+      "labels": []
+    },
+    {
+      "number": 32,
+      "title": "从同一份 Metal 源码构建两端光栅化资源",
+      "status": "Done",
+      "labels": []
+    }
+  ],
+  "milestone_8": {
+    "number": 8,
+    "title": "Hunyuan3DKit · Paint Engine Alpha",
+    "state": "open",
+    "open_issues": 3,
+    "closed_issues": 24
+  }
+}
