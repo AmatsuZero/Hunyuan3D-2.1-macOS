@@ -24,7 +24,8 @@ jobs:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          source_root="${RUNNER_TEMP}/hunyuan-source-${SOURCE_SHA}"
+          source_root="${GITHUB_WORKSPACE}/.ci-source"
+          rm -rf "$source_root"
           git_config_global="${RUNNER_TEMP}/empty-gitconfig-${SOURCE_SHA}"
           git_config_system="${RUNNER_TEMP}/empty-system-gitconfig-${SOURCE_SHA}"
           : > "$git_config_global"
