@@ -6,6 +6,11 @@ __pycache__/
 # C extensions
 *.so
 
+# Native compiler outputs
+*.o
+*.air
+*.metallib
+
 # Distribution / packaging
 .Python
 build/

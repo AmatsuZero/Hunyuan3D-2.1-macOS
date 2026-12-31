@@ -96,5 +96,21 @@ print('mlx_paint_vae_torch_free')
         self.assertTrue(bool(mx.all(mx.isfinite(out)).item()))
 
 
+    def test_vae_sampling_unchunked(self):
+        encoder = self.module().PaintVAEEncoder({}, {}, {})
+        with mx.stream(mx.cpu):
+            images = mx.arange(3, dtype=mx.float32).reshape(3, 1, 1, 1)
+            noise = mx.full(images.shape, 3.0)
+            for options in ({}, {"chunk_size": 0}):
+                with self.subTest(options=options), patch.object(
+                    encoder, "encode_distribution", return_value=(images, images, mx.full(images.shape, 2.0)),
+                ) as distribution:
+                    actual = encoder.encode(images, noise_nhwc=noise, scale=False, **options)
+                    self.assertTrue(mx.array_equal(actual, images + 6.0).item())
+                    distribution.assert_called_once_with(images)
+            with self.assertRaisesRegex(ValueError, "requires deterministic latents"):
+                encoder.encode(images, noise_nhwc=noise, chunk_size=1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -30,17 +30,20 @@ class MLXRuntimePathsTests(unittest.TestCase):
         add_model_path_arguments(parser)
         return parser
 
-    def write_fixture(self, root: Path) -> dict[str, Path]:
-        bundles = root / "mlx-bundles"
-        shape = bundles / "shape"
-        paint = bundles / "paint"
+    def write_shape(self, shape: Path) -> None:
+        shape.mkdir(parents=True, exist_ok=True)
         for name in (
             "shape-conditioner-dinov2l-float16.safetensors",
             "shape-dit-float16.safetensors",
             "shape-vae-decoder-float16.safetensors",
         ):
-            (shape / name).parent.mkdir(parents=True, exist_ok=True)
             (shape / name).write_bytes(b"x")
+
+    def write_fixture(self, root: Path) -> dict[str, Path]:
+        bundles = root / "mlx-bundles"
+        shape = bundles / "shape"
+        paint = bundles / "paint"
+        self.write_shape(shape)
         for name in (
             "paint-inner-unet-fp16.safetensors",
             "paint-reference-unet-fp32.safetensors",
@@ -58,6 +61,27 @@ class MLXRuntimePathsTests(unittest.TestCase):
         (dino / "config.json").write_text("{}")
         (dino / "model.safetensors").write_bytes(b"x")
         return {"bundles": bundles, "shape": shape, "paint": paint, "model": model, "dino": dino}
+
+    def test_shape_only_requires_all_three_shape_bundles_and_no_paint_assets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            shape = Path(temp) / "mlx-bundles" / "shape"
+            self.write_shape(shape)
+            env = {ARTIFACTS_ROOT_ENV: temp}
+            parser = self.make_parser()
+            args = parser.parse_args([])
+            args.execution_policy = "shape-only"
+            self.assertEqual(resolve_model_paths(args, environ=env).shape_bundles_dir, shape.resolve())
+            with self.assertRaisesRegex(argparse.ArgumentTypeError, "paint-inner-unet"):
+                resolve_model_paths(parser.parse_args([]), environ=env)
+            for bundle in shape.iterdir():
+                bundle.unlink()
+            with self.assertRaises(argparse.ArgumentTypeError) as raised:
+                resolve_model_paths(args, environ=env)
+            message = str(raised.exception)
+            for name in ("shape-conditioner", "shape-dit", "shape-vae"):
+                self.assertIn(name, message)
+            self.assertNotIn("paint-", message)
+            self.assertNotIn("dinov2-giant", message)
 
     def test_artifact_root_resolves_default_layout(self):
         with tempfile.TemporaryDirectory() as temp:

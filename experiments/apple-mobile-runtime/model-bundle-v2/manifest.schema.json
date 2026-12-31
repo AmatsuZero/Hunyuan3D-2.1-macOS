@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema", "version", "compatibility", "components"],
+  "properties": {
+    "schema": {"const": "hunyuan3d.mobile.model-bundle"},
+    "version": {"const": 2},
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_formats", "optional_quantization"],
+      "properties": {
+        "required_formats": {"const": ["safetensors"]},
+        "optional_quantization": {"const": "mlx-affine-v1"}
+      }
+    },
+    "producer": {
+      "type": "object",
+      "required": ["tool", "version"],
+      "properties": {
+        "tool": {"type": "string"},
+        "version": {"type": "string"},
+        "device": {"enum": ["cpu", "gpu"]}
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "payload", "source", "tensor_count", "tensor_layout", "precision", "quantization"],
+        "if": {"properties": {"id": {"const": "paint-inner-q8-transformers"}}},
+        "then": {
+          "not": {"required": ["config"]},
+          "properties": {
+            "source": {"properties": {
+              "file": {"const": "paint-inner-unet-fp16.safetensors"},
+              "relative_path": {"const": "mlx-bundles/paint/paint-inner-unet-fp16.safetensors"}
+            }},
+            "payload": {"properties": {"file": {"const": "paint-inner-q8-transformers.safetensors"}}},
+            "tensor_count": {"const": 2014},
+            "precision": {"const": "float16"},
+            "quantization": {
+              "type": "object",
+              "properties": {
+                "bits": {"const": 8},
+                "module_paths": {
+                  "minItems": 480, "maxItems": 480,
+                  "items": {"pattern": "(^mid_attn\\.|\\.attentions\\.)"}
+                }
+              }
+            }
+          }
+        },
+        "properties": {
+          "id": {"pattern": "^[a-z0-9-]+$", "type": "string"},
+          "payload": {"$ref": "#/$defs/file"},
+          "source": {
+            "allOf": [{"$ref": "#/$defs/file"}],
+            "required": ["relative_path"],
+            "properties": {"relative_path": {"type": "string", "minLength": 1}}
+          },
+          "config": {"$ref": "#/$defs/file"},
+          "tensor_count": {"type": "integer", "minimum": 1},
+          "tensor_layout": {"const": "safetensors"},
+          "precision": {"enum": ["float16", "float32"]},
+          "quantization": {
+            "oneOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "required": ["scheme", "bits", "group_size", "packed_weight", "module_paths"],
+                "properties": {
+                  "scheme": {"const": "affine"},
+                  "bits": {"enum": [4, 8]},
+                  "group_size": {"const": 64},
+                  "packed_weight": {"const": "uint32"},
+                  "module_paths": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "required": ["file", "bytes", "sha256"],
+      "properties": {
+        "file": {"type": "string", "pattern": "^[a-zA-Z0-9_.-]+$"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

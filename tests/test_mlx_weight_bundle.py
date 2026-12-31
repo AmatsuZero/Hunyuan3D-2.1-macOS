@@ -111,6 +111,32 @@ print('torch_free_load_passed')
             with self.assertRaisesRegex(ValueError, "parameters not in model"):
                 bundle.load_model_weights(nn.Linear(2, 2), path)
 
+    def test_reference_bundle_strict_validation(self):
+        bundle = self.bundle_module()
+        weight = mx.ones((2, 2), dtype=mx.float16)
+        bias = mx.zeros((2,), dtype=mx.float16)
+        cases = (
+            ({"weight": weight}, "Missing 1 parameters"),
+            ({"weight": weight, "bias": bias, "extra": bias}, "parameters not in model"),
+            ({"weight": mx.ones((3, 2), dtype=mx.float16), "bias": bias}, "shape"),
+        )
+        with tempfile.TemporaryDirectory() as directory, mx.stream(mx.cpu):
+            for weights, error in cases:
+                with self.subTest(error=error):
+                    path = self.make_bundle(directory, weights, metadata(
+                        schema=bundle.REFERENCE_BUNDLE_SCHEMA, parameter_count=str(len(weights)),
+                    ))
+                    with self.assertRaisesRegex(ValueError, error):
+                        bundle.load_reference_model_weights(nn.Linear(2, 2), path, strict=True)
+
+            path = self.make_bundle(directory, {"weight": weight}, metadata(
+                schema=bundle.REFERENCE_BUNDLE_SCHEMA, parameter_count="1",
+            ))
+            model = nn.Linear(2, 2)
+            original_bias = model.bias
+            self.assertIs(bundle.load_reference_model_weights(model, path), model)
+            self.assertIs(model.bias, original_bias)
+
 
 if __name__ == "__main__":
     unittest.main()

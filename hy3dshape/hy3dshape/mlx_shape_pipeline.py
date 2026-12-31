@@ -139,25 +139,56 @@ class MLXShapePipeline:
         dtype: str = "float16",
         cache_limit_mib: int = 1024,
         image_ops=None,
+        staged_loading: bool = False,
     ):
         mx.set_default_device(mx.gpu)
         mx.set_cache_limit(cache_limit_mib * 1024 * 1024)
         self.dtype = getattr(mx, dtype)
         self.image_ops = image_ops
+        self.staged_loading = staged_loading
+        self._conditioner_bundle = Path(conditioner_bundle).absolute()
+        self._dit_bundle = Path(dit_bundle).absolute()
+        self._vae_bundle = Path(vae_bundle).absolute()
 
         t0 = time.perf_counter()
-        cond_arrays, cond_meta = mx.load(str(conditioner_bundle), return_metadata=True)
+        self.conditioner = None if staged_loading else self._load_conditioner()
+        t_cond = time.perf_counter()
+        self.dit = None if staged_loading else self._load_dit()
+        t_dit = time.perf_counter()
+        self.vae = None if staged_loading else self._load_vae()
+        if staged_loading:
+            # The sampler needs the latent shape before the decoder weights are loaded.
+            from safetensors import safe_open
+
+            with safe_open(self._vae_bundle, framework="np") as bundle:
+                self._latent_shape = self._latent_dimensions(bundle.metadata() or {})
+        t_vae = time.perf_counter()
+        self._setup_timings_s = {
+            "conditioner": t_cond - t0,
+            "dit": t_dit - t_cond,
+            "vae": t_vae - t_dit,
+            "total": t_vae - t0,
+        }
+        self.load_timings_s = self._setup_timings_s.copy()
+
+    @staticmethod
+    def _latent_dimensions(metadata):
+        return int(metadata.get("num_latents", "4096")), int(metadata.get("embed_dim", "64"))
+
+    def _load_conditioner(self):
+        cond_arrays, cond_meta = mx.load(str(self._conditioner_bundle), return_metadata=True)
         cond_config = json.loads(cond_meta["dinov2_config_json"])
         cond_weights = {
             k: (v.astype(mx.float32) if k == "embeddings.position_embeddings" else v.astype(self.dtype))
             for k, v in cond_arrays.items()
         }
-        self.conditioner = MLXDinoV2(cond_weights, cond_config, self.dtype)
-        mx.eval(self.conditioner.weights)
-        t_cond = time.perf_counter()
+        model = MLXDinoV2(cond_weights, cond_config, self.dtype)
+        mx.eval(model.weights)
+        return model
 
-        dit_arrays, dit_meta = mx.load(str(dit_bundle), return_metadata=True)
-        self.dit = MLXHunYuanDiTPlain(
+    def _load_dit(self):
+        dit_arrays, dit_meta = mx.load(str(self._dit_bundle), return_metadata=True)
+        model = MLXHunYuanDiTPlain(
             input_size=int(dit_meta.get("input_size", "4096")),
             in_channels=int(dit_meta.get("in_channels", "64")),
             hidden_size=int(dit_meta.get("hidden_size", "2048")),
@@ -169,15 +200,18 @@ class MLXShapePipeline:
             num_moe_layers=int(dit_meta.get("num_moe_layers", "6")),
             num_experts=int(dit_meta.get("num_experts", "8")),
             moe_top_k=int(dit_meta.get("moe_top_k", "2")),
+            evaluate_routed_experts=self.staged_loading,
         )
-        self.dit.load_weights([(k, v.astype(self.dtype)) for k, v in dit_arrays.items()], strict=True)
-        mx.eval(self.dit.parameters())
-        t_dit = time.perf_counter()
+        model.load_weights([(k, v.astype(self.dtype)) for k, v in dit_arrays.items()], strict=True)
+        mx.eval(model.parameters())
+        return model
 
-        vae_arrays, vae_meta = mx.load(str(vae_bundle), return_metadata=True)
-        self.vae = MLXShapeVAE(
-            num_latents=int(vae_meta.get("num_latents", "4096")),
-            embed_dim=int(vae_meta.get("embed_dim", "64")),
+    def _load_vae(self):
+        vae_arrays, vae_meta = mx.load(str(self._vae_bundle), return_metadata=True)
+        num_latents, embed_dim = self._latent_dimensions(vae_meta)
+        model = MLXShapeVAE(
+            num_latents=num_latents,
+            embed_dim=embed_dim,
             width=int(vae_meta.get("width", "1024")),
             heads=int(vae_meta.get("heads", "16")),
             num_decoder_layers=int(vae_meta.get("num_decoder_layers", "16")),
@@ -185,23 +219,33 @@ class MLXShapePipeline:
             qk_norm=True,
             scale_factor=float(vae_meta.get("scale_factor", "1.0039506158752403")),
         )
-        self.vae.load_weights([(k, v.astype(self.dtype)) for k, v in vae_arrays.items()], strict=False)
-        mx.eval(self.vae.parameters())
-        t_vae = time.perf_counter()
+        model.load_weights([(k, v.astype(self.dtype)) for k, v in vae_arrays.items()], strict=False)
+        mx.eval(model.parameters())
+        return model
 
-        self.load_timings_s = {
-            "conditioner": t_cond - t0,
-            "dit": t_dit - t_cond,
-            "vae": t_vae - t_dit,
-            "total": t_vae - t0,
-        }
+    def _encode(self, image, *, border_ratio=0.15, skip_recenter=False):
+        if not (skip_recenter and isinstance(image, Image.Image)):
+            image = recenter_image_v2(image, size=512, border_ratio=border_ratio, image_ops=self.image_ops)
+        pixels = preprocess_for_shape(image, image_size=518, image_ops=self.image_ops)
+        conditioner = self.conditioner
+        load_s = 0.0
+        try:
+            if conditioner is None:
+                start = time.perf_counter()
+                conditioner = self._load_conditioner()
+                load_s = time.perf_counter() - start
+            features = conditioner.forward_pixel_values(pixels)
+            if self.staged_loading:
+                mx.eval(features)
+            return features, load_s
+        finally:
+            if self.staged_loading:
+                del conditioner
+                mx.clear_cache()
 
     def encode_image(self, image: Image.Image | str | Path, *, border_ratio: float = 0.15) -> mx.array:
-        pil_recentered = recenter_image_v2(
-            image, size=512, border_ratio=border_ratio, image_ops=self.image_ops
-        )
-        pv = preprocess_for_shape(pil_recentered, image_size=518, image_ops=self.image_ops)
-        return self.conditioner.forward_pixel_values(pv)
+        features, _ = self._encode(image, border_ratio=border_ratio)
+        return features
 
     def generate(
         self,
@@ -224,11 +268,11 @@ class MLXShapePipeline:
 
         # 1. Image conditioning
         t0 = time.perf_counter()
-        if skip_recenter and isinstance(image, Image.Image):
-            pv = preprocess_for_shape(image, image_size=518, image_ops=self.image_ops)
-            cond_main = self.conditioner.forward_pixel_values(pv)
+        if self.staged_loading or (skip_recenter and isinstance(image, Image.Image)):
+            cond_main, cond_load_s = self._encode(image, skip_recenter=skip_recenter)
         else:
             cond_main = self.encode_image(image)
+            cond_load_s = 0.0
         do_cfg = guidance_scale >= 0.0
         if do_cfg:
             uncond = mx.zeros_like(cond_main)
@@ -236,7 +280,7 @@ class MLXShapePipeline:
         else:
             cond = cond_main.astype(self.dtype)
         mx.eval(cond)
-        t_cond = time.perf_counter() - t0
+        t_cond = time.perf_counter() - t0 - cond_load_s
 
         # 2. Flow-matching Euler sampling with MLX DiT
         t0 = time.perf_counter()
@@ -246,37 +290,66 @@ class MLXShapePipeline:
         if initial_latents is not None:
             latents = mx.array(initial_latents, dtype=self.dtype)
         else:
+            shape = self._latent_shape if self.vae is None else (self.vae.num_latents, self.vae.embed_dim)
             rng = np.random.default_rng(seed)
             latents = mx.array(
-                rng.standard_normal((1, self.vae.num_latents, self.vae.embed_dim)).astype(np.float16),
+                rng.standard_normal((1, *shape)).astype(np.float16),
                 dtype=self.dtype,
             )
         mx.eval(latents)
 
-        for t_val in scheduler.timesteps.tolist():
-            latent_in = mx.concatenate([latents, latents], axis=0) if do_cfg else latents
-            t_norm = mx.full((latent_in.shape[0],), float(t_val) / 1000.0, dtype=self.dtype)
-            pred = self.dit(latent_in, t_norm, cond)
-            if do_cfg:
-                pred_cond = pred[:1]
-                pred_uncond = pred[1:]
-                pred = pred_uncond + guidance_scale * (pred_cond - pred_uncond)
-            latents = scheduler.step(pred, latents)
-            mx.eval(latents)
-        t_dit = time.perf_counter() - t0
+        dit = self.dit
+        dit_load_s = 0.0
+        try:
+            if dit is None:
+                start = time.perf_counter()
+                dit = self._load_dit()
+                dit_load_s = time.perf_counter() - start
+            for t_val in scheduler.timesteps.tolist():
+                latent_in = mx.concatenate([latents, latents], axis=0) if do_cfg else latents
+                t_norm = mx.full((latent_in.shape[0],), float(t_val) / 1000.0, dtype=self.dtype)
+                pred = dit(latent_in, t_norm, cond)
+                if do_cfg:
+                    pred_cond = pred[:1]
+                    pred_uncond = pred[1:]
+                    pred = pred_uncond + guidance_scale * (pred_cond - pred_uncond)
+                latents = scheduler.step(pred, latents)
+                mx.eval(latents)
+        finally:
+            if self.staged_loading:
+                del dit
+                mx.clear_cache()
+        t_dit = time.perf_counter() - t0 - dit_load_s
 
         # 3. ShapeVAE decoding + octree + Marching Cubes
         t0 = time.perf_counter()
-        mesh = self.vae.latents_to_mesh(
-            latents,
-            bounds=box_v,
-            octree_resolution=octree_resolution,
-            mc_level=mc_level,
-            num_chunks=num_chunks,
-        )
-        t_vae = time.perf_counter() - t0
+        vae = self.vae
+        vae_load_s = 0.0
+        try:
+            if vae is None:
+                vae = self._load_vae()
+                vae_load_s = time.perf_counter() - t0
+            mesh = vae.latents_to_mesh(
+                latents,
+                bounds=box_v,
+                octree_resolution=octree_resolution,
+                mc_level=mc_level,
+                num_chunks=num_chunks,
+            )
+        finally:
+            if self.staged_loading:
+                del vae
+                mx.clear_cache()
+        t_vae = time.perf_counter() - t0 - vae_load_s
 
-        total_s = time.perf_counter() - t_start
+        deferred_s = cond_load_s + dit_load_s + vae_load_s
+        total_s = time.perf_counter() - t_start - deferred_s
+        if self.staged_loading:
+            self.load_timings_s = self._setup_timings_s.copy()
+            self.load_timings_s["conditioner"] += cond_load_s
+            self.load_timings_s["dit"] += dit_load_s
+            self.load_timings_s["vae"] += vae_load_s
+            self.load_timings_s["total"] += deferred_s
         peak_mem = int(mx.get_peak_memory())
         mx.clear_cache()
 

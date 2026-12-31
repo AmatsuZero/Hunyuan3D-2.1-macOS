@@ -233,9 +233,10 @@ class MoEBlock(nn.Module):
     """
 
     def __init__(self, dim: int, num_experts: int = 8, moe_top_k: int = 2,
-                 ff_inner_dim: Optional[int] = None):
+                 ff_inner_dim: Optional[int] = None, evaluate_routed_experts: bool = False):
         super().__init__()
         self.moe_top_k = moe_top_k
+        self.evaluate_routed_experts = evaluate_routed_experts
         self.num_experts = num_experts
         if ff_inner_dim is None:
             ff_inner_dim = dim * 4
@@ -296,9 +297,14 @@ class MoEBlock(nn.Module):
 
         # All experts process a static (C, D) batch — shapes never change.
         flat_in = x[token_buf]                              # (E*C+1, D)
-        out_buf = mx.concatenate(
-            [self.experts[i](flat_in[i * C:(i + 1) * C]) for i in range(E)],
-            axis=0)                                          # (E*C, D)
+        outputs = []
+        for i, expert in enumerate(self.experts):
+            output = expert(flat_in[i * C:(i + 1) * C])
+            if self.evaluate_routed_experts:
+                # Release this expert's hidden activations before starting the next.
+                mx.eval(output)
+            outputs.append(output)
+        out_buf = mx.concatenate(outputs, axis=0)            # (E*C, D)
 
         # Gather each slot's expert output and mask weight/overflow.
         pos_safe = mx.minimum(pos, E * C - 1)
@@ -331,7 +337,7 @@ class HunYuanDiTBlock(nn.Module):
                  context_dim: int = 1024, qkv_bias: bool = False,
                  qk_norm: bool = False, skip_connection: bool = False,
                  use_moe: bool = False, num_experts: int = 8,
-                 moe_top_k: int = 2):
+                 moe_top_k: int = 2, evaluate_routed_experts: bool = False):
         super().__init__()
 
         # Self-attention
@@ -356,7 +362,8 @@ class HunYuanDiTBlock(nn.Module):
         if use_moe:
             self.moe = MoEBlock(hidden_size, num_experts=num_experts,
                                 moe_top_k=moe_top_k,
-                                ff_inner_dim=int(hidden_size * 4.0))
+                                ff_inner_dim=int(hidden_size * 4.0),
+                                evaluate_routed_experts=evaluate_routed_experts)
         else:
             self.mlp = MLP(hidden_size)
 
@@ -425,6 +432,7 @@ class MLXHunYuanDiTPlain(nn.Module):
         num_moe_layers: int = 6,
         num_experts: int = 8,
         moe_top_k: int = 2,
+        evaluate_routed_experts: bool = False,
     ):
         super().__init__()
         self.input_size = input_size
@@ -450,6 +458,7 @@ class MLXHunYuanDiTPlain(nn.Module):
                 use_moe=(depth - layer <= num_moe_layers),
                 num_experts=num_experts,
                 moe_top_k=moe_top_k,
+                evaluate_routed_experts=evaluate_routed_experts,
             )
             for layer in range(depth)
         ]

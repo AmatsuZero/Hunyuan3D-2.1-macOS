@@ -36,6 +36,28 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png --outp
 UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync app
 ```
 
+On the standalone MLX CLI, opt in to the Quality policy to lower Paint memory use while retaining the same generation settings:
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
+  --output-dir outputs/quality-run --execution-policy quality
+```
+
+Omit the flag or pass `--execution-policy default` to use the default policy. The [Quality validation report](docs/macos-quality-validation.md) includes the measured memory, latency, and output comparisons.
+
+To reduce peak memory with the same generation settings, use `--execution-policy low-memory`. Shape loads the image encoder, DiT and VAE in sequence, releasing each after its stage. The DiT evaluates one routed expert at a time to reduce peak memory. This added 5–15% to Shape time in [three paired runs](docs/macos-capacity.md#routed-experts-in-low-memory). Paint loads DINOv2, the reference UNet and the inner UNet one at a time. It retains the projected features and attention cache, loads the inner UNet once for all denoising steps, then releases it before VAE decoding. Reusing a pipeline reloads the staged models for each generation, which can add I/O time. Use `--execution-policy quality` to keep each pipeline’s models resident.
+
+For a finer Shape grid and larger textures, use `--execution-policy ultra`. Ultra uses Quality's memory settings and raises the octree resolution from 256 to 384. Paint generates six 512 × 512 views per map and bakes a 4096 × 4096 atlas. Export halves each dimension, so the GLB contains 2048 × 2048 textures (1024 × 1024 with Quality). The larger grid and atlas can cost extra time and memory. Override either setting with `--octree-resolution` or `--texture-size`, or switch back to `--execution-policy quality` for both standard sizes.
+
+For an untextured GLB, use `--execution-policy shape-only` or its alias `--no-texture`. This mode uses the full pipeline's Shape settings and writes `shape_mlx_torchfree.glb`, `foreground.png` and `report.json` in a fresh directory.
+
+If you have only the three Shape bundles, run `uv run --no-project --python 3.11.16 tools/setup_mlx_runtime.py --skip-model-check` for the initial installation. The CLI checks all three bundles in `artifacts/mlx-bundles/shape` at launch. Use `--shape-bundles-dir` to specify another location.
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
+  --output-dir outputs/shape-run --execution-policy shape-only
+```
+
 The first explicit `--backend torch` request creates `.venv-torch-runtime` automatically. You can preinstall it with Gradio before launching the UI:
 
 ```bash
