@@ -1,0 +1,11 @@
+{
+  "status": "blocked",
+  "classification": "Blocked",
+  "scope": "read-only historical Swift BlockParity build from dirty checkout",
+  "source_checkout": "/Users/daubert/Github/Hunyuan3D-2.1-paint-engine",
+  "source_head": "c072def0fe68a30d920eaa46a4477529b445ab98",
+  "scratch_path": "/private/tmp/hy3d-historical-blockparity-build-20261231-B1EABA1A-9CD3-42F1-B48D-72CF54EC1BAB",
+  "blocked_at": "mlx-swift 0.33.1 submodule clone",
+  "replay_started": false,
+  "source_checkout_modified": false
+}
