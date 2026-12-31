@@ -317,7 +317,7 @@ Compare the final `released` event to check MLX memory after cache cleanup.
 
 For an adaptive replay, use `--adaptive-inner-weights`. It permits up to
 662 MiB of retained weights when Metal's reported working-set headroom covers
-the measured stage size plus a 3 GiB experimental reserve. On iOS and visionOS,
+the measured stage size plus a 3 GiB experimental reserve. On iOS,
 it also checks the current process memory allowance. Nominal and fair thermal
 states permit retention. If a check fails, the replay drops its reference to
 the stage tensors and streams through the rest of the replay. The next replay

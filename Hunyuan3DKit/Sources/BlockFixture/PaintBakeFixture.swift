@@ -31,6 +31,9 @@ public enum PaintBakeFixture {
     }
 
     static func write(mesh: PaintMeshFixture, atlas: PaintTextureBaker.Atlas, to output: URL) throws {
+        guard atlas.coverage.count == atlas.coverageSize * atlas.coverageSize else {
+            throw RuntimeError.invalidInput("Paint coverage does not match coverageSize")
+        }
         for (name, bytes) in [("albedo.rgb8", atlas.albedoRGB), ("material.rgb8", atlas.materialRGB),
                               ("coverage.u8", atlas.coverage)] {
             try Data(bytes).write(to: output.appendingPathComponent(name), options: .withoutOverwriting)
