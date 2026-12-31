@@ -1,0 +1,63 @@
+{
+  "evidence": "Verified",
+  "status": "success/completed",
+  "run_id": "E6FB9387-1D57-429D-AC0B-9A9BFF491536",
+  "device": "iPhone 16 Pro Max",
+  "model": "iPhone17,2",
+  "os": "27.3.1",
+  "profile": "DINO q8 / Ref lean FP16 / Inner q8",
+  "elapsed_seconds": 1158.5544504999998,
+  "xnu_peak_mib": 2642.73624420166,
+  "minimum_available_mib": 3500.56063079834,
+  "mlx_peak_mib": 2341.549699783325,
+  "thermal_states": [
+    "serious"
+  ],
+  "cfg_branches_completed": 45,
+  "released": {
+    "physFootprintMiB": 373.5802459716797,
+    "osProcAvailableMiB": 5770.41975402832,
+    "mlxActiveBytes": 12,
+    "mlxCacheBytes": 0,
+    "thermalState": "serious"
+  },
+  "python_quality": {
+    "conditions_exact": 9,
+    "conditions_total": 27,
+    "trajectory_passed": 49,
+    "trajectory_total": 75,
+    "final_latent": {
+      "shape": [
+        12,
+        4,
+        64,
+        64
+      ],
+      "exact_fraction": 0.056589762369791664,
+      "max_abs": 2.6376953125,
+      "nrmse": 0.02232063661948589,
+      "cosine": 0.9997511505080504,
+      "passed": false
+    },
+    "export": {
+      "passed": true,
+      "ordered_geometry_exact": true,
+      "ordered_uv_exact": true,
+      "embedded_albedo_exact": true,
+      "embedded_mr_exact": true,
+      "scope": "structure",
+      "glb_sha256": "f6dd1aec4b0843914257748cea137ace2e712f8aa50704beeb69f6a0d7bbf875",
+      "coverage_fraction": 0.5004293918609619
+    },
+    "passed": false
+  },
+  "files": {
+    "paint.glb": "f6dd1aec4b0843914257748cea137ace2e712f8aa50704beeb69f6a0d7bbf875",
+    "albedo.rgb8": "d2f8ade1023a2a8bffea9ba1cef734738500ae9c020633da4a46191be8165f4f",
+    "material.rgb8": "4984935e62a2312b89b32ff126108fef2d4b43a274077bee9c26423ff690ec03",
+    "coverage.u8": "c78cc49e3f4e7d7be5ee96b2a867d9d6db8125a20c34b2d04b923c593afc621a",
+    "conditions.safetensors": "14de7368e53b3877a0916a67f2a32654ccdc8ee69287ce9f611d7edb8c92074b",
+    "diffusion-output.safetensors": "b19786090f9567d0c632d7753ece475beb13bc81a05acebd95d888915eb5e3e3",
+    "trajectory.safetensors": "57ad20f1c50c03e50ba5fbf70896736ffe9bb1508dcbcaac95cd80f42fe75243"
+  }
+}

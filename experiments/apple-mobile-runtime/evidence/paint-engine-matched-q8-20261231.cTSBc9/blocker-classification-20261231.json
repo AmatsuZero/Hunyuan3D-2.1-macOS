@@ -1,0 +1,77 @@
+{
+  "schema": "apple-mobile-runtime.blocker-classification.v1",
+  "run_date": "2026-12-31",
+  "scope": "Current Round 2 Paint Engine verification",
+  "items": [
+    {
+      "id": "mlx-no-metal-device",
+      "classification": "SandboxOrHeadlessHost",
+      "status": "Verified",
+      "evidence": "docs/research/apple-mobile-runtime/31-paint-engine-build-status-20261231.md",
+      "detail": "The Codex shell reports mlx::load_device No Metal device available. Target compilation and AOT resource generation already passed, so this is an execution-surface limitation rather than a source failure."
+    },
+    {
+      "id": "swiftpm-sandbox-apply",
+      "classification": "SandboxPermission",
+      "status": "Verified",
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-provenance/macos-blockparity-replay-build.log",
+      "detail": "sandbox-exec rejects sandbox_apply during the macOS replay build."
+    },
+    {
+      "id": "swiftpm-clang-cache",
+      "classification": "SandboxPermission",
+      "status": "Verified",
+      "evidence": "docs/research/apple-mobile-runtime/31-paint-engine-build-status-20261231.md",
+      "detail": "SwiftPM diagnostics and Clang module cache writes can target protected host paths. The local temporary-path build path is already verified."
+    },
+    {
+      "id": "coredevice-service",
+      "classification": "SandboxOrHostServiceBoundary",
+      "status": "Verified",
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-matched-q8-20261231.cTSBc9/ios-aloe-run/mobile-mcp-device-state-20261231.json",
+      "detail": "Ordinary Codex shell cannot connect to CoreDeviceService, but a read-only permission-elevated devicectl info/copy path succeeded. The existing Aloe receipt, telemetry, fixture and outputs are recovered. The restriction remains an execution-surface limitation, not a missing device result."
+    },
+    {
+      "id": "metaltoolchain-catalog",
+      "classification": "ExternalAppleToolchainOrNetwork",
+      "status": "Verified",
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/metaltoolchain-download-after-script-fix-20261231.log",
+      "detail": "xcodebuild cannot fetch the com.apple.MobileAsset.MetalToolchain catalog for RequestedBuild 27C47. Resource mode has already produced verified macOS and iPhoneOS AOT outputs through the mounted toolchain cryptex."
+    },
+    {
+      "id": "codesigning-identity",
+      "classification": "HostKeychainConfiguration",
+      "status": "Verified",
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/current-source-rerun5/receipt.json",
+      "detail": "security find-identity reports zero valid identities on this host. A new current-source signed replay therefore needs a signing identity or profile and is not explained solely by the Codex sandbox."
+    },
+    {
+      "id": "device-coverage",
+      "classification": "ExternalHardwareAvailability",
+      "status": "Blocked",
+      "evidence": "docs/research/apple-mobile-runtime/17-device-feasibility-matrix.md",
+      "detail": "iPhone 17 Pro Max and physical iPad coverage remain unavailable. iPhone 16 Pro Max is online and being used for the Aloe replay."
+    },
+    {
+      "id": "q8-quality-gate",
+      "classification": "ActualRuntimeQuality",
+      "status": "Verified",
+      "evidence": "docs/research/apple-mobile-runtime/35-paint-matched-precision-replay-20261231.md",
+      "detail": "The q8 profile fails strict Paint trajectory and atlas gates on macOS and the iPhone 16 Pro Max. This is a numerical/model precision result, not a sandbox artifact."
+    },
+    {
+      "id": "github-write-403",
+      "classification": "ConnectorAuthorization",
+      "status": "Verified",
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-github-sync.json",
+      "detail": "GitHub connector issue-comment writes return 403 Resource not accessible by integration."
+    }
+  ],
+  "current_live_run": {
+    "run_id": "E6FB9387-1D57-429D-AC0B-9A9BFF491536",
+    "device": "iPhone 16 Pro Max / iPhone17,2",
+    "bridge_observation": "terminal receipt and complete Documents directory recovered through read-only permission-elevated devicectl",
+    "terminal_receipt": true,
+    "action": "Do not restart. Use recovered raw evidence for comparisons."
+  }
+}
