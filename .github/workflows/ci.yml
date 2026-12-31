@@ -17,15 +17,35 @@ jobs:
     runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Download source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/hunyuan-source-${SOURCE_SHA}.tar.gz"
+          staging="${RUNNER_TEMP}/hunyuan-source-${SOURCE_SHA}"
+          rm -rf "$archive" "$staging"
+          curl --fail --retry 3 --retry-all-errors --location \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${SOURCE_REPO}/tarball/${SOURCE_SHA}" \
+            --output "$archive"
+          mkdir -p "$staging"
+          tar -xzf "$archive" -C "$staging"
+          source_root="$(find "$staging" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          rm -rf "$GITHUB_WORKSPACE/.ci-source"
+          mkdir -p "$GITHUB_WORKSPACE/.ci-source"
+          cp -a "$source_root"/. "$GITHUB_WORKSPACE/.ci-source"/
 
       - name: Build Hunyuan3DKit BlockParity
-        working-directory: Hunyuan3DKit
+        working-directory: .ci-source/Hunyuan3DKit
         run: |
           xcodebuild -scheme BlockParity -destination 'platform=macOS' -derivedDataPath "$GITHUB_WORKSPACE/.ci-build" build
 
       - name: Clean up build output
         if: always()
-        run: rm -rf "$GITHUB_WORKSPACE/.ci-build"
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/.ci-build" "$GITHUB_WORKSPACE/.ci-source"
