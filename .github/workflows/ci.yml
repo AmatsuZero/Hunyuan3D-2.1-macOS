@@ -35,8 +35,17 @@ jobs:
           remote_url="https://x-access-token:${GH_TOKEN}@github.com/${SOURCE_REPO}.git"
           GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
             git -C "$source_root" remote add origin "$remote_url"
-          GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
-            git -C "$source_root" fetch --depth=1 origin "$SOURCE_SHA"
+          fetched=0
+          for attempt in 1 2 3; do
+            if GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
+              GIT_TERMINAL_PROMPT=0 git -C "$source_root" -c credential.helper= -c http.version=HTTP/1.1 \
+              fetch --depth=1 --no-tags --filter=blob:none origin "$SOURCE_SHA"; then
+              fetched=1
+              break
+            fi
+            sleep $((attempt * 5))
+          done
+          test "$fetched" = 1
           GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
             git -C "$source_root" remote set-url origin "https://github.com/${SOURCE_REPO}.git"
           GIT_CONFIG_GLOBAL="$git_config_global" GIT_CONFIG_SYSTEM="$git_config_system" \
