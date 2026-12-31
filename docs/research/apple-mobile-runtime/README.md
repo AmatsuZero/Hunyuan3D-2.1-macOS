@@ -79,3 +79,4 @@
 | 48 | [48-project-1-closeout-matrix-20261231.md](48-project-1-closeout-matrix-20261231.md) | Project #1 全局进度、Milestone 依赖与 closeout 门槛矩阵 |
 | 49 | [49-paint-historical-build-blocked-20261231.md](49-paint-historical-build-blocked-20261231.md) | historical Swift BlockParity 构建探针阻塞边界 |
 | 50 | [50-memoryprobe-budget-system-event-matrix-20261231.md](50-memoryprobe-budget-system-event-matrix-20261231.md) | MemoryProbe 单设备预算、回收、热状态与 Jetsam 系统事件边界矩阵 |
+| 51 | [51-paint-transformer-step11-diagnostic-20270101.md](51-paint-transformer-step11-diagnostic-20270101.md) | current-source `step_11 / up_3_2_0` 内部诊断采集与证据边界 |
