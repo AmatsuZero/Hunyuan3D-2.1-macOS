@@ -1,0 +1,57 @@
+{
+  "schema": "apple-mobile-runtime.paint-engine-build-script-hardening.v1",
+  "run_date": "2026-12-31",
+  "classification": "VerifiedWithExternalToolchainBlocked",
+  "changes": [
+    {
+      "path": "Hunyuan3DKit/fixtures/build_blockparity_local.sh",
+      "verified": [
+        "local swift-numerics rewrite assertion",
+        "duplicate MLX Metal basename guard",
+        "resource mode excludes MLX Metal sources and embeds only an explicit AOT resource",
+        "default mode fails before SwiftPM when metal cannot execute"
+      ]
+    },
+    {
+      "path": "Hunyuan3DKit/fixtures/build_paint_metallib.sh",
+      "verified": [
+        "explicit METAL_TOOL and METALLIB_TOOL executable checks",
+        "clear failure when xcrun cannot resolve metallib"
+      ]
+    }
+  ],
+  "checks": {
+    "shell_syntax": {
+      "status": "Verified",
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/shell-syntax-after-script-fix-20261231.log"
+    },
+    "python_fixture_unittest": {
+      "status": "Verified",
+      "tests": 6,
+      "command": "PYTHONPATH=Hunyuan3DKit/fixtures /Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/bin/python -m unittest discover -s Hunyuan3DKit/fixtures -p 'test_paint*.py' -v",
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/python-fixture-unittest-after-script-fix-20261231.log"
+    },
+    "delivery_preflight": {
+      "status": "Verified",
+      "output": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/delivery-preflight-after-script-fix-20261231.json"
+    },
+    "metaltoolchain_download": {
+      "status": "Blocked",
+      "error": "Failed fetching catalog for assetType com.apple.MobileAsset.MetalToolchain, RequestedBuild 27C47",
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/metaltoolchain-download-after-script-fix-20261231.log"
+    },
+    "default_blockparity_build": {
+      "status": "Blocked",
+      "error": "metal cannot execute due to missing Metal Toolchain",
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/blockparity-macos-default-after-script-fix-20261231.log",
+      "exit_code": 1
+    },
+    "direct_metallib_build": {
+      "status": "Blocked",
+      "error": "xcrun cannot resolve metallib",
+      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/paint-metallib-after-script-fix-20261231.log",
+      "exit_code": 1
+    }
+  },
+  "boundary": "No source weights or generated metallib were modified or added to Git."
+}

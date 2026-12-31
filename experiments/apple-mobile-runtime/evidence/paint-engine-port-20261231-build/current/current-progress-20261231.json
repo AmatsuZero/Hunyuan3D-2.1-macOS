@@ -1,7 +1,7 @@
 {
   "schema": "apple-mobile-runtime.paint-engine-current-progress.v1",
   "run_date": "2026-12-31",
-  "classification": "PartiallyVerified",
+  "classification": "PartiallyVerifiedWithSigningBlocked",
   "scope": "Current source checkout after selective Drive evidence upload",
   "verified": [
     {
@@ -67,53 +67,112 @@
       "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/delivery-preflight-direct-metallib-20261231.json",
       "scope": "Generated default.metallib outside Git with the cryptex compiler, passed platform/source/tracking checks, then removed the generated binary from the checkout",
       "sha256": "c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31"
+    },
+    {
+      "name": "macos_paint_engine_current_source_replay",
+      "classification": "Verified",
+      "passed": true,
+      "receipt": "macos-aloe-engine-20261231/macos-aloe-engine-20261231-receipt.json",
+      "structure": "macos-aloe-engine-20261231/structure-verify-20261231.json",
+      "elapsed_seconds": 140.52220962499268,
+      "phys_footprint_peak_mib": 2711.938850402832,
+      "mlx_peak_mib": 2526.710250854492,
+      "coverage_iou": 0.9999990471439808,
+      "outputs_uploaded_selectively": true
+    },
+    {
+      "name": "memoryprobe_unsigned_iphoneos_current_source",
+      "classification": "Verified",
+      "passed": true,
+      "receipt": "memoryprobe-current-build-receipt-20261231.json",
+      "deployment_target": "iOS 17.0",
+      "sdk": "iphoneos27.3",
+      "resources": [
+        "rasterizer.metallib",
+        "mlx-swift_Cmlx.bundle/default.metallib",
+        "Hunyuan3DKit_Hunyuan3DKit.bundle"
+      ],
+      "app_bytes": 32218459,
+      "signing": "Current-source signed IPA also produced and installed"
+    },
+    {
+      "name": "blockparity_resource_mode_macos_iphoneos",
+      "classification": "Verified",
+      "passed": true,
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/blockparity-resource-mode-20261231.json",
+      "scope": "Current-source SwiftPM BlockParity built for arm64-apple-macos14.0 and arm64-apple-ios17.0 with MLX_SWIFT_METAL_MODE=resource and external AOT default.metallib. The generated binaries and metallibs remain outside Git."
+    },
+    {
+      "name": "memoryprobe_explicit_paint_button",
+      "classification": "Verified",
+      "passed": true,
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/memoryprobe-paint-button-20261231.json",
+      "scope": "Swift parse and source-level action binding"
+    },
+    {
+      "name": "paint_resource_bundle_layout_fix",
+      "classification": "Verified",
+      "passed": true,
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-ios-20261231-resource-fix/resource-fix-receipt-20261231.json",
+      "scope": "A signed personal artifact containing Hunyuan3DKit_Hunyuan3DKit.bundle/default.metallib installed on iPhone 16 Pro Max and completed Paint with receipt status success."
     }
   ],
   "blocked": [
     {
-      "name": "delivery_preflight",
+      "name": "memoryprobe_current_source_device_replay",
       "classification": "Blocked",
       "passed": false,
-      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/delivery-preflight-stdout.log",
-      "bytes": 1393
+      "reason": "mobile_mcp install succeeded, but DeviceKit agent timed out for UI hierarchy and screenshot calls. xcrun devicectl CoreDeviceService is also unavailable.",
+      "device": "iPhone 16 Pro Max / iPhone17,2",
+      "install_receipt": "memoryprobe-current-build-receipt-20261231.json"
     },
     {
-      "name": "metaltoolchain_download",
+      "name": "macos_runtime_replay_current_source",
       "classification": "Blocked",
       "passed": false,
-      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/metaltoolchain-download-current.log",
-      "bytes": 3546
+      "reason": "BlockParity binary starts but MLX reports no Metal device in this sandbox: [metal::load_device] No Metal device available.",
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/blockparity-macos-resource-build-20261231.log"
     },
     {
-      "name": "swift_textureprocessing_target",
+      "name": "iphone_device_replay_current_source",
       "classification": "Blocked",
       "passed": false,
-      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-textureprocessing-current.log",
-      "bytes": 1038,
-      "reason": "SwiftPM attempted network fetch because the package manifest was used directly and the local proxy was unavailable"
+      "reason": "iPhone is online via mobile_mcp, but CoreDeviceService failed and the new UUID Documents recovery is incomplete. Existing Robot/Aloe USB replays remain complete Verified evidence.",
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-ios-20261231-8F4A2C7E-1D3B-4E9A-B6C5-0F2D7A8E3C11/recovery-status-20261231.json"
     },
     {
-      "name": "swift_nativegeometry_target",
+      "name": "memoryprobe_xcodebuild_after_paint_button",
       "classification": "Blocked",
       "passed": false,
-      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-nativegeometry-current.log",
-      "bytes": 1039,
-      "reason": "SwiftPM attempted network fetch because the package manifest was used directly and the local proxy was unavailable"
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/memoryprobe-ui-build-20261231-final.log",
+      "reason": "Xcode package resolution writes to sandbox-protected /Users/daubert/Library/Caches/org.swift.swiftpm before compiling the changed app source."
     },
     {
-      "name": "swift_localdeps_blockparity_macos",
-      "classification": "Blocked",
+      "name": "memoryprobe_current_source_resource_fix_build",
+      "classification": "PartiallyResolved",
       "passed": false,
-      "log": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-localdeps-blockparity-macos-current.log",
-      "bytes": 26118,
-      "reason": "SwiftPM generated an absolute path to the XcodeDefault.xctoolchain Metal wrapper. The mounted cryptex compiler works by absolute path, but SwiftPM/Xcode did not select it. The official xcodebuild -downloadComponent MetalToolchain retry returned exit code 70 while fetching the Apple catalog."
+      "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/current-source-rerun5/receipt.json",
+      "reason": "Fresh current-source unsigned Xcode build now succeeds after using local path dependencies and corrected temporary project paths. Signing and current-source device replay remain blocked because this host currently reports 0 valid codesigning identities."
     }
   ],
   "evidence": {
     "delivery_preflight": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/delivery-preflight-20261231.json",
-    "metaltoolchain_download": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/metaltoolchain-download-current.log"
+    "metaltoolchain_download": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/metaltoolchain-download-current.log",
+    "blockparity_resource_mode": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/blockparity-resource-mode-20261231.json"
   },
   "drive_uploads": [
+    {
+      "file": "current-progress-20261231.json",
+      "url": "https://drive.google.com/file/d/1qba4QVAxujgNJHHrlj_itSAKsxqi4lwE/view?usp=drivesdk"
+    },
+    {
+      "file": "memoryprobe-current-signing-attempt-20261231.log",
+      "url": "https://drive.google.com/file/d/1cN5HUdyiXjO-MTyiEYPUlOoQnUFKnkR6/view?usp=drivesdk"
+    },
+    {
+      "file": "memoryprobe-current-build-receipt-20261231.json",
+      "url": "https://drive.google.com/file/d/1uWJ0YdiQrBL6HbCgeKYpLjrqrwydV-TZ/view?usp=drivesdk"
+    },
     {
       "file": "current-progress-20261231.json",
       "url": "https://drive.google.com/file/d/1N_McnPv-qNocJBiIyEpDSQb0kWmzOCKn/view?usp=drivesdk"
@@ -149,7 +208,141 @@
     {
       "file": "delivery-preflight-direct-metallib-stdout.log",
       "url": "https://drive.google.com/file/d/1FrlZC4zXJenpnJ8thi96Y2opw2zkHVV4/view?usp=drivesdk"
+    },
+    {
+      "file": "macos-aloe-engine-20261231-receipt.json",
+      "url": "https://drive.google.com/file/d/1ty-boxUaztSI5WbJ9MU5EOTlqtJuhQLI/view?usp=drivesdk"
+    },
+    {
+      "file": "macos-aloe-engine-20261231/structure-verify-20261231.json",
+      "url": "https://drive.google.com/file/d/1oHhUrPGkIJIBxh_fjXuGV62Tx6Mb_Be0/view?usp=drivesdk"
+    },
+    {
+      "file": "macos-aloe-engine-20261231.log",
+      "url": "https://drive.google.com/file/d/13JsCREGIpHTYguvfJy1JCNvWz0jy5CPi/view?usp=drivesdk"
+    },
+    {
+      "file": "macos-aloe-engine-20261231/paint.glb",
+      "url": "https://drive.google.com/file/d/153fk62fb2iSQYf3KRPbgOx-7QCwSRESG/view?usp=drivesdk"
+    },
+    {
+      "file": "macos-aloe-engine-20261231/trajectory.safetensors",
+      "url": "https://drive.google.com/file/d/1wt8dzsFboUbQG-doOM-wovEcR7EPmjwW/view?usp=drivesdk"
+    },
+    {
+      "file": "macos-aloe-engine-20261231/diffusion-output.safetensors",
+      "url": "https://drive.google.com/file/d/1eLYnXbmlG2XdfBFQJdxHxZYZulDvgj-C/view?usp=drivesdk"
+    },
+    {
+      "file": "macos-aloe-engine-20261231/albedo.rgb8",
+      "url": "https://drive.google.com/file/d/1DRxKP8sExemkrh5Kkmq5M0fIRQi6Dpqm/view?usp=drivesdk"
+    },
+    {
+      "file": "macos-aloe-engine-20261231/material.rgb8",
+      "url": "https://drive.google.com/file/d/13m_AY_UDJVDRc5dsWhfdjL2vclTSFEq4/view?usp=drivesdk"
+    },
+    {
+      "file": "macos-aloe-engine-20261231/coverage.u8",
+      "url": "https://drive.google.com/file/d/1d9WzuF6SLpIcmElSYaS-0RfmhF7TKO6z/view?usp=drivesdk"
+    },
+    {
+      "file": "resource-fix-receipt-20261231.json",
+      "url": "https://drive.google.com/file/d/1n4DBAYwVifaEzWhHkxsJlyhqGrE6IGRH/view?usp=drivesdk"
+    },
+    {
+      "file": "iphone16-paint-resource-fix-receipt.json",
+      "url": "https://drive.google.com/file/d/1drZ1lcXM0az1YvcM2wICwt2Vo6sP86yO/view?usp=drivesdk"
+    },
+    {
+      "file": "iphone16-paint-resource-fix-telemetry.jsonl",
+      "url": "https://drive.google.com/file/d/1wZO_0-_esw90g7Zbbv5WTwBFhwowFLwZ/view?usp=drivesdk"
+    },
+    {
+      "file": "iphone16-paint-resource-fix-sha256.txt",
+      "url": "https://drive.google.com/file/d/1MvdqYAh0wOwcZ5B0rYqLxx7GWegiGATX/view?usp=drivesdk"
+    },
+    {
+      "file": "iphone16-paint-resource-fix-paint.glb",
+      "url": "https://drive.google.com/file/d/18iIa0khiMPJdjHCQaaghS30y7eihyMz4/view?usp=drivesdk"
+    },
+    {
+      "file": "current-progress-20261231-resource-fix.json",
+      "url": "https://drive.google.com/file/d/12QNEmzSr27I_qZcF9cLGGSOtvu-jrtXU/view?usp=drivesdk"
+    },
+    {
+      "file": "31-paint-engine-build-status-20261231-resource-fix.md",
+      "url": "https://docs.google.com/document/d/1QlpUdkx2LXdL_hBA_BxTlQ5UMmp43Cl_/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    {
+      "file": "build_paint_app.sh",
+      "url": "https://drive.google.com/file/d/18Lc0YHjd71s04OHaN4Y4m-dEoEl6Z1p3/view?usp=drivesdk"
+    },
+    {
+      "file": "31-paint-engine-build-status-20261231-experiment-resource-fix.md",
+      "url": "https://docs.google.com/document/d/1TvYu3djUMPWI0AazMOvB1I7Wj_I9uGOj/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    {
+      "file": "memory-probe-README-20261231-resource-fix.md",
+      "url": "https://docs.google.com/document/d/1j5ruK9TQrb48tPX8tIAHTSSCQfi0_ONQ/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    {
+      "file": "build_paint_app-20261231-final.sh",
+      "url": "https://drive.google.com/file/d/1Hlos-nC_NGJVuA7NfR12GM4V7HJMz2Vx/view?usp=drivesdk"
+    },
+    {
+      "file": "current-source-rerun5-receipt-20261231.json",
+      "url": "https://drive.google.com/file/d/1ABzoHkmCL25WeAW0nKMsZ0qyhRMBuSlA/view?usp=drivesdk"
+    },
+    {
+      "file": "memoryprobe-current-source-localdeps-build-rerun5-20261231.log",
+      "url": "https://drive.google.com/file/d/1o4JHVIB2nfrxZSRQIQswgs2owHq_p2l_/view?usp=drivesdk"
+    },
+    {
+      "file": "current-progress-20261231-rerun5.json",
+      "url": "https://drive.google.com/file/d/1O0iFG0bAyGLX9Lb222zipq62Y7GaS87m/view?usp=drivesdk"
+    },
+    {
+      "file": "31-paint-engine-build-status-20261231-rerun5.md",
+      "url": "https://docs.google.com/document/d/15AZCVgfZCIjOWC1GDrv8clFVFtgLpJ2j/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    {
+      "file": "current-source-rerun5-receipt-20261231-v2.json",
+      "url": "https://drive.google.com/file/d/15czpNnxSRbgT-bh80B4BGGQibvT9D5ZB/view?usp=drivesdk"
+    },
+    {
+      "file": "current-source-rerun5-delivery-preflight-20261231.json",
+      "url": "https://drive.google.com/file/d/1lMDUeIYbxnA2lvTpJMrtwN0DMEWZ1JYR/view?usp=drivesdk"
     }
   ],
-  "next_replay_gate": "Make SwiftPM/Xcode consume the mounted MetalToolchain or obtain an official registered component, then rebuild BlockParity and run macOS and iPhone 16 Pro Max Paint replay from this checkout."
+  "next_replay_gate": "Run current-source BlockParity macOS replay on a Metal-capable host or foreground session, then install the current-source iPhoneOS build and recover complete receipt/telemetry/output from a stable CoreDevice connection.",
+  "latest_drive_snapshot": {
+    "status_doc": "https://docs.google.com/document/d/1TOOyWpuOTdO35UDnmmRPYyqUGNVbf9rf/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true",
+    "progress_json": "https://drive.google.com/file/d/1M6lMPkwtnDzO8wttW0AvpG_ErDeQPc1e/view?usp=drivesdk",
+    "memoryprobe_receipt": "https://drive.google.com/file/d/1uWJ0YdiQrBL6HbCgeKYpLjrqrwydV-TZ/view?usp=drivesdk",
+    "memoryprobe_signing_log": "https://drive.google.com/file/d/1cN5HUdyiXjO-MTyiEYPUlOoQnUFKnkR6/view?usp=drivesdk"
+  },
+  "github_sync": {
+    "classification": "Blocked",
+    "issue": "https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/issues/8",
+    "error": "403 Resource not accessible by integration",
+    "evidence": "experiments/apple-mobile-runtime/evidence/paint-engine-ios-20261231-resource-fix/drive-upload-20261231.json"
+  },
+  "latest_drive_uploads": [
+    {
+      "file": "memoryprobe-paint-button-20261231-final.json",
+      "url": "https://drive.google.com/file/d/1PYHVRu-GKEUcN7SAsbKLMFdt4SB_IHXO/view?usp=drivesdk"
+    },
+    {
+      "file": "current-progress-20261231-with-drive-index-fixed.json",
+      "url": "https://drive.google.com/file/d/18ecUjdH5HpL1srxbgNRzjY5bo6TE5MTH/view?usp=drivesdk"
+    },
+    {
+      "file": "31-paint-engine-build-status-20261231-final.md",
+      "url": "https://docs.google.com/document/d/1QQmlQqqJpX3nhgU25VKJritPemquCMC_/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    {
+      "file": "memoryprobe-ui-build-20261231-final.log",
+      "url": "https://drive.google.com/file/d/1_VhiGDgLpMy-iqgOyL6-mq3dMltS0uhv/view?usp=drivesdk"
+    }
+  ]
 }
