@@ -86,3 +86,4 @@
 | 55 | [55-paint-current-source-device-replay-20270101.md](55-paint-current-source-device-replay-20270101.md) | current-source iPhone 16 Pro Max 回放、结构验收与 strict dense parity 边界 |
 | 56 | [56-paint-baseline-checkpoint-audit-20270101.md](56-paint-baseline-checkpoint-audit-20270101.md) | 历史 Swift/current dense 的 model_input、DINO、up_3_2_0 与 guided_11 最小对照及边界 |
 | 57 | [57-project-1-status-refresh-20270101.md](57-project-1-status-refresh-20270101.md) | Project #1 实时 API 状态、整体完成率与 close 可能性 |
+| 58 | [58-paint-mobile-series-20270101.md](58-paint-mobile-series-20270101.md) | iPhone 16 Pro Max 同进程三轮 Paint series、释放和持续热状态 |
