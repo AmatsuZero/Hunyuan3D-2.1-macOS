@@ -37,6 +37,20 @@ Low Memory 通过分阶段加载和 sequential CFG 降低峰值，Robot 与 Aloe
 
 组合量化的汇总证据为 `experiments/apple-mobile-runtime/round2-quantization/results/paint-summary-01.json`，共 8 个样本、48 次 Paint 量化结果。q8 bundle layout、affine packing、DINO q8 和 Inner UNet q8 的单组件审计通过，说明失败不能归因于 malformed bundle。
 
+### 当前组合回放的收益和质量边界
+
+`experiments/apple-mobile-runtime/evidence/paint-engine-matched-q8-20261231.cTSBc9/mac-profile-matrix.json` 还保留了 Robot 与 Aloe 的同一 macOS Swift 构建对照。组合档为 `DINO q8 + Ref FP16 + Inner q8`，dense 档为同一输入的 dense 控制：
+
+| 指标 | Dense 平均 | 组合 q8 平均 | 变化 |
+|---|---:|---:|---:|
+| 端到端秒 | 133.887 | 117.375 | -12.33% |
+| XNU 峰值 MiB | 2634.94 | 2380.72 | -9.65% |
+| MLX 峰值 MiB | 2526.71 | 2526.71 | 0% |
+| 条件逐位通过 | 27/27 | 10/27 | — |
+| 轨迹通过 | 75/75 | 21/75、49/75 | — |
+
+这组数据完成了组合 q8 的独立收益记录，但两个样本仍不足以作为稳定负载时延的发布门禁；而且质量失败是实测结果。因此 #24 的正确状态仍是 **In Progress**：组合候选已被测量和拒绝默认放行，重复稳定负载回归仍是未完成的验收项。
+
 当前 q8 设备输入和跨主机对照位于：
 
 - `experiments/apple-mobile-runtime/evidence/paint-engine-current-source-device-BAF55054-DF09-4CD0-A40B-45147369AB98/device-input/`
