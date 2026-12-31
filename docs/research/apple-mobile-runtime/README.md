@@ -53,6 +53,7 @@
 | 28 | [28-paint-device-validation-20261230.md](28-paint-device-validation-20261230.md) | iPhone 16 Pro Max 新 UUID Paint 真机双样本验收（Robot + Aloe） |
 | 29 | [29-paint-parity-diagnosis-20261231.md](29-paint-parity-diagnosis-20261231.md) | 真机严格 parity 与构建 provenance 诊断 |
 | 38 | [38-affine-bundle-audit-20261231.md](38-affine-bundle-audit-20261231.md) | DINO / Inner q8 bundle 的 packed layout 与 affine 反量化审计 |
+| 39 | [39-paint-gpu-replay-20261231.md](39-paint-gpu-replay-20261231.md) | GPU-visible Paint 回放、dense baseline drift 与 q8 边界 |
 
 ## 实验资产目录
 
