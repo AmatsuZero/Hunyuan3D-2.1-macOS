@@ -23,7 +23,7 @@ class PaintContractTest(unittest.TestCase):
     def test_atlas_declares_coverage_resolution_and_populates_it(self):
         baker = (SOURCES / "PaintTextureBaker.swift").read_text(encoding="utf-8")
         export = (SOURCES / "PaintPBRExport.swift").read_text(encoding="utf-8")
-        self.assertIn("public let coverageSize: Int", baker)
+        self.assertIn("package let coverageSize: Int", baker)
         self.assertRegex(baker, r"Atlas\(size: atlasSize / 2,.*coverageSize: atlasSize")
         self.assertIn("atlas.coverage.count == atlas.coverageSize * atlas.coverageSize", export)
 
@@ -33,7 +33,7 @@ class PaintContractTest(unittest.TestCase):
         self.assertIn("package struct TrajectoryStep", denoise)
         self.assertIn("trajectoryStep: ((TrajectoryStep) throws -> Void)?", denoise)
         self.assertIn("Choose complete or streaming Paint trajectory capture", denoise)
-        self.assertIn("public struct TrajectoryStep", engine)
+        self.assertIn("package struct TrajectoryStep", engine)
         self.assertIn("trajectoryStep: ((TrajectoryStep) throws -> Void)?", engine)
 
     def test_current_package_does_not_advertise_unimplemented_visionos(self):

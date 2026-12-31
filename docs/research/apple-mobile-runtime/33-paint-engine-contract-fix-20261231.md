@@ -1,7 +1,7 @@
 # Paint Engine contract hardening
 
 Date: 2026-12-31
-Branch: `feat/apple-mobile-runtime`
+Branch: `feat/paint-contract-hardening` (based on `origin/main`)
 Scope: shared `Hunyuan3DKit` Paint Engine contracts and delivery preflight
 
 ## Verified
@@ -14,13 +14,13 @@ Scope: shared `Hunyuan3DKit` Paint Engine contracts and delivery preflight
 
 ## Evidence
 
-- `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/python-paint-fixtures-after-contract-fix-20261231.log` — 10/10 tests passed.
-- `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/python-compile-after-contract-fix-20261231.log` — Python compile checks passed.
-- `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-parse-after-contract-fix-20261231.log` — all Swift sources parsed successfully.
-- `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/delivery-preflight-after-contract-fix-20261231.json` — `classification=Verified`, macOS 14, iOS 17, five Metal sources, no tracked `.metallib`; generated `default.metallib` remains `Documented` because it is a build artifact.
-- `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/git-diff-check-after-contract-fix-20261231.log` — no whitespace errors.
+- `experiments/apple-mobile-runtime/evidence/paint-engine-contract-fix-20261231/paint-engine-contract-fix-20261231.json` records the contract scope and environment boundaries.
+- `experiments/apple-mobile-runtime/evidence/paint-engine-contract-fix-20261231/toolchain-and-build-20261231.json` records the successful MetalToolchain installation, macOS/iPhoneOS `.metallib` compilation, and macOS BlockParity build.
+- `experiments/apple-mobile-runtime/evidence/paint-engine-contract-fix-20261231/delivery-preflight-after-contract-fix-20261231.json` records `classification=Verified`, macOS 14, iOS 17, five Metal sources, and no tracked `.metallib`.
+- The focused Python contract suite passed 4/4, all Swift sources passed `swiftc -parse`, Python compilation passed, shell syntax passed, and `git diff --check` passed on 2026-12-31.
+- Generated macOS and iPhoneOS `default.metallib` files were compiled into `/tmp` after the MetalToolchain was installed. The macOS BlockParity target also built successfully. These outputs remain outside Git.
 
 ## Remaining blockers
 
-- Current-source signed iPhone replay still requires a valid signing identity and a working CoreDevice connection.
-- Full MLX/Metal link and current-source macOS/iPhone replay still require the local MetalToolchain and a Metal-capable execution session.
+- The restricted Codex shell cannot access the host GPU, Keychain, or CoreDeviceService. An authorized host-shell probe restored all three capabilities.
+- Current-source signed iPhone replay remains pending. The MetalToolchain, standalone macOS/iPhoneOS `.metallib` compilations, and macOS MLX/Metal BlockParity link are verified.

@@ -4,15 +4,15 @@ import TextureProcessing
 import simd
 
 /// Projects paired Paint views onto a frozen, already-unwrapped triangle mesh.
-public struct PaintTextureBaker {
-    public struct ViewPair {
-        public let albedoRGB: [UInt8]
-        public let materialRGB: [UInt8]
-        public let elevation: Double
-        public let azimuth: Double
-        public let weight: Float
+package struct PaintTextureBaker {
+    package struct ViewPair {
+        package let albedoRGB: [UInt8]
+        package let materialRGB: [UInt8]
+        package let elevation: Double
+        package let azimuth: Double
+        package let weight: Float
 
-        public init(albedoRGB: [UInt8], materialRGB: [UInt8], elevation: Double, azimuth: Double, weight: Float) {
+        package init(albedoRGB: [UInt8], materialRGB: [UInt8], elevation: Double, azimuth: Double, weight: Float) {
             self.albedoRGB = albedoRGB
             self.materialRGB = materialRGB
             self.elevation = elevation
@@ -21,19 +21,19 @@ public struct PaintTextureBaker {
         }
     }
 
-    public struct Atlas {
+    package struct Atlas {
         /// Width and height of the exported albedo and material textures.
-        public let size: Int
-        public let albedoRGB: [UInt8]
+        package let size: Int
+        package let albedoRGB: [UInt8]
         /// Paint channel order: metallic in R, roughness in G.
-        public let materialRGB: [UInt8]
+        package let materialRGB: [UInt8]
         /// Width and height of the coverage mask in `coverage`.
         ///
         /// Coverage is retained at the rasterization resolution so visibility
         /// diagnostics and IoU checks do not lose thin projected regions. It
         /// therefore does not necessarily equal `size`.
-        public let coverageSize: Int
-        public let coverage: [UInt8]
+        package let coverageSize: Int
+        package let coverage: [UInt8]
     }
 
     private struct Texel {
