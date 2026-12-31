@@ -88,3 +88,4 @@
 | 57 | [57-project-1-status-refresh-20270101.md](57-project-1-status-refresh-20270101.md) | Project #1 实时 API 状态、整体完成率与 close 可能性 |
 | 58 | [58-paint-mobile-series-20270101.md](58-paint-mobile-series-20270101.md) | iPhone 16 Pro Max 同进程三轮 Paint series、释放和持续热状态 |
 | 59 | [59-paint-baseline-operator-audit-20270101.md](59-paint-baseline-operator-audit-20270101.md) | 历史 dense baseline 的 operator-level 可比性审计与阻塞边界 |
+| 51 | [51-paint-transformer-step11-diagnostic-20270101.md](51-paint-transformer-step11-diagnostic-20270101.md) | current-source `step_11 / up_3_2_0` 内部诊断采集与证据边界 |
