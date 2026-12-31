@@ -56,3 +56,11 @@ No issue is closed by this report. It is a scope and evidence correction so that
 3. Decide whether iPhone 17 Pro Max and physical iPad are required for this Project or move them to a hardware-dependent follow-up.
 4. Finish the independent Balanced policy and partial-residency acceptance for #24 and #31.
 5. Keep #19, #25, #26 and #27 open until their own acceptance conditions are met.
+
+## 2027-01-01 策略阶段更新
+
+- **Verified**：实时 Project readback 仍为 30 项：21 Done、4 In Progress、2 Blocked、3 Backlog，按条目计数为 70%。
+- **Verified**：Milestone #8 仍为 Open，24 closed、3 open；#13、#15、#16 仍未全部完成。
+- **Documented**：#24 的独立策略报告 [`52-balanced-policy-closeout-20270101.md`](52-balanced-policy-closeout-20270101.md) 已收口 Quality、Low Memory 与 Balanced/q8 的边界。Quality 是无损候选，Low Memory 是有损候选，q8 继续 opt-in。
+- **Blocked**：#24 仍不能关闭，因为组合 q8 严格质量门禁未通过；本阶段没有改变 Project 或 Milestone 状态。
+- **Documented**：Wiki 已同步到 `db5d8b1`，Issue #24 已追加回读评论；原始 CLI/API 输出和哈希保存在 `experiments/apple-mobile-runtime/evidence/balanced-policy-closeout-20270101-4105DFD3-21EB-454D-BD1F-B5ECECFF15F7/`。
