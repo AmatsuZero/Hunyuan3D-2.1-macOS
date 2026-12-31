@@ -282,13 +282,20 @@ public struct PaintTransformerBlock {
                 + rotated.asType(.float32) * sin.expandedDimensions(axis: 1)).asType(x.dtype)
     }
 
-    private func feedForward(_ x: MLXArray, referenceGelu: ReferenceGelu? = nil) throws -> MLXArray {
-        let ff = try weights.linear("ff_proj", norm(3, x))
+    private func feedForward(_ x: MLXArray, referenceGelu: ReferenceGelu? = nil,
+                             diagnostic: ((String, MLXArray) -> Void)? = nil) throws -> MLXArray {
+        let normalized = try norm(3, x)
+        diagnostic?("norm3", normalized)
+        let ff = try weights.linear("ff_proj", normalized)
         let parts = MLX.split(ff, parts: 2, axis: -1)
+        let output: MLXArray
         if let referenceGelu {
-            return try weights.linear("ff_out", parts[0] * referenceGelu.apply(ff))
+            output = try weights.linear("ff_out", parts[0] * referenceGelu.apply(ff))
+        } else {
+            output = try weights.linear("ff_out", parts[0] * gelu(parts[1]))
         }
-        return try weights.linear("ff_out", parts[0] * gelu(parts[1]))
+        diagnostic?("feed_forward_delta", output)
+        return output
     }
 
     func writeReference(_ hidden: MLXArray, text: MLXArray,
@@ -345,32 +352,45 @@ public struct PaintTransformerBlock {
         let mr = materials[0..., 1].reshaped(batch * views, seq, width)
         let selfA = try attend("attn1", albedo, albedo).reshaped(batch, 1, views, seq, width)
         let selfM = try attend("attn1", mr, mr, suffix: "_mr").reshaped(batch, 1, views, seq, width)
-        var x = hidden + concatenated([selfA, selfM], axis: 1).reshaped(hidden.shape)
+        let selfDelta = concatenated([selfA, selfM], axis: 1).reshaped(hidden.shape)
+        diagnostic?("self_attention_delta", selfDelta)
+        var x = hidden + selfDelta
         diagnostic?("self_attention", x)
 
         let refOutput = try referenceAttention(albedo, reference: reference, batch: batch,
                                                views: views, sequence: seq, width: width)
+        let referenceDelta: MLXArray
         if let referenceScales {
             guard referenceScales.shape == [batch], referenceScales.dtype == hidden.dtype else {
                 throw RuntimeError.invalidInput("Paint block reference scales")
             }
-            x = (referenceScales.reshaped(batch, 1, 1, 1, 1) * refOutput).reshaped(hidden.shape) + x
+            referenceDelta = (referenceScales.reshaped(batch, 1, 1, 1, 1) * refOutput).reshaped(hidden.shape)
         } else {
-            x = referenceScale * refOutput.reshaped(hidden.shape) + x
+            referenceDelta = referenceScale * refOutput.reshaped(hidden.shape)
         }
+        diagnostic?("reference_attention_delta", referenceDelta)
+        x = referenceDelta + x
         diagnostic?("reference_attention", x)
 
         let mv = normalized.reshaped(batch * 2, views * seq, width)
-        x = try multiviewScale * attend("attn_mv", mv, mv, rotary: rotary).reshaped(hidden.shape) + x
+        let multiviewDelta = try multiviewScale * attend("attn_mv", mv, mv, rotary: rotary).reshaped(hidden.shape)
+        diagnostic?("multiview_attention_delta", multiviewDelta)
+        x = multiviewDelta + x
         diagnostic?("multiview_attention", x)
         let normText = try norm(2, x)
-        x = try attend("attn2", normText, text) + x
+        diagnostic?("norm2", normText)
+        let textDelta = try attend("attn2", normText, text)
+        diagnostic?("text_attention_delta", textDelta)
+        x = textDelta + x
         diagnostic?("text_attention", x)
         let expanded = repeated(dino.expandedDimensions(axis: 1), count: 2 * views, axis: 1)
             .reshaped(rows, dino.dim(1), dino.dim(2))
-        x = try attend("attn_dino", normText, expanded) + x
+        let dinoDelta = try attend("attn_dino", normText, expanded)
+        diagnostic?("dino_attention_delta", dinoDelta)
+        x = dinoDelta + x
         diagnostic?("dino_attention", x)
-        let output = try feedForward(x) + x
+        let ffDelta = try feedForward(x, diagnostic: diagnostic)
+        let output = ffDelta + x
         diagnostic?("feed_forward", output)
         return output
     }
