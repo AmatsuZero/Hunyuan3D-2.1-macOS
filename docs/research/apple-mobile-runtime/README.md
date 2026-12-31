@@ -77,3 +77,4 @@
 - [`experiments/apple-mobile-runtime/model-bundle-v2/`](../../../experiments/apple-mobile-runtime/model-bundle-v2/)：只读离线转换、manifest 和包验证。
 | 48 | [48-project-1-closeout-matrix-20261231.md](48-project-1-closeout-matrix-20261231.md) | Project #1 全局进度、Milestone 依赖与 closeout 门槛矩阵 |
 | 49 | [49-paint-historical-build-blocked-20261231.md](49-paint-historical-build-blocked-20261231.md) | historical Swift BlockParity 构建探针阻塞边界 |
+| 50 | [50-memoryprobe-budget-system-event-matrix-20261231.md](50-memoryprobe-budget-system-event-matrix-20261231.md) | MemoryProbe 单设备预算、回收、热状态与 Jetsam 系统事件边界矩阵 |
