@@ -63,6 +63,7 @@
 | 46 | [46-paint-transformer-boundary-seam-20261231.md](46-paint-transformer-boundary-seam-20261231.md) | `up_3_2_0` transformer 内部 delta 观测 seam、macOS/iOS 构建与真机安装 |
 | 47 | [47-paint-historical-swift-baseline-compare-20261231.md](47-paint-historical-swift-baseline-compare-20261231.md) | 历史 Swift trajectory 与历史 dense baseline 的正式比较及 drift 边界 |
 | 47 | [47-paint-metaltoolchain-parity-gate-20261231.md](47-paint-metaltoolchain-parity-gate-20261231.md) | macOS/iPhoneOS MetalLib 与 BlockParity 编译门禁、资源哈希和当前边界 |
+| 51 | [51-paint-current-source-dense-device-replay-20270101.md](51-paint-current-source-dense-device-replay-20270101.md) | current-source dense iPhone 回放、结构验收、资源释放与跨主机 parity 边界 |
 
 ## 实验资产目录
 
@@ -79,3 +80,10 @@
 | 48 | [48-project-1-closeout-matrix-20261231.md](48-project-1-closeout-matrix-20261231.md) | Project #1 全局进度、Milestone 依赖与 closeout 门槛矩阵 |
 | 49 | [49-paint-historical-build-blocked-20261231.md](49-paint-historical-build-blocked-20261231.md) | historical Swift BlockParity 构建探针阻塞边界 |
 | 50 | [50-memoryprobe-budget-system-event-matrix-20261231.md](50-memoryprobe-budget-system-event-matrix-20261231.md) | MemoryProbe 单设备预算、回收、热状态与 Jetsam 系统事件边界矩阵 |
+| 52 | [52-balanced-policy-closeout-20270101.md](52-balanced-policy-closeout-20270101.md) | Quality、Low Memory 与 Balanced/q8 策略收口与默认入口边界 |
+| 53 | [53-ci-runner-recheck-20270101.md](53-ci-runner-recheck-20270101.md) | PR #89 required CI、Runner #17 可达性与 checkout 阻塞边界 |
+| 54 | [54-paint-metaltoolchain-parity-gate-20270101.md](54-paint-metaltoolchain-parity-gate-20270101.md) | macOS/iPhoneOS MetalToolchain 与 BlockParity 双端编译门禁 |
+| 55 | [55-paint-current-source-device-replay-20270101.md](55-paint-current-source-device-replay-20270101.md) | current-source iPhone 16 Pro Max 回放、结构验收与 strict dense parity 边界 |
+| 56 | [56-paint-baseline-checkpoint-audit-20270101.md](56-paint-baseline-checkpoint-audit-20270101.md) | 历史 Swift/current dense 的 model_input、DINO、up_3_2_0 与 guided_11 最小对照及边界 |
+| 57 | [57-project-1-status-refresh-20270101.md](57-project-1-status-refresh-20270101.md) | Project #1 实时 API 状态、整体完成率与 close 可能性 |
+| 58 | [58-paint-mobile-series-20270101.md](58-paint-mobile-series-20270101.md) | iPhone 16 Pro Max 同进程三轮 Paint series、释放和持续热状态 |

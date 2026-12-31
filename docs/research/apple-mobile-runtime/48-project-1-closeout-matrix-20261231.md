@@ -9,17 +9,19 @@ The authoritative compact GitHub readback is stored beside this report in `48-pr
 ## Current Project #1 state
 
 - **Verified**: Project #1 is open (`closed=false`) and contains 30 items.
-- **Verified**: 21 items are `Done`, 3 are `In Progress`, 2 are `Blocked`, and 4 are `Backlog`.
+- **Verified**: 21 items are `Done`, 3 are `In Progress`, 3 are `Blocked`, and 3 are `Backlog`.
 - **Verified**: Board completion by item count is `21/30 = 70%`.
-- **Documented**: The 70% figure is a tracking ratio. It is not a claim that the whole production scope is 70% quality-complete.
+- **Verified**: The current GitHub readback on 2027-01-01 is 21 Done, 3 In Progress, 3 Blocked and 3 Backlog; #19 is explicitly Blocked pending system-event attribution and multi-device evidence.
+
+**Documented**: The 70% figure is a tracking ratio. It is not a claim that the whole production scope is 70% quality-complete.
 
 ### Remaining items
 
 | Status | Issues | Meaning |
 |---|---|---|
 | In Progress | #13, #24, #31 | Active acceptance gates remain open. |
-| Blocked | #15, #16 | iPhone 17 Pro Max and physical iPad evidence cannot be collected with the currently available hardware. |
-| Backlog | #19, #25, #26, #27 | Resource-event acceptance, ordinary-image end-to-end generation, production migration, and model distribution remain separate deliverables. |
+| Blocked | #19, #15, #16 | #19 lacks strict system-event attribution and multi-device extension; #15/#16 lack required hardware evidence. |
+| Backlog | #25, #26, #27 | Ordinary-image end-to-end generation, production migration, and model distribution remain separate deliverables. |
 
 ## What is already accepted
 
@@ -40,7 +42,7 @@ Project #1 spans several milestones, so closing Milestone #8 does not close the 
 ## Closeout decision
 
 - **Estimated**: The core Apple Paint Engine is on a credible path to completion because the Mac path and the iPhone 16 Pro Max execution path are already verified.
-- **Blocked**: The entire Project cannot be marked complete while #13, #24, #31, #19, #25, #26 or #27 remain unresolved, and while #15/#16 have no accepted device evidence or an explicit scope decision.
+- **Blocked**: The entire Project cannot be marked complete while #13, #19, #24, #31, #25, #26 or #27 remain unresolved, and while #15/#16 have no accepted device evidence or an explicit scope decision. #19 is now explicitly Blocked because its exact Jetsam attribution and multi-device extension remain unproven.
 - **Documented**: A defensible Project #1 close requires one of two explicit product decisions:
   1. finish all 30 board items, including Milestones #9–#11; or
   2. close the current Alpha scope after #13 and the selected device gates, then move #19/#25/#26/#27 into a separately scoped production project.
@@ -54,3 +56,11 @@ No issue is closed by this report. It is a scope and evidence correction so that
 3. Decide whether iPhone 17 Pro Max and physical iPad are required for this Project or move them to a hardware-dependent follow-up.
 4. Finish the independent Balanced policy and partial-residency acceptance for #24 and #31.
 5. Keep #19, #25, #26 and #27 open until their own acceptance conditions are met.
+
+## 2027-01-01 策略阶段更新
+
+- **Verified**：实时 Project readback 为 30 项：21 Done、3 In Progress、3 Blocked、3 Backlog，按条目计数仍为 70%；#19 已从 In Progress 调整为 Blocked。
+- **Verified**：Milestone #8 仍为 Open，24 closed、3 open；#13、#15、#16 仍未全部完成。
+- **Documented**：#24 的独立策略报告 [`52-balanced-policy-closeout-20270101.md`](52-balanced-policy-closeout-20270101.md) 已收口 Quality、Low Memory 与 Balanced/q8 的边界。Quality 是无损候选，Low Memory 是有损候选，q8 继续 opt-in。
+- **Blocked**：#24 仍不能关闭，因为组合 q8 严格质量门禁未通过；本阶段没有改变 Project 或 Milestone 状态。
+- **Documented**：Wiki 已同步到 `db5d8b1`，Issue #24 已追加回读评论；原始 CLI/API 输出和哈希保存在 `experiments/apple-mobile-runtime/evidence/balanced-policy-closeout-20270101-4105DFD3-21EB-454D-BD1F-B5ECECFF15F7/`。

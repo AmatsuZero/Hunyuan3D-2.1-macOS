@@ -1,0 +1,56 @@
+{
+  "classification": "Verified",
+  "historical": "experiments/apple-mobile-runtime/evidence/paint-engine-matched-q8-20261231.cTSBc9/mac-aloe-dense",
+  "current": "experiments/apple-mobile-runtime/evidence/paint-baseline-checkpoint-audit-A39F2C21-4525-4D92-B805-624F664A19EE/current-dense-output",
+  "checkpoints": {
+    "model_input": {
+      "shape": [
+        36,
+        12,
+        64,
+        64
+      ],
+      "exact_fraction": 0.6309441460503472,
+      "max_abs": 0.11767578125,
+      "nrmse": 0.001237729819265494,
+      "cosine": 0.9999992340213656,
+      "passed": true,
+      "historical_dtype": "float16",
+      "current_dtype": "float16"
+    },
+    "paint_dino": {
+      "shape": [
+        3,
+        1028,
+        1024
+      ],
+      "exact_fraction": 0.7446830541707199,
+      "max_abs": 0.25244140625,
+      "nrmse": 0.003990142823155013,
+      "cosine": 0.9999920394025668,
+      "passed": true,
+      "historical_dtype": "float16",
+      "current_dtype": "float16"
+    },
+    "up_3_2_0": {
+      "shape": [
+        3,
+        4096,
+        320
+      ],
+      "exact_fraction": 0.031888580322265624,
+      "max_abs": 0.2144775390625,
+      "nrmse": 0.010889138783143673,
+      "cosine": 0.9999407138566372,
+      "passed": false,
+      "historical_dtype": "float16",
+      "current_dtype": "float16"
+    }
+  },
+  "sha256": {
+    "experiments/apple-mobile-runtime/evidence/paint-engine-matched-q8-20261231.cTSBc9/mac-aloe-dense/conditions.safetensors": "4847acb548ee3b8060fffeb6073963ad19d64dfb7613ca418849b0cbdd536dda",
+    "experiments/apple-mobile-runtime/evidence/paint-baseline-checkpoint-audit-A39F2C21-4525-4D92-B805-624F664A19EE/current-dense-output/conditions.safetensors": "5dbffb41c91805cc14a08481363bcd7519a7a7464521bd9172d9583d663346a3",
+    "experiments/apple-mobile-runtime/evidence/paint-engine-matched-q8-20261231.cTSBc9/mac-aloe-dense/trajectory.safetensors": "045482094ee50a5ff6ece6b31d487a9de967732255d1b6a18549a326224e040d",
+    "experiments/apple-mobile-runtime/evidence/paint-baseline-checkpoint-audit-A39F2C21-4525-4D92-B805-624F664A19EE/current-dense-output/trajectory.safetensors": "9cb9511bd8ff36b8b3ae6247ab7657397455e354d63e4c61c6e70ebeda82a60c"
+  }
+}

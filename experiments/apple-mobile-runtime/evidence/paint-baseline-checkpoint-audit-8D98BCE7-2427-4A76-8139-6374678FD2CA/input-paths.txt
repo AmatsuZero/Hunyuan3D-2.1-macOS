@@ -1,0 +1,2 @@
+historical=experiments/apple-mobile-runtime/evidence/paint-engine-matched-q8-20261231.cTSBc9/mac-aloe-dense
+current=experiments/apple-mobile-runtime/evidence/paint-baseline-checkpoint-audit-A39F2C21-4525-4D92-B805-624F664A19EE/current-dense-output
