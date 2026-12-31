@@ -1,0 +1,56 @@
+{
+  "geometry_rgb_vs_reference": {
+    "shape_a": [
+      512,
+      512,
+      3
+    ],
+    "shape_b": [
+      512,
+      512,
+      3
+    ],
+    "max_abs": 0.0,
+    "nrmse": 0.0,
+    "cosine": 1.0,
+    "equal_bytes": true
+  },
+  "paint_dino_vs_historical_conditions": {
+    "shape_a": [
+      3,
+      1028,
+      1024
+    ],
+    "shape_b": [
+      3,
+      1028,
+      1024
+    ],
+    "max_abs": 0.0,
+    "nrmse": 0.0,
+    "cosine": 1.0,
+    "equal_bytes": true
+  },
+  "paint_dino_vs_dino_self": {
+    "shape_a": [
+      3,
+      1028,
+      1024
+    ],
+    "shape_b": [
+      3,
+      1028,
+      1024
+    ],
+    "max_abs": 0.0,
+    "nrmse": 0.0,
+    "cosine": 1.0,
+    "equal_bytes": true
+  },
+  "geometry_rgb_sha256": "c4e98996d6c61dc372723a511381a8fb57b5a675526088a6737bd73bba9415b3",
+  "geometry_normals_sha256": "440b86fbe505a9b8dda9cb3aba0bd0c5de858de1f9413c4db1a91022fe13b66e",
+  "geometry_positions_sha256": "5b3e5f34883dc2797c39a486907d5d9eaf49ec07c7756e9920a3cf4d31f2ebc3",
+  "geometry_packed_sha256": "7509008207c8bd9d0a614c84011d5241ea2e09a67a429a04e335a765f199d3c1",
+  "dino_hidden_sha256": "628b1dce355c16efa171252e729f57339e9113fd82bb5d591892c4fc7b488000",
+  "dino_projected_sha256": "7004941c6325bd7826c993ff3cb0f514020f64e3a9c4b5d8510e93ee8b8aaa82"
+}
