@@ -84,3 +84,4 @@
 | 53 | [53-ci-runner-recheck-20270101.md](53-ci-runner-recheck-20270101.md) | PR #89 required CI、Runner #17 可达性与 checkout 阻塞边界 |
 | 54 | [54-paint-metaltoolchain-parity-gate-20270101.md](54-paint-metaltoolchain-parity-gate-20270101.md) | macOS/iPhoneOS MetalToolchain 与 BlockParity 双端编译门禁 |
 | 55 | [55-paint-current-source-device-replay-20270101.md](55-paint-current-source-device-replay-20270101.md) | current-source iPhone 16 Pro Max 回放、结构验收与 strict dense parity 边界 |
+| 56 | [56-paint-baseline-checkpoint-audit-20270101.md](56-paint-baseline-checkpoint-audit-20270101.md) | 历史 Swift/current dense 的 model_input、DINO、up_3_2_0 与 guided_11 最小对照及边界 |
