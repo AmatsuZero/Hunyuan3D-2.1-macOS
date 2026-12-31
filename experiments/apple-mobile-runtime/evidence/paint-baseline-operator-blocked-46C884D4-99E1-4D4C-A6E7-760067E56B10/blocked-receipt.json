@@ -1,0 +1,64 @@
+{
+  "date": "2027-01-01",
+  "classification": "Blocked / Hypothesis",
+  "scope": "read-only operator-level baseline drift audit against origin/main e3abf35",
+  "origin_main": "e3abf35e69260c8cd080e176b1c4b4e89eabd67c",
+  "verified": [
+    "current-source diagnostic seam contains up_3_2_0 internal tensors at step_11 branch_0",
+    "historical diagnostic seam contains up_3_2_0 internal tensors at step_14 branch_0",
+    "historical Swift replay directory contains trajectory only, without model_input, paint_dino, proj_in or operator deltas",
+    "current dense vs historical baseline first strict trajectory mismatch remains guided_11"
+  ],
+  "not_comparable": [
+    "current step_11 diagnostic vs historical step_14 diagnostic uses different denoising step",
+    "current and historical diagnostic input hashes are not identical in preserved receipts",
+    "no historical Swift operator-level tensor exists for self/reference/multiview/text/DINO attention or feed_forward"
+  ],
+  "available_operator_names": [
+    "norm1",
+    "norm2",
+    "norm3",
+    "proj_in",
+    "self_attention",
+    "reference_attention",
+    "multiview_attention",
+    "text_attention",
+    "dino_attention",
+    "feed_forward",
+    "proj_out",
+    "residual"
+  ],
+  "conclusion": {
+    "operator_root_cause": "Hypothesis; no individual operator can be identified",
+    "first_strict_trajectory_failure": "guided_11",
+    "narrowed_region": "up_3_2_0 transformer interior",
+    "blocked_by": "missing same-input historical Swift model_input/paint_dino/proj_in/operator tensors",
+    "minimal_next_step": "restore historical source snapshot and build with the same diagnostic seam; replay the preserved historical input at the matching step/branch, then compare operator tensors by key and SHA"
+  },
+  "inputs": [
+    {
+      "path": "experiments/apple-mobile-runtime/evidence/paint-transformer-diagnostic-aa0a9f8e-727f-42a5-a8f4-56f60df02230/diagnostic-step11-final/up-3-2-0.safetensors",
+      "exists": true,
+      "sha256": "ea28fcbb5692bceb3ef7d49ff28b8d7b8048d65d9c3da3ec20978f9e5d5881ae",
+      "size": 597690575
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/evidence/paint-up32-historical-input-02A3C2FF-4572-4F73-9F98-62DBC4D519FD/diagnostic/up-3-2-0.safetensors",
+      "exists": true,
+      "sha256": "9b3a55c781385605739324b460edfc84f98816934ef6e2d2b96017fca0d2df01",
+      "size": 346031365
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/evidence/paint-engine-matched-q8-20261231.cTSBc9/mac-aloe-dense/trajectory.safetensors",
+      "exists": true,
+      "sha256": "045482094ee50a5ff6ece6b31d487a9de967732255d1b6a18549a326224e040d",
+      "size": 29495184
+    },
+    {
+      "path": "experiments/apple-mobile-runtime/evidence/historical-swift-replay-ECF0A3FF-F853-4794-BF2F-1E8D4F6377CD/trajectory.safetensors",
+      "exists": true,
+      "sha256": "e076a41bc03558e3d111742b86a15f964d8eacc4a0f1f4be9734c536c7b21bd7",
+      "size": 29495194
+    }
+  ]
+}
