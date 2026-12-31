@@ -7,8 +7,8 @@
     "item_count": 30,
     "status_counts": {
       "Done": 21,
-      "In Progress": 4,
-      "Blocked": 2,
+      "In Progress": 3,
+      "Blocked": 3,
       "Backlog": 3
     }
   },
@@ -112,7 +112,7 @@
     {
       "number": 19,
       "title": "复核 MemoryProbe 系统事件与多设备资源预算",
-      "status": "In Progress",
+      "status": "Blocked",
       "labels": []
     },
     {

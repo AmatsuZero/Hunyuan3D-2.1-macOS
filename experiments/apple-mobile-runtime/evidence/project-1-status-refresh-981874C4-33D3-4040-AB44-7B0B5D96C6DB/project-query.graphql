@@ -1,0 +1,34 @@
+query {
+  user(login: "AmatsuZero") {
+    projectV2(number: 1) {
+      id
+      number
+      title
+      url
+      closed
+      items(first: 100) {
+        nodes {
+          id
+          type
+          content {
+            ... on Issue { number title state url repository { nameWithOwner } milestone { number title state } }
+            ... on PullRequest { number title state url repository { nameWithOwner } }
+            ... on DraftIssue { title body }
+          }
+          fieldValues(first: 20) {
+            nodes {
+              ... on ProjectV2ItemFieldSingleSelectValue {
+                name
+                field { ... on ProjectV2SingleSelectField { name } }
+              }
+              ... on ProjectV2ItemFieldTextValue {
+                text
+                field { ... on ProjectV2Field { name } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

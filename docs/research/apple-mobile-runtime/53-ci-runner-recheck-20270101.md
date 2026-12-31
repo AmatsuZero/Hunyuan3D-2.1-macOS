@@ -19,7 +19,7 @@ The corrected local build receipt is preserved separately at:
 
 `experiments/apple-mobile-runtime/evidence/blockparity-local-recheck-20270101-BED358C9-2313-4E98-AA27-A9120D664DB7/`
 
-The Wiki was updated at commit `18bbb78`. Project #1 remains **Verified: 21/30 Done (70%)**, with 4 In Progress, 2 Blocked and 3 Backlog. Milestone #8 remains open with 24 closed and 3 open issues.
+The Wiki was updated at commit `18bbb78`. A fresh Project API readback on 2027-01-01 confirms **Verified: 21/30 Done (70%)**, with 3 In Progress, 3 Blocked and 3 Backlog. Milestone #8 remains open with 24 closed and 3 open issues. The fresh readback and SHA-256 are preserved in `experiments/apple-mobile-runtime/evidence/project-1-status-refresh-981874C4-33D3-4040-AB44-7B0B5D96C6DB/`.
 
 ## Next gate
 

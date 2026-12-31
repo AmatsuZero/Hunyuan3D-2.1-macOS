@@ -11,7 +11,7 @@ The authoritative compact GitHub readback is stored beside this report in `48-pr
 - **Verified**: Project #1 is open (`closed=false`) and contains 30 items.
 - **Verified**: 21 items are `Done`, 3 are `In Progress`, 3 are `Blocked`, and 3 are `Backlog`.
 - **Verified**: Board completion by item count is `21/30 = 70%`.
-- **Verified**: The current GitHub readback on 2027-01-01 is 21 Done, 3 In Progress, 3 Blocked and 3 Backlog; #19 is now explicitly Blocked pending system-event attribution and multi-device evidence.
+- **Verified**: The current GitHub readback on 2027-01-01 is 21 Done, 3 In Progress, 3 Blocked and 3 Backlog; #19 is explicitly Blocked pending system-event attribution and multi-device evidence.
 
 **Documented**: The 70% figure is a tracking ratio. It is not a claim that the whole production scope is 70% quality-complete.
 
@@ -21,7 +21,6 @@ The authoritative compact GitHub readback is stored beside this report in `48-pr
 |---|---|---|
 | In Progress | #13, #24, #31 | Active acceptance gates remain open. |
 | Blocked | #19, #15, #16 | #19 lacks strict system-event attribution and multi-device extension; #15/#16 lack required hardware evidence. |
-| Blocked | #15, #16 | iPhone 17 Pro Max and physical iPad evidence cannot be collected with the currently available hardware. |
 | Backlog | #25, #26, #27 | Ordinary-image end-to-end generation, production migration, and model distribution remain separate deliverables. |
 
 ## What is already accepted
