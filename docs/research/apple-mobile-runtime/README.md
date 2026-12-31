@@ -58,6 +58,7 @@
 | 41 | [41-paint-baseline-drift-checkpoint-audit-20261231.md](41-paint-baseline-drift-checkpoint-audit-20261231.md) | 历史 dense baseline 的 checkpoint 级首个严格差异定位 |
 | 42 | [42-paint-project-state-and-cleanup-gate-20261231.md](42-paint-project-state-and-cleanup-gate-20261231.md) | Project/Milestone 状态、current-source 回放与证据清理门禁 |
 | 43 | [43-paint-up32-internal-diagnostic-20261231.md](43-paint-up32-internal-diagnostic-20261231.md) | `up_3_2_0` 内部观测 seam、默认行为回归与历史 trace 对比 |
+| 44 | [44-paint-up32-stage-closeout-20261231.md](44-paint-up32-stage-closeout-20261231.md) | `up_3_2_0` 诊断阶段收口、真机状态与 Project/Milestone 门禁 |
 
 ## 实验资产目录
 
