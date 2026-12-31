@@ -17,7 +17,7 @@ concurrency:
 # macOS/Xcode/Metal validation is intentionally paused while the self-hosted
 # runner is being repaired. Restore the macOS build job after that work lands.
 jobs:
-  scope-only:
+  build-kit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
