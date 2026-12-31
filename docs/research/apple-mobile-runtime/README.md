@@ -54,6 +54,7 @@
 | 29 | [29-paint-parity-diagnosis-20261231.md](29-paint-parity-diagnosis-20261231.md) | 真机严格 parity 与构建 provenance 诊断 |
 | 38 | [38-affine-bundle-audit-20261231.md](38-affine-bundle-audit-20261231.md) | DINO / Inner q8 bundle 的 packed layout 与 affine 反量化审计 |
 | 39 | [39-paint-gpu-replay-20261231.md](39-paint-gpu-replay-20261231.md) | GPU-visible Paint 回放、dense baseline drift 与 q8 边界 |
+| 40 | [40-paint-engine-current-source-device-replay-20261231.md](40-paint-engine-current-source-device-replay-20261231.md) | current-source iPhone 16 Pro Max 回放、结构覆盖与 q8 跨主机门禁 |
 
 ## 实验资产目录
 
