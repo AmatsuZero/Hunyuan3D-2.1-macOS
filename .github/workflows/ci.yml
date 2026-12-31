@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-kit:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Hunyuan3DKit BlockParity
+        working-directory: Hunyuan3DKit
+        run: |
+          xcodebuild -scheme BlockParity -destination 'platform=macOS' -derivedDataPath "$GITHUB_WORKSPACE/.ci-build" build
+
+      - name: Clean up build output
+        if: always()
+        run: rm -rf "$GITHUB_WORKSPACE/.ci-build"
