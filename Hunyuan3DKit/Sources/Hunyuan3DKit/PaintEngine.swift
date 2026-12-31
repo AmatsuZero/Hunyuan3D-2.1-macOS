@@ -33,11 +33,24 @@ package struct PaintEngine {
         package let atlas: PaintTextureBaker.Atlas
     }
 
+    /// One diffusion step emitted by bounded trajectory capture.
+    ///
+    /// A consumer that only needs telemetry should process the step and release
+    /// its references before the callback returns.
+    package struct TrajectoryStep {
+        package let index: Int
+        package let timestep: Int
+        package let noise: MLXArray
+        package let guided: MLXArray
+        package let latent: MLXArray
+    }
+
     package static func generate(
         device: any MTLDevice, assets: Assets, vertices: [SIMD3<Float>], faces: [Int32],
         uv: [SIMD2<Float>], referenceRGB: [UInt8], initialLatents: MLXArray,
         snapshot: (([String: MLXArray]) throws -> Void)? = nil,
         trajectory: (([String: MLXArray]) throws -> Void)? = nil,
+        trajectoryStep: ((TrajectoryStep) throws -> Void)? = nil,
         progress: (String) throws -> Void
     ) throws -> Output {
         guard referenceRGB.count == 512 * 512 * 3 else {
@@ -52,7 +65,8 @@ package struct PaintEngine {
         }
         let final = try denoise(device: device, assets: assets, vertices: vertices, faces: faces,
                                 referenceRGB: referenceRGB, initialLatents: initialLatents,
-                                snapshot: snapshot, trajectory: trajectory, progress: progress)
+                                snapshot: snapshot, trajectory: trajectory,
+                                trajectoryStep: trajectoryStep, progress: progress)
         Memory.clearCache()
         try progress("denoise_released")
         let pixels = try decode(assets: assets, latents: final, progress: progress)
@@ -79,7 +93,8 @@ package struct PaintEngine {
         device: any MTLDevice, assets: Assets, vertices: [SIMD3<Float>], faces: [Int32],
         referenceRGB: [UInt8], initialLatents: MLXArray,
         snapshot: (([String: MLXArray]) throws -> Void)?,
-        trajectory: (([String: MLXArray]) throws -> Void)?, progress: (String) throws -> Void
+        trajectory: (([String: MLXArray]) throws -> Void)?,
+        trajectoryStep: ((TrajectoryStep) throws -> Void)?, progress: (String) throws -> Void
     ) throws -> MLXArray {
         try progress("render_start")
         let maps = try PaintGeometry.render(device: device, vertices: vertices, faces: faces)
@@ -124,7 +139,13 @@ package struct PaintEngine {
         try progress("denoise_start")
         let final = try PaintDenoising.run(
             initial: initial, condition: condition, schedule: &schedule, network: network,
-            sequentialCFG: true, bounded: true, progress: progress, trajectory: trajectory)
+            sequentialCFG: true, bounded: true, progress: progress, trajectory: trajectory,
+            trajectoryStep: trajectoryStep.map { callback in
+                { step in
+                    try callback(TrajectoryStep(index: step.index, timestep: step.timestep,
+                                                noise: step.noise, guided: step.guided, latent: step.latent))
+                }
+            })
         try progress("denoise_end")
         return final
     }

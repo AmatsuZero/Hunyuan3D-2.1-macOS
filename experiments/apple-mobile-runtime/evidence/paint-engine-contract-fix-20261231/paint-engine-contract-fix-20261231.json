@@ -1,0 +1,45 @@
+{
+  "schema": "apple-mobile-runtime.paint-engine-contract-fix.v1",
+  "classification": "VerifiedWithPendingRuntimeReplay",
+  "changes": {
+    "atlas_coverage_contract": "Verified",
+    "trajectory_streaming_contract": "Verified",
+    "visionos_public_declaration": "Removed",
+    "delivery_preflight_fail_closed": "Verified"
+  },
+  "tests": {
+    "paint_fixture_and_contract_unittest": {
+      "status": "Verified",
+      "count": 4,
+      "command": "python -m unittest discover -s Hunyuan3DKit/fixtures -p test_paint_contracts.py -v"
+    },
+    "python_compile": {
+      "status": "Verified",
+      "command": "python -m compileall -q Hunyuan3DKit experiments/apple-mobile-runtime/preflight"
+    },
+    "swift_parse": {
+      "status": "Verified",
+      "command": "find Hunyuan3DKit/Sources -name '*.swift' -print0 | xargs -0 swiftc -parse"
+    },
+    "shell_syntax": {
+      "status": "Verified",
+      "command": "find Hunyuan3DKit experiments/apple-mobile-runtime -type f -name '*.sh' -print0 | xargs -0 -n1 bash -n"
+    },
+    "delivery_preflight": {
+      "status": "Verified",
+      "json": "delivery-preflight-after-contract-fix-20261231.json"
+    },
+    "git_diff_check": {
+      "status": "Verified",
+      "command": "git diff --cached --check"
+    },
+    "launcher_regression": {
+      "status": "DocumentedOutsideFocusedPR",
+      "note": "The launcher regression belongs to the broader source branch and is not duplicated in this focused contract PR."
+    }
+  },
+  "blocked": [
+    "Current-source signed iPhone replay has not been rerun in the authorized host shell",
+    "Full MLX/Metal link has not been rerun after the MetalToolchain download"
+  ]
+}

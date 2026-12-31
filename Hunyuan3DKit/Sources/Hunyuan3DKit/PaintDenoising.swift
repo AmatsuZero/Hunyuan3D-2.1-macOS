@@ -5,6 +5,16 @@ package enum PaintDenoising {
     package static let steps = 15
     package static let azimuths = PaintGeometry.cameras.map { Float($0.azimuth) }
 
+    /// A single denoising step for callers that need progress or bounded
+    /// diagnostics without retaining the complete diffusion trajectory.
+    package struct TrajectoryStep {
+        package let index: Int
+        package let timestep: Int
+        package let noise: MLXArray
+        package let guided: MLXArray
+        package let latent: MLXArray
+    }
+
     package static func scheduleArrays(_ schedule: PaintScheduler) -> [String: MLXArray] {
         ["timestep": MLXArray(schedule.timesteps.map(Int32.init)), "sigma": MLXArray(schedule.sigmas)]
     }
@@ -13,8 +23,12 @@ package enum PaintDenoising {
         initial: MLXArray, condition: PaintDenoisingCondition, schedule: inout PaintScheduler,
         network: PaintInnerUNet, sequentialCFG: Bool, bounded: Bool, reuseStages: Bool = false,
         frozen: [String: MLXArray]? = nil, progress: (String) throws -> Void,
-        trajectory: (([String: MLXArray]) throws -> Void)? = nil
+        trajectory: (([String: MLXArray]) throws -> Void)? = nil,
+        trajectoryStep: ((TrajectoryStep) throws -> Void)? = nil
     ) throws -> MLXArray {
+        guard trajectory == nil || trajectoryStep == nil else {
+            throw RuntimeError.invalidInput("Choose complete or streaming Paint trajectory capture")
+        }
         var records = trajectory == nil ? nil : scheduleArrays(schedule)
         let times = schedule.timesteps
         let geometry = initial[0..., 4...]
@@ -46,9 +60,14 @@ package enum PaintDenoising {
             let guided = try guidance.combine(noise)
             latents = try schedule.step(prediction: guided, timestep: timestep, sample: latents)
             eval(noise, guided, latents)
-            records?["noise_\(index)"] = noise
-            records?["guided_\(index)"] = guided
-            records?["latent_\(index)"] = latents
+            if let trajectoryStep {
+                try trajectoryStep(TrajectoryStep(index: index, timestep: timestep,
+                                                   noise: noise, guided: guided, latent: latents))
+            } else {
+                records?["noise_\(index)"] = noise
+                records?["guided_\(index)"] = guided
+                records?["latent_\(index)"] = latents
+            }
             try progress("step_\(index)_end")
         }
         if let records, let trajectory {

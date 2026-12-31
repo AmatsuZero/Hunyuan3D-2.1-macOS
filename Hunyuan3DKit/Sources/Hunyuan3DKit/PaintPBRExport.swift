@@ -20,8 +20,11 @@ package enum PaintPBRExport {
             throw RuntimeError.invalidInput("Invalid Paint export geometry")
         }
         guard (1...2048).contains(atlas.size), atlas.albedoRGB.count == atlas.size * atlas.size * 3,
-              atlas.materialRGB.count == atlas.albedoRGB.count else {
-            throw RuntimeError.invalidInput("Invalid Paint atlas size")
+              atlas.materialRGB.count == atlas.albedoRGB.count,
+              (1...4096).contains(atlas.coverageSize),
+              atlas.coverage.count == atlas.coverageSize * atlas.coverageSize,
+              atlas.coverage.allSatisfy({ $0 == 0 || $0 == 255 }) else {
+            throw RuntimeError.invalidInput("Invalid Paint atlas size or coverage")
         }
         var packedMaterial = atlas.materialRGB
         for offset in stride(from: 0, to: packedMaterial.count, by: 3) {
