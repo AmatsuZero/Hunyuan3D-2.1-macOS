@@ -59,6 +59,7 @@
 | 42 | [42-paint-project-state-and-cleanup-gate-20261231.md](42-paint-project-state-and-cleanup-gate-20261231.md) | Project/Milestone 状态、current-source 回放与证据清理门禁 |
 | 43 | [43-paint-up32-internal-diagnostic-20261231.md](43-paint-up32-internal-diagnostic-20261231.md) | `up_3_2_0` 内部观测 seam、默认行为回归与历史 trace 对比 |
 | 44 | [44-paint-up32-stage-closeout-20261231.md](44-paint-up32-stage-closeout-20261231.md) | `up_3_2_0` 诊断阶段收口、真机状态与 Project/Milestone 门禁 |
+| 45 | [45-paint-checkpoint-capture-20261231.md](45-paint-checkpoint-capture-20261231.md) | geometry 与 DINO 独立 checkpoint 采集、逐字节对照与历史 baseline 边界 |
 
 ## 实验资产目录
 
