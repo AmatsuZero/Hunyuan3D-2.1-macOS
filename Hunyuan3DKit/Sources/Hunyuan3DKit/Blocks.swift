@@ -329,7 +329,8 @@ public struct PaintTransformerBlock {
     func forward(
         _ hidden: MLXArray, text: MLXArray, reference: MLXArray, dino: MLXArray, views: Int,
         referenceScale: Float = 1, multiviewScale: Float = 1,
-        rotary: (cos: MLXArray, sin: MLXArray)?, referenceScales: MLXArray?
+        rotary: (cos: MLXArray, sin: MLXArray)?, referenceScales: MLXArray?,
+        diagnostic: ((String, MLXArray) -> Void)? = nil
     ) throws -> MLXArray {
         guard hidden.ndim == 3, views > 0, heads > 0, hidden.dim(0) % (2 * views) == 0,
               hidden.dim(-1) % heads == 0 else {
@@ -338,12 +339,14 @@ public struct PaintTransformerBlock {
         let rows = hidden.dim(0), seq = hidden.dim(1), width = hidden.dim(2)
         let batch = rows / (2 * views)
         let normalized = try norm(1, hidden)
+        diagnostic?("norm1", normalized)
         let materials = normalized.reshaped(batch, 2, views, seq, width)
         let albedo = materials[0..., 0].reshaped(batch * views, seq, width)
         let mr = materials[0..., 1].reshaped(batch * views, seq, width)
         let selfA = try attend("attn1", albedo, albedo).reshaped(batch, 1, views, seq, width)
         let selfM = try attend("attn1", mr, mr, suffix: "_mr").reshaped(batch, 1, views, seq, width)
         var x = hidden + concatenated([selfA, selfM], axis: 1).reshaped(hidden.shape)
+        diagnostic?("self_attention", x)
 
         let refOutput = try referenceAttention(albedo, reference: reference, batch: batch,
                                                views: views, sequence: seq, width: width)
@@ -355,14 +358,20 @@ public struct PaintTransformerBlock {
         } else {
             x = referenceScale * refOutput.reshaped(hidden.shape) + x
         }
+        diagnostic?("reference_attention", x)
 
         let mv = normalized.reshaped(batch * 2, views * seq, width)
         x = try multiviewScale * attend("attn_mv", mv, mv, rotary: rotary).reshaped(hidden.shape) + x
+        diagnostic?("multiview_attention", x)
         let normText = try norm(2, x)
         x = try attend("attn2", normText, text) + x
+        diagnostic?("text_attention", x)
         let expanded = repeated(dino.expandedDimensions(axis: 1), count: 2 * views, axis: 1)
             .reshaped(rows, dino.dim(1), dino.dim(2))
         x = try attend("attn_dino", normText, expanded) + x
-        return try feedForward(x) + x
+        diagnostic?("dino_attention", x)
+        let output = try feedForward(x) + x
+        diagnostic?("feed_forward", output)
+        return output
     }
 }

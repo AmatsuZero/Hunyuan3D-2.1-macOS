@@ -109,7 +109,8 @@ public struct PaintInnerUNet {
 
     private func predict(samples: [MLXArray], timestep: Int, conditions full: PaintDenoisingCondition,
                          bounded: Bool, firstBranch: Int?,
-                         checkpoint: (Int, String) throws -> Void) throws -> [MLXArray] {
+                         checkpoint: (Int, String) throws -> Void,
+                         diagnostic: ((Int, String, MLXArray) -> Void)? = nil) throws -> [MLXArray] {
         let branchConditions = try samples.enumerated().map { index, sample in
             let condition = firstBranch.map { full.branch($0 + index) } ?? full
             try validate(sample: sample, conditions: condition)
@@ -118,8 +119,8 @@ public struct PaintInnerUNet {
         var network = try networkForPrediction()
         let alignQuality = firstBranch != nil && samples[0].shape == [12, 12, 64, 64]
         network.alignSequentialQuality = alignQuality
-        return try network.forward(samples: samples, timestep: MLXArray([Float(timestep)]).asType(.float16)) {
-            index, key, weights, hidden in
+        return try network.forward(samples: samples, timestep: MLXArray([Float(timestep)]).asType(.float16),
+                                   transform: { index, key, weights, hidden in
             let branch = (firstBranch ?? 0) + index
             let conditions = branchConditions[index]
             let views = conditions.views
@@ -140,7 +141,8 @@ public struct PaintInnerUNet {
             let features = expand ? concatenated([hidden, hidden, hidden], axis: 0) : hidden
             var output = try PaintTransformerBlock(weights: weights, heads: width / 64).forward(
                 features, text: inputs.text, reference: reference, dino: inputs.dino,
-                views: views, rotary: rope, referenceScales: inputs.referenceScales)
+                views: views, rotary: rope, referenceScales: inputs.referenceScales,
+                diagnostic: diagnostic.map { callback in { label, value in callback(branch, key + "." + label, value) } })
             if expand {
                 let start = branch * hidden.dim(0)
                 output = output[start ..< start + hidden.dim(0)]
@@ -150,13 +152,14 @@ public struct PaintInnerUNet {
                 try checkpoint(branch, key)
             }
             return output
-        }
+        }, diagnostic: diagnostic)
     }
 
     package func predictSequential(sample: MLXArray, timestep: Int, conditions: PaintDenoisingCondition,
                                    bounded: Bool = false, reuseStages: Bool = false,
                                    blockCompleted: (Int, String) throws -> Void = { _, _ in },
-                                   branchCompleted: (Int) throws -> Void = { _ in }) throws -> MLXArray {
+                                   branchCompleted: (Int) throws -> Void = { _ in },
+                                   diagnostic: ((Int, String, MLXArray) -> Void)? = nil) throws -> MLXArray {
         let branchCount = conditions.referenceScales.size
         let rowsPerBranch = conditions.views * 2
         guard sample.ndim == 4, sample.dim(0) == branchCount * rowsPerBranch, branchCount == 3 else {
@@ -177,7 +180,8 @@ public struct PaintInnerUNet {
                 sample[(branch * rowsPerBranch) ..< ((branch + 1) * rowsPerBranch)]
             }
             let predictions = try predict(samples: samples, timestep: timestep, conditions: conditions,
-                                          bounded: bounded, firstBranch: first, checkpoint: blockCompleted)
+                                          bounded: bounded, firstBranch: first, checkpoint: blockCompleted,
+                                          diagnostic: diagnostic)
             for (index, result) in predictions.enumerated() {
                 eval(result)
                 try branchCompleted(first + index)
