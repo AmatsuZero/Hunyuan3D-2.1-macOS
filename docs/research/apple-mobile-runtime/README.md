@@ -63,6 +63,7 @@
 | 46 | [46-paint-transformer-boundary-seam-20261231.md](46-paint-transformer-boundary-seam-20261231.md) | `up_3_2_0` transformer 内部 delta 观测 seam、macOS/iOS 构建与真机安装 |
 | 47 | [47-paint-historical-swift-baseline-compare-20261231.md](47-paint-historical-swift-baseline-compare-20261231.md) | 历史 Swift trajectory 与历史 dense baseline 的正式比较及 drift 边界 |
 | 47 | [47-paint-metaltoolchain-parity-gate-20261231.md](47-paint-metaltoolchain-parity-gate-20261231.md) | macOS/iPhoneOS MetalLib 与 BlockParity 编译门禁、资源哈希和当前边界 |
+| 51 | [51-paint-current-source-dense-device-replay-20270101.md](51-paint-current-source-dense-device-replay-20270101.md) | current-source dense iPhone 回放、结构验收、资源释放与跨主机 parity 边界 |
 
 ## 实验资产目录
 
