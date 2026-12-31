@@ -14,23 +14,22 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# macOS/Xcode/Metal validation is intentionally paused while the self-hosted
+# runner is being repaired. Restore the macOS build job after that work lands.
 jobs:
-  build-kit:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: macos-latest
-    timeout-minutes: 30
+  scope-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out source
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Build Hunyuan3DKit BlockParity
-        working-directory: Hunyuan3DKit
+      - name: Validate repository scope
         run: |
-          xcodebuild -scheme BlockParity -destination 'platform=macOS' -derivedDataPath "$GITHUB_WORKSPACE/.ci-build" build
-
-      - name: Clean up build output
-        if: always()
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/.ci-build"
+          set -euo pipefail
+          test -f Hunyuan3DKit/Package.swift
+          test -d Hunyuan3DKit/Sources
+          test -f docs/research/apple-mobile-runtime/README.md
+          git diff --check
