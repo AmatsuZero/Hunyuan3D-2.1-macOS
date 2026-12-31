@@ -82,3 +82,4 @@
 | 50 | [50-memoryprobe-budget-system-event-matrix-20261231.md](50-memoryprobe-budget-system-event-matrix-20261231.md) | MemoryProbe 单设备预算、回收、热状态与 Jetsam 系统事件边界矩阵 |
 | 52 | [52-balanced-policy-closeout-20270101.md](52-balanced-policy-closeout-20270101.md) | Quality、Low Memory 与 Balanced/q8 策略收口与默认入口边界 |
 | 53 | [53-ci-runner-recheck-20270101.md](53-ci-runner-recheck-20270101.md) | PR #89 required CI、Runner #17 可达性与 checkout 阻塞边界 |
+| 54 | [54-paint-metaltoolchain-parity-gate-20270101.md](54-paint-metaltoolchain-parity-gate-20270101.md) | macOS/iPhoneOS MetalToolchain 与 BlockParity 双端编译门禁 |
