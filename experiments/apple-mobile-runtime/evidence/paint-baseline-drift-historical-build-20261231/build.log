@@ -1,0 +1,12 @@
+Fetching https://github.com/ml-explore/mlx-swift.git from cache
+Fetching https://github.com/apple/swift-numerics from cache
+Fetched https://github.com/apple/swift-numerics from cache (8.01s)
+Fetched https://github.com/ml-explore/mlx-swift.git from cache (8.02s)
+Computing version for https://github.com/ml-explore/mlx-swift.git
+Computed https://github.com/ml-explore/mlx-swift.git at 0.33.1 (8.54s)
+Computed https://github.com/ml-explore/mlx-swift.git at 0.33.1 (0.00s)
+Computing version for https://github.com/apple/swift-numerics
+Computed https://github.com/apple/swift-numerics at 1.1.1 (0.24s)
+Creating working copy for https://github.com/apple/swift-numerics
+Working copy of https://github.com/apple/swift-numerics resolved at 1.1.1
+Creating working copy for https://github.com/ml-explore/mlx-swift.git
