@@ -73,7 +73,8 @@ struct PaintUNet {
 
     func forward(
         sample: MLXArray, timestep: MLXArray,
-        transform: (String, ModelWeights, MLXArray) throws -> MLXArray
+        transform: (String, ModelWeights, MLXArray) throws -> MLXArray,
+        diagnostic: ((Int, String, MLXArray) -> Void)? = nil
     ) throws -> MLXArray {
         try forward(samples: [sample], timestep: timestep) { _, key, weights, hidden in
             try transform(key, weights, hidden)
@@ -89,7 +90,8 @@ struct PaintUNet {
     // time projection are shared, so image operations retain their batch shapes.
     func forward(
         samples: [MLXArray], timestep: MLXArray,
-        transform: (Int, String, ModelWeights, MLXArray) throws -> MLXArray
+        transform: (Int, String, ModelWeights, MLXArray) throws -> MLXArray,
+        diagnostic: ((Int, String, MLXArray) -> Void)? = nil
     ) throws -> [MLXArray] {
         guard let sample = samples.first else {
             throw RuntimeError.invalidInput("Expected at least one Paint UNet input")
@@ -129,9 +131,9 @@ struct PaintUNet {
                                                  time: resnetTime, weights: weights)
                     if level < 3 {
                         branch.hidden = try spatialTransformer("\(prefix).attentions.\(layer)",
-                                                               key: "down_\(level)_\(layer)_0", branch.hidden, weights: weights) {
-                            try transform(index, $0, $1, $2)
-                        }
+                                                               key: "down_\(level)_\(layer)_0", branch.hidden, weights: weights,
+                                                               transform: { try transform(index, $0, $1, $2) },
+                                                               diagnostic: diagnostic.map { callback in { label, value in callback(index, "down_\(level)_\(layer)_0.\(label)", value) } })
                     }
                     branch.skips.append(branch.hidden)
                 }
@@ -146,9 +148,9 @@ struct PaintUNet {
             branch.hidden = try residual("mid_resnet_0", branch.hidden, time: resnetTime, weights: weights)
         }
         try stage("mid_attn") { index, branch, weights in
-            branch.hidden = try spatialTransformer("mid_attn", key: "mid_0_0", branch.hidden, weights: weights) {
-                try transform(index, $0, $1, $2)
-            }
+            branch.hidden = try spatialTransformer("mid_attn", key: "mid_0_0", branch.hidden, weights: weights,
+                                                   transform: { try transform(index, $0, $1, $2) },
+                                                   diagnostic: diagnostic.map { callback in { label, value in callback(index, "mid_0_0.\(label)", value) } })
         }
         try stage("mid_resnet_1") { _, branch, weights in
             branch.hidden = try residual("mid_resnet_1", branch.hidden, time: resnetTime, weights: weights)
@@ -163,9 +165,9 @@ struct PaintUNet {
                                                  time: resnetTime, weights: weights)
                     if level > 0 {
                         branch.hidden = try spatialTransformer("\(prefix).attentions.\(layer)",
-                                                               key: "up_\(level)_\(layer)_0", branch.hidden, weights: weights) {
-                            try transform(index, $0, $1, $2)
-                        }
+                                                               key: "up_\(level)_\(layer)_0", branch.hidden, weights: weights,
+                                                               transform: { try transform(index, $0, $1, $2) },
+                                                               diagnostic: diagnostic.map { callback in { label, value in callback(index, "up_\(level)_\(layer)_0.\(label)", value) } })
                     }
                 }
                 if level < 3 {
@@ -204,14 +206,21 @@ struct PaintUNet {
 
     private func spatialTransformer(
         _ name: String, key: String, _ input: MLXArray, weights: ModelWeights,
-        transform: (String, ModelWeights, MLXArray) throws -> MLXArray
+        transform: (String, ModelWeights, MLXArray) throws -> MLXArray,
+        diagnostic: ((String, MLXArray) -> Void)? = nil
     ) throws -> MLXArray {
         let block = weights.scoped(to: name)
         let normalized = try groupNorm(name + ".norm", input, weights: weights)
             .reshaped(input.dim(0), input.dim(1) * input.dim(2), input.dim(3))
+        diagnostic?("norm", normalized)
         let projected = try block.linear("proj_in", normalized)
+        diagnostic?("proj_in", projected)
         let result = try transform(key, block.scoped(to: "transformer_blocks.0"), projected)
-        return try input + block.linear("proj_out", result).reshaped(input.shape)
+        let projectedOut = try block.linear("proj_out", result).reshaped(input.shape)
+        diagnostic?("proj_out", projectedOut)
+        let output = input + projectedOut
+        diagnostic?("residual", output)
+        return output
     }
 
     private func groupNorm(_ name: String, _ input: MLXArray, weights: ModelWeights) throws -> MLXArray {

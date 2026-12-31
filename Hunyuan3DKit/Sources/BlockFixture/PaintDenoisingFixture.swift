@@ -22,6 +22,7 @@ public enum PaintDenoisingFixture {
 
     public static func run(input: URL, weights: URL, config: URL, output: URL,
                            mode: Mode, frozenTrajectory: URL? = nil,
+                           diagnosticOutput: URL? = nil,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
                            canRetain: ((Int) -> Bool)? = nil,
@@ -57,12 +58,26 @@ public enum PaintDenoisingFixture {
                                          cacheAccess: cacheAccess, canRetain: canRetain)
         try progress("load_end")
         let frozen = try frozenTrajectory.map { try loadArrays(url: $0) }
+        var diagnostics: [String: MLXArray] = [:]
+        let diagnosticStep = ProcessInfo.processInfo.environment["HY3D_PAINT_DIAGNOSTIC_STEP"].flatMap(Int.init)
+        let diagnosticBranch = ProcessInfo.processInfo.environment["HY3D_PAINT_DIAGNOSTIC_BRANCH"].flatMap(Int.init)
         _ = try PaintDenoising.run(
             initial: initial, condition: condition, schedule: &schedule, network: network,
             sequentialCFG: sequentialCFG, bounded: bounded, reuseStages: mode == .reuseStages,
-            frozen: frozen, progress: progress
-        ) { trajectory in
+            frozen: frozen, progress: progress,
+            trajectory: { trajectory in
             try save(arrays: trajectory, url: output)
+            },
+            diagnostic: diagnosticOutput.map { _ in { step, branch, key, value in
+                guard diagnosticStep == nil || diagnosticStep == step,
+                      diagnosticBranch == nil || diagnosticBranch == branch else { return }
+                guard key.hasPrefix("up_3_2_0.") else { return }
+                diagnostics["step_\(step)_branch_\(branch)_\(key)"] = value
+            } }
+        )
+        if let diagnosticOutput {
+            try FileManager.default.createDirectory(at: diagnosticOutput, withIntermediateDirectories: true)
+            try save(arrays: diagnostics, url: diagnosticOutput.appendingPathComponent("up-3-2-0.safetensors"))
         }
     }
 

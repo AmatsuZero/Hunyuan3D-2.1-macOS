@@ -273,6 +273,7 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
                 try withFootprintSampling(denoising: metrics, round: round) { progress in
                     try PaintDenoisingFixture.run(input: paths[0], weights: paths[1], config: paths[2], output: output,
                                                   mode: mode, frozenTrajectory: frozen ? paths[4] : nil,
+                                                  diagnosticOutput: ProcessInfo.processInfo.environment["HY3D_PAINT_DIAGNOSTIC_DIR"].map { URL(fileURLWithPath: $0) },
                                                   weightAccess: mode.streamWeights ? metrics.record : nil,
                                                   stageCacheBytes: budget, cacheAccess: metrics.recordCache,
                                                   canRetain: residency?.permits, progress: progress)

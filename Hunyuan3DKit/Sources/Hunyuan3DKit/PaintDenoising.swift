@@ -24,7 +24,8 @@ package enum PaintDenoising {
         network: PaintInnerUNet, sequentialCFG: Bool, bounded: Bool, reuseStages: Bool = false,
         frozen: [String: MLXArray]? = nil, progress: (String) throws -> Void,
         trajectory: (([String: MLXArray]) throws -> Void)? = nil,
-        trajectoryStep: ((TrajectoryStep) throws -> Void)? = nil
+        trajectoryStep: ((TrajectoryStep) throws -> Void)? = nil,
+        diagnostic: ((Int, Int, String, MLXArray) -> Void)? = nil
     ) throws -> MLXArray {
         guard trajectory == nil || trajectoryStep == nil else {
             throw RuntimeError.invalidInput("Choose complete or streaming Paint trajectory capture")
@@ -52,7 +53,9 @@ package enum PaintDenoising {
                     try progress("step_\(index)_branch_\(branch)_\(key)_end")
                 }, branchCompleted: { branch in
                     try progress("step_\(index)_branch_\(branch)_end")
-                })
+                }, diagnostic: diagnostic.map { callback in { branch, key, value in
+                    callback(index, branch, key, value)
+                } })
                 : network.predict(sample: input, timestep: timestep, conditions: condition,
                                   bounded: bounded) { key in
                     try progress("step_\(index)_\(key)_end")
