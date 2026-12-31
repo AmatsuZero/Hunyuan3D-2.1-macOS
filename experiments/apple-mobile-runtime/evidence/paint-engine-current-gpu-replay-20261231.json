@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "scope": "current HEAD 38372c6 GPU-visible macOS Aloe replay, dense control and q8 candidate",
+  "head": "38372c6d0dba911348ef4b8f7b8fa728c6289b13",
+  "mlx_swift_revision": "4838dd67987ffb10bfa75005cdf5f8766171d3e8",
+  "fixture": "experiments/apple-mobile-runtime/evidence/paint-engine-matched-q8-20261231.cTSBc9/aloe-device-fixture",
+  "binary": "/private/tmp/BlockParity-current-gpu",
+  "runs": {
+    "dense": {
+      "stdout_sha256": "bef662c4206526e3e3fce2e816cc5bfd18ada3620472fc72c4e5d6987ecacacd",
+      "stderr_sha256": "b04914dede20541f032f16e123cddf31f816c368052e940a877877d323f5d39a",
+      "trajectory_sha256": "9cb9511bd8ff36b8b3ae6247ab7657397455e354d63e4c61c6e70ebeda82a60c",
+      "conditions_sha256": "5dbffb41c91805cc14a08481363bcd7519a7a7464521bd9172d9583d663346a3",
+      "mlx_peak_bytes": 2649447728,
+      "released_phys_footprint_bytes": 744244664,
+      "output_sha256": {
+        "material.rgb8": "64f21458d242f8aba0bce185235217d22ee1531f1955821c242415fc3279f0e1",
+        "coverage.u8": "83887bf7719bce8b25b105a41064403a406a87e4128f4b79406696492f6f5fa8",
+        "conditions.safetensors": "5dbffb41c91805cc14a08481363bcd7519a7a7464521bd9172d9583d663346a3",
+        "paint.glb": "3ded8362d6964a2844d3a2837aa54025bf7dca81529d52c8cc42692c154e1dcf",
+        "diffusion-output.safetensors": "0beb8cb4598c129abe4676d3010ff274403828532e77aad87b32375ac4a2e861",
+        "albedo.rgb8": "7ad7b566a5c53e6ef2ff223fe3c0a4f96e3a3c877c3294687286e2a9e956fc3e",
+        "trajectory.safetensors": "9cb9511bd8ff36b8b3ae6247ab7657397455e354d63e4c61c6e70ebeda82a60c"
+      }
+    },
+    "q8": {
+      "stdout_sha256": "15de2cbdf7ae83f850136279d4180ec35eaf50aaf5cf42fe904ab67b4dfdbe1c",
+      "stderr_sha256": "3e1f174cf3851771bffd773b134e14403af5d5153a9f8ca9f0170626f01645f6",
+      "trajectory_sha256": "5dbaed5b156c731ed5259918e91c8a6e18286986eac8e4a267490af766641327",
+      "conditions_sha256": "155d69bb62e59299e025a566b3829957847540a25ed4abf311924fc20d39620b",
+      "mlx_peak_bytes": 2649447734,
+      "released_phys_footprint_bytes": 632145384,
+      "output_sha256": {
+        "material.rgb8": "600e887d9f5867bb54930c408adc181f3ed3543fbb9768f087ddecc3bfc0ed0c",
+        "coverage.u8": "83887bf7719bce8b25b105a41064403a406a87e4128f4b79406696492f6f5fa8",
+        "conditions.safetensors": "155d69bb62e59299e025a566b3829957847540a25ed4abf311924fc20d39620b",
+        "paint.glb": "20bb20dc0e61a6eb493dfd56ab7a4d2f2094dd5e129b750e4e9ac0021c29040f",
+        "diffusion-output.safetensors": "64d49f9aea94fb07648280c6329139bebe9ef6183b9e7e7a2e58c3bec302f639",
+        "albedo.rgb8": "4a7fdc9983a8d96f9ad2acfbbf591f3bf99eba84cf8444d2792cc4066c255674",
+        "trajectory.safetensors": "5dbaed5b156c731ed5259918e91c8a6e18286986eac8e4a267490af766641327"
+      }
+    }
+  },
+  "comparisons": {
+    "dense_vs_preserved_dense": {
+      "path": "experiments/apple-mobile-runtime/evidence/paint-engine-dense-current-gpu-replay-20261231.vs-old.json",
+      "passed": false,
+      "max_nrmse": 0.021306063697108576,
+      "min_cosine": 0.9997730097131968,
+      "first_bad": "guided_11"
+    },
+    "dense_repeat": {
+      "path": "experiments/apple-mobile-runtime/evidence/paint-engine-dense-current-gpu-replay-20261231.vs-fresh-old.json",
+      "passed": true,
+      "max_nrmse": 0.0,
+      "min_cosine": 0.9999999999999998
+    },
+    "dense_vs_q8": {
+      "path": "experiments/apple-mobile-runtime/evidence/paint-engine-current-gpu-replay-20261231.dense-vs-q8.json",
+      "passed": false,
+      "max_nrmse": 0.046746461703092594,
+      "min_cosine": 0.9989071004753554,
+      "first_bad": "guided_1"
+    }
+  },
+  "conclusion": {
+    "current_binary_reproducible": true,
+    "q8_bundle_malformed": false,
+    "q8_strict_quality_gate": false,
+    "dense_control_matches_preserved_baseline": false,
+    "next_action": "identify the source/build difference between the preserved exact baseline and current HEAD before changing q8 policy"
+  }
+}
