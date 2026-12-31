@@ -156,3 +156,12 @@ The local resource-mode `BlockParity` gate then completed for both targets with 
 - iPhoneOS BlockParity SHA-256: `60b5ea19fb0284626b671b734c82661d42c6eb97a145438931431dfdfcf635dd`
 
 This closes the AOT and target compilation gate. It does not change the current-source iPhone replay boundary: signing identity and CoreDeviceService remain separate device gates.
+
+## Current-source device replay update (2026-12-31)
+
+- **Verified**：current-source checkout `f2e5951` was personally signed, installed and replayed on iPhone 16 Pro Max under run `C9BA57BD-9D3B-48BA-9E02-AC0FC892D324`. The receipt is `status=success` / `reason=completed`, with 23,023 telemetry samples.
+- **Verified**：GLB structure, ordered geometry, ordered UV, embedded PBR pixels and coverage IoU `0.9999990920411506` passed.
+- **Verified**：peak XNU footprint `2615.83 MiB`, peak MLX `2341.55 MiB`, minimum available memory `3527.86 MiB`, released MLX cache `0`.
+- **Verified**：strict q8 cross-host trajectory remains failed (`max NRMSE 0.0381421511`, `min cosine 0.9992724624`, final latent NRMSE `0.0173470242`). q8 remains opt-in only.
+- **Hypothesis**：the historical dense baseline root cause remains unresolved; the current dense GPU first strict mismatch is `guided_11`.
+- **Documented**：full raw recovery and comparison evidence is recorded in `docs/research/apple-mobile-runtime/40-paint-engine-current-source-device-replay-20261231.md`.
