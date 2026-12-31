@@ -7,9 +7,9 @@
     "item_count": 30,
     "status_counts": {
       "Done": 21,
-      "In Progress": 3,
+      "In Progress": 4,
       "Blocked": 2,
-      "Backlog": 4
+      "Backlog": 3
     }
   },
   "items": [
@@ -112,7 +112,7 @@
     {
       "number": 19,
       "title": "复核 MemoryProbe 系统事件与多设备资源预算",
-      "status": "Backlog",
+      "status": "In Progress",
       "labels": []
     },
     {
@@ -200,5 +200,6 @@
     "state": "open",
     "open_issues": 3,
     "closed_issues": 24
-  }
+  },
+  "readback_date": "2027-01-01"
 }

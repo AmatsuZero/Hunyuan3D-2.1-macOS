@@ -9,17 +9,19 @@ The authoritative compact GitHub readback is stored beside this report in `48-pr
 ## Current Project #1 state
 
 - **Verified**: Project #1 is open (`closed=false`) and contains 30 items.
-- **Verified**: 21 items are `Done`, 3 are `In Progress`, 2 are `Blocked`, and 4 are `Backlog`.
+- **Verified**: 21 items are `Done`, 4 are `In Progress`, 2 are `Blocked`, and 3 are `Backlog`.
 - **Verified**: Board completion by item count is `21/30 = 70%`.
-- **Documented**: The 70% figure is a tracking ratio. It is not a claim that the whole production scope is 70% quality-complete.
+- **Verified**: The current GitHub readback on 2027-01-01 is 21 Done, 4 In Progress, 2 Blocked and 3 Backlog.
+
+**Documented**: The 70% figure is a tracking ratio. It is not a claim that the whole production scope is 70% quality-complete.
 
 ### Remaining items
 
 | Status | Issues | Meaning |
 |---|---|---|
-| In Progress | #13, #24, #31 | Active acceptance gates remain open. |
+| In Progress | #13, #19, #24, #31 | Active acceptance gates remain open; #19 now has documented single-device budget evidence. |
 | Blocked | #15, #16 | iPhone 17 Pro Max and physical iPad evidence cannot be collected with the currently available hardware. |
-| Backlog | #19, #25, #26, #27 | Resource-event acceptance, ordinary-image end-to-end generation, production migration, and model distribution remain separate deliverables. |
+| Backlog | #25, #26, #27 | Ordinary-image end-to-end generation, production migration, and model distribution remain separate deliverables. |
 
 ## What is already accepted
 
@@ -40,7 +42,7 @@ Project #1 spans several milestones, so closing Milestone #8 does not close the 
 ## Closeout decision
 
 - **Estimated**: The core Apple Paint Engine is on a credible path to completion because the Mac path and the iPhone 16 Pro Max execution path are already verified.
-- **Blocked**: The entire Project cannot be marked complete while #13, #24, #31, #19, #25, #26 or #27 remain unresolved, and while #15/#16 have no accepted device evidence or an explicit scope decision.
+- **Blocked**: The entire Project cannot be marked complete while #13, #24, #31, #19, #25, #26 or #27 remain unresolved, and while #15/#16 have no accepted device evidence or an explicit scope decision. #19 now has a documented single-device stage but remains open for exact Jetsam attribution and multi-device extension.
 - **Documented**: A defensible Project #1 close requires one of two explicit product decisions:
   1. finish all 30 board items, including Milestones #9–#11; or
   2. close the current Alpha scope after #13 and the selected device gates, then move #19/#25/#26/#27 into a separately scoped production project.
