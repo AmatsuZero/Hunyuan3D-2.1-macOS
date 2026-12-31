@@ -1,0 +1,93 @@
+{
+  "evidence": "Verified",
+  "reference": "macOS Dense Quality GLB, previously verified bitwise against Python Quality",
+  "candidate": "iPhone 16 Pro Max Aloe q8 GLB",
+  "geometry": {
+    "sha256": [
+      "cf31327c367b8c997f770904012a6346de68be9d6a45d1d6c7ce202e23a1739b",
+      "f6dd1aec4b0843914257748cea137ace2e712f8aa50704beeb69f6a0d7bbf875"
+    ],
+    "baseline": {
+      "vertices_welded": 3966,
+      "faces": 7916,
+      "watertight": true,
+      "euler": 8,
+      "volume": 0.5173874940627815,
+      "face_components": 9
+    },
+    "optimized": {
+      "vertices_welded": 3966,
+      "faces": 7916,
+      "watertight": true,
+      "euler": 8,
+      "volume": 0.5173874940627815,
+      "face_components": 9
+    },
+    "chamfer_l1_symmetric_mean_20k": 0.0,
+    "surface_distance_p95_20k": 0.0
+  },
+  "embedded_pbr": [
+    {
+      "albedo": {
+        "baseline_shape": [
+          1024,
+          1024,
+          4
+        ],
+        "optimized_shape": [
+          1024,
+          1024,
+          4
+        ],
+        "same_shape": true,
+        "pixel_equal": false,
+        "mae_8bit": 0.6344521045684814,
+        "max_error_8bit": 121,
+        "different_pixel_fraction": 0.8423423767089844,
+        "ssim": 0.9943934807586379
+      },
+      "metallic_roughness": {
+        "baseline_shape": [
+          1024,
+          1024,
+          3
+        ],
+        "optimized_shape": [
+          1024,
+          1024,
+          3
+        ],
+        "same_shape": true,
+        "pixel_equal": false,
+        "mae_8bit": 0.7485373814900717,
+        "max_error_8bit": 156,
+        "different_pixel_fraction": 0.8193073272705078,
+        "ssim": 0.9907584785537614
+      }
+    }
+  ],
+  "seam_texel_delta_reference": {
+    "albedo": {
+      "sample_pairs": 4143,
+      "mean_abs_8bit": 10.985172271728516,
+      "p95_abs_8bit": 58.2672348022456
+    },
+    "metallic_roughness": {
+      "sample_pairs": 4143,
+      "mean_abs_8bit": 7.579483509063721,
+      "p95_abs_8bit": 41.0
+    }
+  },
+  "seam_texel_delta_candidate": {
+    "albedo": {
+      "sample_pairs": 4143,
+      "mean_abs_8bit": 11.005755424499512,
+      "p95_abs_8bit": 58.37984619140603
+    },
+    "metallic_roughness": {
+      "sample_pairs": 4143,
+      "mean_abs_8bit": 7.5782952308654785,
+      "p95_abs_8bit": 40.59874153137207
+    }
+  }
+}

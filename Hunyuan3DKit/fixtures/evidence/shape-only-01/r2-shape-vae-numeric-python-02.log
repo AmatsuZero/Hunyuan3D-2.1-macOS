@@ -1,0 +1,13 @@
+{
+  "decoded_shape": [
+    1,
+    4096,
+    1024
+  ],
+  "query_count": 729,
+  "decoded_nrmse": 0.0011288143435458475,
+  "logits_nrmse": 0.0002167113632920419,
+  "sign_agreement": 1.0,
+  "threshold": 0.01,
+  "passed": true
+}

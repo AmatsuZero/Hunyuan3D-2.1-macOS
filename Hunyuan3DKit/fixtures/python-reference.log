@@ -1,0 +1,16 @@
+{
+  "shape_weight_tensors": 61,
+  "paint_weight_tensors": 43,
+  "outputs": {
+    "shape": [
+      1,
+      20,
+      2048
+    ],
+    "paint": [
+      4,
+      8,
+      320
+    ]
+  }
+}

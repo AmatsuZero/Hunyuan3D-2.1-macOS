@@ -37,7 +37,7 @@ package enum PaintConditionTensors {
         guard let queue = device.makeCommandQueue() else {
             throw RuntimeError.invalidInput("Missing Paint rotary Metal command queue")
         }
-        let library = try loadRasterizer(device: device)
+        let library = try loadPaintKernelLibrary(device: device)
         guard let function = library.makeFunction(name: "rotaryFrequencies") else {
             throw RuntimeError.invalidInput("Missing rotaryFrequencies kernel")
         }

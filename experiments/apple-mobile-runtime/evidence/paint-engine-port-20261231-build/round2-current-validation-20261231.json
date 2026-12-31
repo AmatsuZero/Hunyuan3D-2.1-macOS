@@ -1,0 +1,18 @@
+{
+  "schema": "apple-mobile-runtime.paint-engine-current-validation.v1",
+  "run_date": "2026-12-31",
+  "classification": "PartiallyVerified",
+  "verified": {
+    "paint_fixture_unittests": {"passed": true, "tests": 6, "log": "paint-fixtures-current-20261231-0428.log"},
+    "swift_parse": {"passed": true, "scope": "Hunyuan3DKit/Sources/**/*.swift", "log": "swift-parse-current-20261231-0428.log"},
+    "drive_upload_receipt": {"passed": true, "log": "drive-upload-current.json"}
+  },
+  "blocked": {
+    "metal_toolchain": {"reason": "xcrun cannot find metallib and xcodebuild MobileAsset catalog fetch fails", "log": "metaltoolchain-current-20261231-0427.log"},
+    "mlx_gpu_runtime": {"reason": "test process reports no Metal device in current sandbox", "log": "macos-mlx-device-current-20261231-0428.log"}
+  },
+  "cleanup": {
+    "removed": ["/tmp/hy3d-paint-progress-20261231-rerun6.tar.gz", "/tmp/hy3d-paint-progress-20261231-rerun7.tar.gz", "/tmp/hy3d-paint-progress-20261231-rerun8.tar.gz", ".git-index-stage"],
+    "kept": ["artifacts symlink", "existing dirty macOS optimization changes", "all source and evidence files"]
+  }
+}

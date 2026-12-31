@@ -1,0 +1,54 @@
+test_mlx_paint_vae (unittest.loader._FailedTest.test_mlx_paint_vae) ... ERROR
+test_app_reports_how_to_install_missing_ui (tests.test_launchers.LauncherTests.test_app_reports_how_to_install_missing_ui) ... usage: app [-h] [--model_path MODEL_PATH] [--subfolder SUBFOLDER]
+           [--texgen_model_path TEXGEN_MODEL_PATH] [--port PORT] [--host HOST]
+           [--device DEVICE] [--backend {mlx-standalone,torch}]
+           [--mc_algo MC_ALGO] [--cache-path CACHE_PATH] [--enable_t23d]
+           [--disable_tex] [--enable_flashvdm] [--compile] [--low_vram_mode]
+app: error: Gradio is not installed. Run the runtime setup command for the selected backend with --with-ui.
+ok
+test_direct_cli_help_is_lightweight (tests.test_launchers.LauncherTests.test_direct_cli_help_is_lightweight) ... ok
+test_existing_bare_model_directory_keeps_caller_relative_meaning (tests.test_launchers.LauncherTests.test_existing_bare_model_directory_keeps_caller_relative_meaning) ... ok
+test_explicit_standalone_forwards_without_changing_caller_paths (tests.test_launchers.LauncherTests.test_explicit_standalone_forwards_without_changing_caller_paths) ... ok
+test_explicit_torch_app_adds_ui_to_an_existing_runtime (tests.test_launchers.LauncherTests.test_explicit_torch_app_adds_ui_to_an_existing_runtime) ... ok
+test_explicit_torch_selection_installs_runtime_when_missing (tests.test_launchers.LauncherTests.test_explicit_torch_selection_installs_runtime_when_missing) ... ok
+test_help_is_lightweight_and_does_not_import_torch_or_gradio (tests.test_launchers.LauncherTests.test_help_is_lightweight_and_does_not_import_torch_or_gradio) ... ok
+test_intel_macos_default_remains_torch_pipeline (tests.test_launchers.LauncherTests.test_intel_macos_default_remains_torch_pipeline) ... ok
+test_linux_app_defaults_to_torch_pipeline (tests.test_launchers.LauncherTests.test_linux_app_defaults_to_torch_pipeline) ... ok
+test_linux_default_remains_torch_pipeline (tests.test_launchers.LauncherTests.test_linux_default_remains_torch_pipeline) ... ok
+test_macos_app_defaults_to_standalone_mlx (tests.test_launchers.LauncherTests.test_macos_app_defaults_to_standalone_mlx) ... ok
+test_macos_cli_defaults_to_standalone_mlx (tests.test_launchers.LauncherTests.test_macos_cli_defaults_to_standalone_mlx) ... ok
+test_macos_cli_forwards_the_optional_mlx_quality_policy (tests.test_launchers.LauncherTests.test_macos_cli_forwards_the_optional_mlx_quality_policy) ... ok
+test_macos_default_cli_keeps_the_demo_image_and_output_defaults (tests.test_launchers.LauncherTests.test_macos_default_cli_keeps_the_demo_image_and_output_defaults) ... ok
+test_macos_torch_app_preserves_legacy_flag_spelling (tests.test_launchers.LauncherTests.test_macos_torch_app_preserves_legacy_flag_spelling) ... ok
+test_macos_torch_cli_uses_the_separate_torch_runtime (tests.test_launchers.LauncherTests.test_macos_torch_cli_uses_the_separate_torch_runtime) ... ok
+test_missing_checkout_hint_preserves_macos_mlx_environment (tests.test_launchers.LauncherTests.test_missing_checkout_hint_preserves_macos_mlx_environment) ... ok
+test_non_apple_launcher_preserves_explicit_cuda_device (tests.test_launchers.LauncherTests.test_non_apple_launcher_preserves_explicit_cuda_device) ... ok
+test_other_platform_checkout_hint_keeps_torch_default_commands (tests.test_launchers.LauncherTests.test_other_platform_checkout_hint_keeps_torch_default_commands) ... ok
+test_package_metadata_declares_only_lightweight_launch_package (tests.test_launchers.LauncherTests.test_package_metadata_declares_only_lightweight_launch_package) ... ok
+test_prepare_input_image_removes_rgb_background_and_keeps_alpha (tests.test_launchers.LauncherTests.test_prepare_input_image_removes_rgb_background_and_keeps_alpha) ... ok
+test_shared_paint_config_prefers_root_checkpoint_then_legacy_fallback (tests.test_launchers.LauncherTests.test_shared_paint_config_prefers_root_checkpoint_then_legacy_fallback) ... ok
+test_windows_app_defaults_to_torch_pipeline (tests.test_launchers.LauncherTests.test_windows_app_defaults_to_torch_pipeline) ... ok
+test_windows_default_remains_torch_hybrid (tests.test_launchers.LauncherTests.test_windows_default_remains_torch_hybrid) ... ok
+test_windows_explicit_torch_uses_torch_hybrid (tests.test_launchers.LauncherTests.test_windows_explicit_torch_uses_torch_hybrid) ... ok
+test_windows_rejects_explicit_mlx_backend (tests.test_launchers.LauncherTests.test_windows_rejects_explicit_mlx_backend) ... usage: cli [-h] [--image IMAGE] [--output-dir OUTPUT_DIR] [--device DEVICE]
+           [--backend {mlx-standalone,torch}] [--no-texture]
+cli: error: --backend mlx-standalone requires Apple Silicon macOS.
+ok
+
+======================================================================
+ERROR: test_mlx_paint_vae (unittest.loader._FailedTest.test_mlx_paint_vae)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_mlx_paint_vae
+Traceback (most recent call last):
+  File "/Users/daubert/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/unittest/loader.py", line 162, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/tests/test_mlx_paint_vae.py", line 12, in <module>
+    import mlx.core as mx
+ImportError: [metal::load_device] No Metal device available. This typically occurs in headless, sandboxed, or virtualized macOS sessions where the GPU is not accessible.
+
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.067s
+
+FAILED (errors=1)

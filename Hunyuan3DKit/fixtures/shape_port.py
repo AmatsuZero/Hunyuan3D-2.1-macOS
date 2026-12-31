@@ -7,6 +7,11 @@ from pathlib import Path
 import shutil
 import sys
 
+import mlx.core as mx
+import numpy as np
+from PIL import Image
+import trimesh
+
 ROOT = Path(__file__).resolve().parents[2]
 SHAPE = ROOT / "artifacts/mlx-bundles/shape"
 sys.path[:0] = [str(ROOT / "hy3dshape"), str(ROOT / "tools/quality_demo"), str(ROOT)]
@@ -25,9 +30,6 @@ def prepare(args):
         name = "shape-dit-q8-blocks-only.safetensors"
         (out / name).symlink_to((args.bundle / name).resolve(strict=True))
     if args.latents:
-        import mlx.core as mx
-        import numpy as np
-
         latent = np.load(args.latents, allow_pickle=False)
         if latent.shape != (1, 4096, 64) or latent.dtype != np.float16:
             raise ValueError("expected an FP16 [1,4096,64] latent")
@@ -37,8 +39,6 @@ def prepare(args):
 
 
 def nrmse(reference, candidate):
-    import numpy as np
-
     a, b = (np.asarray(value, dtype=np.float64) for value in (reference, candidate))
     if a.shape != b.shape or not np.isfinite(a).all() or not np.isfinite(b).all():
         raise ValueError("invalid parity tensors")
@@ -46,9 +46,6 @@ def nrmse(reference, candidate):
 
 
 def condition(directory, native_library):
-    import mlx.core as mx
-    from PIL import Image
-
     from hy3dpaint.mlx_dinov2 import MLXDinoV2, preprocess_for_shape
     from hy3dshape.mlx_shape_pipeline import recenter_image_v2
     from run_mlx_end_to_end import NativeImageOps
@@ -75,9 +72,6 @@ def condition(directory, native_library):
 
 
 def vae_parity(directory):
-    import mlx.core as mx
-    import numpy as np
-
     from hy3dshape.mlx_shape_vae import MLXShapeVAE
 
     latent = mx.load(str(directory / "input.safetensors"))["latent"]
@@ -104,9 +98,6 @@ def vae_parity(directory):
 
 
 def geometry(source):
-    import numpy as np
-    import trimesh
-
     mesh = trimesh.load(source, force="mesh", process=False)
     with source.open("rb") as stream:
         sha = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -152,70 +143,31 @@ def summarize_device(source, settings):
     return 0 if passed else 1
 
 
-def compare_meshes(reference, candidate):
-    import numpy as np
-    from scipy.spatial import cKDTree
-    import trimesh
-
-    summaries, samples, hashes = [], [], []
-    for path in (reference, candidate):
-        mesh = trimesh.load(path, force="mesh", process=False)
-        mesh.merge_vertices(merge_tex=True, merge_norm=True)
-        mesh.remove_unreferenced_vertices()
-        if not len(mesh.faces) or not np.isfinite(mesh.vertices).all():
-            raise ValueError(f"expected finite, nonempty geometry: {path}")
-        summaries.append({
-            "vertices_welded": len(mesh.vertices), "faces": len(mesh.faces),
-            "watertight": bool(mesh.is_watertight), "euler": int(mesh.euler_number),
-            "volume": float(mesh.volume),
-            "face_components": len(trimesh.graph.connected_components(
-                mesh.face_adjacency, nodes=np.arange(len(mesh.faces)))),
-        })
-        samples.append(trimesh.sample.sample_surface(mesh, 20_000, seed=42)[0])
-        with path.open("rb") as stream:
-            hashes.append(hashlib.file_digest(stream, "sha256").hexdigest())
-    a, b = samples
-    distances = np.concatenate((cKDTree(a).query(b, k=1)[0], cKDTree(b).query(a, k=1)[0]))
-    return {
-        "sha256": hashes, "baseline": summaries[0], "optimized": summaries[1],
-        "chamfer_l1_symmetric_mean_20k": float(distances.mean()),
-        "surface_distance_p95_20k": float(np.percentile(distances, 95)),
-    }
-
-
-def review(reference, candidate, target, native_library, metrics_dir, reference_label):
-    from PIL import Image, ImageDraw
-    import trimesh
-
+def review(reference, candidate, target, native_library):
+    from PIL import ImageDraw
     from run_mlx_end_to_end import MLXMeshRender, NativeImageOps
 
-    cameras = [(0, 0), (15, 35), (0, 180), (15, 325)]
-    if metrics_dir is None:
-        result = compare_meshes(reference, candidate)
-    else:
-        sys.path.insert(0, str(metrics_dir))
-        from compare import CAMERAS, pair_meshes
+    sys.path.insert(0, str(ROOT / "experiments/apple-mobile-runtime/round2-low-memory"))
+    from compare import CAMERAS, pair_meshes
 
-        cameras = CAMERAS
-        result = pair_meshes([reference, candidate])
-
+    result = pair_meshes([reference, candidate])
     native = NativeImageOps(native_library)
     sheet = Image.new("RGB", (1024, 556), (240, 240, 240))
     draw = ImageDraw.Draw(sheet)
     masks = []
-    for row, (label, source) in enumerate(((reference_label, reference), ("Swift Shape Only", candidate))):
+    for row, (label, source) in enumerate((("Python macOS baseline", reference), ("Swift Shape Only", candidate))):
         mesh = trimesh.load(source, force="mesh", process=False)
         render = MLXMeshRender(default_resolution=256, texture_size=256, image_ops=native)
         render.load_mesh(mesh=mesh)
         row_masks = []
         top = row * 278
         draw.text((10, top + 5), label, fill=(25, 25, 25))
-        for view, (elevation, azimuth) in enumerate(cameras):
+        for view, (elevation, azimuth) in enumerate(CAMERAS):
             frame = render.render_normal(elevation, azimuth, use_abs_coor=True, return_type="pl").convert("RGB")
             sheet.paste(frame, (view * 256, top + 22))
             row_masks.append(render.render_alpha(elevation, azimuth)[0, ..., 0] > 0)
         masks.append(row_masks)
-    result["silhouette_cameras_elevation_azimuth_degrees"] = cameras
+    result["silhouette_cameras_elevation_azimuth_degrees"] = CAMERAS
     result["silhouette_normalization"] = "each mesh centered and scaled by the renderer"
     result["surface_distance_coordinates"] = "original GLB coordinates"
     result["silhouette_iou_4_views"] = [float((a & b).sum() / (a | b).sum()) if (a | b).any() else None
@@ -245,15 +197,11 @@ def main():
     mobile = subparsers.add_parser("summarize-device")
     mobile.add_argument("source", type=Path)
     mobile.add_argument("settings", type=Path)
-    alpha = subparsers.add_parser("summarize-alpha", help="check three consecutive Baseline device runs")
-    alpha.add_argument("directory", type=Path)
     comparison = subparsers.add_parser("review-glb")
     comparison.add_argument("reference", type=Path)
     comparison.add_argument("candidate", type=Path)
     comparison.add_argument("preview", type=Path)
     comparison.add_argument("--native-library", type=Path, required=True)
-    comparison.add_argument("--metrics-dir", type=Path, help="optional Round 2 research comparator")
-    comparison.add_argument("--reference-label", default="Python macOS baseline")
     args = parser.parse_args()
     if args.action == "prepare":
         return prepare(args)
@@ -263,13 +211,8 @@ def main():
         return vae_parity(args.directory)
     if args.action == "summarize-device":
         return summarize_device(args.source, args.settings)
-    if args.action == "summarize-alpha":
-        from shape_alpha_summary import report
-
-        return report(args.directory)
     if args.action == "review-glb":
-        return review(args.reference, args.candidate, args.preview, args.native_library,
-                      args.metrics_dir, args.reference_label)
+        return review(args.reference, args.candidate, args.preview, args.native_library)
     return geometry(args.source)
 
 

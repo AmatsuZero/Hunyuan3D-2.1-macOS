@@ -1,0 +1,17 @@
+date=2026-12-31T07:37:29Z
+xcode=Xcode 27.3 Build version 27C47 
+toolroot=/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.qCWPXo/Metal.xctoolchain
+metal=/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.qCWPXo/Metal.xctoolchain/usr/bin/metal
+metallib=/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.qCWPXo/Metal.xctoolchain/usr/bin/metallib
+-rwxr-xr-x  1 root  wheel  238464 Nov 20 12:59 /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.qCWPXo/Metal.xctoolchain/usr/bin/metal
+lrwxr-xr-x  1 root  wheel       7 Nov 20 12:59 /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.qCWPXo/Metal.xctoolchain/usr/bin/metallib -> air-lld
+Generated /tmp/hy3d-metaltoolchain-recheck-20261231/default-macos.metallib
+2026-12-31 15:37:31.821 xcodebuild[15378:73583954]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-31 15:37:32.002 xcodebuild[15378:73583951] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-12-31 15:37:32.430 xcodebuild[15382:73583976]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-31 15:37:32.560 xcodebuild[15382:73583975] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+Generated /tmp/hy3d-metaltoolchain-recheck-20261231/default-iphoneos.metallib
+4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe  /tmp/hy3d-metaltoolchain-recheck-20261231/default-iphoneos.metallib
+c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31  /tmp/hy3d-metaltoolchain-recheck-20261231/default-macos.metallib
+/tmp/hy3d-metaltoolchain-recheck-20261231/default-iphoneos.metallib: MetalLib executable, version 1.2.7
+/tmp/hy3d-metaltoolchain-recheck-20261231/default-macos.metallib:    MetalLib executable (MacOS), version 1.2.7

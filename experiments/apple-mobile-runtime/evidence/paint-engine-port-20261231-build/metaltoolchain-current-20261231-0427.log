@@ -1,0 +1,45 @@
+$ xcrun --find metallib
+xcrun: error: sh -c '/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -find metallib 2> /dev/null' failed with exit code 17664: (null) (errno=Undefined error: 0)
+xcrun: error: unable to find utility "metallib", not a developer tool or in PATH
+$ xcodebuild -downloadComponent MetalToolchain
+2026-12-31 04:29:14.004 xcodebuild[31773:70234324]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-31 04:29:14.108 xcodebuild[31773:70234323] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-12-31 04:29:14.304 xcodebuild[31773:70234327] CoreSimulatorService connection became invalid.  Simulator services will no longer be available.
+2026-12-31 04:29:14.308 xcodebuild[31773:70234331] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-31 04:29:14.308 xcodebuild[31773:70234331] The read-connection to the DB=/Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-31 04:29:14.308 xcodebuild[31773:70234331] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-31 04:29:14.308 xcodebuild[31773:70234331] DEBUG: there is no SQL cache DB located at /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db.
+2026-12-31 04:29:14.308 xcodebuild[31773:70234331] DEBUG: there is no SQL cache DB located at /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db-shm.
+2026-12-31 04:29:14.308 xcodebuild[31773:70234331] DEBUG: there is no SQL cache DB located at /Users/daubert/Library/Caches/com.apple.dt.xcodebuild/Cache.db-wal.
+Beginning asset download...
+2026-12-31 04:29:14.317 xcodebuild[31773:70234323] Writing error result bundle to /var/folders/_6/qw1yx_zd065f_22q9pm54_d80000gn/T/ResultBundle_2026-31-12_04-29-0014.xcresult
+2026-12-31 04:29:14.334 xcodebuild[31773:70234323] [MT] DVTAssertions: Warning in DVTFrameworks/DVTFoundation/FileTypes/DVTFileDataTypeDetection.m:80
+Details:  detectedTypeIdentifier (com.apple.xml-property-list) does not conform to matchedTypeIdentifier in MagicFileDataTypeDetector extenson com.apple.property-list. When both are specified, this conformance is required unless overridden by setting allowNonInheritance. extension.identifier:Xcode.MagicFileDataTypeDetector.XMLPlist
+Object:   <DVTFileDataTypeDetectionMagicCache: 0x786633fcc0>
+Method:   -initWithExtension:
+Thread:   <_NSMainThread: 0x10529d590>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-31 04:29:14.335 xcodebuild[31773:70234323] [MT] DVTAssertions: Warning in DVTFrameworks/DVTFoundation/FileTypes/DVTFileDataTypeDetection.m:80
+Details:  detectedTypeIdentifier (com.apple.binary-property-list) does not conform to matchedTypeIdentifier in MagicFileDataTypeDetector extenson com.apple.property-list. When both are specified, this conformance is required unless overridden by setting allowNonInheritance. extension.identifier:Xcode.MagicFileDataTypeDetector.BinaryPlist
+Object:   <DVTFileDataTypeDetectionMagicCache: 0x7865c9c9f0>
+Method:   -initWithExtension:
+Thread:   <_NSMainThread: 0x10529d590>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-12-31 04:29:14.357 xcodebuild[31773:70234337] Logging connecton invalid: <OS_xpc_error: <dictionary: 0x1e3403050> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1e3403190> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}>
+2026-12-31 04:29:14.357 xcodebuild[31773:70234324] Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=CoreSimulatorService connection became invalid.  Simulator services will no longer be available.}
+2026-12-31 04:29:14.357 xcodebuild[31773:70234337] Error opening log file (/Users/daubert/Library/Logs/CoreSimulator/CoreSimulator.com.apple.dt.xcodebuild.log): No such file or directory
+[-[SimDiskImageManager _onQueue_checkConnection:]:291] ERROR : simdiskimaged returned error (invalid), marking disconnected.
+[-[SimServiceContext sendRequest:reply:error:]:2069] ERROR : Unable to deliver request ({
+    request = "notification_subscription";
+    "set_path" = "/Users/daubert/Library/Developer/CoreSimulator/Devices";
+}) because we are not connected to CoreSimulatorService.
+[-[SimServiceContext initWithDeveloperDir:connectionType:error:]_block_invoke:551] ERROR : Could not get list of trusted mount directories: Error Domain=com.apple.CoreSimulator.SimError Code=409 "Cannot talk to the service used to manage runtime disk images (simdiskimaged) because its launchd job is not registered or was unloaded" UserInfo={NSLocalizedDescription=Cannot talk to the service used to manage runtime disk images (simdiskimaged) because its launchd job is not registered or was unloaded}
+[-[SimDiskImageManager init]:231] ERROR : Could not kickstart simdiskimaged; SimDiskImageManager services will not be available: Error Domain=NSPOSIXErrorDomain Code=53 "Software caused connection abort" UserInfo={NSLocalizedDescription=Error returned in reply from CoreSimulatorService: Connection invalid}
+[-[SimDiskImageManager _onQueue_checkConnection:]:275] ERROR : simdiskimaged connection is currently unavailable because connection became invalid
+2026-12-31 04:29:14.358 xcodebuild[31773:70234324]  IDESimulatorAvailability: startObservingSimulatorUpdates() FAILED to register SimDeviceSet observer
+xcodebuild: error: Failed fetching catalog for assetType (com.apple.MobileAsset.MetalToolchain), serverParameters ({
+    RequestedBuild = 27C47;
+}) 
+

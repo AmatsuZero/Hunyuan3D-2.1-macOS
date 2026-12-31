@@ -1,0 +1,8 @@
+{
+  "run_date": "2026-12-31",
+  "archive": "/tmp/hy3d-paint-progress-20261231-rerun6.tar.gz",
+  "sha256": "6abed0e339fcd54823aa31c54e4fd039f414f15a6a5a56b37a1ff5a6fb9f3749",
+  "drive_id": "148q2y1oMzgI0Y2UWewR6xUV2NNKIVZCQ",
+  "drive_url": "https://drive.google.com/file/d/148q2y1oMzgI0Y2UWewR6xUV2NNKIVZCQ/view?usp=drivesdk",
+  "contents": "Evidence and logs only, including cached MLX build and iOS target diagnostic."
+}

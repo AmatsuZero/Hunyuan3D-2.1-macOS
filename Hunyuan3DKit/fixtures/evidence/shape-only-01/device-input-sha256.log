@@ -1,0 +1,5 @@
+cede0305aedd950a6e4e0f217a9b17679317b58f840d5bbc40cbadda726d8302  /tmp/hy3d-shape-device-staging-01/shape-generate/foreground.png
+2a1a37a0be8a3320a947fa467dd0868449cc5648abd84a9e4f2020114c4e4daa  /tmp/hy3d-shape-device-staging-01/shape-generate/settings.json
+834901cf48432fea680232981e1025e5658987baf122e6ae302d908be60a55ed  /tmp/hy3d-shape-offline-01/shape-conditioner-dinov2l-float16.safetensors
+c69d36557a7c9dcb43332c1db40e28cc04b2e24a4ed2aef2b6905eaa66c0a070  /tmp/hy3d-shape-offline-01/shape-dit-q8-blocks-only.safetensors
+985dec7390ec72f058036a0039e6a7a1ce77cd33f87ea9c9c02a0dbf12aa3be9  /tmp/hy3d-shape-offline-01/shape-vae-decoder-float16.safetensors

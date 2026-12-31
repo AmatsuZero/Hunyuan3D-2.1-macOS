@@ -24,7 +24,7 @@ final class PaintViewRenderer {
     let faces: [Int32]
     private let indices: any MTLBuffer
     convenience init(device: any MTLDevice, vertices: [SIMD3<Float>], faces: [Int32]) throws {
-        try self.init(device: device, library: loadRasterizer(device: device), vertices: vertices, faces: faces)
+        try self.init(device: device, library: loadPaintKernelLibrary(device: device), vertices: vertices, faces: faces)
     }
 
     init(device: any MTLDevice, library: any MTLLibrary, vertices source: [SIMD3<Float>],

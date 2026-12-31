@@ -1,0 +1,1 @@
+rasterizer functions ["assign_faces", "assign_faces_tiebreak", "compute_barycentric", "rasterize_depth"]

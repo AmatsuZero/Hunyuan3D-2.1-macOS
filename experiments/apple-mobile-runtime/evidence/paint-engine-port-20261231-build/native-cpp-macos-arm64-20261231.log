@@ -1,0 +1,2 @@
+clang++: warning: treating 'c' input as 'c++' when in C++ mode, this behavior is deprecated [-Wdeprecated]
+EXIT_CODE=0

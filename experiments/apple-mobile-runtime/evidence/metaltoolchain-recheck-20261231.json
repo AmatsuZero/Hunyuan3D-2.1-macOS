@@ -1,0 +1,36 @@
+{
+  "schema": "apple-mobile-runtime.metaltoolchain-recheck.v1",
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "xcode": {
+    "version": "Xcode 27.3",
+    "build": "27C47",
+    "developer_dir": "/Applications/Xcode.app/Contents/Developer"
+  },
+  "toolchain": {
+    "installed": true,
+    "discovery": "xcrun --find metallib fails in ordinary shell",
+    "path": "/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.qCWPXo/Metal.xctoolchain",
+    "metal": "present_and_executable",
+    "metallib": "present_and_executable"
+  },
+  "builds": [
+    {
+      "platform": "macos",
+      "target": "air64-apple-macos14.0",
+      "status": "passed",
+      "output": "/tmp/hy3d-metaltoolchain-recheck-20261231/default-macos.metallib",
+      "format": "MetalLib executable (MacOS), version 1.2.7",
+      "sha256": "c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31"
+    },
+    {
+      "platform": "iphoneos",
+      "target": "air64-apple-ios17.0",
+      "status": "passed",
+      "output": "/tmp/hy3d-metaltoolchain-recheck-20261231/default-iphoneos.metallib",
+      "format": "MetalLib executable, version 1.2.7",
+      "sha256": "4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe"
+    }
+  ],
+  "raw_log": "experiments/apple-mobile-runtime/evidence/metaltoolchain-recheck-20261231.log"
+}

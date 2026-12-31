@@ -1,0 +1,8 @@
+{
+  "run_date": "2026-12-31",
+  "archive": "/tmp/hy3d-paint-progress-20261231-rerun.tar.gz",
+  "sha256": "3408b0ec31f1d5cf7003868c3a85634a7b4b3c772dbdfb901ab4192f45c5ae87",
+  "drive_id": "1I5YszprE8_RIUUDbbAU8FXNHso2IluXe",
+  "drive_url": "https://drive.google.com/file/d/1I5YszprE8_RIUUDbbAU8FXNHso2IluXe/view?usp=drivesdk",
+  "contents": "Evidence and logs only. No Swift source, model weights, or generated metallib."
+}

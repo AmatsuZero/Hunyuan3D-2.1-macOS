@@ -1,0 +1,32 @@
+{
+  "schema": "apple-mobile-runtime.drive-upload.v2",
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "scope": "current progress and build-status report",
+  "files": [
+    {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/current-progress-20261231.json",
+      "sha256": "7f2d2d9e8f25020bd4f703c6f5cc5a10482a4da0153e537b48e5749607854186",
+      "drive_id": "1Txhv66JYth_aq8BQYhPFtJIm1mEBBE_I",
+      "url": "https://drive.google.com/file/d/1Txhv66JYth_aq8BQYhPFtJIm1mEBBE_I/view?usp=drivesdk"
+    },
+    {
+      "local_path": "docs/research/apple-mobile-runtime/31-paint-engine-build-status-20261231.md",
+      "sha256": "6604035b94da56c9635ec92652665da09739dcb3097c5b8bcecef1ae61012551",
+      "drive_id": "1ohvJqtI0mviLvpitngOUvN3W8jZpYjRe",
+      "url": "https://docs.google.com/document/d/1ohvJqtI0mviLvpitngOUvN3W8jZpYjRe/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/current-progress-20261231.json",
+      "sha256": "39c59df87580b3a8e826c7e1f2640a71459da6cd8e46a0f42db2f75871658955",
+      "drive_id": "1QEcsh7ci9xpg1eCbeQIhGqhqkKRcieF4",
+      "url": "https://drive.google.com/file/d/1QEcsh7ci9xpg1eCbeQIhGqhqkKRcieF4/view?usp=drivesdk"
+    },
+    {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/current-progress-20261231.json",
+      "sha256": "2ee32369f00f5bad80c4a714c54a2c36ee3f60c1b80d29f0dc1fe2abfa85a290",
+      "drive_id": "1ZxETvn16UaUrXWvTPxXzEO5Rhmg4i46Z",
+      "url": "https://drive.google.com/file/d/1ZxETvn16UaUrXWvTPxXzEO5Rhmg4i46Z/view?usp=drivesdk"
+    }
+  ]
+}

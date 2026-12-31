@@ -1,0 +1,9 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme BlockParity -destination platform=macOS,arch=arm64 -derivedDataPath /tmp/hy3d-r2-kit-final-macos -clonedSourcePackagesDirPath /tmp/hy3d-r2-swift-deps -disableAutomaticPackageResolution -jobs 3 CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+2026-12-28 20:27:57.374 xcodebuild[51318:48130144] Writing error result bundle to /var/folders/_6/qw1yx_zd065f_22q9pm54_d80000gn/T/ResultBundle_2026-28-12_20-27-0057.xcresult
+xcodebuild: error: The directory /Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime does not contain an Xcode project, workspace or package.
+

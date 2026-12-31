@@ -1,0 +1,8 @@
+1052823 /tmp/hy3d-shape-device-staging-01/shape-generate/foreground.png
+52 /tmp/hy3d-shape-device-staging-01/shape-generate/settings.json
+3274439513 /private/tmp/hy3d-r2-model-bundle-v2/shape-dit-q8-blocks-only.safetensors
+524388 /private/tmp/hy3d-shape-offline-01/input.safetensors
+6025834 /private/tmp/hy3d-shape-offline-01/swift-condition.safetensors
+8394690 /private/tmp/hy3d-shape-offline-01/swift-vae.safetensors
+611591763 /Users/daubert/Github/Hunyuan3D-2.1-macOS/artifacts/mlx-bundles/shape/shape-conditioner-dinov2l-float16.safetensors
+428451428 /Users/daubert/Github/Hunyuan3D-2.1-macOS/artifacts/mlx-bundles/shape/shape-vae-decoder-float16.safetensors

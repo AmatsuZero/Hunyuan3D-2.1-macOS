@@ -1,0 +1,13 @@
+warning: /Users/daubert/Library/org.swift.swiftpm/configuration is not accessible or not writable, disabling user-level cache features.
+warning: /Users/daubert/Library/org.swift.swiftpm/security is not accessible or not writable, disabling user-level cache features.
+warning: /Users/daubert/Library/Caches/org.swift.swiftpm is not accessible or not writable, disabling user-level cache features.
+warning: 'hunyuan3dkit': failed storing manifest for 'hunyuan3dkit' in cache: attempt to write a readonly database
+Fetching https://github.com/apple/swift-numerics
+Fetching https://github.com/ml-explore/mlx-swift.git
+Fetching https://github.com/ml-explore/mlx-swift.git
+error: Failed to clone repository https://github.com/ml-explore/mlx-swift.git:
+    Cloning into bare repository '/tmp/hy3d-kit-geometry-current/repositories/mlx-swift-eecb5611'...
+    ssh: Could not resolve hostname ssh.github.com: -65563
+fatal: Could not read from remote repository.
+    Please make sure you have the correct access rights
+    and the repository exists.

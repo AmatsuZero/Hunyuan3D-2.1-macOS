@@ -44,7 +44,7 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 3. 通过 launcher、MLX 入口、VAE 分块、Torch-free 导入及 CFG 定向回归。检查今次快照新增的报告字段可由现有读取方处理。PR 带代码、测试、README 使用说明及短验收摘要。完整测量目录和权重软链留在实验工作树。
 4. 出现严格等价或时延门槛失败时，暂停 Quality 合入并保留证据。使用方通过省略参数或显式 `default` 回退。合入后发现回归时独立回退该 PR。
 
-**Verified**。macOS Quality 已独立合入主干。正常 CLI 的 robot、coffee 和 aloe 产物通过严格等价与默认兼容检查。robot 受控 ABBA 平均 XNU 峰值从 17.20 降至 12.54 GiB，端到端均值从 174.66 降至 172.23 s。首次 ABBA 的 7.18% 时延回归保留在原始证据中。[macOS Quality 验收](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/macOS-MLX-Quality-2026-12-29)
+**Verified**。独立候选 `feat/macos-mlx-quality@76b2b71` 通过正常 CLI 的 robot、coffee、aloe 严格等价和旧版默认兼容检查。robot 受控 ABBA 平均 XNU 峰值 17.20 → 12.54 GiB（−27.10%），端到端耗时 174.66 → 172.23 s（−1.39%）。首次 ABBA 耗时增加 7.18%，保留未通过回执。候选可独立评审合入。
 
 ## Hunyuan3DKit Shape Only Alpha
 
@@ -71,37 +71,23 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --no-sync cli --image assets/demo.png \
 4. **几何评审。** 对 robot 与细结构样本保存双行四视角法线图、轮廓 IoU、20k 点对称 Chamfer、欧拉数和连通分量。验收前固定细结构样本及各输入的关键结构清单。用同输入、固定初始 latent、相同采样配置的 Python q8 结果作参考。两份样本均需人工签收，任何预先列入的关键结构缺失均暂停 Alpha 签收。没有同配置真机对照的 iPad、12 GiB iPhone 仍为 **Blocked**。
 5. **发布边界。** Alpha 可在内部以隔离的本地模型与签名配置验收。移动构建排除 `pymeshlab`。后续减面沿用 `meshoptimizer` 候选。面向用户的交付须另行验收普通图像输入、体验时延和目标设备，并审核模型授权地域、分发条款与完整依赖。Full Paint 继续单独立项。Increased entitlement 与系统 Jetsam 证据为独立门槛，使用 Baseline 完成 Alpha。
 
-**Verified**。候选 `8e8283c` 在 iPhone 16 Pro Max Baseline 完成同一前台进程的三轮 robot 生成，核心时间 788.6–863.8 s，阶段采样 XNU 峰值 772.1–777.5 MiB。三份白模均水密且字节一致。真机 q8 MoE 单块数值对照及取消、后台、缺失和损坏模型四个用例通过。 [Shape Only Alpha 验收](../../../Hunyuan3DKit/README.md#iphone-16-pro-max-acceptance)
-
-**Verified**。候选 `8e8283c` 在飞行模式开启、Wi-Fi 和蜂窝关闭时生成 aloe 白模。核心时间 875.15 s，阶段采样 XNU 峰值 772.03 MiB。GLB 水密、绕序一致并且体积为正。
-
-**Verified，32 格候选几何复验**。四面体基线的外伸细叶有局部断点。共享面轮廓候选在同一 iPhone 上恢复了细叶的可见连续性，保留主要叶片间隙，四视角轮廓 IoU 为 0.947–0.967。 [四视角与采集口径](../../../Hunyuan3DKit/README.md#iphone-16-pro-max-acceptance)
-
-**Verified，32 格候选真机异常路径**。同一个签名二进制完成取消、切后台、缺失模型和损坏模型四项复验。四项均释放 MLX cache，且无新 GLB。 [验收回执索引](../../../experiments/apple-mobile-runtime/memory-probe/README.md#shape-only-alpha)
-
-**历史时延门槛未通过**。首个 32 格面轮廓候选离线生成的 aloe 与已评审 GLB 字节一致。robot 在同一进程完成前两轮，核心耗时为 881.33 s 和 963.65 s。第二轮阶段采样峰值为 769.67 MiB，因核心耗时超出 900 s 停止三连跑。两轮增加的 82.33 s 中有 82.05 s 来自 DiT 去噪，表面提取均约 0.025 s。[真机测量与运行 ID](../../../Hunyuan3DKit/README.md#iphone-16-pro-max-acceptance)
-
-**Verified，最终 Shape Only Alpha**。MoE 压缩候选 `bc8d78e` 通过 macOS 和 iOS 17 构建，以及 iPhone 16 Pro Max 个人开发 Baseline 签名验收。默认入口在同一前台进程离线连续完成三轮 robot，核心耗时 609.80／611.01／606.94 s，最高阶段采样 XNU 峰值 694.44 MiB。离线 aloe 核心耗时 585.21 s、峰值 684.99 MiB。两个样本均与各自已评审的 GLB 字节一致。四项停止与失败路径通过，网络和输入已恢复，15 份旧 GLB 哈希一致。Mac 固定输入的 DINO、首步预测和同 latent VAE 均通过 0.01 NRMSE 门槛。完整去噪与 Python 对照仍有数值和拓扑差异。[最终 Alpha 验收](../../../Hunyuan3DKit/README.md#compact-moe-alpha)
-
-**Verified，48 格诊断**。同一 iPhone 使用独立的 48 格配置完成 aloe，核心耗时 834.84 s，阶段采样 XNU 峰值 774.22 MiB。局部连续性改善，同为 48 格的 Python 参考对照 IoU 为 0.941–0.961，欧拉数由 2 变为 −36，较细边缘仍有锯齿。设备已回读恢复默认 32 格与 robot 输入。
-
-**Verified，macOS 固定占据值复放**。保留 32 格，在同一占据值上更换提取器，可复现四面体提取的锯齿和拓扑偏移。Swift 面轮廓候选对 aloe 和 robot 的 IoU 分别达到 0.970–0.977 和 0.981–0.984，并通过水密与绕序验证。合成周期场的 Euler 与 Lewiner 实现所得结果有差异，生产级提取仍需覆盖内部歧义。
+**Verified**。历史 PoC 在 iPhone 16 Pro Max Baseline 从预分割 robot 前景单次生成水密 GLB，820.54 s、阶段采样 XNU 峰值 740.08 MiB。独立 Alpha 候选 `8e8283c` 通过 macOS 和 iOS 17 无签名构建，Mac 共享入口生成 robot、aloe 两份水密 GLB。固定 latent 对照的 DINO、首步预测和同 latent VAE 三个数值门槛通过。完整去噪后的 latent NRMSE 为 0.223–0.269。固定占据值仍有拓扑差异，正式几何签收和候选真机连续三轮为 **Blocked**。
 
 ## 共享落点与验收归档
 
 从共享数据开始收敛。Bundle v2 记录模型版本和 affine 规则。回归夹具同时供 Python MLX 和 Swift 使用。C/C++ 和 MSL 同源，编译产物按平台生成。先记录宿主请求与实际执行策略，随后按经过验证的峰值和余量确定 Adaptive Device Profile。跨平台共享 Swift 实现的覆盖范围随 Shape 和 Paint 各自通过验收逐步扩大。
 
-长期生产核心统一到 Hunyuan3DKit。macOS、iOS 和 iPadOS 共用 Swift Shape、Paint 模型实现及编排。平台适配层提供设备能力、生命周期、存储和执行策略。Python MLX 继续提供 macOS 生产入口、数值基线和迁移回退，默认入口迁移单独验收同参数画质、速度、稳定性和兼容性。
+Apple 平台的长期生产核心统一到 Hunyuan3DKit。macOS、iOS、iPadOS 使用同一套 Swift Shape 和 Paint 模型实现与编排。平台适配负责设备能力、生命周期、存储和执行策略。Python MLX 在迁移期间提供生产入口，也为 Swift 提供数值基线与回退。macOS 的默认入口在共享实现通过同参数画质、速度、稳定性及兼容性验收后再迁移。
 
-移动端 PBR 作为同一包中的独立 Paint 阶段开发，输入为 Shape GLB 与参考图。先在 Mac 上固定网格对齐多视角条件、去噪、VAE 解码、UV 烘焙和材质导出，再验证真机内存和持续热状态。调度先提交 Shape GLB 并释放 Shape 模型，随后按资源预算启动 Paint。
+需要移动端 PBR 时，在同一个包中开发可独立调用的 Paint 阶段，以 Shape GLB 和参考前景为输入。先在 Mac 用固定网格对齐多视角条件、去噪、VAE 解码、UV 烘焙和材质导出，再验证真机的内存和持续热状态。调度先提交 Shape GLB 并释放 Shape 模型，再按资源预算启动 Paint。对白模到贴图的宿主交接，可用现有 Mac Paint 管线做集成验证。移动端全流程验收独立推进。
 
-macOS 后续以独立 PR 验收驻留与回收、量化和可选配置。使用研究工作树的 `docs/research/apple-mobile-runtime/25-macos-benchmark-matrix.md` 对比内存、模型体积、时延、画质、持续性能和批量吞吐。Ultra、Balanced、Low Memory 与 macOS Shape Only 继续逐档验证。16 GiB 容量可行性及其他未实测容量档保持 **Estimated**。这些优化独立于移动端 Full Paint 验收及对外发布。
+macOS 后续以独立 PR 验收驻留与回收、量化和可选配置。沿用 [macOS Benchmark Matrix](../../research/apple-mobile-runtime/25-macos-benchmark-matrix.md) 对比内存、模型体积、时延、画质、持续性能和批量吞吐。Ultra、Balanced、Low Memory 与 macOS Shape Only 继续逐档验证。16 GiB 容量可行性及其他未实测容量档保持 **Estimated**。这些优化的验收不依赖移动端 Full Paint 或对外发布。
 
 原始 JSONL、失败回执、生成物、同配置对照与人工评审记录按运行 ID 留存。报告分别标注 **Verified**、**Documented**、**Estimated**、**Hypothesis** 或 **Blocked**。合并每条线时附独立验收摘要，注明测试基线、候选提交、输入与权重摘要、运行 ID 和原始证据路径。当前证据位置如下，完整目录保存在实验工作树。
 
-- macOS Quality 正常 CLI、两轮 ABBA 和测试回执位于 `experiments/apple-mobile-runtime/round2-low-memory/results/quality-release-9394D5/`。
-- Alpha 候选在 Mac 上的真实 bundle、构建、共享入口和固定 latent 对照位于 `experiments/apple-mobile-runtime/model-bundle-v2/alpha-acceptance-RmDCps/`。
-- Alpha 真机签名、逐轮回执和配对图位于 `experiments/apple-mobile-runtime/memory-probe/evidence/shape-alpha-device-2_1lxlr0/`。
+- macOS 候选正常 CLI、两轮 ABBA 和测试回执位于 `experiments/apple-mobile-runtime/round2-low-memory/results/quality-release-9394D5/`。
+- 真机遥测、GLB、配对图与 Mac 分阶段对照位于 `Hunyuan3DKit/fixtures/evidence/shape-only-01/`。
+- Alpha 候选的真实 bundle、构建、共享入口跑图和固定 latent 对照位于 `experiments/apple-mobile-runtime/model-bundle-v2/alpha-acceptance-RmDCps/`。
 - 现有 v2 清单、转换和重载证据位于 `experiments/apple-mobile-runtime/model-bundle-v2/`。
 
 ### 已确认的交付约定

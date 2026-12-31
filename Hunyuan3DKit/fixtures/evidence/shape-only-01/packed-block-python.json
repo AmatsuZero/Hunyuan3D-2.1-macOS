@@ -1,0 +1,11 @@
+{
+  "stage": "block",
+  "payload_sha256": "c69d36557a7c9dcb43332c1db40e28cc04b2e24a4ed2aef2b6905eaa66c0a070",
+  "shape": [
+    1,
+    20,
+    2048
+  ],
+  "oracle": "python-mlx-cpu",
+  "mlx_peak_bytes": 370362286
+}

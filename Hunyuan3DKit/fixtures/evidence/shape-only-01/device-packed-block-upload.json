@@ -1,0 +1,62 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "copy",
+      "to",
+      "--device",
+      "00008140-0008703436D3001C",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "org.hunyuan3d.experiments.MemoryProbe",
+      "--source",
+      "/tmp/hy3d-shape-device-staging-01/shape-packed-block",
+      "--destination",
+      "Documents/shape-packed-block",
+      "--timeout",
+      "120",
+      "--json-output",
+      "Hunyuan3DKit/fixtures/evidence/shape-only-01/device-packed-block-upload.json"
+    ],
+    "commandType" : "devicectl.device.copy.to",
+    "environment" : {
+      "TERM" : "xterm-256color"
+    },
+    "jsonVersion" : 6,
+    "outcome" : "success",
+    "version" : "699.4"
+  },
+  "result" : {
+    "destination" : "file:///private/var/mobile/Containers/Data/Application/32E4C5B5-8A65-4CEE-9105-A36CA13A5784/Documents/shape-packed-block",
+    "deviceIdentifier" : "1D0EA54B-8379-5147-84DF-A86534DADE1C",
+    "domain" : "appDataContainer",
+    "domainIdentifier" : "org.hunyuan3d.experiments.MemoryProbe",
+    "file" : {
+      "metadata" : {
+        "extendedAttributes" : {
+
+        },
+        "lastModDate" : "2026-12-28T12:30:08.000Z",
+        "ownerGid" : 501,
+        "ownerUid" : 501,
+        "permissions" : 493,
+        "size" : 128
+      },
+      "name" : "/private/var/mobile/Containers/Data/Application/32E4C5B5-8A65-4CEE-9105-A36CA13A5784/Documents/shape-packed-block",
+      "relativePath" : "/private/var/mobile/Containers/Data/Application/32E4C5B5-8A65-4CEE-9105-A36CA13A5784/Documents/shape-packed-block",
+      "resources" : {
+        "isDirectory" : true,
+        "isHidden" : false,
+        "isReadable" : true,
+        "isSymbolicLink" : false,
+        "isWritable" : true
+      }
+    },
+    "source" : "file:///tmp/hy3d-shape-device-staging-01/shape-packed-block/",
+    "sources" : [
+      "file:///tmp/hy3d-shape-device-staging-01/shape-packed-block/"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "apple-mobile-runtime.paint-resource-boundary.v1",
+  "classification": "Verified",
+  "tracked_metallib": [],
+  "generated_metallib_present_in_worktree": false,
+  "metal_sources": [
+    "Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/ConditionRaster.metal",
+    "Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/NormPow.metal",
+    "Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/ReferenceGelu.metal",
+    "Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/RoPE.metal",
+    "Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/rasterizer.metal"
+  ],
+  "gitignore_entries": [
+    "/Sources/Hunyuan3DKit/Resources/*.metallib"
+  ],
+  "loader_symbols": [
+    "loadRasterizer(platform) -> rasterizer-ios.metallib/rasterizer-macos.metallib",
+    "loadPaintKernelLibrary() -> default.metallib"
+  ],
+  "ignored_prebuilt_rasterizer_metallib_present": [
+    "Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/rasterizer-ios.metallib",
+    "Hunyuan3DKit/Sources/Hunyuan3DKit/Resources/rasterizer-macos.metallib"
+  ],
+  "note": "No new default.metallib was generated in this blocked run. Existing rasterizer metallib files are ignored and remain untracked."
+}

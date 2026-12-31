@@ -1,0 +1,1 @@
+$ swiftc -parse Hunyuan3DKit/Sources/**/*.swift

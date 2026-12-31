@@ -1,0 +1,15 @@
+{
+  "run_date": "2026-12-31",
+  "xcode": "Xcode 27.3 (27C47)",
+  "metal_path": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/metal",
+  "metallib_lookup": "failed: unable to find utility metallib",
+  "metaltoolchain_download": "failed: MobileAsset catalog fetch for com.apple.MobileAsset.MetalToolchain",
+  "swiftpm_default_build": "blocked by sandbox denial for /Users/daubert/.cache/clang/ModuleCache",
+  "swiftpm_disable_sandbox_build": "dependency fetch blocked because 127.0.0.1:7897 was unavailable",
+  "logs": [
+    "metaltoolchain-download-rerun-20261231.log",
+    "metaltoolchain-current-rerun.log",
+    "swift-build-textureprocessing-current.log",
+    "swift-build-textureprocessing-current2.log"
+  ]
+}

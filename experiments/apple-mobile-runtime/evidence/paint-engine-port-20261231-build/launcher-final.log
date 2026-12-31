@@ -1,0 +1,15 @@
+usage: app [-h] [--model_path MODEL_PATH] [--subfolder SUBFOLDER]
+           [--texgen_model_path TEXGEN_MODEL_PATH] [--port PORT] [--host HOST]
+           [--device DEVICE] [--backend {mlx-standalone,torch}]
+           [--mc_algo MC_ALGO] [--cache-path CACHE_PATH] [--enable_t23d]
+           [--disable_tex] [--enable_flashvdm] [--compile] [--low_vram_mode]
+app: error: Gradio is not installed. Run the runtime setup command for the selected backend with --with-ui.
+.........................usage: cli [-h] [--image IMAGE] [--output-dir OUTPUT_DIR] [--device DEVICE]
+           [--backend {mlx-standalone,torch}] [--no-texture]
+cli: error: --backend mlx-standalone requires Apple Silicon macOS.
+.
+----------------------------------------------------------------------
+Ran 26 tests in 0.066s
+
+OK
+EXIT_CODE=0

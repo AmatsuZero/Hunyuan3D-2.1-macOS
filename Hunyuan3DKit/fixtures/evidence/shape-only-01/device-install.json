@@ -1,0 +1,37 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "install",
+      "app",
+      "--device",
+      "00008140-0008703436D3001C",
+      "/tmp/hy3d-shape-offline-signed-01.app",
+      "--json-output",
+      "Hunyuan3DKit/fixtures/evidence/shape-only-01/device-install.json"
+    ],
+    "commandType" : "devicectl.device.install.app",
+    "environment" : {
+      "TERM" : "xterm-256color"
+    },
+    "jsonVersion" : 6,
+    "outcome" : "success",
+    "version" : "699.4"
+  },
+  "result" : {
+    "deviceIdentifier" : "1D0EA54B-8379-5147-84DF-A86534DADE1C",
+    "installedApplications" : [
+      {
+        "bundleID" : "org.hunyuan3d.experiments.MemoryProbe",
+        "databaseSequenceNumber" : 3272,
+        "databaseUUID" : "21AAE0A8-55EE-4C7E-93E3-D5DD0FC96F4A",
+        "installationURL" : "file:///private/var/containers/Bundle/Application/20A393A4-7C86-4349-8890-42327E2AEDA7/hy3d-shape-offline-signed-01.app/",
+        "launchServicesIdentifier" : "unknown",
+        "options" : {
+
+        }
+      }
+    ]
+  }
+}

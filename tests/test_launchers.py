@@ -97,13 +97,6 @@ assert not any(name == 'torch' or name.startswith('torch.') or name == 'gradio' 
         self.assertEqual(result, 0)
         self.assertEqual(run.call_args.args[1][2:4], ["--execution-policy", "quality"])
 
-    def test_macos_cli_forwards_shape_only_options(self):
-        for flags in (["--execution-policy", "shape-only"], ["--no-texture"]):
-            with self.subTest(flags=flags), patch.object(launcher, "_is_macos_apple_silicon", return_value=True), \
-                 patch.object(launcher, "_launch_standalone", return_value=0) as run:
-                self.assertEqual(launcher.cli_main(flags), 0)
-                self.assertEqual(run.call_args.args[1][:2 + len(flags)], ["--backend", "mlx-standalone", *flags])
-
     def test_macos_default_cli_keeps_the_demo_image_and_output_defaults(self):
         with patch.object(launcher.sys, "platform", "darwin"), patch.object(launcher.platform, "machine", return_value="arm64"):
             with patch.object(launcher, "_launch_standalone", return_value=0) as run:

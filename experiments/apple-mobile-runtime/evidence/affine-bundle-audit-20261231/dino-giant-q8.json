@@ -1,0 +1,140 @@
+{
+  "classification": "Verified",
+  "invalid_layers": [],
+  "packed": {
+    "path": "/private/tmp/paint-assets-31BED6B6-CC5F-448D-96A0-587201FB9CAF/dino-giant-q8.safetensors",
+    "sha256": "ea2d09961e5346c8436a670b3e26ac47b6ef39af9c46067e62475c08b9c21ab6"
+  },
+  "packed_weight_count": 240,
+  "quantization": {
+    "bits": 8,
+    "dequant_formula": "q * scale + bias",
+    "group_size": 64,
+    "packed_weight": "uint32",
+    "packing_order": "low_bits_first",
+    "scheme": "mlx-affine-v1"
+  },
+  "sampled_layers": [
+    {
+      "biases_dtype": "float16",
+      "key": "encoder.layer.0.attention.attention.key.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.999978616530039,
+        "max_abs": 0.0012140274047851562,
+        "nrmse": 0.006540883379258747
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        1536,
+        384
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        1536,
+        24
+      ],
+      "source_shape": [
+        1536,
+        1536
+      ]
+    },
+    {
+      "biases_dtype": "float16",
+      "key": "encoder.layer.0.attention.attention.query.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.9999774880535717,
+        "max_abs": 0.001491546630859375,
+        "nrmse": 0.006711103998058547
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        1536,
+        384
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        1536,
+        24
+      ],
+      "source_shape": [
+        1536,
+        1536
+      ]
+    },
+    {
+      "biases_dtype": "float16",
+      "key": "encoder.layer.0.attention.attention.value.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.9999794480583073,
+        "max_abs": 0.0007343292236328125,
+        "nrmse": 0.006412429485195915
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        1536,
+        384
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        1536,
+        24
+      ],
+      "source_shape": [
+        1536,
+        1536
+      ]
+    },
+    {
+      "biases_dtype": "float16",
+      "key": "encoder.layer.0.attention.output.dense.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.9999846669301524,
+        "max_abs": 0.0005021095275878906,
+        "nrmse": 0.005538846167246193
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        1536,
+        384
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        1536,
+        24
+      ],
+      "source_shape": [
+        1536,
+        1536
+      ]
+    },
+    {
+      "biases_dtype": "float16",
+      "key": "encoder.layer.0.mlp.weights_in.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.9999823791247339,
+        "max_abs": 0.00171661376953125,
+        "nrmse": 0.005937691149453762
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        8192,
+        384
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        8192,
+        24
+      ],
+      "source_shape": [
+        8192,
+        1536
+      ]
+    }
+  ],
+  "sidecar_count": 967,
+  "source": {
+    "path": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/artifacts/dinov2-giant/model.safetensors",
+    "sha256": "917d3c470db999d32a312f8542149be91c7cbac61ee8fb4b67ae3d82b79ce21f"
+  },
+  "unmatched_packed_keys": []
+}

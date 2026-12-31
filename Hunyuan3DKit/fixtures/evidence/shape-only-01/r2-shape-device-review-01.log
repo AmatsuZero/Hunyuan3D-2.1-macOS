@@ -1,0 +1,50 @@
+{
+  "sha256": [
+    "dc98bf428eb3d5275a47cd35e900640aa7d70baa958333277d76c2a08b48ac0a",
+    "063504f529e7690c5992a6b31a5eb7269efdb6b87b055f9a329978383fee7e68"
+  ],
+  "baseline": {
+    "vertices_welded": 277668,
+    "faces": 555568,
+    "watertight": true,
+    "euler": -116,
+    "volume": 0.957345654310351,
+    "face_components": 12
+  },
+  "optimized": {
+    "vertices_welded": 10174,
+    "faces": 20360,
+    "watertight": true,
+    "euler": -6,
+    "volume": 0.9685648628492661,
+    "face_components": 5
+  },
+  "chamfer_l1_symmetric_mean_20k": 0.03525355807452688,
+  "surface_distance_p95_20k": 0.0889881244827027,
+  "silhouette_cameras_elevation_azimuth_degrees": [
+    [
+      0,
+      0
+    ],
+    [
+      15,
+      35
+    ],
+    [
+      0,
+      180
+    ],
+    [
+      15,
+      325
+    ]
+  ],
+  "silhouette_normalization": "each mesh centered and scaled by the renderer",
+  "surface_distance_coordinates": "original GLB coordinates",
+  "silhouette_iou_4_views": [
+    0.8744713177021312,
+    0.8541300527240774,
+    0.8744713177021312,
+    0.9033260801989431
+  ]
+}

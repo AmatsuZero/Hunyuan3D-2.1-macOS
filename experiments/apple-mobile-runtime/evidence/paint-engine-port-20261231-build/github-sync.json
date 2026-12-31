@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-31",
+  "classification": "Blocked",
+  "status": "Blocked",
+  "target": "AmatsuZero/Hunyuan3D-2.1-macOS issue #8 / Milestone 8",
+  "action": "add_issue_comment",
+  "error": "GitHub API error 403: Resource not accessible by integration",
+  "evidence": "The issue can be read, but the connector rejects comment mutation. No milestone or issue synchronization is claimed.",
+  "next_action": "Use an authenticated GitHub session with issue-write permission and verify the comment by readback.",
+  "attempts": 2,
+  "last_attempt": "2026-12-31T04:30:00+08:00",
+  "last_error": "GitHub API error 403: Resource not accessible by integration"
+}

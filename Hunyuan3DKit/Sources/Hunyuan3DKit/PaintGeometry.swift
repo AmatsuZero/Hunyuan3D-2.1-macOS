@@ -9,7 +9,7 @@ package enum PaintGeometry {
 
     package static func render(device: any MTLDevice, vertices: [SIMD3<Float>], faces: [Int32]) throws
         -> (normals: [UInt8], positions: [UInt8]) {
-        let renderer = try PaintViewRenderer(device: device, library: loadRasterizer(device: device),
+        let renderer = try PaintViewRenderer(device: device, library: loadPaintKernelLibrary(device: device),
                                              vertices: vertices, faces: faces, conditioning: true)
         let normalized = renderer.vertices
         let positions = normalized.map { 0.5 - $0 / Float(1.15) }

@@ -1,0 +1,46 @@
+{
+  "settings": {
+    "resolution": 32,
+    "steps": 15,
+    "seed": 42
+  },
+  "final": "shape_generation_complete",
+  "samples": 672,
+  "elapsed_s": 820.5432860000292,
+  "dit_block_samples": 630,
+  "dit_block_sequence_complete": true,
+  "peak_sampled_physical_mib": 740.0801086425781,
+  "mlx_peak_mib": 1169.028600692749,
+  "min_available_mib": 2635.919891357422,
+  "thermal_states": [
+    "fair",
+    "nominal",
+    "serious"
+  ],
+  "increased_memory_limit_requested": false,
+  "stage_elapsed_s": {
+    "conditioning_start": 0.0011317083262838423,
+    "conditioning_done": 1.4313974999822676,
+    "denoise_done": 815.1390326666879,
+    "vae_start": 815.1397564583458,
+    "volume_start": 818.5839730000007,
+    "shape_generation_complete": 820.5432860000292
+  },
+  "dit_step_end_s": [
+    41.1006000416819,
+    88.22187483333983,
+    137.2531233750051,
+    190.00843466666993,
+    243.19336362497415,
+    296.46375129168155,
+    350.7055764166871,
+    406.48213404166745,
+    462.4237241666415,
+    519.0391107500182,
+    576.3940324583091,
+    634.4907465833239,
+    693.7177454999764,
+    753.8975673333625,
+    815.122060750029
+  ]
+}

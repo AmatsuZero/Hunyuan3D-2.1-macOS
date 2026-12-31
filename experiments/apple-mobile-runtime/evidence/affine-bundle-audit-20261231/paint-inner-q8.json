@@ -1,0 +1,140 @@
+{
+  "classification": "Verified",
+  "invalid_layers": [],
+  "packed": {
+    "path": "/private/tmp/paint-assets-31BED6B6-CC5F-448D-96A0-587201FB9CAF/paint-inner-q8-transformers.safetensors",
+    "sha256": "3f4308726e47cdb404ef9712f447e554f88607a65865b62842fe728f02432f3e"
+  },
+  "packed_weight_count": 480,
+  "quantization": {
+    "bits": 8,
+    "dequant_formula": "q * scale + bias",
+    "group_size": 64,
+    "packed_weight": "uint32",
+    "packing_order": "low_bits_first",
+    "scheme": "mlx-affine-v1"
+  },
+  "sampled_layers": [
+    {
+      "biases_dtype": "float16",
+      "key": "down_block_0.attentions.0.proj_in.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.9999853863335442,
+        "max_abs": 0.0016345977783203125,
+        "nrmse": 0.005407731029826968
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        320,
+        80
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        320,
+        5
+      ],
+      "source_shape": [
+        320,
+        320
+      ]
+    },
+    {
+      "biases_dtype": "float16",
+      "key": "down_block_0.attentions.0.proj_out.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.9999854121309127,
+        "max_abs": 0.00115966796875,
+        "nrmse": 0.005401892829640126
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        320,
+        80
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        320,
+        5
+      ],
+      "source_shape": [
+        320,
+        320
+      ]
+    },
+    {
+      "biases_dtype": "float16",
+      "key": "down_block_0.attentions.0.transformer_blocks.0.attn1_to_k.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.9999838698292416,
+        "max_abs": 0.0027065277099609375,
+        "nrmse": 0.005680451502464087
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        320,
+        80
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        320,
+        5
+      ],
+      "source_shape": [
+        320,
+        320
+      ]
+    },
+    {
+      "biases_dtype": "float16",
+      "key": "down_block_0.attentions.0.transformer_blocks.0.attn1_to_k_mr.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.9999839213373256,
+        "max_abs": 0.0026950836181640625,
+        "nrmse": 0.005671607975933799
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        320,
+        80
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        320,
+        5
+      ],
+      "source_shape": [
+        320,
+        320
+      ]
+    },
+    {
+      "biases_dtype": "float16",
+      "key": "down_block_0.attentions.0.transformer_blocks.0.attn1_to_out.weight",
+      "metrics_vs_source_fp16": {
+        "cosine": 0.9999856161009062,
+        "max_abs": 0.0014324188232421875,
+        "nrmse": 0.005364340631901288
+      },
+      "packed_dtype": "uint32",
+      "packed_shape": [
+        320,
+        80
+      ],
+      "scales_dtype": "float16",
+      "sidecar_shape": [
+        320,
+        5
+      ],
+      "source_shape": [
+        320,
+        320
+      ]
+    }
+  ],
+  "sidecar_count": 1534,
+  "source": {
+    "path": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/artifacts/mlx-bundles/paint/paint-inner-unet-fp16.safetensors",
+    "sha256": "1b294fe2deae518100b0d188d5d2f7dfe14c8d04a5ae87f1d4cb53ceff13107e"
+  },
+  "unmatched_packed_keys": []
+}

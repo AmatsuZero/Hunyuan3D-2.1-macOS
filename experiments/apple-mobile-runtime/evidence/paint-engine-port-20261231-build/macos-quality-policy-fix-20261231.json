@@ -1,0 +1,19 @@
+{
+  "schema": "apple-mobile-runtime.macos-quality-policy-fix.v1",
+  "run_date": "2026-12-31",
+  "classification": "PartiallyVerified",
+  "fix": {
+    "commit": "6da1908",
+    "change": "Reference UNet constructors now pass transformer_norm_eps=1e-6 for both lean and legacy reference paths",
+    "regression_test": "tests.test_mlx_reference_norm now covers lean_reference=True epsilon configuration"
+  },
+  "verified": {
+    "py_compile": true,
+    "launcher_regression": {"passed": true, "tests": 26, "log": "macos-quality-policy-launchers-current-20261231.log"}
+  },
+  "blocked": {
+    "reference_norm_runtime": {"reason": "mlx.core cannot load a Metal device in current sandbox", "log": "macos-reference-norm-current-20261231.log"},
+    "end_to_end_quality_parity": {"reason": "requires MetalToolchain and a Metal runtime"}
+  },
+  "report_drive_url": "https://docs.google.com/document/d/1tWMeiKYFf6jMtbP0d8vEKKhvCvki0vzE/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+}

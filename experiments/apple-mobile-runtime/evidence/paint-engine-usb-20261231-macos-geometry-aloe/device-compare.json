@@ -1,0 +1,47 @@
+{
+  "classification": "Verified",
+  "mac": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261231-macos-geometry-aloe/geometry.safetensors",
+  "device": "experiments/apple-mobile-runtime/evidence/paint-engine-usb-20261230-aloe/output/conditions.safetensors",
+  "comparisons": {
+    "cos_1536": {
+      "shape_equal": true,
+      "exact": false,
+      "max_abs": 3.810971975326538e-06
+    },
+    "cos_24576": {
+      "shape_equal": true,
+      "exact": false,
+      "max_abs": 1.5258730854839087e-05
+    },
+    "cos_384": {
+      "shape_equal": true,
+      "exact": false,
+      "max_abs": 1.7583370208740234e-06
+    },
+    "cos_6144": {
+      "shape_equal": true,
+      "exact": false,
+      "max_abs": 7.405877113342285e-06
+    },
+    "sin_1536": {
+      "shape_equal": true,
+      "exact": false,
+      "max_abs": 3.2782554626464844e-06
+    },
+    "sin_24576": {
+      "shape_equal": true,
+      "exact": false,
+      "max_abs": 1.52587890625e-05
+    },
+    "sin_384": {
+      "shape_equal": true,
+      "exact": false,
+      "max_abs": 1.903623342514038e-06
+    },
+    "sin_6144": {
+      "shape_equal": true,
+      "exact": false,
+      "max_abs": 7.629627361893654e-06
+    }
+  }
+}

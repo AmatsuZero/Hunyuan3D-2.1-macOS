@@ -14,7 +14,7 @@ final class NormPower {
         }
         self.device = gpu
         self.queue = queue
-        let library = try loadRasterizer(device: gpu)
+        let library = try loadPaintKernelLibrary(device: gpu)
         guard let kernel = library.makeFunction(name: "normPow") else {
             throw RuntimeError.invalidInput("normPow missing")
         }

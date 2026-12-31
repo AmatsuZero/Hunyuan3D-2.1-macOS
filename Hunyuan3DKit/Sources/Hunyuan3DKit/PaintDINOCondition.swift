@@ -3,7 +3,7 @@ import MLX
 
 /// Paint DINOv2-Giant and its CFG projector. Inputs use Paint's 224px normalized NCHW contract.
 public struct PaintDINOCondition {
-    package enum Source {
+    public enum Source {
         case dense(weights: URL, config: URL)
         case q8Bundle(URL)
     }

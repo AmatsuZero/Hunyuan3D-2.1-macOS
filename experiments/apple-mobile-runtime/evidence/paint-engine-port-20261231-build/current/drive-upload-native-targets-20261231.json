@@ -1,0 +1,26 @@
+{
+  "schema": "apple-mobile-runtime.drive-upload.v1",
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "scope": "shared native target build evidence",
+  "files": [
+    {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/native-targets-build-20261231.json",
+      "sha256": "7cb00aabdf2f63fb50bff733825f7a587237f3a3f7361899f8dbc560fe6ceed0",
+      "drive_id": "1n-SFPAmBVF85SbvtLF6j7nR1ThSzabuC",
+      "url": "https://drive.google.com/file/d/1n-SFPAmBVF85SbvtLF6j7nR1ThSzabuC/view?usp=drivesdk"
+    },
+    {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/native-targets-macos-build.log",
+      "sha256": "56e17ab3a30ea1553ac1df2d60f7834c96b6e841a5a2e41506690cc19cacbf5a",
+      "drive_id": "1ERbhN-0JvuUo0IwbamTO68tVhsrv2ifa",
+      "url": "https://drive.google.com/file/d/1ERbhN-0JvuUo0IwbamTO68tVhsrv2ifa/view?usp=drivesdk"
+    },
+    {
+      "local_path": "experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/native-targets-iphoneos-build.log",
+      "sha256": "4afc4a097c802729794da236bf132f521ef46e42437e9b2c4d1e3fc8762efd8f",
+      "drive_id": "1REAeI-4ZGrZs1qDZOpC90XFA4UAVJyEk",
+      "url": "https://drive.google.com/file/d/1REAeI-4ZGrZs1qDZOpC90XFA4UAVJyEk/view?usp=drivesdk"
+    }
+  ]
+}

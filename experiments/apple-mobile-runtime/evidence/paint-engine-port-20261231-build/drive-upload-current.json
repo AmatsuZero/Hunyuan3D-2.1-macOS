@@ -1,0 +1,48 @@
+{
+  "schema": "apple-mobile-runtime.drive-upload.v1",
+  "date": "2026-12-31",
+  "classification": "Verified",
+  "scope": "Current Paint Engine port report and build status uploads",
+  "uploads": {
+    "paint_port_status": {
+      "title": "Hunyuan3DKit-Paint-Port-Status-20261231.md",
+      "url": "https://docs.google.com/document/d/1bGf9U272YdXtQY169S0mgYBjze1k457R/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "paint_build_status": {
+      "title": "Hunyuan3DKit-Paint-Build-Status-20261231.md",
+      "url": "https://docs.google.com/document/d/1d6ES0fPprleW_w6FAiXeUYJ6a7pJvE_v/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "paint_build_status_json": {
+      "title": "Hunyuan3DKit-Paint-Build-Status-20261231.json",
+      "url": "https://drive.google.com/file/d/1TSW_DAZbBBfT0YrQTjCiibm-RQrl7Vqw/view?usp=drivesdk"
+    },
+    "current_validation_json": {
+      "title": "Hunyuan3DKit-Paint-Current-Validation-20261231.json",
+      "url": "https://drive.google.com/file/d/1g2n0Ds66uLso9PHo5Z4F3D849oiQWcWX/view?usp=drivesdk"
+    },
+    "launcher_regression_log": {
+      "title": "Hunyuan3DKit-Paint-Launcher-Regression-20261231.log",
+      "url": "https://drive.google.com/file/d/1tROPWA9nhPEiSyQ3i6fJCljLys-FLGLM/view?usp=drivesdk"
+    },
+    "macos_quality_policy_report": {
+      "title": "Hunyuan3DKit-macOS-Quality-Policy-Status-20261231.md",
+      "url": "https://docs.google.com/document/d/1tWMeiKYFf6jMtbP0d8vEKKhvCvki0vzE/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "macos_quality_policy_fix": {
+      "title": "Hunyuan3DKit-macOS-Quality-Policy-Fix-20261231.json",
+      "url": "https://drive.google.com/file/d/1pOLEFaPIvEZKGBF6EMKStXcMvRdG8v2r/view?usp=drivesdk"
+    },
+    "public_api_status": {
+      "title": "Hunyuan3DKit-Paint-Public-API-Status-20261231.json",
+      "url": "https://drive.google.com/file/d/1gS9QVZ6xGbBqiUKgVfhCw-18h6dNCDrx/view?usp=drivesdk"
+    },
+    "public_api_boundary_report": {
+      "title": "Hunyuan3DKit-Paint-API-Boundary-Status-20261231.md",
+      "url": "https://docs.google.com/document/d/1NBDFUHr-DuXfrwAAKSX_2vJ8unEP99pJ/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "ios17_platform_api_audit": {
+      "title": "Hunyuan3DKit-iOS17-Platform-API-Audit-20261231.md",
+      "url": "https://docs.google.com/document/d/1XXXK6fK1kefyjgCVLBB0CIYwdvci7bQm/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    }
+  }
+}

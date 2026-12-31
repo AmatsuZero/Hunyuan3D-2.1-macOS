@@ -1,0 +1,164 @@
+{
+  "schema": "apple-mobile-runtime.paint-engine-build.v2",
+  "run_date": "2026-12-31",
+  "classification": "PartiallyVerified",
+  "verified": {
+    "rerun_20261231": {
+      "paint_fixture_tests": {
+        "passed": true,
+        "command": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/bin/python Hunyuan3DKit/fixtures/test_paint_engine.py",
+        "log": "paint-fixture-rerun.log"
+      },
+      "paint_condition_tests": {
+        "passed": true,
+        "command": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/bin/python Hunyuan3DKit/fixtures/test_paint_conditions.py",
+        "log": "paint-conditions-rerun.log"
+      },
+      "launcher_regression": {
+        "passed": true,
+        "tests_passed": 26,
+        "tests_failed": 0,
+        "command": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/bin/python -m unittest tests.test_launchers",
+        "log": "launcher-rerun.log"
+      },
+      "swift_parse": {
+        "passed": true,
+        "scope": "Hunyuan3DKit/**/*.swift",
+        "log": "swift-parse-rerun.log"
+      }
+    },
+    "simulator_resource_boundary": {
+      "passed": true,
+      "behavior": "iOS Simulator rasterizer loading now fails fast with a physical-device requirement",
+      "source": "Hunyuan3DKit/Sources/Hunyuan3DKit/Blocks.swift",
+      "verification_log": "swift-parse-after-simulator-boundary.log"
+    },
+    "native_cxx_object_compile": {
+      "passed": true,
+      "targets": ["arm64-apple-macos14.0", "arm64-apple-ios17.0"],
+      "sources": 5,
+      "summary": "native-cpp-compile-summary.json"
+    },
+    "local_dependency_build_script": {
+      "passed": true,
+      "script": "Hunyuan3DKit/fixtures/build_blockparity_local.sh",
+      "syntax_check": "bash -n passed",
+      "macos_log": "build-blockparity-local-script-macos.log",
+      "iphoneos_log": "build-blockparity-local-script-iphoneos.log",
+      "behavior": "Both commands reached MLX Metal compilation with the requested SDK target before failing on the missing MetalToolchain"
+    },
+    "python_fixture_unittests": {
+      "passed": true,
+      "tests": 6,
+      "command": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/bin/python -m unittest discover -s Hunyuan3DKit/fixtures -p 'test_*.py' -v"
+    },
+    "python_compileall": {
+      "passed": true,
+      "command": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/bin/python -m compileall -q Hunyuan3DKit/fixtures"
+    },
+    "swift_parse": {
+      "passed": true,
+      "scope": "Hunyuan3DKit/Sources/**/*.swift"
+    },
+    "launcher_regression": {
+      "passed": true,
+      "tests_passed": 26,
+      "tests_failed": 0,
+      "command": "/Users/daubert/Github/Hunyuan3D-2.1-macOS/.venv/bin/python -m unittest tests.test_launchers -v"
+    },
+    "evidence_archive": {
+      "passed": true,
+      "sha256": "c4f3963be1dd9a1e8f158cba68468ae45858e940db1f1bf3649bbfcee815b977",
+      "drive_id": "19FMwa0JvGpS-qEXS1jpb9_-GRSmcy199",
+      "drive_url": "https://drive.google.com/file/d/19FMwa0JvGpS-qEXS1jpb9_-GRSmcy199/view?usp=drivesdk"
+    },
+    "evidence_archive_rerun": {
+      "passed": true,
+      "sha256": "3408b0ec31f1d5cf7003868c3a85634a7b4b3c772dbdfb901ab4192f45c5ae87",
+      "drive_id": "1I5YszprE8_RIUUDbbAU8FXNHso2IluXe",
+      "drive_url": "https://drive.google.com/file/d/1I5YszprE8_RIUUDbbAU8FXNHso2IluXe/view?usp=drivesdk",
+      "contents": "Evidence and logs only",
+      "report_url": "https://docs.google.com/document/d/11mIy-QkWcDqibsb0LMrZyoXWvbkULjL-/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "evidence_archive_rerun2": {
+      "passed": true,
+      "sha256": "da17a4e0ed708ddcdd4e655d1c7d0ca8a24f64159cd2fd0e6082af59bf95a422",
+      "drive_id": "1_HneUqUY9qal-ReTCklv4Tgbw_iQIFPo",
+      "drive_url": "https://drive.google.com/file/d/1_HneUqUY9qal-ReTCklv4Tgbw_iQIFPo/view?usp=drivesdk",
+      "contents": "Evidence and logs only, including simulator rasterizer fail-fast change verification.",
+      "report_url": "https://docs.google.com/document/d/1P-hHzUhC9XTNmlM_u7sxiw2JsN2o1JzO/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "evidence_archive_rerun3": {
+      "passed": true,
+      "sha256": "94e62ab87889d94a96747915542d7a9cf9a6cd9d5c6621fc1158df764667b027",
+      "drive_id": "1V4tVl5CW5VMqCEtym06A8B4L33U2wCMM",
+      "drive_url": "https://drive.google.com/file/d/1V4tVl5CW5VMqCEtym06A8B4L33U2wCMM/view?usp=drivesdk",
+      "contents": "Evidence and logs only, including macOS and iPhoneOS arm64 native C/C++ object compilation.",
+      "report_url": "https://docs.google.com/document/d/1Qk1-Ze1A3ce4st_fN6joyUY8QqQrmMyO/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "evidence_archive_rerun4": {
+      "passed": true,
+      "sha256": "8ccd3424a96521287405c685d93b55ea090fced38c050e043fa43bc16d75c152",
+      "drive_id": "1x-u7ks3HxKYLaOUHYb_-bpL9gnMXCI55",
+      "drive_url": "https://drive.google.com/file/d/1x-u7ks3HxKYLaOUHYb_-bpL9gnMXCI55/view?usp=drivesdk",
+      "contents": "Evidence and logs only, including native macOS/iPhoneOS object compilation and static archives.",
+      "report_url": "https://docs.google.com/document/d/1L5sGRyKNZrQS1PZOG-N4ou7l2RXlTT3X/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "evidence_archive_rerun5": {
+      "passed": true,
+      "sha256": "eb98f47368e4a0ef47b709ca0a2fd0e9ca1f18317fd0f44c19c04ec197467b96",
+      "drive_id": "16HM8KKdREROU3SdJ5lS5gq4i3YXdO4Si",
+      "drive_url": "https://drive.google.com/file/d/16HM8KKdREROU3SdJ5lS5gq4i3YXdO4Si/view?usp=drivesdk",
+      "contents": "Evidence and logs only, including local cached dependency build reaching MLX Metal compilation.",
+      "report_url": "https://docs.google.com/document/d/1QjxT1jmQRxFgRtuUSiVmAsDL28kPGkWW/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "evidence_archive_rerun6": {
+      "passed": true,
+      "sha256": "6abed0e339fcd54823aa31c54e4fd039f414f15a6a5a56b37a1ff5a6fb9f3749",
+      "drive_id": "148q2y1oMzgI0Y2UWewR6xUV2NNKIVZCQ",
+      "drive_url": "https://drive.google.com/file/d/148q2y1oMzgI0Y2UWewR6xUV2NNKIVZCQ/view?usp=drivesdk",
+      "contents": "Evidence and logs only, including cached MLX build and iOS target diagnostic.",
+      "report_url": "https://docs.google.com/document/d/1_y88ZDzL-S0QPaOMKe4Zl27ZL1k7Xmzf/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "evidence_archive_rerun7": {
+      "passed": true,
+      "sha256": "ffbb1c28511fcc11666c2dd228c1604b4895c961232d6bbf788ad9e6401cf727",
+      "drive_id": "1Vj1mRcenXOR_YAgiuTGnVU045pFQuWfF",
+      "drive_url": "https://drive.google.com/file/d/1Vj1mRcenXOR_YAgiuTGnVU045pFQuWfF/view?usp=drivesdk",
+      "contents": "Evidence and logs only, including reusable local BlockParity build script.",
+      "report_url": "https://docs.google.com/document/d/1F9r_T0nPAFy00obhtOgTNBQMG9IFSdHk/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    },
+    "evidence_archive_rerun8": {
+      "passed": true,
+      "sha256": "88f0b9d37c14efb44ccd52ecb7ff90b72023acc7ad6cf2fb519ad05b0c28523a",
+      "drive_id": "1XHAYhYg_nwMj6va7O4N7eMIlny58SScc",
+      "drive_url": "https://drive.google.com/file/d/1XHAYhYg_nwMj6va7O4N7eMIlny58SScc/view?usp=drivesdk",
+      "contents": "Evidence and logs only, including reusable local build script and GitHub sync 403 readback.",
+      "report_url": "https://docs.google.com/document/d/1fTDRWFwacfiKZHlaLVHF0rekiaHM5F4e/edit?usp=drivesdk&ouid=112811665464308506513&rtpof=true&sd=true"
+    }
+  },
+  "blocked": {
+    "metaltoolchain_rerun_20261231": {
+      "exit_code": 70,
+      "command": "xcodebuild -downloadComponent MetalToolchain",
+      "log": "metaltoolchain-download-rerun-20261231.log",
+      "error": "Failed fetching catalog for assetType (com.apple.MobileAsset.MetalToolchain), RequestedBuild=27C47"
+    },
+    "metallib_lookup_rerun_20261231": {
+      "exit_code": 72,
+      "command": "Hunyuan3DKit/fixtures/build_paint_metallib.sh macos",
+      "log": "metaltoolchain-current-rerun.log",
+      "error": "unable to find utility metallib"
+    },
+    "swift_full_build": "MetalToolchain missing. metal reports missing Metal Toolchain, and xcodebuild -downloadComponent MetalToolchain cannot fetch the MobileAsset catalog.",
+    "swiftpm_manifest_from_worktree": "本机 Clang module cache path is not writable in this sandbox. No system path or minos hack was applied.",
+    "paint_vae_regression": "mlx::load_device reports no Metal device available in the sandboxed test process.",
+    "macos_paint_replay_after_port": "Not reverified",
+    "iphone_paint_replay_after_port": "Not reverified"
+  },
+  "rejected_upload": {
+    "archive": "hy3d-paint-progress-20261231.tar.gz",
+    "reason": "Automatic review rejected an archive containing complete Swift source code. Evidence-only archive was uploaded instead."
+  },
+  "next_gate": "MetalToolchain -> current Swift BlockParity build -> macOS Aloe replay -> iPhone 16 Pro Max USB replay"
+}

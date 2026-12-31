@@ -12,7 +12,7 @@ final class ReferenceGelu {
         guard let gpu = MTLCreateSystemDefaultDevice(), let queue = gpu.makeCommandQueue() else {
             throw RuntimeError.invalidInput("Metal unavailable")
         }
-        let library = try loadRasterizer(device: gpu)
+        let library = try loadPaintKernelLibrary(device: gpu)
         guard let kernel = library.makeFunction(name: "referenceGelu") else {
             throw RuntimeError.invalidInput("Missing referenceGelu kernel")
         }

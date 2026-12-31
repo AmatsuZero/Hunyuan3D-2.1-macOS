@@ -1,0 +1,33 @@
+{
+  "run_date": "2026-12-31",
+  "classification": "Blocked",
+  "build": {
+    "command": "swift build --disable-sandbox --package-path /tmp/hy3d-kit-local --scratch-path /tmp/hy3d-kit-local-build3 --target BlockParity",
+    "package_manifest": "temporary path-dependency manifest",
+    "mlx_swift": "0.33.1 cached checkout",
+    "swift_numerics": "1.1.1 cached checkout",
+    "planning_nodes": 434,
+    "reached_mlx_metal_compile": true,
+    "passed": false
+  },
+  "failure": {
+    "layer": "MetalToolchain",
+    "message": "CompileMetalFile failed for MLX generated Metal sources",
+    "examples": [
+      "scaled_dot_product_attention.metal",
+      "steel_attention.metal",
+      "searchsorted.metal",
+      "rope.metal",
+      "conv.metal"
+    ],
+    "raw_log": "swift-localdeps-blockparity-rerun.log"
+  },
+  "ios_attempt": {
+    "command": "swift build --disable-sandbox --package-path /tmp/hy3d-kit-local --scratch-path /tmp/hy3d-kit-local-build-ios --triple arm64-apple-ios17.0 --target BlockParity",
+    "passed": false,
+    "raw_log": "swift-localdeps-blockparity-ios-rerun.log",
+    "classification": "Documented",
+    "note": "The generated MLX compile command still selected air64-apple-macos14.0 in this SwiftPM setup, so this is not an iPhoneOS compile result. It remains a blocked local build attempt, not device evidence."
+  },
+  "interpretation": "Network dependency resolution was bypassed. This run does not prove the Paint Swift target links or runs because Metal compilation stopped before Swift/MLX linkage."
+}

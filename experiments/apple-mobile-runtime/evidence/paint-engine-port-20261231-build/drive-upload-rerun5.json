@@ -1,0 +1,8 @@
+{
+  "run_date": "2026-12-31",
+  "archive": "/tmp/hy3d-paint-progress-20261231-rerun5.tar.gz",
+  "sha256": "eb98f47368e4a0ef47b709ca0a2fd0e9ca1f18317fd0f44c19c04ec197467b96",
+  "drive_id": "16HM8KKdREROU3SdJ5lS5gq4i3YXdO4Si",
+  "drive_url": "https://drive.google.com/file/d/16HM8KKdREROU3SdJ5lS5gq4i3YXdO4Si/view?usp=drivesdk",
+  "contents": "Evidence and logs only, including local cached dependency build reaching MLX Metal compilation."
+}
