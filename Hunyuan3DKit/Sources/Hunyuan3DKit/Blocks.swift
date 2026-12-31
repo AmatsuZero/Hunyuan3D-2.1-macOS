@@ -110,7 +110,9 @@ public func loadRasterizer(device: any MTLDevice) throws -> any MTLLibrary {
 /// The generated `default.metallib` is intentionally a build artifact and is not
 /// committed to source control. See Hunyuan3DKit/README.md for the build command.
 func loadPaintKernelLibrary(device: any MTLDevice) throws -> any MTLLibrary {
-    guard let url = Bundle.module.url(forResource: "default", withExtension: "metallib") else {
+    let url = Bundle.module.url(forResource: "default", withExtension: "metallib")
+        ?? Bundle.module.url(forResource: "default", withExtension: "metallib", subdirectory: "Resources")
+    guard let url else {
         throw RuntimeError.missingRasterizer
     }
     return try device.makeLibrary(URL: url)

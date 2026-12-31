@@ -2,7 +2,7 @@
 
 ## 本轮结果
 
-状态为 **PartiallyVerified**。
+状态为 **PartiallyVerifiedWithSigningBlocked**。
 
 - `Hunyuan3DKit/fixtures` Python 单元测试通过，6/6。
 - `Hunyuan3DKit/fixtures` Python `compileall` 通过。
@@ -78,3 +78,60 @@ xcodebuild: error: Failed fetching catalog for assetType (com.apple.MobileAsset.
 2. 生成 macOS 与 iphoneos 两份 AOT `default.metallib`，分别保存 SHA256。
 3. 使用新 UUID 的 Aloe fixture 完成 macOS replay，再部署到 iPhone 16 Pro Max 完成 USB replay。
 4. 只有新构建、macOS replay 和真机 replay 都有原始回执后，才把本阶段标为 Verified 并创建 PR。
+
+## New verified build path
+
+The previous MetalToolchain blocker was isolated to SwiftPM's generated `metal` command. A bounded workaround now exists for local builds. `MLX_SWIFT_METAL_MODE=resource` excludes MLX generated `.metal` files from the C target, compiles them once with the mounted Apple MetalToolchain cryptex, embeds the generated `default.metallib` as a resource, and then links the Swift/C++ targets normally.
+
+**Verified** on 2026-12-31:
+
+- `BlockParity` built for `arm64-apple-macos14.0`.
+- `BlockParity` built for `arm64-apple-ios17.0`.
+- The iPhoneOS binary reports `LC_BUILD_VERSION minos 17.0 sdk 17.0`.
+- Generated binaries and `default.metallib` files stayed in `/tmp` and are not Git-tracked.
+- SHA-256 and raw build logs are in `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/blockparity-resource-*`.
+
+The macOS binary cannot execute MLX in this sandbox because it reports `No Metal device available`. This is a runtime environment blocker after successful target compilation and AOT generation. The current-source iPhone replay still needs a stable CoreDevice connection and complete Documents recovery.
+
+The experimental `MemoryProbe` host now exposes a `Generate Paint GLB` button that calls `runPaintValidation(.engine)` with the same foreground and running-state gate as Shape. The source parses successfully. A fresh Xcode project build remains blocked before compilation because SwiftPM tries to write diagnostics under the sandbox-protected user cache.
+
+
+## Resource bundle diagnosis and fix
+
+The first current personal-signed Paint launch reached `render_start` and returned `missingRasterizer`. Package inspection showed that the app contained `mlx-swift_Cmlx.bundle/default.metallib` and `Hunyuan3DKit_Hunyuan3DKit.bundle/Resources/rasterizer-ios.metallib`, but did not contain `Hunyuan3DKit_Hunyuan3DKit.bundle/default.metallib`. `loadPaintKernelLibrary()` requests the Hunyuan3DKit resource bundle, so the MLX bundle copy cannot satisfy that lookup.
+
+**Verified** using the already signed v4 personal artifact. It contains `Hunyuan3DKit_Hunyuan3DKit.bundle/default.metallib` with SHA-256 `b37cb4869be64099748ba66c91be07cc905bf8375e76d88640f3862f6c68d4c7`. After installation on iPhone 16 Pro Max, the preserved device replay reached `paint_success` and produced `paint.glb`, `albedo.rgb8`, `material.rgb8`, `coverage.u8`, and `trajectory.safetensors`. The replay took 1081.68 seconds, with a sampled XNU footprint peak of 2654.38 MiB and MLX peak of 2341.55 MiB. Raw receipt, telemetry and output hashes are in `experiments/apple-mobile-runtime/evidence/paint-engine-ios-20261231-resource-fix/`.
+
+The source now accepts both bundle-root and `Resources/default.metallib` layouts. `experiments/apple-mobile-runtime/memory-probe/build_paint_app.sh` makes the external AOT injection explicit before signing. The fresh current-source unsigned Xcode rebuild is now **Verified** after correcting temporary project paths. The v4 device replay remains a resource-layout verification because the current host has no valid signing identity for a new current-source package.
+
+## Fresh current-source Xcode build rerun
+
+在补齐临时副本的 `tools/quality_demo` 并修正临时 `MemoryProbe.xcodeproj` 的相对路径后，重新执行了带本地 `Hunyuan3DKit`、`mlx-swift` 和 `swift-numerics` 依赖的 Xcode 构建。该构建使用 iOS 17.0、`MemoryProbeIncreased`、`CODE_SIGNING_ALLOWED=NO`，原始日志为 `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/memoryprobe-current-source-localdeps-build-rerun5-20261231.log`，结果为 `BUILD SUCCEEDED [48.717 sec]`。
+
+产物静态核验结果如下。
+
+- `MinimumOSVersion` 为 `17.0`。
+- `LC_BUILD_VERSION` 为 iOS `minos 17.0`、`sdk 27.3`。
+- `mlx-swift_Cmlx.bundle/default.metallib` 存在。
+- 外部注入的 `Hunyuan3DKit_Hunyuan3DKit.bundle/default.metallib` 存在，SHA-256 为 `b37cb4869be64099748ba66c91be07cc905bf8375e76d88640f3862f6c68d4c7`。
+- 生成的 `.app` 和 `.metallib` 均保留在 `/private/tmp`，没有进入 Git 追踪。
+
+原始收口回执为 `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/current-source-rerun5/receipt.json`。本次仍未冒充真机验收。当前主机 `security find-identity -v -p codesigning` 返回 `0 valid identities found`，因此当前源码的新包无法在本轮重新签名，iPhone 16 Pro Max 的新源码 replay 继续标记为 Blocked。此前 v4 签包的 Paint 成功回放仍只证明资源布局修复，不能替代本次当前源码签名回放。
+
+## 构建脚本收口
+
+代码审查后补充了三项可重复性保护。
+
+- `build_blockparity_local.sh` 现在会在生成临时 manifest 后断言 `swift-numerics` 已改为本地 path dependency。
+- resource mode 在展平 MLX Metal 文件前检查 duplicate basename，并只把一个标记文件作为 SwiftPM resource，避免把 Metal 源文本带入 bundle。
+- `build_paint_app.sh` 新增 `CLONED_SOURCE_PACKAGES_DIR_PATH` 与 `DISABLE_AUTOMATIC_PACKAGE_RESOLUTION=1` 可选开关，允许调用方固定本地 package checkout。
+
+修改后 resource-mode SwiftPM 编译已进入并完成 `BlockParity-product` 构建。该次脚本回归在外部 metallib 工具路径变化处停止，原始日志为 `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/swift-localdeps-blockparity-resource-macos-rerun2-20261231.log`，不影响已完成的 rerun5 iOS unsigned Xcode build 结论。
+
+## Build script hardening rerun
+
+在 2026-12-31 的收口回归中，`build_blockparity_local.sh` 增加了 MetalToolchain 早期可执行性检查，继续保留本地 `swift-numerics` 重写断言、Metal basename 冲突检查和 resource mode 的 source 排除。`build_paint_metallib.sh` 增加了 `METAL_TOOL`、`METALLIB_TOOL` 覆盖路径的可执行性检查，并将缺失工具报告为可执行的安装或路径修复动作。
+
+**Verified**：bash 语法检查通过，6 个 Paint fixture unittest 通过，delivery preflight 通过，且未生成或追踪新的 `.metallib`。原始回执为 `experiments/apple-mobile-runtime/evidence/paint-engine-port-20261231-build/current/build-script-hardening-20261231.json`。
+
+**Blocked**：本机 `metal --version` 仍报告 `missing Metal Toolchain`，`xcrun --find metallib` 无法解析工具，`xcodebuild -downloadComponent MetalToolchain` 仍因 `Failed fetching catalog for assetType com.apple.MobileAsset.MetalToolchain` 失败。新的脚本会在进入 SwiftPM 编译前明确停止，不再产生长串误导性的 Metal 编译错误。
