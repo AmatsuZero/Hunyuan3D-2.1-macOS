@@ -1,0 +1,1 @@
+.venv/bin/python Hunyuan3DKit/fixtures/paint_denoise.py experiments/apple-mobile-runtime/evidence/paint-engine-matched-q8-20261231.cTSBc9/mac-aloe-dense/trajectory.safetensors experiments/apple-mobile-runtime/evidence/historical-swift-replay-ECF0A3FF-F853-4794-BF2F-1E8D4F6377CD/trajectory.safetensors

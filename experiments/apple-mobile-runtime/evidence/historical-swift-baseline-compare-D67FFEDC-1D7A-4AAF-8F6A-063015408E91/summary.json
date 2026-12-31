@@ -1,0 +1,14 @@
+{
+  "status": "completed",
+  "classification": "Hypothesis",
+  "expected": "045482094ee50a5ff6ece6b31d487a9de967732255d1b6a18549a326224e040d",
+  "actual": "e076a41bc03558e3d111742b86a15f964d8eacc4a0f1f4be9734c536c7b21bd7",
+  "sigma_max_abs_difference": 0.0,
+  "max_nrmse": 0.020741765659219903,
+  "min_cosine": 0.9997849021500209,
+  "passed": false,
+  "first_failed": "guided_11",
+  "failed_count": 7,
+  "tensor_count": 75,
+  "interpretation": "Historical Swift replay does not reproduce the historical dense baseline bitwise; source/dependency/build provenance remains a candidate explanation, and no individual operator is proven."
+}
