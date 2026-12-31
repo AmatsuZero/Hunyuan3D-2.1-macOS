@@ -105,6 +105,14 @@ def main() -> int:
     resources = package_root / "Sources" / "Hunyuan3DKit" / "Resources"
     generated = resources / "default.metallib"
     source_files = sorted(path.name for path in resources.glob("*.metal"))
+    rasterizer = resources / "rasterizer.metal"
+    python_rasterizer = package_root.parent / "hy3dpaint/custom_rasterizer/custom_rasterizer/rasterizer.metal"
+    rasterizer_matches = (
+        not rasterizer.is_symlink()
+        and rasterizer.is_file()
+        and python_rasterizer.is_file()
+        and rasterizer.read_bytes() == python_rasterizer.read_bytes()
+    )
     tracked_result = subprocess.run(
         ["git", "-C", str(package_root.parent), "ls-files", "*.metallib"],
         capture_output=True,
@@ -154,6 +162,13 @@ def main() -> int:
     )
     metallib_status = "Verified" if generated.is_file() else (
         "Blocked" if args.require_metallib else "Documented"
+    )
+    report["checks"].append(
+        {
+            "name": "Regular rasterizer source matches Python",
+            "status": "Verified" if rasterizer_matches else "Blocked",
+            "is_symlink": rasterizer.is_symlink(),
+        }
     )
     report["checks"].append(
         {
