@@ -37,3 +37,4 @@
 - **Verified**：Milestone #3 仍为 open，#19 的单设备预算和释放证据仍可复核。
 - **Blocked**：#19 的精确 Jetsam 终止归因、系统阈值和 iPhone 17 Pro Max / 实体 iPad 扩展仍没有新证据，因此没有把它改成 Done，也没有把现有安全分配量解释为系统阈值。
 - **Documented**：最新 Project API 原文和哈希见 `experiments/apple-mobile-runtime/evidence/project-1-status-refresh-981874C4-33D3-4040-AB44-7B0B5D96C6DB/`；`.venv` 和原始实验资产继续保留复用。
+- **Documented**：Milestone #3/#8 描述更新后的 API 回读和哈希见 `experiments/apple-mobile-runtime/evidence/github-project-milestone-refresh-D58E7128-F540-4108-AE42-8428BAA8560A/`。

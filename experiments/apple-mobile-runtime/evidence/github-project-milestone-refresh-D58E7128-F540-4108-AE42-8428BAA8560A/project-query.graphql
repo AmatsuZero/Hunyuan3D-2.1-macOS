@@ -1,0 +1,24 @@
+query {
+  user(login: "AmatsuZero") {
+    projectV2(number: 1) {
+      closed
+      number
+      title
+      items(first: 100) {
+        nodes {
+          content {
+            ... on Issue { number title state }
+          }
+          fieldValues(first: 20) {
+            nodes {
+              ... on ProjectV2ItemFieldSingleSelectValue {
+                name
+                field { ... on ProjectV2SingleSelectField { name } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

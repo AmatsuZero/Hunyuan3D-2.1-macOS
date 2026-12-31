@@ -22,4 +22,8 @@
 
 `experiments/apple-mobile-runtime/evidence/project-1-status-refresh-981874C4-33D3-4040-AB44-7B0B5D96C6DB/`
 
+Milestone #3/#8 描述更新后的实时回读和哈希另存于：
+
+`experiments/apple-mobile-runtime/evidence/github-project-milestone-refresh-D58E7128-F540-4108-AE42-8428BAA8560A/`
+
 本报告只刷新项目状态，不改变模型权重、macOS 默认 Python/MLX 入口、最低系统版本或真机验收口径；`.venv` 和原始实验资产继续保留复用。
