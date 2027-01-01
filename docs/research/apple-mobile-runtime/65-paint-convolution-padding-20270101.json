@@ -1,0 +1,652 @@
+{
+  "historical-native__current-native": {
+    "step_11_branch_0_down_1_1_0.residual": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_1.downsample.conv": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm1": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv1": {
+      "exact_bytes": false,
+      "nrmse": 0.002842478914459012,
+      "max_abs": 0.1875
+    },
+    "step_11_branch_0_down_block_2.resnets.0.time_emb_proj": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm2": {
+      "exact_bytes": false,
+      "nrmse": 0.0021919165361041714,
+      "max_abs": 0.07421875
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv2": {
+      "exact_bytes": false,
+      "nrmse": 0.004108564326003262,
+      "max_abs": 0.087890625
+    },
+    "step_11_branch_0_down_block_2.resnets.0.shortcut": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.output": {
+      "exact_bytes": false,
+      "nrmse": 0.002428074456423014,
+      "max_abs": 0.08984375
+    },
+    "step_11_branch_0_down_2_0_0.norm": {
+      "exact_bytes": false,
+      "nrmse": 0.002493555197846289,
+      "max_abs": 0.010009765625
+    },
+    "step_11_branch_0_down_2_0_0.proj_in": {
+      "exact_bytes": false,
+      "nrmse": 0.0016488366261440792,
+      "max_abs": 0.0390625
+    },
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": false,
+      "nrmse": 0.0012961843053113133,
+      "max_abs": 0.0224609375
+    },
+    "guided_11": {
+      "exact_bytes": false,
+      "nrmse": 0.008324196139257146,
+      "max_abs": 0.169921875
+    }
+  },
+  "historical-native__current-time12": {
+    "step_11_branch_0_down_1_1_0.residual": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_1.downsample.conv": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm1": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv1": {
+      "exact_bytes": false,
+      "nrmse": 0.002842478914459012,
+      "max_abs": 0.1875
+    },
+    "step_11_branch_0_down_block_2.resnets.0.time_emb_proj": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm2": {
+      "exact_bytes": false,
+      "nrmse": 0.0021919165361041714,
+      "max_abs": 0.07421875
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv2": {
+      "exact_bytes": false,
+      "nrmse": 0.004108564326003262,
+      "max_abs": 0.087890625
+    },
+    "step_11_branch_0_down_block_2.resnets.0.shortcut": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.output": {
+      "exact_bytes": false,
+      "nrmse": 0.002428074456423014,
+      "max_abs": 0.08984375
+    },
+    "step_11_branch_0_down_2_0_0.norm": {
+      "exact_bytes": false,
+      "nrmse": 0.002493555197846289,
+      "max_abs": 0.010009765625
+    },
+    "step_11_branch_0_down_2_0_0.proj_in": {
+      "exact_bytes": false,
+      "nrmse": 0.0016488366261440792,
+      "max_abs": 0.0390625
+    },
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": false,
+      "nrmse": 0.001286530954650861,
+      "max_abs": 0.0263671875
+    },
+    "guided_11": {
+      "exact_bytes": false,
+      "nrmse": 0.00825339799607752,
+      "max_abs": 0.1611328125
+    }
+  },
+  "historical-native__current-off-time12": {
+    "step_11_branch_0_down_1_1_0.residual": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_1.downsample.conv": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm1": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv1": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.time_emb_proj": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm2": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv2": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.shortcut": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.output": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_2_0_0.norm": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_2_0_0.proj_in": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": false,
+      "nrmse": 0.0012869468353120036,
+      "max_abs": 0.021728515625
+    },
+    "guided_11": {
+      "exact_bytes": false,
+      "nrmse": 0.008251764654377354,
+      "max_abs": 0.17138671875
+    }
+  },
+  "current-time12__current-off-time12": {
+    "step_11_branch_0_down_1_1_0.residual": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_1.downsample.conv": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm1": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv1": {
+      "exact_bytes": false,
+      "nrmse": 0.0028423539248112924,
+      "max_abs": 0.1875
+    },
+    "step_11_branch_0_down_block_2.resnets.0.time_emb_proj": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm2": {
+      "exact_bytes": false,
+      "nrmse": 0.002191914087743334,
+      "max_abs": 0.07421875
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv2": {
+      "exact_bytes": false,
+      "nrmse": 0.004108604728181551,
+      "max_abs": 0.087890625
+    },
+    "step_11_branch_0_down_block_2.resnets.0.shortcut": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.output": {
+      "exact_bytes": false,
+      "nrmse": 0.00242807702675801,
+      "max_abs": 0.08984375
+    },
+    "step_11_branch_0_down_2_0_0.norm": {
+      "exact_bytes": false,
+      "nrmse": 0.0024935543765858886,
+      "max_abs": 0.010009765625
+    },
+    "step_11_branch_0_down_2_0_0.proj_in": {
+      "exact_bytes": false,
+      "nrmse": 0.0016488308998044135,
+      "max_abs": 0.0390625
+    },
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": false,
+      "nrmse": 0.0012913131271498949,
+      "max_abs": 0.0274658203125
+    },
+    "guided_11": {
+      "exact_bytes": false,
+      "nrmse": 0.008275772440587623,
+      "max_abs": 0.1630859375
+    }
+  },
+  "historical-native__current-first-off-time12": {
+    "step_11_branch_0_down_1_1_0.residual": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_1.downsample.conv": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm1": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv1": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.time_emb_proj": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm2": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv2": {
+      "exact_bytes": false,
+      "nrmse": 0.003161020179072216,
+      "max_abs": 0.072265625
+    },
+    "step_11_branch_0_down_block_2.resnets.0.shortcut": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.output": {
+      "exact_bytes": false,
+      "nrmse": 0.001876611327084485,
+      "max_abs": 0.07421875
+    },
+    "step_11_branch_0_down_2_0_0.norm": {
+      "exact_bytes": false,
+      "nrmse": 0.0019341806717256148,
+      "max_abs": 0.00830078125
+    },
+    "step_11_branch_0_down_2_0_0.proj_in": {
+      "exact_bytes": false,
+      "nrmse": 0.0011992372722124315,
+      "max_abs": 0.04345703125
+    },
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": false,
+      "nrmse": 0.0012864788250603436,
+      "max_abs": 0.030517578125
+    },
+    "guided_11": {
+      "exact_bytes": false,
+      "nrmse": 0.00829282323720642,
+      "max_abs": 0.11767578125
+    }
+  },
+  "current-time12__current-first-off-time12": {
+    "step_11_branch_0_down_1_1_0.residual": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_1.downsample.conv": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm1": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv1": {
+      "exact_bytes": false,
+      "nrmse": 0.0028423539248112924,
+      "max_abs": 0.1875
+    },
+    "step_11_branch_0_down_block_2.resnets.0.time_emb_proj": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.norm2": {
+      "exact_bytes": false,
+      "nrmse": 0.002191914087743334,
+      "max_abs": 0.07421875
+    },
+    "step_11_branch_0_down_block_2.resnets.0.conv2": {
+      "exact_bytes": false,
+      "nrmse": 0.004575464804877179,
+      "max_abs": 0.111328125
+    },
+    "step_11_branch_0_down_block_2.resnets.0.shortcut": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_block_2.resnets.0.output": {
+      "exact_bytes": false,
+      "nrmse": 0.0026995592349517484,
+      "max_abs": 0.109375
+    },
+    "step_11_branch_0_down_2_0_0.norm": {
+      "exact_bytes": false,
+      "nrmse": 0.0027671245028967175,
+      "max_abs": 0.01123046875
+    },
+    "step_11_branch_0_down_2_0_0.proj_in": {
+      "exact_bytes": false,
+      "nrmse": 0.001833682770065904,
+      "max_abs": 0.0546875
+    },
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": false,
+      "nrmse": 0.0012883302686284841,
+      "max_abs": 0.02490234375
+    },
+    "guided_11": {
+      "exact_bytes": false,
+      "nrmse": 0.008188257871837298,
+      "max_abs": 0.12890625
+    }
+  },
+  "historical-native__prior": {
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "guided_11": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_1_1_0.residual": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_2_0_0.proj_in": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    }
+  },
+  "current-native__prior": {
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "guided_11": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_1_1_0.residual": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "step_11_branch_0_down_2_0_0.proj_in": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    }
+  },
+  "current-native__control": {
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "guided_11": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    }
+  },
+  "historical-native__control": {
+    "model_input": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "paint_dino": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "timestep": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "noise_11": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    },
+    "guided_11": {
+      "exact_bytes": true,
+      "nrmse": 0.0,
+      "max_abs": 0.0
+    }
+  }
+}

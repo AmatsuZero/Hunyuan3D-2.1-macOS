@@ -66,6 +66,7 @@
 | 51 | [51-paint-current-source-dense-device-replay-20270101.md](51-paint-current-source-dense-device-replay-20270101.md) | current-source dense iPhone 回放、结构验收、资源释放与跨主机 parity 边界 |
 | 63 | [63-paint-matched-baseline-20270101.md](63-paint-matched-baseline-20270101.md) | 历史/current Swift 同输入同 step 对照；外层投影结论由 #64 更正 |
 | 64 | [64-paint-cfg-diagnostic-routing-20270101.md](64-paint-cfg-diagnostic-routing-20270101.md) | 修复顺序 CFG 外层诊断的分支编号，并复验历史/current 投影 |
+| 65 | [65-paint-convolution-padding-20270101.md](65-paint-convolution-padding-20270101.md) | 定位 16×16 卷积补齐导致的首个局部差异，收窄剩余漂移 |
 
 ## 实验资产目录
 
