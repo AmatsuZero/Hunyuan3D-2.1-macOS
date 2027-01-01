@@ -69,6 +69,7 @@
 | 65 | [65-paint-convolution-padding-20270101.md](65-paint-convolution-padding-20270101.md) | 定位 16×16 卷积补齐导致的首个局部差异，收窄剩余漂移 |
 | 66 | [66-paint-up-boundary-20270101.md](66-paint-up-boundary-20270101.md) | 固定 Aloe step 11 对照：单独对齐中间 transformer 行数后，局部与整步输出逐位匹配 |
 | 67 | [67-paint-paired-device-acceptance-20270101.md](67-paint-paired-device-acceptance-20270101.md) | 双样本真机质量门槛、完整 Mac 对照与内存释放 |
+| 68 | [68-paint-scheduler-condition-isolation-20270101.md](68-paint-scheduler-condition-isolation-20270101.md) | 同噪声 scheduler 逐位重放与两例条件替换 |
 
 ## 实验资产目录
 
