@@ -59,6 +59,7 @@ public enum PaintDenoisingFixture {
         try progress("load_end")
         let frozen = try frozenTrajectory.map { try loadArrays(url: $0) }
         var diagnostics: [String: MLXArray] = [:]
+        var duplicateDiagnostic: String?
         let diagnosticStep = ProcessInfo.processInfo.environment["HY3D_PAINT_DIAGNOSTIC_STEP"].flatMap(Int.init)
         let diagnosticBranch = ProcessInfo.processInfo.environment["HY3D_PAINT_DIAGNOSTIC_BRANCH"].flatMap(Int.init)
         _ = try PaintDenoising.run(
@@ -72,10 +73,16 @@ public enum PaintDenoisingFixture {
                 guard diagnosticStep == nil || diagnosticStep == step,
                       diagnosticBranch == nil || diagnosticBranch == branch else { return }
                 guard key.hasPrefix("up_3_2_0.") else { return }
-                diagnostics["step_\(step)_branch_\(branch)_\(key)"] = value
+                let name = "step_\(step)_branch_\(branch)_\(key)"
+                if diagnostics.updateValue(value, forKey: name) != nil {
+                    duplicateDiagnostic = duplicateDiagnostic ?? name
+                }
             } }
         )
         if let diagnosticOutput {
+            if let duplicateDiagnostic {
+                throw RuntimeError.invalidInput("Duplicate Paint diagnostic key: \(duplicateDiagnostic)")
+            }
             try FileManager.default.createDirectory(at: diagnosticOutput, withIntermediateDirectories: true)
             try save(arrays: diagnostics, url: diagnosticOutput.appendingPathComponent("up-3-2-0.safetensors"))
         }

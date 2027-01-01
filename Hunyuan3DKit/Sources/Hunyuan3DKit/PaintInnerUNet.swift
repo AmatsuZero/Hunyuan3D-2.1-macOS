@@ -116,12 +116,13 @@ public struct PaintInnerUNet {
             try validate(sample: sample, conditions: condition)
             return condition
         }
+        let branchOffset = firstBranch ?? 0
         var network = try networkForPrediction()
         let alignQuality = firstBranch != nil && samples[0].shape == [12, 12, 64, 64]
         network.alignSequentialQuality = alignQuality
         return try network.forward(samples: samples, timestep: MLXArray([Float(timestep)]).asType(.float16),
                                    transform: { index, key, weights, hidden in
-            let branch = (firstBranch ?? 0) + index
+            let branch = branchOffset + index
             let conditions = branchConditions[index]
             let views = conditions.views
             // The 8x8 block's reference and feed-forward projections depend on
@@ -152,7 +153,10 @@ public struct PaintInnerUNet {
                 try checkpoint(branch, key)
             }
             return output
-        }, diagnostic: diagnostic)
+        }, diagnostic: diagnostic.map { callback in
+            // The outer UNet reports indices relative to this group of branches.
+            { index, label, value in callback(branchOffset + index, label, value) }
+        })
     }
 
     package func predictSequential(sample: MLXArray, timestep: Int, conditions: PaintDenoisingCondition,

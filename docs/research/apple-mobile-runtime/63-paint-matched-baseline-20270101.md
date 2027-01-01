@@ -1,5 +1,7 @@
 # Paint historical/current matched baseline probe (2027-01-01)
 
+> **Documented（2027-01-01 更正）**：[CFG 分支诊断修复](64-paint-cfg-diagnostic-routing-20270101.md)发现，下面记录的旧 current 外层投影混入了另一 CFG 分支。它们不能用于定位同分支的首个偏差；整步噪声和引导输出不受此标签问题影响。原始报告与 JSON 保留供复核。
+
 ## 结论
 
 - **Verified**：历史源码和 current `main@63a71a65af79996254e1eef7a9db366628e5ab83` 均以本地锁定 MLX Swift 依赖编译出 macOS arm64 Release `BlockParity`；两份 build exit code 均为 `0`。
