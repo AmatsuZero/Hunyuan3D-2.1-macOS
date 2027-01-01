@@ -115,6 +115,21 @@ python -B Hunyuan3DKit/fixtures/paint_engine.py compare "$RUN/inputs" "$FIXTURE"
 
 `REFERENCE_COVERAGE` 指向对应 Python 烘焙产生的 `coverage.u8`。去噪和完整生成要求预检时可用内存至少 5,500 MiB，运行检查点低于 512 MiB 时停止。烘焙使用 384 MiB 保护线。收到内存告警、检查点进入 critical 热状态、离开前台或点击取消后在检查点停止。输入和终态记录按 UUID 隔离，只有收到成功回执才采用该目录的结果。
 
+### 冻结单步去噪诊断
+
+复用已装载的 dense Inner UNet 和 scheduler。这个独立入口固定 Python 的条件和前一步 latent，只跑一个指定 step 的三个顺序 CFG 分支，不生成图集或 GLB。每次使用新的 UUID，在 App 数据容器内准备 `Documents/paint-frozen-step-<UUID>/fixture/`：
+
+- `conditions.safetensors`：Python Quality 条件。
+- `frozen-trajectory.safetensors`：同一份 Python Quality 参考轨迹，供第 1–14 步读取上一步 latent；第 0 步使用初始条件。
+- `assets.json`：`inner_unet` 和 `scheduler` 的相对路径，解析后必须留在 App 的 `Documents` 下。
+- `frozen-step.json`：例如 `{"step":11,"traceFirstResNet":true}`。从 0 编号，可选步号为 0–14；设为 `false` 时仅保存单步基本张量。
+
+```bash
+xcrun devicectl device process launch --device "$device" "$bundle" -- "$uuid" --probe-paint-frozen-step
+```
+
+等 `receipt.json` 发布后，回读 `telemetry.jsonl` 和 `output/frozen-step.safetensors`。成功回执包含 UUID、步号和 trace 开关；遥测应有该步的三个 CFG 完成事件和最终 `released`。`traceFirstResNet=true` 额外保存无条件分支的首个 ResNet 和空间投影观测点，每个样本的输出约 215 MiB。该诊断不替代 15 步轨迹与双样本完整 Paint 验收，不复用已有输出的 UUID。
+
 ### 单轮去噪中断测试
 
 沿用完整生成的输入和 `Documents/paint-engine-$ID` 目录，每次使用新 UUID。以下命令在去噪开始时通过现有监听器处理测试通知。将最后一个参数换成 `--probe-paint-engine-test-cancel` 可调用取消按钮的处理函数。

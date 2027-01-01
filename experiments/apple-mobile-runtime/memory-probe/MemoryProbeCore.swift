@@ -576,6 +576,7 @@ final class MemoryProbeRunner: ObservableObject {
 enum PaintValidationMode: String, Sendable {
     case bake = "paint-bake"
     case trajectory = "paint-trajectory"
+    case frozenStep = "paint-frozen-step"
     case engine = "paint-engine"
 }
 
@@ -588,6 +589,20 @@ enum PaintStopTest: String, Sendable {
 }
 
 private enum PaintValidationRun {
+    private struct FrozenStep: Decodable {
+        let step: Int
+        let traceFirstResNet: Bool
+
+        static func read(from input: URL) throws -> Self {
+            let options = try JSONDecoder().decode(Self.self,
+                from: Data(contentsOf: input.appendingPathComponent("frozen-step.json")))
+            guard (0..<15).contains(options.step) else {
+                throw RuntimeError.invalidInput("Expected Paint frozen step index from 0 to 14")
+            }
+            return options
+        }
+    }
+
     static func runIDs(arguments: [String], mode: PaintValidationMode, testStop: PaintStopTest? = nil) -> [UUID]? {
         if let testStop {
             guard mode == .engine, arguments.count == 3, arguments[2] == testStop.argument,
@@ -600,6 +615,9 @@ private enum PaintValidationRun {
             let ids = arguments.dropFirst().dropLast().compactMap(UUID.init(uuidString:))
             return Set(ids).count == 3 ? ids : nil
         }
+        if mode == .frozenStep {
+            guard arguments.count == 3, arguments.last == "--probe-paint-frozen-step" else { return nil }
+        }
         guard arguments.count >= 3, let id = UUID(uuidString: arguments[arguments.count - 2]) else { return nil }
         return [id]
     }
@@ -609,10 +627,17 @@ private enum PaintValidationRun {
         let seriesID = UUID()
         for (index, id) in ids.enumerated() {
             let root = directory.appendingPathComponent("\(mode.rawValue)-\(id.uuidString)", isDirectory: true)
-            let context: [String: Any] = ids.count == 1 ? [:] : [
-                "seriesID": seriesID.uuidString, "runID": id.uuidString,
-                "pid": ProcessInfo.processInfo.processIdentifier, "round": index + 1, "count": ids.count,
-            ]
+            let context: [String: Any]
+            if mode == .frozenStep {
+                context = ["runID": id.uuidString]
+            } else if ids.count > 1 {
+                context = [
+                    "seriesID": seriesID.uuidString, "runID": id.uuidString,
+                    "pid": ProcessInfo.processInfo.processIdentifier, "round": index + 1, "count": ids.count,
+                ]
+            } else {
+                context = [:]
+            }
             // Drain each generation's temporary objects before sampling the next preflight.
             let completed = try autoreleasepool {
                 try run(root: root, mode: mode, stop: stop, context: context, testStop: testStop, inject: inject)
@@ -625,7 +650,7 @@ private enum PaintValidationRun {
     private static func run(root: URL, mode: PaintValidationMode, stop: ShapeAlphaStop,
                             context: [String: Any], testStop: PaintStopTest?,
                             inject: @escaping @MainActor @Sendable (PaintStopTest) -> Void) throws -> Bool {
-        if mode == .engine {
+        if mode == .engine || mode == .frozenStep {
             guard try root.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
                 throw CocoaError(.fileReadInvalidFileName)
             }
@@ -700,6 +725,7 @@ private enum PaintValidationRun {
             Memory.clearCache()
             Memory.cacheLimit = oldCacheLimit
         }
+        var frozenStep: FrozenStep?
         let outcome = Result {
             try progress("paint_preflight")
             let input = root.appendingPathComponent("fixture", isDirectory: true)
@@ -707,12 +733,17 @@ private enum PaintValidationRun {
             case .bake:
                 try PaintBakeFixture.run(input: input, output: staging, progress: progress)
             case .engine:
-                try validateEngineInput(input)
+                try validateFixtureRoot(input)
                 try PaintEngineFixture.run(input: input, assets: input.appendingPathComponent("assets.json"),
                                            output: staging, assetRoot: .documentsDirectory,
                                            captureTrajectory: true, progress: progress)
             case .trajectory:
                 try replayDenoising(input: input, output: staging, progress: progress)
+            case .frozenStep:
+                try validateFixtureRoot(input)
+                let options = try FrozenStep.read(from: input)
+                frozenStep = options
+                try replayDenoising(input: input, output: staging, frozenStep: options, progress: progress)
             }
         }
         sampler.cancel()
@@ -725,6 +756,10 @@ private enum PaintValidationRun {
             try log.synchronize()
             var fields = context
             fields["testStop"] = testStop?.rawValue
+            if mode == .frozenStep {
+                fields["frozenStep"] = frozenStep?.step
+                fields["traceFirstResNet"] = frozenStep?.traceFirstResNet
+            }
             if stop.firstRequestWasInjected { fields["injected"] = testStop?.rawValue }
             fields["status"] = status
             fields["reason"] = reason
@@ -757,8 +792,8 @@ private enum PaintValidationRun {
         }
     }
 
-    // The mesh, foreground, noise and manifest are read by fixed names at the fixture root.
-    private static func validateEngineInput(_ input: URL) throws {
+    // Fixture inputs are read by fixed names at the fixture root.
+    private static func validateFixtureRoot(_ input: URL) throws {
         guard try input.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
             throw CocoaError(.fileReadInvalidFileName)
         }
@@ -771,7 +806,7 @@ private enum PaintValidationRun {
         }
     }
 
-    private static func replayDenoising(input: URL, output: URL,
+    private static func replayDenoising(input: URL, output: URL, frozenStep: FrozenStep? = nil,
                                         progress: (String) throws -> Void) throws {
         let assets = try JSONDecoder().decode([String: String].self,
                                              from: Data(contentsOf: input.appendingPathComponent("assets.json")))
@@ -786,11 +821,15 @@ private enum PaintValidationRun {
                 NSLocalizedDescriptionKey: "Paint denoising fixture requires inner_unet and scheduler assets",
             ])
         }
+        let filename = frozenStep == nil ? "trajectory.safetensors" : "frozen-step.safetensors"
+        let trajectory = frozenStep.map { _ in input.appendingPathComponent("frozen-trajectory.safetensors") }
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: false)
         try PaintDenoisingFixture.run(input: input.appendingPathComponent("conditions.safetensors"),
                                       weights: weights, config: scheduler,
-                                      output: output.appendingPathComponent("trajectory.safetensors"),
-                                      mode: .sequentialStaged,
+                                      output: output.appendingPathComponent(filename),
+                                      mode: .sequentialStaged, frozenTrajectory: trajectory,
+                                      frozenStep: frozenStep?.step,
+                                      traceFirstResNet: frozenStep?.traceFirstResNet ?? false,
                                       progress: progress)
     }
 }
