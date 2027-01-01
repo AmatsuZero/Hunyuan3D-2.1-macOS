@@ -1,0 +1,738 @@
+{
+  "classification": "Verified",
+  "base_commit": "0672248adcf7eaf8100639ef7921aeff12bd67b2",
+  "evidence_root": "experiments/apple-mobile-runtime/evidence/paint-winograd0-robot-early-FC46FFBB-D12B-4AA8-AE4A-9045E2A7400C",
+  "early_steps": {
+    "0": {
+      "device_uuid": "C33DF7C7-04A0-400D-8169-BCB3A752B4F7",
+      "device_dir": "experiments/apple-mobile-runtime/evidence/paint-winograd0-robot-early-FC46FFBB-D12B-4AA8-AE4A-9045E2A7400C/step-0/device-C33DF7C7-04A0-400D-8169-BCB3A752B4F7",
+      "mac_sha256": "e50eb28525cd0b95efd8037dce844c83c4a853185e99c16157a83ccca8fa768d",
+      "iphone_sha256": "d1b1885252137ba27d2d44ba9a2de2e52e6cfc83863ee383d7622fbca5c353d1",
+      "frozen_fixture_sha256": "8b77f939765d8d848110f4bd2f4ea0c0a10806531adf61440db5b2ebd125c61e",
+      "conditions_sha256": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+      "observation": {
+        "first_resnet.conv_in": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_0_0.residual": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 0.39019769032796225,
+          "max_abs": 0.00390625,
+          "nrmse": 0.0005750878199598598,
+          "cosine": 0.9999998349816879,
+          "passed": true,
+          "different_bits": 9591361
+        },
+        "first_resnet.down_0_resnet_0.conv1": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.conv1_pre_bias": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.conv2": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 0.9936158498128255,
+          "max_abs": 0.001953125,
+          "nrmse": 0.00002295482581654324,
+          "cosine": 0.9999999997366419,
+          "passed": true,
+          "different_bits": 100414
+        },
+        "first_resnet.down_0_resnet_0.norm1": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 0.9999999999999999,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.norm2": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 0.9996000289916992,
+          "max_abs": 0.001953125,
+          "nrmse": 0.0000022154972291613837,
+          "cosine": 0.9999999999975491,
+          "passed": true,
+          "different_bits": 6291
+        },
+        "first_resnet.down_0_resnet_0.output": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 0.9971959431966145,
+          "max_abs": 0.00390625,
+          "nrmse": 0.00002164014782931762,
+          "cosine": 0.9999999997658763,
+          "passed": true,
+          "different_bits": 44104
+        },
+        "first_resnet.down_0_resnet_0.silu1": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.time_emb_proj": {
+          "shape": [
+            12,
+            320
+          ],
+          "exact_fraction": 0.99375,
+          "max_abs": 0.0000152587890625,
+          "nrmse": 8.179071461452918E-7,
+          "cosine": 0.999999999999665,
+          "passed": true,
+          "different_bits": 24
+        },
+        "first_resnet.time_embedding.embedding": {
+          "shape": [
+            12,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.time_embedding.input": {
+          "shape": [
+            12,
+            1280
+          ],
+          "exact_fraction": 0.99921875,
+          "max_abs": 0.000003814697265625,
+          "nrmse": 2.2924770784870656E-7,
+          "cosine": 0.9999999999999737,
+          "passed": true,
+          "different_bits": 12
+        },
+        "first_resnet.time_embedding.linear_1": {
+          "shape": [
+            12,
+            1280
+          ],
+          "exact_fraction": 0.99921875,
+          "max_abs": 0.00000762939453125,
+          "nrmse": 2.2798485430742702E-7,
+          "cosine": 0.9999999999999741,
+          "passed": true,
+          "different_bits": 12
+        },
+        "first_resnet.time_embedding.linear_2": {
+          "shape": [
+            12,
+            1280
+          ],
+          "exact_fraction": 0.99375,
+          "max_abs": 0.00000762939453125,
+          "nrmse": 9.88358663131703E-7,
+          "cosine": 0.9999999999995118,
+          "passed": true,
+          "different_bits": 96
+        },
+        "guided_0": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.3497467041015625,
+          "max_abs": 0.03125,
+          "nrmse": 0.0016802444832145914,
+          "cosine": 0.9999986107998475,
+          "passed": true,
+          "different_bits": 127845
+        },
+        "model_input": {
+          "shape": [
+            36,
+            12,
+            64,
+            64
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "noise_0": {
+          "shape": [
+            36,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.5151316324869791,
+          "max_abs": 0.005615234375,
+          "nrmse": 0.0004977970480470758,
+          "cosine": 0.9999998775883504,
+          "passed": true,
+          "different_bits": 285987
+        },
+        "timestep": {
+          "bitwise_equal": true,
+          "values": [
+            999
+          ]
+        }
+      },
+      "noise_branches": {
+        "unconditional": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.5281982421875,
+          "max_abs": 0.00390625,
+          "nrmse": 0.00044311597707065903,
+          "cosine": 0.999999902431476,
+          "passed": true,
+          "different_bits": 92760
+        },
+        "reference": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.5045572916666666,
+          "max_abs": 0.0048828125,
+          "nrmse": 0.0005255090059250715,
+          "cosine": 0.9999998638405263,
+          "passed": true,
+          "different_bits": 97408
+        },
+        "reference_dino": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.5126393636067709,
+          "max_abs": 0.005615234375,
+          "nrmse": 0.0005219022478537546,
+          "cosine": 0.9999998660770392,
+          "passed": true,
+          "different_bits": 95819
+        }
+      },
+      "continuous_guided": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3497467041015625,
+        "max_abs": 0.03125,
+        "nrmse": 0.0016802444832145914,
+        "cosine": 0.9999986107998475,
+        "passed": true,
+        "different_bits": 127845
+      },
+      "continuous_latent": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.8381398518880209,
+        "max_abs": 0.001953125,
+        "nrmse": 0.00016952739418635748,
+        "cosine": 0.9999999856305435,
+        "passed": true,
+        "different_bits": 31823
+      },
+      "device_telemetry": {
+        "memory_warning": false,
+        "released_cache_bytes": 0,
+        "xnu_peak_mib": 1899.159194946289
+      }
+    },
+    "4": {
+      "device_uuid": "B12A27C2-1D12-4297-B386-052C16C6E32E",
+      "device_dir": "experiments/apple-mobile-runtime/evidence/paint-winograd0-robot-early-FC46FFBB-D12B-4AA8-AE4A-9045E2A7400C/step-4/device-B12A27C2-1D12-4297-B386-052C16C6E32E",
+      "mac_sha256": "09f5ac9d6aebac22ee90ec0b7e280ca5d92f53c54bc8a4f7be727b88c6303a43",
+      "iphone_sha256": "e860549e8f7dd3cb0268543e7c68edff7e1b3dc8d7371f4e582f8e50c759f4c4",
+      "frozen_fixture_sha256": "876a04dd04fb188dbac8578d2f1cac3940385f0460b3641c2e6e7106fe5bb90a",
+      "conditions_sha256": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+      "observation": {
+        "first_resnet.conv_in": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_0_0.residual": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 0.37724596659342446,
+          "max_abs": 0.0078125,
+          "nrmse": 0.0005871255500073298,
+          "cosine": 0.9999998278937483,
+          "passed": true,
+          "different_bits": 9795074
+        },
+        "first_resnet.down_0_resnet_0.conv1": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.conv1_pre_bias": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.conv2": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.norm1": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 0.9999999999999999,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.norm2": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.output": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.silu1": {
+          "shape": [
+            12,
+            64,
+            64,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 0.9999999999999999,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.down_0_resnet_0.time_emb_proj": {
+          "shape": [
+            12,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.time_embedding.embedding": {
+          "shape": [
+            12,
+            320
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "first_resnet.time_embedding.input": {
+          "shape": [
+            12,
+            1280
+          ],
+          "exact_fraction": 0.99765625,
+          "max_abs": 0.00000762939453125,
+          "nrmse": 8.77309209275447E-7,
+          "cosine": 0.9999999999996158,
+          "passed": true,
+          "different_bits": 36
+        },
+        "first_resnet.time_embedding.linear_1": {
+          "shape": [
+            12,
+            1280
+          ],
+          "exact_fraction": 0.996875,
+          "max_abs": 0.0000152587890625,
+          "nrmse": 4.4129285039033265E-7,
+          "cosine": 0.9999999999999026,
+          "passed": true,
+          "different_bits": 48
+        },
+        "first_resnet.time_embedding.linear_2": {
+          "shape": [
+            12,
+            1280
+          ],
+          "exact_fraction": 0.99453125,
+          "max_abs": 0.0000152587890625,
+          "nrmse": 0.0000022854944682996466,
+          "cosine": 0.9999999999973884,
+          "passed": true,
+          "different_bits": 84
+        },
+        "guided_4": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.3899993896484375,
+          "max_abs": 0.046875,
+          "nrmse": 0.0027187902736358883,
+          "cosine": 0.9999963097917962,
+          "passed": true,
+          "different_bits": 119931
+        },
+        "model_input": {
+          "shape": [
+            36,
+            12,
+            64,
+            64
+          ],
+          "exact_fraction": 1.0,
+          "max_abs": 0.0,
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "passed": true,
+          "different_bits": 0
+        },
+        "noise_4": {
+          "shape": [
+            36,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.5674184163411459,
+          "max_abs": 0.0078125,
+          "nrmse": 0.0004840122656140649,
+          "cosine": 0.9999998838496625,
+          "passed": true,
+          "different_bits": 255147
+        },
+        "timestep": {
+          "bitwise_equal": true,
+          "values": [
+            732
+          ]
+        }
+      },
+      "noise_branches": {
+        "unconditional": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.5772552490234375,
+          "max_abs": 0.0078125,
+          "nrmse": 0.00045835577979619184,
+          "cosine": 0.999999895689027,
+          "passed": true,
+          "different_bits": 83115
+        },
+        "reference": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.5622609456380209,
+          "max_abs": 0.0078125,
+          "nrmse": 0.0004982875006189461,
+          "cosine": 0.9999998768834901,
+          "passed": true,
+          "different_bits": 86063
+        },
+        "reference_dino": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.5627390543619791,
+          "max_abs": 0.0078125,
+          "nrmse": 0.000494864858966169,
+          "cosine": 0.9999998787796152,
+          "passed": true,
+          "different_bits": 85969
+        }
+      },
+      "continuous_guided": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3142649332682292,
+        "max_abs": 0.642578125,
+        "nrmse": 0.008412645371203386,
+        "cosine": 0.9999646262678271,
+        "passed": true,
+        "different_bits": 134821
+      },
+      "continuous_latent": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.4192250569661458,
+        "max_abs": 0.09619140625,
+        "nrmse": 0.0012997350745016544,
+        "cosine": 0.9999991553683105,
+        "passed": true,
+        "different_bits": 114185
+      },
+      "device_telemetry": {
+        "memory_warning": false,
+        "released_cache_bytes": 0,
+        "xnu_peak_mib": 1903.127944946289
+      }
+    }
+  },
+  "first_spatial_step4": {
+    "classification": "Verified",
+    "device_uuid": "5854568C-D19A-419F-AAA7-B1BA4AF654B9",
+    "branch_order": [
+      "step_4_branch_0_end",
+      "step_4_branch_1_end",
+      "step_4_branch_2_end"
+    ],
+    "mlx_conv_winograd": 0,
+    "released_cache_bytes": 0,
+    "memory_warning": false,
+    "peak_sampled_footprint_mib": 1793.3466720581055,
+    "checkpoints": {
+      "down_0_resnet_0.output": {
+        "different_bits": 0,
+        "elements": 15728640,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "down_0_0_0.norm": {
+        "different_bits": 0,
+        "elements": 15728640,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "down_0_0_0.proj_in": {
+        "different_bits": 22565,
+        "elements": 15728640,
+        "nrmse": 0.000012519876865511821,
+        "cosine": 0.9999999999216418
+      },
+      "down_0_0_0.transformer_out": {
+        "different_bits": 11141054,
+        "elements": 15728640,
+        "nrmse": 0.0009116918016386277,
+        "cosine": 0.9999995918008417
+      },
+      "down_0_0_0.proj_out": {
+        "different_bits": 12001596,
+        "elements": 15728640,
+        "nrmse": 0.000885504155196775,
+        "cosine": 0.9999996122726232
+      },
+      "down_0_0_0.residual": {
+        "different_bits": 9795074,
+        "elements": 15728640,
+        "nrmse": 0.0005871255500073298,
+        "cosine": 0.9999998278937483
+      }
+    },
+    "same_platform_old_trace_different_bits": {
+      "mac": {
+        "model_input": 0,
+        "timestep": 0,
+        "noise_4": 0,
+        "guided_4": 0,
+        "down_0_resnet_0.output": 0,
+        "down_0_0_0.residual": 0
+      },
+      "iphone": {
+        "model_input": 0,
+        "timestep": 0,
+        "noise_4": 0,
+        "guided_4": 0,
+        "down_0_resnet_0.output": 0,
+        "down_0_0_0.residual": 0
+      }
+    },
+    "evidence": {
+      "spatial-step-4/mac/frozen-step.safetensors": "a7c5356f6ba6488649993a36245aae01779a5053b3c52a8ae9990696d1362e35",
+      "spatial-step-4/device-5854568C-D19A-419F-AAA7-B1BA4AF654B9/result/output/frozen-step.safetensors": "f3ca741654ef744b8fd6de398eff726f5863d2e6770fecf03891863a39a01c79",
+      "step-4/mac/frozen-step.safetensors": "09f5ac9d6aebac22ee90ec0b7e280ca5d92f53c54bc8a4f7be727b88c6303a43",
+      "step-4/device-B12A27C2-1D12-4297-B386-052C16C6E32E/result/output/frozen-step.safetensors": "e860549e8f7dd3cb0268543e7c68edff7e1b3dc8d7371f4e582f8e50c759f4c4",
+      "spatial-step-4/device-5854568C-D19A-419F-AAA7-B1BA4AF654B9/fixture.sha256": "3b72f65986db5a2505b4ec23ee5084999078056eb5bf8bdc0b6222e613e0c06a",
+      "spatial-step-4/device-5854568C-D19A-419F-AAA7-B1BA4AF654B9/result.sha256": "a38cde64b7d481f3d69e04a7bcdb072ee097484391ace31ebd3197cc3ef34d4b",
+      "spatial-step-4/device-5854568C-D19A-419F-AAA7-B1BA4AF654B9/result/receipt.json": "e614ac30b75b2c56b34fd476278872bfa70e181a2f72444736169f43583245d7",
+      "spatial-step-4/device-5854568C-D19A-419F-AAA7-B1BA4AF654B9/result/telemetry.jsonl": "5eb5eb9f5228ed8814562f556de6a5b55c09b62550f34ffef801ea54e517bb76",
+      "spatial-step-4/device-5854568C-D19A-419F-AAA7-B1BA4AF654B9/launch.json": "2b48359833b7db78abddc46cd48116f3c50a46b99d49eb8ab1182e0fe8557f93",
+      "spatial-step-4/signing.json": "bddad7a50932443f3c894e5e9cd02ad82412072b05873c2f5130a937749415f7",
+      "spatial-step-4/negative.stderr": "3e796faab62c80f6ebb95ad5584687e05a0088cc7a081e06467681d94269d528",
+      "spatial-macos-build-retry.log": "e8bd1b187a3057dcd1e9aaad6ad3a806adaa475d601c982f2652b98c36142ea8",
+      "spatial-ios-build.log": "2f791ceb9b65b7a8c3dba033eccfa05d4d566ee0fd157a6cabfa6ba918f39a3e",
+      "spatial-macos-build-retry.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "spatial-ios-build.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "spatial-candidate.patch": "dcfeebae41e25f4eb3cc53ec173207a21fce13ede0f3bdff9c292655216364ed",
+      "spatial-local-build-overrides.patch": "87eae24cfef9cd8df7d9c72dd0931e5ef851cd3b371bd20955a99574bc3c5d2f",
+      "verify-spatial-step4.py": "66c8ba481e92c668341df9ba677982529f281d0b2175d204a3124394c874890a"
+    }
+  }
+}

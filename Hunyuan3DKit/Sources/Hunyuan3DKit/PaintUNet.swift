@@ -236,6 +236,9 @@ struct PaintUNet {
         let projected = try block.linear("proj_in", normalized)
         diagnostic?("proj_in", projected)
         let result = try transform(key, block.scoped(to: "transformer_blocks.0"), projected)
+        if key == "down_0_0_0" {
+            diagnostic?("transformer_out", result)
+        }
         let projectedOut = try block.linear("proj_out", result).reshaped(input.shape)
         diagnostic?("proj_out", projectedOut)
         let output = input + projectedOut

@@ -256,14 +256,16 @@ case "--paint-conv1-frozen", "--paint-operators-frozen", "--paint-denoise", "--p
         let frozen = command == "--paint-denoise-frozen"
         let required = frozen ? 5 : 4
         let traceFirstResNet = args.last == "--trace-first-resnet"
-        let pathCount = paths.count - (traceFirstResNet ? 1 : 0)
+        let traceFirstSpatial = args.last == "--trace-first-spatial"
+        let traceEnabled = traceFirstResNet || traceFirstSpatial
+        let pathCount = paths.count - (traceEnabled ? 1 : 0)
         guard (required ... required + 2).contains(pathCount),
               !args.dropFirst(2).prefix(required).contains(where: { $0.hasPrefix("--") }) else {
             throw RuntimeError.invalidInput("Expected conditions, weights, config, output, optional trajectory and one mode")
         }
         let options = Array(args.dropFirst(required + 2))
         let stepPrefix = "--step="
-        var modeOptions = traceFirstResNet ? Array(options.dropLast()) : options
+        var modeOptions = traceEnabled ? Array(options.dropLast()) : options
         let frozenStep: Int?
         if let flag = modeOptions.last, flag.hasPrefix(stepPrefix) {
             guard frozen, let index = Int(flag.dropFirst(stepPrefix.count)), (0..<15).contains(index) else {
@@ -275,8 +277,8 @@ case "--paint-conv1-frozen", "--paint-operators-frozen", "--paint-denoise", "--p
             frozenStep = nil
         }
         let option = modeOptions.first ?? "batched"
-        if traceFirstResNet, frozenStep == nil || modeOptions != ["--stream-inner-weights"] {
-            throw RuntimeError.invalidInput("--trace-first-resnet requires --stream-inner-weights and a frozen --step")
+        if traceEnabled, frozenStep == nil || modeOptions != ["--stream-inner-weights"] {
+            throw RuntimeError.invalidInput("Paint tracing requires --stream-inner-weights and a frozen --step")
         }
         let prefix = "--retain-inner-mib="
         let mode: PaintDenoisingFixture.Mode
@@ -313,6 +315,7 @@ case "--paint-conv1-frozen", "--paint-operators-frozen", "--paint-denoise", "--p
                                                   mode: mode, frozenTrajectory: frozen ? paths[4] : nil, frozenStep: frozenStep,
                                                   diagnosticOutput: ProcessInfo.processInfo.environment["HY3D_PAINT_DIAGNOSTIC_DIR"].map { URL(fileURLWithPath: $0) },
                                                   traceFirstResNet: traceFirstResNet,
+                                                  traceFirstSpatial: traceFirstSpatial,
                                                   weightAccess: mode.streamWeights ? metrics.record : nil,
                                                   stageCacheBytes: budget, cacheAccess: metrics.recordCache,
                                                   canRetain: residency?.permits, progress: progress)
@@ -437,7 +440,7 @@ default:
     print("BlockParity --paint-conv1-frozen CONV1_OPERANDS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
-    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet]")
+    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial]")
     print("  Sequential streaming modes: --stream-inner-weights, --adaptive-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")
