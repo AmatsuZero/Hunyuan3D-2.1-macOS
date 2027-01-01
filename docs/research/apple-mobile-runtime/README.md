@@ -72,6 +72,7 @@
 | 68 | [68-paint-scheduler-condition-isolation-20270101.md](68-paint-scheduler-condition-isolation-20270101.md) | 同噪声 scheduler 逐位重放与两例条件替换 |
 | 69 | [69-paint-inner-unet-batch-order-20270101.md](69-paint-inner-unet-batch-order-20270101.md) | 冻结一步对照三路噪声、Python 批次形状与首个卷积边界 |
 | 70 | [70-paint-inner-unet-conv2-freeze-20270101.md](70-paint-inner-unet-conv2-freeze-20270101.md) | 冻结 conv2 输入，检验该边界能否消除双样本漂移 |
+| 71 | [71-paint-inner-unet-boundary-matrix-20270101.md](71-paint-inner-unet-boundary-matrix-20270101.md) | 冻结双样本，比较七个单点及联合替换对整步 guided 漂移的影响 |
 
 ## 实验资产目录
 
