@@ -1,0 +1,101 @@
+{
+  "classification": "Verified",
+  "device_uuid": "F39AF01E-0FEC-40BB-AFD5-A8E015466955",
+  "branches": {
+    "unconditioned": {
+      "different_elements": 22565,
+      "nrmse": 0.000012519876865511821,
+      "cosine": 0.9999999999216418
+    },
+    "reference": {
+      "different_elements": 22565,
+      "nrmse": 0.000012519876865511821,
+      "cosine": 0.9999999999216418
+    },
+    "full": {
+      "different_elements": 22565,
+      "nrmse": 0.000012519876865511821,
+      "cosine": 0.9999999999216418
+    }
+  },
+  "new_vs_previous_bit_differences": {
+    "mac": {
+      "guided_4": 0,
+      "model_input": 0,
+      "noise_4": 0,
+      "timestep": 0,
+      "branch_0_proj_in": 0
+    },
+    "iphone": {
+      "guided_4": 0,
+      "model_input": 0,
+      "noise_4": 0,
+      "timestep": 0,
+      "branch_0_proj_in": 0
+    }
+  },
+  "device_telemetry": {
+    "released_cache_bytes": 0,
+    "memory_warning": false,
+    "peak_sampled_footprint_mib": 1679.9560241699219
+  },
+  "evidence_root": "experiments/apple-mobile-runtime/evidence/paint-proj-in-branches-9C2FBCB8-5E4B-45A7-9B20-116A59F5DEBB",
+  "sha256": {
+    "mac/frozen-step.safetensors": "5de56f403ffa954d4f0fee18a5289a0cc7c7ff7ea38f025486db4d9d8c1933be",
+    "device-F39AF01E-0FEC-40BB-AFD5-A8E015466955/result/output/frozen-step.safetensors": "1b1a9dae8be013707321bb841d2e0057baede2fbc08fd0007af99ed0d87a4c84",
+    "device-F39AF01E-0FEC-40BB-AFD5-A8E015466955/result/receipt.json": "38ad8b008585f150d1d80643a06f2b6b165ea360fa0605c0785c100aa0d07497",
+    "device-F39AF01E-0FEC-40BB-AFD5-A8E015466955/result/telemetry.jsonl": "57ccd3ce6c429da43e59b9e3a298a4264b8c05696a6d07cab3b1cb347b500944",
+    "device-F39AF01E-0FEC-40BB-AFD5-A8E015466955/launch.json": "ef34a26073d00f1ccd39e19748bdc27b0431baa632d6d981a5f59c98fe77e864",
+    "device-F39AF01E-0FEC-40BB-AFD5-A8E015466955/fixture.sha256": "592961e842a13a0dab497b431b1b59ed6c43d8c5ef36b5d3cf6c38f94baab339",
+    "device-F39AF01E-0FEC-40BB-AFD5-A8E015466955/result.sha256": "1f58dabf1f0943b2749435fb1328ccd17cc9d8f94e4729181af0f7170d4076a0",
+    "macos-build.log": "f8a993ca6c928f242b5fe9c90c3cf99af1a2da588521836713fc2fed48637d80",
+    "ios-build.log": "72d2e03b0d229ac6a0d5928b1491806156c8943439b75cd6cb8f46d564187749",
+    "signing.json": "a626e2ae337e024c03cf72f71f59f8220a3ffc1d105d9b23cecf39fe7ed5d689",
+    "candidate.patch": "e72a4ffe362f9e407fd7f3924f605e17de1106f33a5f4500edc0fb06181a6b7b",
+    "cfg-branch-sensitivity.json": "c1ae21c461392f876a27cfef4b6567dd019e4497d8e2310eaf95b1dfdf88ef58",
+    "compare.py": "3ccb56874fd4e10a372fede9e62adea854fd44971acc1bb88cd7d4785251854d"
+  },
+  "within_device_branch_bit_differences": {
+    "mac": [
+      0,
+      0
+    ],
+    "iphone": [
+      0,
+      0
+    ]
+  },
+  "offline_cfg_sensitivity": {
+    "classification": "Verified",
+    "scope": "Offline final noise-branch substitution after UNet; not a projection intervention",
+    "mac_guidance_control": {
+      "different_elements": 0,
+      "nrmse": 0.0
+    },
+    "iphone_guidance_control": {
+      "different_elements": 0,
+      "nrmse": 0.0
+    },
+    "original_mac_vs_iphone": {
+      "different_elements": 119931,
+      "nrmse": 0.0027187902736358883
+    },
+    "replace_one_iphone_branch_with_mac": [
+      {
+        "replaced": "unconditioned",
+        "different_elements": 87033,
+        "nrmse": 0.00219514685799158
+      },
+      {
+        "replaced": "reference",
+        "different_elements": 119252,
+        "nrmse": 0.002715860323238572
+      },
+      {
+        "replaced": "full",
+        "different_elements": 83907,
+        "nrmse": 0.0017266844933868804
+      }
+    ]
+  }
+}

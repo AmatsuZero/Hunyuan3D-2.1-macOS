@@ -33,7 +33,7 @@ public enum PaintDenoisingFixture {
     public static func run(input: URL, weights: URL, config: URL, output: URL,
                            mode: Mode, frozenTrajectory: URL? = nil, frozenStep: Int? = nil,
                            diagnosticOutput: URL? = nil, traceFirstResNet: Bool = false,
-                           traceFirstSpatial: Bool = false,
+                           traceFirstSpatial: Bool = false, traceSpatialProjInAll: Bool = false,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
                            canRetain: ((Int) -> Bool)? = nil,
@@ -44,12 +44,20 @@ public enum PaintDenoisingFixture {
         let bounded = mode.streamWeights || mode == .bounded || mode == .sequentialBounded
         let sequentialCFG = mode == .sequential || mode == .sequentialBounded
             || mode == .sequentialStaged || mode == .reuseStages
-        guard !traceFirstResNet || !traceFirstSpatial else {
+        guard !(traceFirstResNet && (traceFirstSpatial || traceSpatialProjInAll)),
+              !(traceFirstSpatial && traceSpatialProjInAll) else {
             throw RuntimeError.invalidInput("Select only one Paint frozen step trace")
         }
-        let traceKeys = traceFirstSpatial ? firstSpatialKeys : firstResNetKeys
-        let tracePrefix = traceFirstSpatial ? "first_spatial" : "first_resnet"
-        let traceEnabled = traceFirstResNet || traceFirstSpatial
+        let traceKeys: Set<String>
+        let tracePrefix: String
+        if traceSpatialProjInAll {
+            traceKeys = Set((0..<3).map { "branch_\($0).down_0_0_0.proj_in" })
+            tracePrefix = "first_spatial_all"
+        } else {
+            traceKeys = traceFirstSpatial ? firstSpatialKeys : firstResNetKeys
+            tracePrefix = traceFirstSpatial ? "first_spatial" : "first_resnet"
+        }
+        let traceEnabled = traceFirstResNet || traceFirstSpatial || traceSpatialProjInAll
         guard !traceEnabled || (frozenStep != nil && mode == .sequentialStaged && stageCacheBytes == 0) else {
             throw RuntimeError.invalidInput("Paint tracing requires a frozen step and streaming sequential CFG")
         }
@@ -105,13 +113,15 @@ public enum PaintDenoisingFixture {
         try progress("load_end")
         if let index = frozenStep, let frozenInput, let stepOutput {
             let timestep = schedule.timesteps[index]
-            // Hold only branch zero's selected arrays. Evaluate on publication
+            // Hold only the selected arrays. Evaluate on publication
             // so tracing does not add a materialization boundary to inference.
             var trace: [String: MLXArray] = [:]
             var duplicateTraceKey = false
             let record: ((Int, String, MLXArray) -> Void)? = traceEnabled ? { branch, key, value in
-                guard branch == 0, traceKeys.contains(key) else { return }
-                if trace.updateValue(value, forKey: key) != nil { duplicateTraceKey = true }
+                guard (traceSpatialProjInAll || branch == 0) else { return }
+                let capturedKey = traceSpatialProjInAll ? "branch_\(branch).\(key)" : key
+                guard traceKeys.contains(capturedKey) else { return }
+                if trace.updateValue(value, forKey: capturedKey) != nil { duplicateTraceKey = true }
             } : nil
             try progress("step_\(index)_start")
             let noise = try sequentialCFG

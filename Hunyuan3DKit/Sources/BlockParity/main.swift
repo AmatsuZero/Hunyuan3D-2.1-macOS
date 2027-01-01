@@ -264,7 +264,8 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
         let required = frozen ? 5 : 4
         let traceFirstResNet = args.last == "--trace-first-resnet"
         let traceFirstSpatial = args.last == "--trace-first-spatial"
-        let traceEnabled = traceFirstResNet || traceFirstSpatial
+        let traceSpatialProjInAll = args.last == "--trace-spatial-proj-in-all"
+        let traceEnabled = traceFirstResNet || traceFirstSpatial || traceSpatialProjInAll
         let pathCount = paths.count - (traceEnabled ? 1 : 0)
         guard (required ... required + 2).contains(pathCount),
               !args.dropFirst(2).prefix(required).contains(where: { $0.hasPrefix("--") }) else {
@@ -323,6 +324,7 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
                                                   diagnosticOutput: ProcessInfo.processInfo.environment["HY3D_PAINT_DIAGNOSTIC_DIR"].map { URL(fileURLWithPath: $0) },
                                                   traceFirstResNet: traceFirstResNet,
                                                   traceFirstSpatial: traceFirstSpatial,
+                                                  traceSpatialProjInAll: traceSpatialProjInAll,
                                                   weightAccess: mode.streamWeights ? metrics.record : nil,
                                                   stageCacheBytes: budget, cacheAccess: metrics.recordCache,
                                                   canRetain: residency?.permits, progress: progress)
@@ -448,7 +450,7 @@ default:
     print("BlockParity --paint-spatial-proj-in-frozen PROJ_IN_OPERANDS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
-    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial]")
+    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial|--trace-spatial-proj-in-all]")
     print("  Sequential streaming modes: --stream-inner-weights, --adaptive-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")

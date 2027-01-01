@@ -90,6 +90,7 @@
 | 86 | [86-paint-robot-guided-step8-20270101.md](86-paint-robot-guided-step8-20270101.md) | 交叉换入 Mac / iPhone 的前一步 latent，隔离 Robot 第 8 步的跨步传播 |
 | 87 | [87-paint-robot-early-step-drift-20270101.md](87-paint-robot-early-step-drift-20270101.md) | 固定 Robot 第 0、4 步，定位早期偏差及首个 spatial transformer 边界 |
 | 88 | [88-paint-spatial-proj-in-isolation-20270101.md](88-paint-spatial-proj-in-isolation-20270101.md) | 隔离首个 spatial proj_in 的 macOS/iPhone dense matmul 差异 |
+| 89 | [89-paint-spatial-proj-in-branches-20270101.md](89-paint-spatial-proj-in-branches-20270101.md) | 三路 CFG branch 的 spatial proj_in 跨设备一致性 |
 
 ## 实验资产目录
 
