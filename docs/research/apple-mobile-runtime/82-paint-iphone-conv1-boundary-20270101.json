@@ -1,0 +1,205 @@
+{
+  "status": "Verified",
+  "date": "2027-01-01",
+  "evidence_root": "experiments/apple-mobile-runtime/evidence/paint-silu-conv1-20270101-5CAE7E51-BD57-48A3-BCDA-A0084633C85A",
+  "build": {
+    "iphoneos": "passed",
+    "macos": "passed",
+    "python_tests": "10 passed",
+    "codesign": "passed",
+    "device": "iPhone 16 Pro Max",
+    "minimum_ios": "17.0"
+  },
+  "claims": [
+    "model_input, conv_in, norm1 and silu1 are bitwise equal between Mac and iPhone for both frozen steps",
+    "first observed image-path difference is conv1_pre_bias",
+    "adding the saved FP16 conv1 bias reconstructs conv1 bitwise on both platforms",
+    "existing trace tensors remain bitwise unchanged after adding optional trace points"
+  ],
+  "samples": {
+    "aloe": {
+      "step": 11,
+      "timestep": 266,
+      "run": "device-step11-aloe-EC863651-5D7D-4B6A-9946-2AA40AED5229",
+      "conv1_pre_bias": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 148705,
+        "elements": 15728640,
+        "max_abs": 0.03125,
+        "nrmse": 0.00010118488531441936,
+        "cosine": 0.9999999948808157
+      },
+      "conv1": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 138599,
+        "elements": 15728640,
+        "max_abs": 0.03125,
+        "nrmse": 0.00010104037039998856,
+        "cosine": 0.999999994895429
+      },
+      "silu1": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 0,
+        "elements": 15728640,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "norm1": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 0,
+        "elements": 15728640,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "guided": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "different_bits": 164648,
+        "elements": 196608,
+        "max_abs": 0.270751953125,
+        "nrmse": 0.008924141304418563,
+        "cosine": 0.9999601855380493
+      },
+      "trace_count": 14,
+      "xnu_peak_mib": 2513.73738861084,
+      "mlx_peak_mib": 2433.230251312256,
+      "sha256": {
+        "fixture_conditions": "299be2527aca4df89d858c3ef0d27a649f60dbd5a9f5a531ed17db7979b368ab",
+        "fixture_trajectory": "4b94c03287da19a884a199f9f675a764c06695e8f37cd3a06283140f7d34f82f",
+        "mac": "8e836576842784ed0c4a567782a4a98262fc8c36337f2a88a6c7682486b7e4d6",
+        "iphone": "5c6eb35c2981244e2357f2f0c05a15a707ad243207a9e1a2f7747025d1f7763c",
+        "python": "8472ae4301c1578204ecb8d240fffe9c92ff7d0e26ef4689963a1f4ed76ba6f1"
+      },
+      "mac_run": "mac-aloe-step11-3E4CBC24-DBF2-4229-A826-93201F18C930",
+      "branches": 3,
+      "released_cache_bytes": 0,
+      "memory_warning": false
+    },
+    "robot": {
+      "step": 4,
+      "timestep": 732,
+      "run": "device-step4-robot-4001631B-0D2C-49D0-9F0C-BD0D71CC1918",
+      "conv1_pre_bias": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 188763,
+        "elements": 15728640,
+        "max_abs": 0.03125,
+        "nrmse": 0.00016240774678317452,
+        "cosine": 0.9999999868118612
+      },
+      "conv1": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 175107,
+        "elements": 15728640,
+        "max_abs": 0.03125,
+        "nrmse": 0.0001609177968525321,
+        "cosine": 0.9999999870527322
+      },
+      "silu1": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 0,
+        "elements": 15728640,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "norm1": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 0,
+        "elements": 15728640,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "guided": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "different_bits": 152012,
+        "elements": 196608,
+        "max_abs": 0.1875,
+        "nrmse": 0.006740413535688402,
+        "cosine": 0.9999772833137348
+      },
+      "trace_count": 14,
+      "xnu_peak_mib": 2481.6121826171875,
+      "mlx_peak_mib": 2379.429958343506,
+      "sha256": {
+        "fixture_conditions": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+        "fixture_trajectory": "461c8f3a129d230461ef49032d1ce3555eb57dbf4bf893f3c07e2095c4b59540",
+        "mac": "daf3bed9b7b70704bcde932dda90e7ca5f01dee77d5ddb75b238954365f9a764",
+        "iphone": "301b8f4cb54fbe160d218cfee00560678ce79d9cb2c47c8ecc4c8175e11e0d3f",
+        "python": "43dd28ce6d8ed1a48595bbd394cdac9d269e12ad8bfd0747608dd69859f70253"
+      },
+      "mac_run": "mac-robot-step4-FBDC8801-EE24-4E8E-8EA9-3A142A0272B1",
+      "branches": 3,
+      "released_cache_bytes": 0,
+      "memory_warning": false
+    }
+  },
+  "artifacts": {
+    "source_patch": "trace-source.patch",
+    "mac_build_log": "mac-build.log",
+    "iphone_build_log": "xcodebuild-final.log",
+    "signing": "signing.json",
+    "python_tests": "python-tests.log",
+    "trace_controls": "trace-controls.json",
+    "comparisons": [
+      "aloe-compare.json",
+      "robot-compare.json"
+    ]
+  },
+  "source": {
+    "base_commit": "4e2a7e072e63b0ce9461c92a74fcca1043e31c23",
+    "trace_patch_sha256": "f6c46f9374c0b452b039cd05c56355f012aa80de6e0d152dd06311dffb49b878"
+  }
+}

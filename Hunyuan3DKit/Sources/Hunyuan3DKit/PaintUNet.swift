@@ -205,7 +205,10 @@ struct PaintUNet {
                           diagnostic: ((String, MLXArray) -> Void)? = nil) throws -> MLXArray {
         let normalized = try groupNorm(name + ".norm1", input, weights: weights)
         diagnostic?("norm1", normalized)
-        let first = try conv(name + ".conv1", silu(normalized), weights: weights)
+        let activated = silu(normalized)
+        diagnostic?("silu1", activated)
+        let first = try conv(name + ".conv1", activated, weights: weights,
+                             preBiasDiagnostic: diagnostic.map { callback in { callback("conv1_pre_bias", $0) } })
         diagnostic?("conv1", first)
         let projected = try weights.linear(name + ".time_emb_proj", time)
         diagnostic?("time_emb_proj", projected[0 ..< input.dim(0)])
@@ -252,7 +255,8 @@ struct PaintUNet {
     }
 
     private func conv(_ name: String, _ input: MLXArray, weights: ModelWeights,
-                      stride: Int = 1, padding: Int = 1) throws -> MLXArray {
+                      stride: Int = 1, padding: Int = 1,
+                      preBiasDiagnostic: ((MLXArray) -> Void)? = nil) throws -> MLXArray {
         let kernel = try weights.tensor(name + ".weight")
         let bias = try weights.tensor(name + ".bias")
         // MLX's Metal Winograd path requires at least 4096 input pixels.
@@ -260,8 +264,12 @@ struct PaintUNet {
         // the same convolution path as the 36-row Quality batch.
         if alignSequentialQuality, stride == 1, input.dim(1) == 16, kernel.dim(1) == 3 {
             let padded = concatenated([input, input[0 ..< 4]], axis: 0)
-            return conv2d(padded, kernel, padding: IntOrPair(padding))[0 ..< input.dim(0)] + bias
+            let raw = conv2d(padded, kernel, padding: IntOrPair(padding))[0 ..< input.dim(0)]
+            preBiasDiagnostic?(raw)
+            return raw + bias
         }
-        return conv2d(input, kernel, stride: IntOrPair(stride), padding: IntOrPair(padding)) + bias
+        let raw = conv2d(input, kernel, stride: IntOrPair(stride), padding: IntOrPair(padding))
+        preBiasDiagnostic?(raw)
+        return raw + bias
     }
 }

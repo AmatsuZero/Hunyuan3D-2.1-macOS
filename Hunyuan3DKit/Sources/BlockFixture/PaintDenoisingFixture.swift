@@ -8,6 +8,7 @@ public enum PaintDenoisingFixture {
     private static let firstResNetKeys: Set<String> = [
         "time_embedding.embedding", "time_embedding.linear_1", "time_embedding.input", "time_embedding.linear_2",
         "conv_in", "down_0_resnet_0.norm1", "down_0_resnet_0.conv1", "down_0_resnet_0.time_emb_proj",
+        "down_0_resnet_0.silu1", "down_0_resnet_0.conv1_pre_bias",
         "down_0_resnet_0.norm2", "down_0_resnet_0.conv2", "down_0_resnet_0.output", "down_0_0_0.residual",
     ]
 
