@@ -109,6 +109,7 @@ public struct PaintInnerUNet {
 
     private func predict(samples: [MLXArray], timestep: Int, conditions full: PaintDenoisingCondition,
                          bounded: Bool, firstBranch: Int?,
+                         firstSpatialProjIn: MLXArray? = nil,
                          checkpoint: (Int, String) throws -> Void,
                          diagnostic: ((Int, String, MLXArray) -> Void)? = nil) throws -> [MLXArray] {
         let branchConditions = try samples.enumerated().map { index, sample in
@@ -139,7 +140,14 @@ public struct PaintInnerUNet {
                   rope.sin.shape == rope.cos.shape, rope.cos.dtype == .float32, rope.sin.dtype == .float32 else {
                 throw RuntimeError.invalidInput("Invalid Paint reference cache or RoPE for \(key)")
             }
-            let features = expand ? concatenated([hidden, hidden, hidden], axis: 0) : hidden
+            var features = expand ? concatenated([hidden, hidden, hidden], axis: 0) : hidden
+            if key == "down_0_0_0", let donor = firstSpatialProjIn {
+                guard donor.shape == features.shape, donor.dtype == features.dtype else {
+                    throw RuntimeError.invalidInput("Invalid first spatial proj_in donor shape or dtype")
+                }
+                features = donor
+                diagnostic?(branch, key + ".proj_in_consumed", features)
+            }
             var output = try PaintTransformerBlock(weights: weights, heads: width / 64).forward(
                 features, text: inputs.text, reference: reference, dino: inputs.dino,
                 views: views, rotary: rope, referenceScales: inputs.referenceScales,
@@ -161,6 +169,7 @@ public struct PaintInnerUNet {
 
     package func predictSequential(sample: MLXArray, timestep: Int, conditions: PaintDenoisingCondition,
                                    bounded: Bool = false, reuseStages: Bool = false,
+                                   firstSpatialProjIn: MLXArray? = nil,
                                    blockCompleted: (Int, String) throws -> Void = { _, _ in },
                                    branchCompleted: (Int) throws -> Void = { _ in },
                                    diagnostic: ((Int, String, MLXArray) -> Void)? = nil) throws -> MLXArray {
@@ -184,7 +193,8 @@ public struct PaintInnerUNet {
                 sample[(branch * rowsPerBranch) ..< ((branch + 1) * rowsPerBranch)]
             }
             let predictions = try predict(samples: samples, timestep: timestep, conditions: conditions,
-                                          bounded: bounded, firstBranch: first, checkpoint: blockCompleted,
+                                          bounded: bounded, firstBranch: first, firstSpatialProjIn: firstSpatialProjIn,
+                                          checkpoint: blockCompleted,
                                           diagnostic: diagnostic)
             for (index, result) in predictions.enumerated() {
                 eval(result)

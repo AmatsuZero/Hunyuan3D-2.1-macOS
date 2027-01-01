@@ -598,6 +598,7 @@ private enum PaintValidationRun {
         let traceFirstResNet: Bool
         let traceFirstSpatial: Bool?
         let traceSpatialProjInAll: Bool?
+        let substituteFirstSpatialProjIn: Bool?
 
         static func read(from input: URL) throws -> Self {
             let options = try JSONDecoder().decode(Self.self,
@@ -611,6 +612,9 @@ private enum PaintValidationRun {
             guard !(options.traceFirstResNet && options.traceSpatialProjInAll == true),
                   !(options.traceFirstSpatial == true && options.traceSpatialProjInAll == true) else {
                 throw RuntimeError.invalidInput("Select only one Paint frozen step trace")
+            }
+            guard options.substituteFirstSpatialProjIn != true || options.traceSpatialProjInAll == true else {
+                throw RuntimeError.invalidInput("Paint proj_in substitution requires all three projection traces")
             }
             return options
         }
@@ -788,6 +792,7 @@ private enum PaintValidationRun {
                 fields["traceFirstResNet"] = frozenStep?.traceFirstResNet
                 if frozenStep?.traceFirstSpatial == true { fields["traceFirstSpatial"] = true }
                 if frozenStep?.traceSpatialProjInAll == true { fields["traceSpatialProjInAll"] = true }
+                fields["substituteFirstSpatialProjIn"] = frozenStep?.substituteFirstSpatialProjIn ?? false
             }
             if stop.firstRequestWasInjected { fields["injected"] = testStop?.rawValue }
             fields["status"] = status
@@ -852,6 +857,16 @@ private enum PaintValidationRun {
         }
         let filename = frozenStep == nil ? "trajectory.safetensors" : "frozen-step.safetensors"
         let trajectory = frozenStep.map { _ in input.appendingPathComponent("frozen-trajectory.safetensors") }
+        let donor: URL?
+        if frozenStep?.substituteFirstSpatialProjIn == true {
+            let candidate = input.appendingPathComponent("first-spatial-proj-in.safetensors")
+            guard try candidate.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+                throw RuntimeError.invalidInput("Expected a regular first spatial proj_in donor file")
+            }
+            donor = candidate
+        } else {
+            donor = nil
+        }
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: false)
         try PaintDenoisingFixture.run(input: input.appendingPathComponent("conditions.safetensors"),
                                       weights: weights, config: scheduler,
@@ -861,6 +876,7 @@ private enum PaintValidationRun {
                                       traceFirstResNet: frozenStep?.traceFirstResNet ?? false,
                                       traceFirstSpatial: frozenStep?.traceFirstSpatial ?? false,
                                       traceSpatialProjInAll: frozenStep?.traceSpatialProjInAll ?? false,
+                                      substituteFirstSpatialProjIn: donor,
                                       progress: progress)
     }
 }

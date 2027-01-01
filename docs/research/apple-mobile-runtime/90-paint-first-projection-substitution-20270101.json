@@ -1,0 +1,231 @@
+{
+  "classification": "Verified",
+  "scope": "Robot fixed Mac latent_3 and Python Quality conditions; single-step dense CFG, not product acceptance",
+  "inputs_sha256": {
+    "mac_control": "be1c6569cc02b3ad08bdef49940813054d4fc85b404bf1a7ebd57f46b7d732f5",
+    "mac_donor": "600af46f6a567e28dadbf9184accde4ad48a5ad9933bc5dabc6240722586f962",
+    "iphone_control": "3831af55b1379a0b64a3c0e196c9d04c3cb8ff90dc3ba76335beee5e4182c4fa",
+    "iphone_donor": "b8c331f0d1db0267d98228de5fe9a59da4a8803733f6a22b2c400f44d15a294d",
+    "prior_mac": "5de56f403ffa954d4f0fee18a5289a0cc7c7ff7ea38f025486db4d9d8c1933be",
+    "prior_iphone": "1b1a9dae8be013707321bb841d2e0057baede2fbc08fd0007af99ed0d87a4c84",
+    "donor": "d446212023b135f04869419dcf8afdf6f1e712cf752bdcf888e4dab910d9bfb6"
+  },
+  "controls": {
+    "mac": {
+      "control_vs_prior_bit_diffs": {
+        "first_spatial_all.branch_0.down_0_0_0.proj_in": 0,
+        "first_spatial_all.branch_1.down_0_0_0.proj_in": 0,
+        "first_spatial_all.branch_2.down_0_0_0.proj_in": 0,
+        "guided_4": 0,
+        "model_input": 0,
+        "noise_4": 0,
+        "timestep": 0
+      },
+      "donor_run_native_vs_prior_bit_diffs": {
+        "first_spatial_all.branch_0.down_0_0_0.proj_in": 0,
+        "first_spatial_all.branch_1.down_0_0_0.proj_in": 0,
+        "first_spatial_all.branch_2.down_0_0_0.proj_in": 0
+      },
+      "consumed_vs_donor_bit_diffs": {
+        "first_spatial_all.branch_0.down_0_0_0.proj_in_consumed": 0,
+        "first_spatial_all.branch_1.down_0_0_0.proj_in_consumed": 0,
+        "first_spatial_all.branch_2.down_0_0_0.proj_in_consumed": 0
+      }
+    },
+    "iphone": {
+      "control_vs_prior_bit_diffs": {
+        "first_spatial_all.branch_0.down_0_0_0.proj_in": 0,
+        "first_spatial_all.branch_1.down_0_0_0.proj_in": 0,
+        "first_spatial_all.branch_2.down_0_0_0.proj_in": 0,
+        "guided_4": 0,
+        "model_input": 0,
+        "noise_4": 0,
+        "timestep": 0
+      },
+      "donor_run_native_vs_prior_bit_diffs": {
+        "first_spatial_all.branch_0.down_0_0_0.proj_in": 0,
+        "first_spatial_all.branch_1.down_0_0_0.proj_in": 0,
+        "first_spatial_all.branch_2.down_0_0_0.proj_in": 0
+      },
+      "consumed_vs_donor_bit_diffs": {
+        "first_spatial_all.branch_0.down_0_0_0.proj_in_consumed": 0,
+        "first_spatial_all.branch_1.down_0_0_0.proj_in_consumed": 0,
+        "first_spatial_all.branch_2.down_0_0_0.proj_in_consumed": 0
+      }
+    },
+    "mac_donor_output_vs_control_bit_diffs": {
+      "noise_4": 0,
+      "guided_4": 0
+    }
+  },
+  "device_telemetry": {
+    "control": {
+      "uuid": "17CC108B-E013-4809-A691-7A0584167392",
+      "model": "iPhone 16 Pro Max",
+      "os": "27.3.1",
+      "peak_sampled_footprint_mib": 1723.065330505371,
+      "release_footprint_mib": 130.8145980834961,
+      "released_cache_bytes": 0,
+      "elapsed_seconds": 52.942126166657545,
+      "warnings": 0,
+      "branches_present": 3
+    },
+    "donor": {
+      "uuid": "92DE1AFD-BD22-479A-B2A1-CE0DF80E3D23",
+      "model": "iPhone 16 Pro Max",
+      "os": "27.3.1",
+      "peak_sampled_footprint_mib": 1743.8152389526367,
+      "release_footprint_mib": 430.9396438598633,
+      "released_cache_bytes": 0,
+      "elapsed_seconds": 58.97652383334935,
+      "warnings": 0,
+      "branches_present": 3
+    }
+  },
+  "native_projection_mac_vs_phone": {
+    "unconditioned": {
+      "different_bits_elements": 22565,
+      "nrmse": 0.000012519876865511821,
+      "cosine": 0.9999999999216418,
+      "max_abs": 0.001953125
+    },
+    "reference": {
+      "different_bits_elements": 22565,
+      "nrmse": 0.000012519876865511821,
+      "cosine": 0.9999999999216418,
+      "max_abs": 0.001953125
+    },
+    "full": {
+      "different_bits_elements": 22565,
+      "nrmse": 0.000012519876865511821,
+      "cosine": 0.9999999999216418,
+      "max_abs": 0.001953125
+    }
+  },
+  "mac_vs_iphone_control": {
+    "guided_4": {
+      "different_bits_elements": 119931,
+      "nrmse": 0.0027187902736358883,
+      "cosine": 0.9999963097917962,
+      "max_abs": 0.046875
+    },
+    "noise_4": {
+      "different_bits_elements": 255147,
+      "nrmse": 0.0004840122656140649,
+      "cosine": 0.9999998838496625,
+      "max_abs": 0.0078125
+    },
+    "noise_by_branch": {
+      "unconditioned": {
+        "different_bits_elements": 83115,
+        "nrmse": 0.00045835577979619184,
+        "cosine": 0.999999895689027,
+        "max_abs": 0.0078125
+      },
+      "reference": {
+        "different_bits_elements": 86063,
+        "nrmse": 0.0004982875006189461,
+        "cosine": 0.9999998768834901,
+        "max_abs": 0.0078125
+      },
+      "full": {
+        "different_bits_elements": 85969,
+        "nrmse": 0.000494864858966169,
+        "cosine": 0.9999998787796152,
+        "max_abs": 0.0078125
+      }
+    }
+  },
+  "mac_vs_iphone_mac_donor": {
+    "guided_4": {
+      "different_bits_elements": 120412,
+      "nrmse": 0.0027388574688724395,
+      "cosine": 0.9999962504418227,
+      "max_abs": 0.05078125
+    },
+    "noise_4": {
+      "different_bits_elements": 256476,
+      "nrmse": 0.00048690619093637224,
+      "cosine": 0.9999998823842517,
+      "max_abs": 0.0087890625
+    },
+    "noise_by_branch": {
+      "unconditioned": {
+        "different_bits_elements": 83739,
+        "nrmse": 0.0004588637184439887,
+        "cosine": 0.9999998956693218,
+        "max_abs": 0.0078125
+      },
+      "reference": {
+        "different_bits_elements": 86456,
+        "nrmse": 0.0004981233158026974,
+        "cosine": 0.9999998767552467,
+        "max_abs": 0.0078125
+      },
+      "full": {
+        "different_bits_elements": 86281,
+        "nrmse": 0.0005030545947580999,
+        "cosine": 0.9999998744760021,
+        "max_abs": 0.0087890625
+      }
+    }
+  },
+  "iphone_control_vs_iphone_mac_donor": {
+    "guided_4": {
+      "different_bits_elements": 116267,
+      "nrmse": 0.0026362040729186304,
+      "cosine": 0.9999965267831341,
+      "max_abs": 0.0546875
+    },
+    "noise_4": {
+      "different_bits_elements": 245376,
+      "nrmse": 0.0004612070060154749,
+      "cosine": 0.9999998936448651,
+      "max_abs": 0.009765625
+    },
+    "noise_by_branch": {
+      "unconditioned": {
+        "different_bits_elements": 79607,
+        "nrmse": 0.00043196112696049357,
+        "cosine": 0.9999999067188545,
+        "max_abs": 0.009765625
+      },
+      "reference": {
+        "different_bits_elements": 82942,
+        "nrmse": 0.0004756982393241103,
+        "cosine": 0.9999998868670178,
+        "max_abs": 0.0078125
+      },
+      "full": {
+        "different_bits_elements": 82827,
+        "nrmse": 0.00047514397952066616,
+        "cosine": 0.9999998871291917,
+        "max_abs": 0.0078125
+      }
+    }
+  },
+  "guided_nrmse_change": 0.000020067195236551233,
+  "source_base_commit": "a090e758dffc955fdd73130af117f026852e9b68",
+  "evidence_root": "experiments/apple-mobile-runtime/evidence/paint-spatial-proj-in-substitution-51E002E8-5C77-4EFC-A6E3-A5295B6DDE58",
+  "provenance": {
+    "candidate_patch_sha256": "f06003ce3d31420aac20f814e478597d9378f236aff5ad944e3498721a94977f",
+    "build_override_patch_sha256": "87eae24cfef9cd8df7d9c72dd0931e5ef851cd3b371bd20955a99574bc3c5d2f",
+    "paint_metallib_macos_sha256": "c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31",
+    "paint_metallib_iphoneos_sha256": "4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe",
+    "blockparity_iphoneos_sha256": "db74bec2aba4bb95d1bbbf2be32512f121674edd679d8260409754b12e277c7a",
+    "signing": {
+      "codesign_verified": true,
+      "increased_memory_entitled": true,
+      "device_covered": true,
+      "minimum_os": "17.0",
+      "binary_sha256": "0a95d88dfaa8e2866ed8897ab7bc83a3fb7bc695532d1b9941073e0cd8e8e621",
+      "paint_metallib_sha256": "34acf28976468aab11688f672c22001e94331645a5b84060ee68e1ff1ce497ba"
+    }
+  },
+  "limitations": [
+    "frozen single step 4",
+    "dense only",
+    "Robot only",
+    "not continuous trajectory or PBR acceptance"
+  ]
+}

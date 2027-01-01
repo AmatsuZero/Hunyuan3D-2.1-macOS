@@ -34,6 +34,7 @@ public enum PaintDenoisingFixture {
                            mode: Mode, frozenTrajectory: URL? = nil, frozenStep: Int? = nil,
                            diagnosticOutput: URL? = nil, traceFirstResNet: Bool = false,
                            traceFirstSpatial: Bool = false, traceSpatialProjInAll: Bool = false,
+                           substituteFirstSpatialProjIn: URL? = nil,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
                            canRetain: ((Int) -> Bool)? = nil,
@@ -48,10 +49,16 @@ public enum PaintDenoisingFixture {
               !(traceFirstSpatial && traceSpatialProjInAll) else {
             throw RuntimeError.invalidInput("Select only one Paint frozen step trace")
         }
+        guard substituteFirstSpatialProjIn == nil || traceSpatialProjInAll else {
+            throw RuntimeError.invalidInput("Paint proj_in substitution requires all three projection traces")
+        }
         let traceKeys: Set<String>
         let tracePrefix: String
         if traceSpatialProjInAll {
-            traceKeys = Set((0..<3).map { "branch_\($0).down_0_0_0.proj_in" })
+            let suffixes = substituteFirstSpatialProjIn == nil ? ["proj_in"] : ["proj_in", "proj_in_consumed"]
+            traceKeys = Set((0..<3).flatMap { branch in
+                suffixes.map { "branch_\(branch).down_0_0_0.\($0)" }
+            })
             tracePrefix = "first_spatial_all"
         } else {
             traceKeys = traceFirstSpatial ? firstSpatialKeys : firstResNetKeys
@@ -70,6 +77,17 @@ public enum PaintDenoisingFixture {
         } else {
             try validateOutput(output)
             stepOutput = nil
+        }
+        let donor: MLXArray?
+        if let donorURL = substituteFirstSpatialProjIn {
+            let tensors = try loadArrays(url: donorURL)
+            guard tensors.count == 1, let projection = tensors["proj_in"],
+                  projection.shape == [12, 4096, 320], projection.dtype == .float16 else {
+                throw RuntimeError.invalidInput("Expected one FP16 first spatial proj_in donor tensor")
+            }
+            donor = projection
+        } else {
+            donor = nil
         }
         let fixture = try loadArrays(url: input)
         func tensor(_ key: String) throws -> MLXArray {
@@ -127,6 +145,7 @@ public enum PaintDenoisingFixture {
             let noise = try sequentialCFG
                 ? network.predictSequential(sample: frozenInput, timestep: timestep, conditions: condition,
                                             bounded: bounded, reuseStages: mode == .reuseStages,
+                                            firstSpatialProjIn: donor,
                                             blockCompleted: { branch, block in
                     try progress("step_\(index)_branch_\(branch)_\(block)_end")
                 }, branchCompleted: { branch in
