@@ -272,6 +272,7 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-self-att
         let required = frozen ? 5 : 4
         let substitutionPrefix = "--substitute-first-spatial-proj-in="
         let qkvSubstitutionPrefix = "--substitute-first-self-attention-qkv="
+        let referenceMultiviewSubstitutionPrefix = "--substitute-first-reference-multiview-deltas="
         var options = Array(args.dropFirst(required + 2))
         let substitutionPaths = options.compactMap { argument -> String? in
             guard argument.hasPrefix(substitutionPrefix) else { return nil }
@@ -283,6 +284,11 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-self-att
             return String(argument.dropFirst(qkvSubstitutionPrefix.count))
         }
         options.removeAll { $0.hasPrefix(qkvSubstitutionPrefix) }
+        let referenceMultiviewPaths = options.compactMap { argument -> String? in
+            guard argument.hasPrefix(referenceMultiviewSubstitutionPrefix) else { return nil }
+            return String(argument.dropFirst(referenceMultiviewSubstitutionPrefix.count))
+        }
+        options.removeAll { $0.hasPrefix(referenceMultiviewSubstitutionPrefix) }
         let traceFirstResNet = options.last == "--trace-first-resnet"
         let traceFirstSpatial = options.last == "--trace-first-spatial"
         let transformerTracePrefix = "--trace-first-spatial-transformer="
@@ -309,7 +315,8 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-self-att
         }
         let traceSpatialProjInAll = options.last == "--trace-spatial-proj-in-all" || transformerBranch != nil
         let traceEnabled = traceFirstResNet || traceFirstSpatial || traceSpatialProjInAll
-        let pathCount = paths.count - substitutionPaths.count - qkvPaths.count - (traceEnabled ? 1 : 0)
+        let pathCount = paths.count - substitutionPaths.count - qkvPaths.count - referenceMultiviewPaths.count
+            - (traceEnabled ? 1 : 0)
         guard (required ... required + 2).contains(pathCount),
               !args.dropFirst(2).prefix(required).contains(where: { $0.hasPrefix("--") }) else {
             throw RuntimeError.invalidInput("Expected conditions, weights, config, output, optional trajectory and one mode")
@@ -323,6 +330,11 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-self-att
             throw RuntimeError.invalidInput("Paint Q/K/V substitution requires one absolute donor path and a selected Transformer trace branch")
         }
         let qkvSubstitutionURL = qkvPaths.first.map { URL(fileURLWithPath: $0) }
+        guard referenceMultiviewPaths.isEmpty ||
+                (referenceMultiviewPaths.count == 1 && referenceMultiviewPaths[0].hasPrefix("/") && traceReferenceMultiview) else {
+            throw RuntimeError.invalidInput("Paint Reference/Multiview substitution requires one absolute donor path and a Reference/Multiview trace")
+        }
+        let referenceMultiviewSubstitutionURL = referenceMultiviewPaths.first.map { URL(fileURLWithPath: $0) }
         let stepPrefix = "--step="
         var modeOptions = traceEnabled ? Array(options.dropLast()) : options
         let frozenStep: Int?
@@ -380,6 +392,7 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-self-att
                                                   traceFirstReferenceMultiview: traceReferenceMultiview,
                                                   substituteFirstSpatialProjIn: substitutionURL,
                                                   substituteFirstSelfAttentionQKV: qkvSubstitutionURL,
+                                                  substituteFirstReferenceMultiviewDeltas: referenceMultiviewSubstitutionURL,
                                                   weightAccess: mode.streamWeights ? metrics.record : nil,
                                                   stageCacheBytes: budget, cacheAccess: metrics.recordCache,
                                                   canRetain: residency?.permits, progress: progress)
@@ -507,6 +520,7 @@ default:
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial|--trace-spatial-proj-in-all|--trace-first-spatial-transformer=0...2|--trace-first-spatial-transformer-refmv=0...2] [--substitute-first-spatial-proj-in=/absolute/PATH]")
     print("  Transformer tracing also accepts --substitute-first-self-attention-qkv=/absolute/PATH")
+    print("  Reference/Multiview tracing also accepts --substitute-first-reference-multiview-deltas=/absolute/PATH")
     print("  Sequential streaming modes: --stream-inner-weights, --adaptive-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")

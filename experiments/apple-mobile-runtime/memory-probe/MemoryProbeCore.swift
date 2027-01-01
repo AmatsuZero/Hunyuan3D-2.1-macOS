@@ -603,6 +603,7 @@ private enum PaintValidationRun {
         let traceFirstReferenceMultiview: Bool?
         let substituteFirstSpatialProjIn: Bool?
         let substituteFirstSelfAttentionQKV: Bool?
+        let substituteFirstReferenceMultiviewDeltas: Bool?
 
         static func read(from input: URL) throws -> Self {
             let options = try JSONDecoder().decode(Self.self,
@@ -631,6 +632,9 @@ private enum PaintValidationRun {
             }
             guard options.substituteFirstSelfAttentionQKV != true || options.traceFirstSpatialTransformerBranch != nil else {
                 throw RuntimeError.invalidInput("Paint Q/K/V substitution requires a selected Transformer trace branch")
+            }
+            guard options.substituteFirstReferenceMultiviewDeltas != true || options.traceFirstReferenceMultiview == true else {
+                throw RuntimeError.invalidInput("Paint Reference/Multiview substitution requires Reference/Multiview tracing")
             }
             return options
         }
@@ -760,6 +764,7 @@ private enum PaintValidationRun {
         }
         var frozenStep: FrozenStep?
         var selfAttentionQKVDonorSHA256: String?
+        var referenceMultiviewDeltasDonorSHA256: String?
         let outcome = Result {
             try progress("paint_preflight")
             let input = root.appendingPathComponent("fixture", isDirectory: true)
@@ -779,6 +784,7 @@ private enum PaintValidationRun {
                 frozenStep = options
                 try replayDenoising(input: input, output: staging, frozenStep: options,
                                     recordSelfAttentionQKVDonorSHA256: { selfAttentionQKVDonorSHA256 = $0 },
+                                    recordReferenceMultiviewDeltasDonorSHA256: { referenceMultiviewDeltasDonorSHA256 = $0 },
                                     progress: progress)
             case .conv1:
                 try validateFixtureRoot(input)
@@ -827,6 +833,10 @@ private enum PaintValidationRun {
                 if frozenStep?.substituteFirstSelfAttentionQKV == true {
                     fields["substituteFirstSelfAttentionQKV"] = true
                     fields["selfAttentionQKVDonorSHA256"] = selfAttentionQKVDonorSHA256
+                }
+                if frozenStep?.substituteFirstReferenceMultiviewDeltas == true {
+                    fields["substituteFirstReferenceMultiviewDeltas"] = true
+                    fields["referenceMultiviewDeltasDonorSHA256"] = referenceMultiviewDeltasDonorSHA256
                 }
             }
             if stop.firstRequestWasInjected { fields["injected"] = testStop?.rawValue }
@@ -877,6 +887,7 @@ private enum PaintValidationRun {
 
     private static func replayDenoising(input: URL, output: URL, frozenStep: FrozenStep? = nil,
                                         recordSelfAttentionQKVDonorSHA256: ((String) -> Void)? = nil,
+                                        recordReferenceMultiviewDeltasDonorSHA256: ((String) -> Void)? = nil,
                                         progress: (String) throws -> Void) throws {
         let assets = try JSONDecoder().decode([String: String].self,
                                              from: Data(contentsOf: input.appendingPathComponent("assets.json")))
@@ -913,6 +924,16 @@ private enum PaintValidationRun {
         } else {
             qkvDonor = nil
         }
+        let referenceMultiviewDeltasDonor: URL?
+        if frozenStep?.substituteFirstReferenceMultiviewDeltas == true {
+            let candidate = input.appendingPathComponent("reference-multiview-deltas.safetensors")
+            guard try candidate.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+                throw RuntimeError.invalidInput("Expected a regular first Reference/Multiview delta donor file")
+            }
+            referenceMultiviewDeltasDonor = candidate
+        } else {
+            referenceMultiviewDeltasDonor = nil
+        }
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: false)
         try PaintDenoisingFixture.run(input: input.appendingPathComponent("conditions.safetensors"),
                                       weights: weights, config: scheduler,
@@ -927,6 +948,8 @@ private enum PaintValidationRun {
                                       substituteFirstSpatialProjIn: donor,
                                       substituteFirstSelfAttentionQKV: qkvDonor,
                                       recordSelfAttentionQKVDonorSHA256: recordSelfAttentionQKVDonorSHA256,
+                                      substituteFirstReferenceMultiviewDeltas: referenceMultiviewDeltasDonor,
+                                      recordReferenceMultiviewDeltasDonorSHA256: recordReferenceMultiviewDeltasDonorSHA256,
                                       progress: progress)
     }
 }

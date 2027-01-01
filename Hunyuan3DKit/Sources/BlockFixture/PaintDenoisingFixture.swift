@@ -65,6 +65,8 @@ public enum PaintDenoisingFixture {
                            substituteFirstSpatialProjIn: URL? = nil,
                            substituteFirstSelfAttentionQKV: URL? = nil,
                            recordSelfAttentionQKVDonorSHA256: ((String) -> Void)? = nil,
+                           substituteFirstReferenceMultiviewDeltas: URL? = nil,
+                           recordReferenceMultiviewDeltasDonorSHA256: ((String) -> Void)? = nil,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
                            canRetain: ((Int) -> Bool)? = nil,
@@ -93,7 +95,10 @@ public enum PaintDenoisingFixture {
         guard !traceFirstReferenceMultiview || traceFirstSpatialTransformerBranch != nil else {
             throw RuntimeError.invalidInput("Paint Reference/Multiview tracing requires a selected Transformer trace branch")
         }
-        let traceKeys: Set<String>
+        guard substituteFirstReferenceMultiviewDeltas == nil || traceFirstReferenceMultiview else {
+            throw RuntimeError.invalidInput("Paint Reference/Multiview delta substitution requires its trace")
+        }
+        var traceKeys: Set<String>
         let tracePrefix: String
         if traceSpatialProjInAll {
             let suffixes = substituteFirstSpatialProjIn == nil ? ["proj_in"] : ["proj_in", "proj_in_consumed"]
@@ -167,6 +172,23 @@ public enum PaintDenoisingFixture {
         } else {
             attentionDonor = nil
         }
+        let referenceMultiviewDonor: (branch: Int, tensors: PaintReferenceMultiviewDeltas)?
+        if let url = substituteFirstReferenceMultiviewDeltas, let branch = traceFirstSpatialTransformerBranch {
+            let arrays = try loadArrays(url: url)
+            let expectedKeys: Set<String> = ["reference_attention_delta", "multiview_attention_delta"]
+            guard !arrays.isEmpty, Set(arrays.keys).isSubset(of: expectedKeys),
+                  arrays.values.allSatisfy({ $0.shape == [12, 4096, 320] && $0.dtype == .float16 }) else {
+                throw RuntimeError.invalidInput("Expected one or both FP16 Reference/Multiview delta donors with shape [12, 4096, 320]")
+            }
+            referenceMultiviewDonor = (branch, (reference: arrays["reference_attention_delta"],
+                                                multiview: arrays["multiview_attention_delta"]))
+            traceKeys.formUnion(arrays.keys.map { "branch_\(branch).down_0_0_0.\($0)_consumed" })
+            let sha256 = try SHA256.hash(data: Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
+            frozenMetadata["reference_multiview_deltas_donor_sha256"] = sha256
+            recordReferenceMultiviewDeltasDonorSHA256?(sha256)
+        } else {
+            referenceMultiviewDonor = nil
+        }
         let fixture = try loadArrays(url: input)
         func tensor(_ key: String) throws -> MLXArray {
             guard let value = fixture[key] else { throw RuntimeError.missingTensor(key) }
@@ -225,6 +247,7 @@ public enum PaintDenoisingFixture {
                                             bounded: bounded, reuseStages: mode == .reuseStages,
                                             firstSpatialProjIn: donor,
                                             firstSelfAttentionQKV: attentionDonor,
+                                            firstReferenceMultiviewDeltas: referenceMultiviewDonor,
                                             firstReferenceMultiviewBranch: traceFirstReferenceMultiview
                                                 ? traceFirstSpatialTransformerBranch : nil,
                                             blockCompleted: { branch, block in
