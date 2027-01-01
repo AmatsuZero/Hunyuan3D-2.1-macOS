@@ -593,12 +593,16 @@ private enum PaintValidationRun {
     private struct FrozenStep: Decodable {
         let step: Int
         let traceFirstResNet: Bool
+        let traceFirstSpatial: Bool?
 
         static func read(from input: URL) throws -> Self {
             let options = try JSONDecoder().decode(Self.self,
                 from: Data(contentsOf: input.appendingPathComponent("frozen-step.json")))
             guard (0..<15).contains(options.step) else {
                 throw RuntimeError.invalidInput("Expected Paint frozen step index from 0 to 14")
+            }
+            guard !options.traceFirstResNet || options.traceFirstSpatial != true else {
+                throw RuntimeError.invalidInput("Select only one Paint frozen step trace")
             }
             return options
         }
@@ -767,6 +771,7 @@ private enum PaintValidationRun {
             if mode == .frozenStep {
                 fields["frozenStep"] = frozenStep?.step
                 fields["traceFirstResNet"] = frozenStep?.traceFirstResNet
+                if frozenStep?.traceFirstSpatial == true { fields["traceFirstSpatial"] = true }
             }
             if stop.firstRequestWasInjected { fields["injected"] = testStop?.rawValue }
             fields["status"] = status
@@ -838,6 +843,7 @@ private enum PaintValidationRun {
                                       mode: .sequentialStaged, frozenTrajectory: trajectory,
                                       frozenStep: frozenStep?.step,
                                       traceFirstResNet: frozenStep?.traceFirstResNet ?? false,
+                                      traceFirstSpatial: frozenStep?.traceFirstSpatial ?? false,
                                       progress: progress)
     }
 }

@@ -11,6 +11,10 @@ public enum PaintDenoisingFixture {
         "down_0_resnet_0.silu1", "down_0_resnet_0.conv1_pre_bias",
         "down_0_resnet_0.norm2", "down_0_resnet_0.conv2", "down_0_resnet_0.output", "down_0_0_0.residual",
     ]
+    private static let firstSpatialKeys: Set<String> = [
+        "down_0_resnet_0.output", "down_0_0_0.norm", "down_0_0_0.proj_in",
+        "down_0_0_0.transformer_out", "down_0_0_0.proj_out", "down_0_0_0.residual",
+    ]
 
     public enum Mode: String {
         case batched
@@ -29,6 +33,7 @@ public enum PaintDenoisingFixture {
     public static func run(input: URL, weights: URL, config: URL, output: URL,
                            mode: Mode, frozenTrajectory: URL? = nil, frozenStep: Int? = nil,
                            diagnosticOutput: URL? = nil, traceFirstResNet: Bool = false,
+                           traceFirstSpatial: Bool = false,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
                            canRetain: ((Int) -> Bool)? = nil,
@@ -39,8 +44,14 @@ public enum PaintDenoisingFixture {
         let bounded = mode.streamWeights || mode == .bounded || mode == .sequentialBounded
         let sequentialCFG = mode == .sequential || mode == .sequentialBounded
             || mode == .sequentialStaged || mode == .reuseStages
-        guard !traceFirstResNet || (frozenStep != nil && mode == .sequentialStaged && stageCacheBytes == 0) else {
-            throw RuntimeError.invalidInput("First ResNet tracing requires a frozen step and streaming sequential CFG")
+        guard !traceFirstResNet || !traceFirstSpatial else {
+            throw RuntimeError.invalidInput("Select only one Paint frozen step trace")
+        }
+        let traceKeys = traceFirstSpatial ? firstSpatialKeys : firstResNetKeys
+        let tracePrefix = traceFirstSpatial ? "first_spatial" : "first_resnet"
+        let traceEnabled = traceFirstResNet || traceFirstSpatial
+        guard !traceEnabled || (frozenStep != nil && mode == .sequentialStaged && stageCacheBytes == 0) else {
+            throw RuntimeError.invalidInput("Paint tracing requires a frozen step and streaming sequential CFG")
         }
         let stepOutput: PaintFixtureOutput?
         if let frozenStep {
@@ -98,8 +109,8 @@ public enum PaintDenoisingFixture {
             // so tracing does not add a materialization boundary to inference.
             var trace: [String: MLXArray] = [:]
             var duplicateTraceKey = false
-            let record: ((Int, String, MLXArray) -> Void)? = traceFirstResNet ? { branch, key, value in
-                guard branch == 0, firstResNetKeys.contains(key) else { return }
+            let record: ((Int, String, MLXArray) -> Void)? = traceEnabled ? { branch, key, value in
+                guard branch == 0, traceKeys.contains(key) else { return }
                 if trace.updateValue(value, forKey: key) != nil { duplicateTraceKey = true }
             } : nil
             try progress("step_\(index)_start")
@@ -117,12 +128,12 @@ public enum PaintDenoisingFixture {
                 }
             let guided = try PaintGuidance(guidance: 3, azimuths: azimuths).combine(noise)
             eval(noise, guided)
-            if traceFirstResNet, duplicateTraceKey || Set(trace.keys) != firstResNetKeys {
-                throw RuntimeError.invalidInput("Incomplete or duplicate Paint first ResNet trace")
+            if traceEnabled, duplicateTraceKey || Set(trace.keys) != traceKeys {
+                throw RuntimeError.invalidInput("Incomplete or duplicate Paint frozen step trace")
             }
             var tensors = ["model_input": frozenInput, "timestep": MLXArray([Int32(timestep)]),
                            "noise_\(index)": noise, "guided_\(index)": guided]
-            for (key, value) in trace { tensors["first_resnet.\(key)"] = value }
+            for (key, value) in trace { tensors["\(tracePrefix).\(key)"] = value }
             try stepOutput.publish(tensors)
             try progress("step_\(index)_end")
             return
