@@ -598,6 +598,7 @@ private enum PaintValidationRun {
         let traceFirstResNet: Bool
         let traceFirstSpatial: Bool?
         let traceSpatialProjInAll: Bool?
+        let traceFirstSpatialTransformerBranch: Int?
         let substituteFirstSpatialProjIn: Bool?
 
         static func read(from input: URL) throws -> Self {
@@ -615,6 +616,12 @@ private enum PaintValidationRun {
             }
             guard options.substituteFirstSpatialProjIn != true || options.traceSpatialProjInAll == true else {
                 throw RuntimeError.invalidInput("Paint proj_in substitution requires all three projection traces")
+            }
+            if let branch = options.traceFirstSpatialTransformerBranch {
+                guard (0..<3).contains(branch), options.traceSpatialProjInAll == true,
+                      options.substituteFirstSpatialProjIn == true else {
+                    throw RuntimeError.invalidInput("Paint Transformer tracing requires one branch (0...2), all projection traces, and a proj_in donor")
+                }
             }
             return options
         }
@@ -792,6 +799,7 @@ private enum PaintValidationRun {
                 fields["traceFirstResNet"] = frozenStep?.traceFirstResNet
                 if frozenStep?.traceFirstSpatial == true { fields["traceFirstSpatial"] = true }
                 if frozenStep?.traceSpatialProjInAll == true { fields["traceSpatialProjInAll"] = true }
+                fields["traceFirstSpatialTransformerBranch"] = frozenStep?.traceFirstSpatialTransformerBranch
                 fields["substituteFirstSpatialProjIn"] = frozenStep?.substituteFirstSpatialProjIn ?? false
             }
             if stop.firstRequestWasInjected { fields["injected"] = testStop?.rawValue }
@@ -876,6 +884,7 @@ private enum PaintValidationRun {
                                       traceFirstResNet: frozenStep?.traceFirstResNet ?? false,
                                       traceFirstSpatial: frozenStep?.traceFirstSpatial ?? false,
                                       traceSpatialProjInAll: frozenStep?.traceSpatialProjInAll ?? false,
+                                      traceFirstSpatialTransformerBranch: frozenStep?.traceFirstSpatialTransformerBranch,
                                       substituteFirstSpatialProjIn: donor,
                                       progress: progress)
     }

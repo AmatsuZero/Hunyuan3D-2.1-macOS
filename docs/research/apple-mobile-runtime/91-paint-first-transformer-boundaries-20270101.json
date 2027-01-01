@@ -1,0 +1,327 @@
+{
+  "classification": "Verified",
+  "source_base": "879bd646a0e9c31c228f81fb162ed442ba9763d1",
+  "scope": "Robot frozen step 4, matching donor; branch 2 is full conditioning",
+  "instrumented_branch": 2,
+  "mac_runtime_uuid": "317DA883-4D1B-4E92-A9AE-91B794E0A9AA",
+  "iphone": {
+    "uuid": "B5420240-CB12-43DD-9EF2-ED7626A2B2D4",
+    "branches": 3,
+    "memory_warnings": 0,
+    "mlx_cache_bytes_after_release": 0,
+    "peak_sampled_footprint_mib": 2224.503105163574,
+    "release_footprint_mib": 280.9555892944336
+  },
+  "shared_tensors_bitwise_equal_to_pr126_per_platform": [
+    "first_spatial_all.branch_0.down_0_0_0.proj_in",
+    "first_spatial_all.branch_0.down_0_0_0.proj_in_consumed",
+    "first_spatial_all.branch_1.down_0_0_0.proj_in",
+    "first_spatial_all.branch_1.down_0_0_0.proj_in_consumed",
+    "first_spatial_all.branch_2.down_0_0_0.proj_in",
+    "first_spatial_all.branch_2.down_0_0_0.proj_in_consumed",
+    "guided_4",
+    "model_input",
+    "noise_4",
+    "timestep"
+  ],
+  "all_six_consumed_projections_bitwise_equal_to_donor": true,
+  "first_sampled_difference_among_transformer_boundaries": "self_attention_delta",
+  "transformer_boundaries": {
+    "proj_in_consumed": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 0,
+      "nrmse": 0.0,
+      "cosine": 1.0,
+      "max_abs": 0.0
+    },
+    "norm1": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 0,
+      "nrmse": 0.0,
+      "cosine": 1.0,
+      "max_abs": 0.0
+    },
+    "self_attention_delta": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 10138946,
+      "nrmse": 0.0005459788308566485,
+      "cosine": 0.9999998970646309,
+      "max_abs": 0.0009765625
+    },
+    "self_attention": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 6845456,
+      "nrmse": 0.0004015082722459597,
+      "cosine": 0.9999999222420101,
+      "max_abs": 0.001953125
+    },
+    "reference_attention_delta": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 8326087,
+      "nrmse": 0.00045192211777476715,
+      "cosine": 0.9999999299154527,
+      "max_abs": 0.000244140625
+    },
+    "reference_attention": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 7288277,
+      "nrmse": 0.0004261831847408625,
+      "cosine": 0.9999999121445773,
+      "max_abs": 0.00390625
+    },
+    "multiview_attention_delta": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 9199551,
+      "nrmse": 0.0005010182195448401,
+      "cosine": 0.9999999255593937,
+      "max_abs": 0.0009765625
+    },
+    "multiview_attention": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 8280507,
+      "nrmse": 0.0005084468954001338,
+      "cosine": 0.999999877727264,
+      "max_abs": 0.00390625
+    },
+    "norm2": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 8175412,
+      "nrmse": 0.0006119534063486746,
+      "cosine": 0.9999998128532576,
+      "max_abs": 0.00390625
+    },
+    "text_attention_delta": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 5952250,
+      "nrmse": 0.0006422467644075988,
+      "cosine": 0.9999997938182299,
+      "max_abs": 0.0013427734375
+    },
+    "text_attention": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 8501672,
+      "nrmse": 0.0005311260220689649,
+      "cosine": 0.9999998649308623,
+      "max_abs": 0.005859375
+    },
+    "dino_attention_delta": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 11800673,
+      "nrmse": 0.0008395947435996709,
+      "cosine": 0.9999996675254735,
+      "max_abs": 0.0009765625
+    },
+    "dino_attention": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 9392139,
+      "nrmse": 0.0005736768307757643,
+      "cosine": 0.9999998407486367,
+      "max_abs": 0.0078125
+    },
+    "norm3": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 9101763,
+      "nrmse": 0.000746704094229544,
+      "cosine": 0.9999997219308735,
+      "max_abs": 0.0029296875
+    },
+    "feed_forward_delta": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 12223891,
+      "nrmse": 0.0008322880158100141,
+      "cosine": 0.9999996556380567,
+      "max_abs": 0.00390625
+    },
+    "transformer_out": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 11131976,
+      "nrmse": 0.0009119388036193874,
+      "cosine": 0.9999995914417527,
+      "max_abs": 0.009765625
+    },
+    "proj_out": {
+      "shape": [
+        12,
+        64,
+        64,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 11965764,
+      "nrmse": 0.0008770599554267995,
+      "cosine": 0.9999996192364388,
+      "max_abs": 0.0048828125
+    },
+    "residual": {
+      "shape": [
+        12,
+        64,
+        64,
+        320
+      ],
+      "dtype": "float16",
+      "elements": 15728640,
+      "different_bits_elements": 9696754,
+      "nrmse": 0.0005728382746849783,
+      "cosine": 0.9999998361404071,
+      "max_abs": 0.0078125
+    }
+  },
+  "residual_skip_input": {
+    "shape": [
+      12,
+      64,
+      64,
+      320
+    ],
+    "dtype": "float16",
+    "elements": 15728640,
+    "different_bits_elements": 0,
+    "nrmse": 0.0,
+    "cosine": 1.0,
+    "max_abs": 0.0
+  },
+  "noise_4": {
+    "shape": [
+      36,
+      4,
+      64,
+      64
+    ],
+    "dtype": "float16",
+    "elements": 589824,
+    "different_bits_elements": 256476,
+    "nrmse": 0.0004869061909363721,
+    "cosine": 0.9999998823842513,
+    "max_abs": 0.0087890625
+  },
+  "guided_4": {
+    "shape": [
+      12,
+      4,
+      64,
+      64
+    ],
+    "dtype": "float16",
+    "elements": 196608,
+    "different_bits_elements": 120412,
+    "nrmse": 0.0027388574688724395,
+    "cosine": 0.9999962504418228,
+    "max_abs": 0.05078125
+  },
+  "sha256": {
+    "mac_output": "a541030c47e63d380444c165616e7436a44311ac713dedd0654e1aef1edfe95f",
+    "iphone_output": "6b83c8c5863bcead94aad5cde65b9a36f73500b00d3117baaf57baa3fb74ea16",
+    "prior_mac": "600af46f6a567e28dadbf9184accde4ad48a5ad9933bc5dabc6240722586f962",
+    "prior_iphone": "b8c331f0d1db0267d98228de5fe9a59da4a8803733f6a22b2c400f44d15a294d",
+    "donor": "d446212023b135f04869419dcf8afdf6f1e712cf752bdcf888e4dab910d9bfb6",
+    "iphone_receipt": "dc07b98950135a9d44b256432a9f2a7f5c01d585f8057f12083f3f3970dd6c03",
+    "iphone_telemetry": "45b177e590140e37731bd92680bff3860c352fc9cd2a955e48274a41af8cf32c"
+  },
+  "research_number": 91,
+  "evidence_root": "experiments/apple-mobile-runtime/evidence/paint-first-spatial-transformer-E0A49F6A-EB5E-4ED1-AC97-C1270A4B9305",
+  "build": {
+    "local_receipt": "experiments/apple-mobile-runtime/evidence/paint-spatial-proj-in-substitution-51E002E8-5C77-4EFC-A6E3-A5295B6DDE58/build-1042AED7-1604-460C-ABF8-8F83E259B440",
+    "candidate_patch_sha256": "9541474a08b2ac77f6d62476d149fb6796e7ab59c92a6b50f19eab55e67ed23f",
+    "mac_blockparity_sha256": "de1ea11e9c05cef1df7fb2c282e81023344c030fa70149cad8c2e9898546cf8b",
+    "iphone_signed_binary_sha256": "8c0ec307e5a9dffb2e67e886cb6d7f618979fc7f8ec94c9676030e4fa2eb3fc4",
+    "iphone_minimum_os": "17.0"
+  }
+}
