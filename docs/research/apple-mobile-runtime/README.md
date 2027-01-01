@@ -91,3 +91,4 @@
 | 59 | [59-paint-baseline-operator-audit-20270101.md](59-paint-baseline-operator-audit-20270101.md) | 历史 dense baseline 的 operator-level 可比性审计与阻塞边界 |
 | 60 | [60-memoryprobe-jetsam-followup-20270101.md](60-memoryprobe-jetsam-followup-20270101.md) | 受控 Jetsam probe、Memory Warning 与系统事件归因边界 |
 | 61 | [61-memoryprobe-jetsam-readback-20270101.md](61-memoryprobe-jetsam-readback-20270101.md) | 最新真实设备 Jetsam 报告回读与归因边界 |
+| 62 | [62-ci-macos-pause-and-runner-recovery-20270101.md](62-ci-macos-pause-and-runner-recovery-20270101.md) | macOS CI 暂停、Ubuntu scope-only 门禁与 self-hosted runner 恢复条件 |
