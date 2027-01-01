@@ -597,6 +597,7 @@ private enum PaintValidationRun {
         let step: Int
         let traceFirstResNet: Bool
         let traceFirstSpatial: Bool?
+        let traceSpatialProjInAll: Bool?
 
         static func read(from input: URL) throws -> Self {
             let options = try JSONDecoder().decode(Self.self,
@@ -605,6 +606,10 @@ private enum PaintValidationRun {
                 throw RuntimeError.invalidInput("Expected Paint frozen step index from 0 to 14")
             }
             guard !options.traceFirstResNet || options.traceFirstSpatial != true else {
+                throw RuntimeError.invalidInput("Select only one Paint frozen step trace")
+            }
+            guard !(options.traceFirstResNet && options.traceSpatialProjInAll == true),
+                  !(options.traceFirstSpatial == true && options.traceSpatialProjInAll == true) else {
                 throw RuntimeError.invalidInput("Select only one Paint frozen step trace")
             }
             return options
@@ -782,6 +787,7 @@ private enum PaintValidationRun {
                 fields["frozenStep"] = frozenStep?.step
                 fields["traceFirstResNet"] = frozenStep?.traceFirstResNet
                 if frozenStep?.traceFirstSpatial == true { fields["traceFirstSpatial"] = true }
+                if frozenStep?.traceSpatialProjInAll == true { fields["traceSpatialProjInAll"] = true }
             }
             if stop.firstRequestWasInjected { fields["injected"] = testStop?.rawValue }
             fields["status"] = status
@@ -854,6 +860,7 @@ private enum PaintValidationRun {
                                       frozenStep: frozenStep?.step,
                                       traceFirstResNet: frozenStep?.traceFirstResNet ?? false,
                                       traceFirstSpatial: frozenStep?.traceFirstSpatial ?? false,
+                                      traceSpatialProjInAll: frozenStep?.traceSpatialProjInAll ?? false,
                                       progress: progress)
     }
 }
