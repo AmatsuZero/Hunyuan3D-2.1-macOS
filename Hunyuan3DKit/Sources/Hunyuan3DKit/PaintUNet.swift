@@ -104,9 +104,13 @@ struct PaintUNet {
             .expandedDimensions(axis: 1) * frequencies
         let embedding = concatenated([cos(angles), sin(angles)], axis: -1).asType(sample.dtype)
         let time = weightsForStage("time_embedding").scoped(to: "time_embedding")
+        diagnostic?(0, "time_embedding.embedding", embedding[0 ..< sample.dim(0)])
         let firstTime = try time.linear("linear_1", embedding)
+        diagnostic?(0, "time_embedding.linear_1", firstTime[0 ..< sample.dim(0)])
         let timeHidden = silu(firstTime)
+        diagnostic?(0, "time_embedding.input", timeHidden[0 ..< sample.dim(0)])
         let temb = try time.linear("linear_2", timeHidden)
+        diagnostic?(0, "time_embedding.linear_2", temb[0 ..< sample.dim(0)])
         let resnetTime = silu(temb)
         finishStage(resnetTime)
 
@@ -119,16 +123,21 @@ struct PaintUNet {
             }
         }
 
-        try stage("conv_in") { _, branch, weights in
+        try stage("conv_in") { index, branch, weights in
             branch.hidden = try conv("conv_in", branch.hidden.transposed(0, 2, 3, 1), weights: weights)
+            diagnostic?(index, "conv_in", branch.hidden)
             branch.skips.append(branch.hidden)
         }
         for level in 0 ..< 4 {
             let prefix = "down_block_\(level)"
             try stage(prefix) { index, branch, weights in
                 for layer in 0 ..< 2 {
+                    let residualDiagnostic: ((String, MLXArray) -> Void)? =
+                        level == 0 && layer == 0 ? diagnostic.map { callback in
+                            { label, value in callback(index, "down_0_resnet_0.\(label)", value) }
+                        } : nil
                     branch.hidden = try residual("\(prefix).resnets.\(layer)", branch.hidden,
-                                                 time: resnetTime, weights: weights)
+                                                 time: resnetTime, weights: weights, diagnostic: residualDiagnostic)
                     if level < 3 {
                         branch.hidden = try spatialTransformer("\(prefix).attentions.\(layer)",
                                                                key: "down_\(level)_\(layer)_0", branch.hidden, weights: weights,
@@ -192,16 +201,24 @@ struct PaintUNet {
         if materializeStages { eval(value) }
     }
 
-    private func residual(_ name: String, _ input: MLXArray, time: MLXArray, weights: ModelWeights) throws -> MLXArray {
+    private func residual(_ name: String, _ input: MLXArray, time: MLXArray, weights: ModelWeights,
+                          diagnostic: ((String, MLXArray) -> Void)? = nil) throws -> MLXArray {
         let normalized = try groupNorm(name + ".norm1", input, weights: weights)
+        diagnostic?("norm1", normalized)
         let first = try conv(name + ".conv1", silu(normalized), weights: weights)
+        diagnostic?("conv1", first)
         let projected = try weights.linear(name + ".time_emb_proj", time)
+        diagnostic?("time_emb_proj", projected[0 ..< input.dim(0)])
         let projection = projected[0 ..< input.dim(0)].reshaped(input.dim(0), 1, 1, -1)
         let normalizedAfterTime = try groupNorm(name + ".norm2", first + projection, weights: weights)
+        diagnostic?("norm2", normalizedAfterTime)
         let second = try conv(name + ".conv2", silu(normalizedAfterTime), weights: weights)
+        diagnostic?("conv2", second)
         let shortcut = try input.dim(3) == second.dim(3) ? input
             : conv(name + ".conv_shortcut", input, weights: weights, padding: 0)
-        return shortcut + second
+        let output = shortcut + second
+        diagnostic?("output", output)
+        return output
     }
 
     private func spatialTransformer(

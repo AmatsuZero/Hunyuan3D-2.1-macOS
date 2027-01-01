@@ -1,0 +1,1690 @@
+{
+  "source_base": "6bcdc62c3f6c4e7c1c737ec726d78df336f64c6d",
+  "evidence": "experiments/apple-mobile-runtime/evidence/paint-early-resnet-20270101-3e815995-206d-4d67-99df-cbdcffd9d3a7/",
+  "pilot": {
+    "aloe": {
+      "base_bitwise": {
+        "batched": {
+          "model_input": true,
+          "timestep": true,
+          "noise_14": true,
+          "guided_14": true
+        },
+        "sequential": {
+          "model_input": true,
+          "timestep": true,
+          "noise_14": true,
+          "guided_14": true
+        }
+      },
+      "tensor_file_bytes": 220340584,
+      "captured": [
+        "__metadata__",
+        "branch_0.conv_in",
+        "branch_0.down_0_0_0.residual",
+        "branch_0.down_0_resnet_0.conv1",
+        "branch_0.down_0_resnet_0.conv2",
+        "branch_0.down_0_resnet_0.norm1",
+        "branch_0.down_0_resnet_0.norm2",
+        "branch_0.down_0_resnet_0.output",
+        "branch_0.down_0_resnet_0.time_emb_proj",
+        "shared.time_embedding.embedding",
+        "shared.time_embedding.input",
+        "shared.time_embedding.linear_1",
+        "shared.time_embedding.linear_2",
+        "shared.time_embedding.resnet_time"
+      ],
+      "spatial_residual_vs_full_swift": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 0,
+        "elements": 15728640,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "cases": {
+        "time_embedding.linear_1.input": {
+          "swift_key": "shared.time_embedding.embedding",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "time_embedding.linear_1": {
+          "swift_key": "shared.time_embedding.linear_1",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 0,
+            "elements": 15360,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 24,
+            "elements": 15360,
+            "max_abs": 3.814697265625e-06,
+            "nrmse": 9.830692268188904e-08,
+            "cosine": 0.999999999999995
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 24,
+            "elements": 15360,
+            "max_abs": 3.814697265625e-06,
+            "nrmse": 9.830692268017148e-08,
+            "cosine": 0.999999999999995
+          }
+        },
+        "time_embedding.linear_2.input": {
+          "swift_key": "shared.time_embedding.input",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 0,
+            "elements": 15360,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 24,
+            "elements": 15360,
+            "max_abs": 1.9073486328125e-06,
+            "nrmse": 2.0780466243950154e-07,
+            "cosine": 0.9999999999999787
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 24,
+            "elements": 15360,
+            "max_abs": 1.9073486328125e-06,
+            "nrmse": 2.0780466242322948e-07,
+            "cosine": 0.9999999999999787
+          }
+        },
+        "time_embedding.linear_2": {
+          "swift_key": "shared.time_embedding.linear_2",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 0,
+            "elements": 15360,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 84,
+            "elements": 15360,
+            "max_abs": 1.9073486328125e-06,
+            "nrmse": 5.04610464451634e-07,
+            "cosine": 0.9999999999998727
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 84,
+            "elements": 15360,
+            "max_abs": 1.9073486328125e-06,
+            "nrmse": 5.046104644765222e-07,
+            "cosine": 0.9999999999998727
+          }
+        },
+        "conv_in": {
+          "swift_key": "branch_0.conv_in",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.norm1": {
+          "swift_key": "branch_0.down_0_resnet_0.norm1",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 527,
+            "elements": 15728640,
+            "max_abs": 0.001953125,
+            "nrmse": 3.4858000608620186e-06,
+            "cosine": 0.9999999999939246
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 527,
+            "elements": 15728640,
+            "max_abs": 0.001953125,
+            "nrmse": 3.4858000608620186e-06,
+            "cosine": 0.9999999999939246
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.conv1": {
+          "swift_key": "branch_0.down_0_resnet_0.conv1",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 409848,
+            "elements": 15728640,
+            "max_abs": 0.03125,
+            "nrmse": 0.0001103209935164364,
+            "cosine": 0.999999993914641
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 409848,
+            "elements": 15728640,
+            "max_abs": 0.03125,
+            "nrmse": 0.0001103209935164364,
+            "cosine": 0.999999993914641
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.time_emb_proj": {
+          "swift_key": "branch_0.down_0_resnet_0.time_emb_proj",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.norm2": {
+          "swift_key": "branch_0.down_0_resnet_0.norm2",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 297381,
+            "elements": 15728640,
+            "max_abs": 0.01953125,
+            "nrmse": 0.00014025245203045744,
+            "cosine": 0.9999999901646425
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 297381,
+            "elements": 15728640,
+            "max_abs": 0.01953125,
+            "nrmse": 0.00014025245203045744,
+            "cosine": 0.9999999901646425
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.conv2": {
+          "swift_key": "branch_0.down_0_resnet_0.conv2",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 9885580,
+            "elements": 15728640,
+            "max_abs": 0.064453125,
+            "nrmse": 0.001056669575631964,
+            "cosine": 0.9999994417273856
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 9885580,
+            "elements": 15728640,
+            "max_abs": 0.064453125,
+            "nrmse": 0.001056669575631964,
+            "cosine": 0.9999994417273856
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0": {
+          "swift_key": "branch_0.down_0_resnet_0.output",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 8476717,
+            "elements": 15728640,
+            "max_abs": 0.06298828125,
+            "nrmse": 0.0009699407675004059,
+            "cosine": 0.999999529614374
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 8476717,
+            "elements": 15728640,
+            "max_abs": 0.06298828125,
+            "nrmse": 0.0009699407675004059,
+            "cosine": 0.999999529614374
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_attn_0": {
+          "swift_key": "branch_0.down_0_0_0.residual",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 11974793,
+            "elements": 15728640,
+            "max_abs": 0.06640625,
+            "nrmse": 0.001268089497487152,
+            "cosine": 0.9999991959747668
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 11974793,
+            "elements": 15728640,
+            "max_abs": 0.06640625,
+            "nrmse": 0.001268089497487152,
+            "cosine": 0.9999991959747668
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        }
+      }
+    },
+    "robot": {
+      "base_bitwise": {
+        "batched": {
+          "model_input": true,
+          "timestep": true,
+          "noise_14": true,
+          "guided_14": true
+        },
+        "sequential": {
+          "model_input": true,
+          "timestep": true,
+          "noise_14": true,
+          "guided_14": true
+        }
+      },
+      "tensor_file_bytes": 220340590,
+      "captured": [
+        "__metadata__",
+        "branch_0.conv_in",
+        "branch_0.down_0_0_0.residual",
+        "branch_0.down_0_resnet_0.conv1",
+        "branch_0.down_0_resnet_0.conv2",
+        "branch_0.down_0_resnet_0.norm1",
+        "branch_0.down_0_resnet_0.norm2",
+        "branch_0.down_0_resnet_0.output",
+        "branch_0.down_0_resnet_0.time_emb_proj",
+        "shared.time_embedding.embedding",
+        "shared.time_embedding.input",
+        "shared.time_embedding.linear_1",
+        "shared.time_embedding.linear_2",
+        "shared.time_embedding.resnet_time"
+      ],
+      "spatial_residual_vs_full_swift": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "different_bits": 0,
+        "elements": 15728640,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "cases": {
+        "time_embedding.linear_1.input": {
+          "swift_key": "shared.time_embedding.embedding",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "time_embedding.linear_1": {
+          "swift_key": "shared.time_embedding.linear_1",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 0,
+            "elements": 15360,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 24,
+            "elements": 15360,
+            "max_abs": 3.814697265625e-06,
+            "nrmse": 9.830692268188904e-08,
+            "cosine": 0.999999999999995
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 24,
+            "elements": 15360,
+            "max_abs": 3.814697265625e-06,
+            "nrmse": 9.830692268017148e-08,
+            "cosine": 0.999999999999995
+          }
+        },
+        "time_embedding.linear_2.input": {
+          "swift_key": "shared.time_embedding.input",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 0,
+            "elements": 15360,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 24,
+            "elements": 15360,
+            "max_abs": 1.9073486328125e-06,
+            "nrmse": 2.0780466243950154e-07,
+            "cosine": 0.9999999999999787
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 24,
+            "elements": 15360,
+            "max_abs": 1.9073486328125e-06,
+            "nrmse": 2.0780466242322948e-07,
+            "cosine": 0.9999999999999787
+          }
+        },
+        "time_embedding.linear_2": {
+          "swift_key": "shared.time_embedding.linear_2",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 0,
+            "elements": 15360,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 84,
+            "elements": 15360,
+            "max_abs": 1.9073486328125e-06,
+            "nrmse": 5.04610464451634e-07,
+            "cosine": 0.9999999999998727
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 84,
+            "elements": 15360,
+            "max_abs": 1.9073486328125e-06,
+            "nrmse": 5.046104644765222e-07,
+            "cosine": 0.9999999999998727
+          }
+        },
+        "conv_in": {
+          "swift_key": "branch_0.conv_in",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.norm1": {
+          "swift_key": "branch_0.down_0_resnet_0.norm1",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 501,
+            "elements": 15728640,
+            "max_abs": 0.001953125,
+            "nrmse": 4.029677953946861e-06,
+            "cosine": 0.9999999999918808
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 501,
+            "elements": 15728640,
+            "max_abs": 0.001953125,
+            "nrmse": 4.029677953946861e-06,
+            "cosine": 0.9999999999918808
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.conv1": {
+          "swift_key": "branch_0.down_0_resnet_0.conv1",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 457538,
+            "elements": 15728640,
+            "max_abs": 0.07421875,
+            "nrmse": 0.00016146213903566964,
+            "cosine": 0.999999986965029
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 457538,
+            "elements": 15728640,
+            "max_abs": 0.07421875,
+            "nrmse": 0.00016146213903566964,
+            "cosine": 0.999999986965029
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.time_emb_proj": {
+          "swift_key": "branch_0.down_0_resnet_0.time_emb_proj",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.norm2": {
+          "swift_key": "branch_0.down_0_resnet_0.norm2",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 330538,
+            "elements": 15728640,
+            "max_abs": 0.033203125,
+            "nrmse": 0.00017402764380547905,
+            "cosine": 0.9999999848571939
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 330538,
+            "elements": 15728640,
+            "max_abs": 0.033203125,
+            "nrmse": 0.00017402764380547905,
+            "cosine": 0.9999999848571939
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0.conv2": {
+          "swift_key": "branch_0.down_0_resnet_0.conv2",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 10000799,
+            "elements": 15728640,
+            "max_abs": 0.20263671875,
+            "nrmse": 0.0012098941645888456,
+            "cosine": 0.9999992680810202
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 10000799,
+            "elements": 15728640,
+            "max_abs": 0.20263671875,
+            "nrmse": 0.0012098941645888456,
+            "cosine": 0.9999992680810202
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_resnet_0": {
+          "swift_key": "branch_0.down_0_resnet_0.output",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 8620692,
+            "elements": 15728640,
+            "max_abs": 0.2027587890625,
+            "nrmse": 0.0010712985044725402,
+            "cosine": 0.9999994261605424
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 8620692,
+            "elements": 15728640,
+            "max_abs": 0.2027587890625,
+            "nrmse": 0.0010712985044725402,
+            "cosine": 0.9999994261605424
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "down_0_attn_0": {
+          "swift_key": "branch_0.down_0_0_0.residual",
+          "swift_vs_python_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 12022880,
+            "elements": 15728640,
+            "max_abs": 0.1572265625,
+            "nrmse": 0.001365066352342324,
+            "cosine": 0.9999990682966537
+          },
+          "swift_vs_python_sequential": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 12022880,
+            "elements": 15728640,
+            "max_abs": 0.1572265625,
+            "nrmse": 0.001365066352342324,
+            "cosine": 0.9999990682966537
+          },
+          "python_sequential_vs_batch": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        }
+      }
+    }
+  },
+  "isolated_python_0_32_4": {
+    "aloe": {
+      "sample": "aloe",
+      "mlx": "0.32.4",
+      "device": "Device(gpu, 0)",
+      "cases": {
+        "norm1.12": {
+          "sha256_fp16": "b476698a3301c6c973cd946b99e0e8b8eeb5a3aab02ed43d0a97b6d7347db30d",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 527,
+            "elements": 15728640,
+            "max_abs": 0.001953125,
+            "nrmse": 3.485800094946581e-06,
+            "cosine": 0.9999999999939246
+          }
+        },
+        "norm1.36": {
+          "sha256_fp16": "b476698a3301c6c973cd946b99e0e8b8eeb5a3aab02ed43d0a97b6d7347db30d",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 527,
+            "elements": 15728640,
+            "max_abs": 0.001953125,
+            "nrmse": 3.485800094946581e-06,
+            "cosine": 0.9999999999939246
+          }
+        },
+        "conv1.python_operand.12": {
+          "sha256_fp16": "bddcff798ad63eb645d985dd9a00a56205853aa91c14996b3eadf7985d41a756",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 409848,
+            "elements": 15728640,
+            "max_abs": 0.03125,
+            "nrmse": 0.00011032099813319512,
+            "cosine": 0.999999993914641
+          }
+        },
+        "conv1.python_operand.36": {
+          "sha256_fp16": "bddcff798ad63eb645d985dd9a00a56205853aa91c14996b3eadf7985d41a756",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 409848,
+            "elements": 15728640,
+            "max_abs": 0.03125,
+            "nrmse": 0.00011032099813319512,
+            "cosine": 0.999999993914641
+          }
+        },
+        "conv1.swift_operand.12": {
+          "sha256_fp16": "4f58f7f62b6ba101dd1dcd9dcc58a34a7f0196449854693b591bfb2342c3bffa",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 409848,
+            "elements": 15728640,
+            "max_abs": 0.03125,
+            "nrmse": 0.0001103209935164364,
+            "cosine": 0.999999993914641
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "conv1.swift_operand.36": {
+          "sha256_fp16": "4f58f7f62b6ba101dd1dcd9dcc58a34a7f0196449854693b591bfb2342c3bffa",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 409848,
+            "elements": 15728640,
+            "max_abs": 0.03125,
+            "nrmse": 0.0001103209935164364,
+            "cosine": 0.999999993914641
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "conv2.python_operand.12": {
+          "sha256_fp16": "8cd1bb7a27acc3fda0c99293c74dab1c3b010f857bf02098d34d52af29f4da50",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 9885580,
+            "elements": 15728640,
+            "max_abs": 0.064453125,
+            "nrmse": 0.0010566726826715567,
+            "cosine": 0.9999994417273856
+          }
+        },
+        "conv2.python_operand.36": {
+          "sha256_fp16": "8cd1bb7a27acc3fda0c99293c74dab1c3b010f857bf02098d34d52af29f4da50",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 9885580,
+            "elements": 15728640,
+            "max_abs": 0.064453125,
+            "nrmse": 0.0010566726826715567,
+            "cosine": 0.9999994417273856
+          }
+        },
+        "conv2.swift_operand.12": {
+          "sha256_fp16": "f50724211fe8d7fd9a3430ea5e21229ab32d610fd2db5f78b43e88456078197a",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 9885580,
+            "elements": 15728640,
+            "max_abs": 0.064453125,
+            "nrmse": 0.001056669575631964,
+            "cosine": 0.9999994417273856
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "conv2.swift_operand.36": {
+          "sha256_fp16": "f50724211fe8d7fd9a3430ea5e21229ab32d610fd2db5f78b43e88456078197a",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 9885580,
+            "elements": 15728640,
+            "max_abs": 0.064453125,
+            "nrmse": 0.001056669575631964,
+            "cosine": 0.9999994417273856
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        }
+      }
+    },
+    "robot": {
+      "sample": "robot",
+      "mlx": "0.32.4",
+      "device": "Device(gpu, 0)",
+      "cases": {
+        "norm1.12": {
+          "sha256_fp16": "0ea35616fac4f1a0b7a0715c147ef49e5c8fa85922b8d095306d9dbfb6ad9f8f",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 501,
+            "elements": 15728640,
+            "max_abs": 0.001953125,
+            "nrmse": 4.0296779779296455e-06,
+            "cosine": 0.9999999999918808
+          }
+        },
+        "norm1.36": {
+          "sha256_fp16": "0ea35616fac4f1a0b7a0715c147ef49e5c8fa85922b8d095306d9dbfb6ad9f8f",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 501,
+            "elements": 15728640,
+            "max_abs": 0.001953125,
+            "nrmse": 4.0296779779296455e-06,
+            "cosine": 0.9999999999918808
+          }
+        },
+        "conv1.python_operand.12": {
+          "sha256_fp16": "244af32584f3eee663a279a9c23edf99472f4a211be36aa4b8178da15b3205a3",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 457538,
+            "elements": 15728640,
+            "max_abs": 0.07421875,
+            "nrmse": 0.0001614620954121536,
+            "cosine": 0.999999986965029
+          }
+        },
+        "conv1.python_operand.36": {
+          "sha256_fp16": "244af32584f3eee663a279a9c23edf99472f4a211be36aa4b8178da15b3205a3",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 457538,
+            "elements": 15728640,
+            "max_abs": 0.07421875,
+            "nrmse": 0.0001614620954121536,
+            "cosine": 0.999999986965029
+          }
+        },
+        "conv1.swift_operand.12": {
+          "sha256_fp16": "60278e4f7fc14c2cb68c9b1e051ca3ed58e073394350bea6635c1e82bd423945",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 457538,
+            "elements": 15728640,
+            "max_abs": 0.07421875,
+            "nrmse": 0.00016146213903566964,
+            "cosine": 0.999999986965029
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "conv1.swift_operand.36": {
+          "sha256_fp16": "60278e4f7fc14c2cb68c9b1e051ca3ed58e073394350bea6635c1e82bd423945",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 457538,
+            "elements": 15728640,
+            "max_abs": 0.07421875,
+            "nrmse": 0.00016146213903566964,
+            "cosine": 0.999999986965029
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "conv2.python_operand.12": {
+          "sha256_fp16": "522697447d3b0e22f52a80375c0c4027d8fc939b1e8bd27404229a3fd106dd23",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 10000799,
+            "elements": 15728640,
+            "max_abs": 0.20263671875,
+            "nrmse": 0.0012098981267641155,
+            "cosine": 0.9999992680810202
+          }
+        },
+        "conv2.python_operand.36": {
+          "sha256_fp16": "522697447d3b0e22f52a80375c0c4027d8fc939b1e8bd27404229a3fd106dd23",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 10000799,
+            "elements": 15728640,
+            "max_abs": 0.20263671875,
+            "nrmse": 0.0012098981267641155,
+            "cosine": 0.9999992680810202
+          }
+        },
+        "conv2.swift_operand.12": {
+          "sha256_fp16": "01c3298e99e81da057e10966d7de762f4d7b6f680d0baf4cc1f84549ea10cf8e",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 10000799,
+            "elements": 15728640,
+            "max_abs": 0.20263671875,
+            "nrmse": 0.0012098941645888456,
+            "cosine": 0.9999992680810202
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "conv2.swift_operand.36": {
+          "sha256_fp16": "01c3298e99e81da057e10966d7de762f4d7b6f680d0baf4cc1f84549ea10cf8e",
+          "vs_python": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 10000799,
+            "elements": 15728640,
+            "max_abs": 0.20263671875,
+            "nrmse": 0.0012098941645888456,
+            "cosine": 0.9999992680810202
+          },
+          "vs_swift": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        }
+      }
+    }
+  },
+  "deliverable": {
+    "aloe": {
+      "bytes": 225421967,
+      "bitwise_equal": {
+        "first_resnet.conv_in": true,
+        "first_resnet.down_0_0_0.residual": true,
+        "first_resnet.down_0_resnet_0.conv1": true,
+        "first_resnet.time_embedding.embedding": true,
+        "first_resnet.down_0_resnet_0.norm1": true,
+        "first_resnet.down_0_resnet_0.norm2": true,
+        "first_resnet.down_0_resnet_0.time_emb_proj": true,
+        "first_resnet.time_embedding.input": true,
+        "first_resnet.down_0_resnet_0.output": true,
+        "first_resnet.time_embedding.linear_1": true,
+        "first_resnet.time_embedding.linear_2": true,
+        "first_resnet.down_0_resnet_0.conv2": true,
+        "model_input": true,
+        "noise_14": true,
+        "guided_14": true,
+        "timestep": true
+      }
+    },
+    "robot": {
+      "bytes": 225421953,
+      "bitwise_equal": {
+        "first_resnet.conv_in": true,
+        "first_resnet.down_0_0_0.residual": true,
+        "first_resnet.down_0_resnet_0.conv1": true,
+        "first_resnet.time_embedding.embedding": true,
+        "first_resnet.down_0_resnet_0.norm1": true,
+        "first_resnet.down_0_resnet_0.norm2": true,
+        "first_resnet.down_0_resnet_0.time_emb_proj": true,
+        "first_resnet.time_embedding.input": true,
+        "first_resnet.down_0_resnet_0.output": true,
+        "first_resnet.time_embedding.linear_1": true,
+        "first_resnet.time_embedding.linear_2": true,
+        "first_resnet.down_0_resnet_0.conv2": true,
+        "model_input": true,
+        "noise_14": true,
+        "guided_14": true,
+        "timestep": true
+      }
+    }
+  }
+}
