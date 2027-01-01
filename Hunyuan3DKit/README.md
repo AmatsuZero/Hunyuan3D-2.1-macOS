@@ -284,6 +284,13 @@ geometry channels; index 0 uses the original model input directly. The output
 contains only `model_input`, a one-element `timestep`, `noise_<index>` and
 `guided_<index>`. No solver step or solver history is applied. Use a fresh
 `.safetensors` path and leave `HY3D_PAINT_DIAGNOSTIC_DIR` unset for this mode.
+
+To replay only the saved dense timestep and convolution operands, use
+`BlockParity --paint-operators-frozen TIMESTEP_OPERANDS CONV2_OPERANDS WEIGHTS OUTPUT`.
+Pass the `paint-inner-unet-noise` timestep capture and `paint-conv2-frozen-input`
+capture from [research #77](../docs/research/apple-mobile-runtime/77-paint-frozen-operator-parity-20270101.md),
+the original dense weights, and a fresh `.safetensors` path. The command requires
+an MLX GPU and writes only the isolated timestep projections and `conv2` outputs.
 This is an operator diagnostic, not the 75-check trajectory comparator.
 
 To check sequential streaming against the same capture, run

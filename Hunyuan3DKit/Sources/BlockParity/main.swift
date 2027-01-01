@@ -167,10 +167,17 @@ if reportsMLX {
     try report("start")
 }
 switch command {
-case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-dino-q8", "--paint-bake",
+case "--paint-operators-frozen", "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-dino-q8", "--paint-bake",
      "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry", "--paint-reference", "--paint-engine":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
+        if command == "--paint-operators-frozen" {
+            guard paths.count == 4, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected timestep operands, conv2 operands, weights and output")
+            }
+            try PaintOperatorFixture.run(time: paths[0], conv: paths[1], weights: paths[2], output: paths[3])
+            break
+        }
         if command == "--paint-engine" {
             let values = Array(args.dropFirst(2))
             let options = Array(values.dropFirst(3))
@@ -413,6 +420,7 @@ default:
     print("BlockParity --paint-vae-decode INPUT WEIGHTS CONFIG OUTPUT")
     print("BlockParity --paint-dino REFERENCE_RGB8 WEIGHTS CONFIG CONDITIONS OUTPUT")
     print("BlockParity --paint-dino-q8 REFERENCE_RGB8 BUNDLE CONDITIONS OUTPUT")
+    print("BlockParity --paint-operators-frozen TIMESTEP_OPERANDS CONV2_OPERANDS WEIGHTS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14]")
