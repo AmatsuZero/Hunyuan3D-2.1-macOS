@@ -4,6 +4,31 @@ import MLX
 
 /// Replays isolated frozen dense operators without running the Paint UNet.
 public enum PaintOperatorFixture {
+    /// Replays the first spatial-transformer projection from frozen FP16 operands.
+    public static func runSpatialProjIn(input: URL, output: URL) throws {
+        let destination = try PaintFixtureOutput(output)
+        guard Device.defaultDevice() == .gpu else {
+            throw RuntimeError.invalidInput("Frozen Paint spatial projection replay requires MLX GPU")
+        }
+        let inputs = try loadArrays(url: input)
+        guard inputs.count == 3, let normalized = inputs["norm"],
+              let weight = inputs["weight"], let bias = inputs["bias"],
+              normalized.shape == [12, 4096, 320], weight.shape == [320, 320], bias.shape == [320],
+              normalized.dtype == .float16, weight.dtype == .float16, bias.dtype == .float16 else {
+            throw RuntimeError.invalidInput("Expected FP16 first spatial projection norm, weights and bias")
+        }
+        // Dense Inner UNet uses fused bias. Keep the full branch shape so the
+        // control has the same matrix dimensions as the in-graph projection.
+        let fused = addMM(bias, normalized, weight.T)
+        let product = matmul(normalized, weight.T)
+        let splitBias = product + bias
+        let float32 = addMM(bias.asType(.float32), normalized.asType(.float32),
+                            weight.asType(.float32).T).asType(.float16)
+        eval(fused, product, splitBias, float32)
+        try destination.publish(["fused_fp16": fused, "product_fp16": product,
+                                 "split_bias_fp16": splitBias, "fused_fp32_cast_fp16": float32])
+    }
+
     public static func run(time: URL, conv: URL, weights: URL, output: URL) throws {
         let destination = try PaintFixtureOutput(output)
         guard Device.defaultDevice() == .gpu else {

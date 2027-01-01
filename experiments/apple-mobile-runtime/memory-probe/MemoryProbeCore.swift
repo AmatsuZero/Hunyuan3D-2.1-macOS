@@ -578,7 +578,10 @@ enum PaintValidationMode: String, Sendable {
     case trajectory = "paint-trajectory"
     case frozenStep = "paint-frozen-step"
     case conv1 = "paint-conv1-frozen"
+    case spatialProjIn = "paint-spatial-proj-in-frozen"
     case engine = "paint-engine"
+
+    var isolatedOperator: Bool { self == .conv1 || self == .spatialProjIn }
 }
 
 enum PaintStopTest: String, Sendable {
@@ -620,7 +623,7 @@ private enum PaintValidationRun {
             let ids = arguments.dropFirst().dropLast().compactMap(UUID.init(uuidString:))
             return Set(ids).count == 3 ? ids : nil
         }
-        if mode == .frozenStep || mode == .conv1 {
+        if mode == .frozenStep || mode.isolatedOperator {
             guard arguments.count == 3, arguments.last == "--probe-\(mode.rawValue)" else { return nil }
         }
         guard arguments.count >= 3, let id = UUID(uuidString: arguments[arguments.count - 2]) else { return nil }
@@ -633,7 +636,7 @@ private enum PaintValidationRun {
         for (index, id) in ids.enumerated() {
             let root = directory.appendingPathComponent("\(mode.rawValue)-\(id.uuidString)", isDirectory: true)
             let context: [String: Any]
-            if mode == .frozenStep || mode == .conv1 {
+            if mode == .frozenStep || mode.isolatedOperator {
                 context = ["runID": id.uuidString]
             } else if ids.count > 1 {
                 context = [
@@ -655,7 +658,7 @@ private enum PaintValidationRun {
     private static func run(root: URL, mode: PaintValidationMode, stop: ShapeAlphaStop,
                             context: [String: Any], testStop: PaintStopTest?,
                             inject: @escaping @MainActor @Sendable (PaintStopTest) -> Void) throws -> Bool {
-        if mode == .engine || mode == .frozenStep || mode == .conv1 {
+        if mode == .engine || mode == .frozenStep || mode.isolatedOperator {
             guard try root.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
                 throw CocoaError(.fileReadInvalidFileName)
             }
@@ -692,7 +695,7 @@ private enum PaintValidationRun {
             if validate {
                 try log.synchronize()
                 if mode != .bake && (snapshot.osProcAvailableMiB < 512 ||
-                    (mode != .conv1 && label == "paint_preflight" && snapshot.osProcAvailableMiB < 5500)) {
+                    (!mode.isolatedOperator && label == "paint_preflight" && snapshot.osProcAvailableMiB < 5500)) {
                     stop.request(.lowMemory)
                 }
                 try stop.check(availableMiB: snapshot.osProcAvailableMiB, thermalState: snapshot.thermalState)
@@ -756,6 +759,13 @@ private enum PaintValidationRun {
                 try PaintConv1Fixture.run(input: input.appendingPathComponent("conv1.safetensors"),
                                           output: staging.appendingPathComponent("conv1.safetensors"))
                 try progress("conv1_end")
+            case .spatialProjIn:
+                try validateFixtureRoot(input)
+                try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
+                try progress("spatial_proj_in_start")
+                try PaintOperatorFixture.runSpatialProjIn(input: input.appendingPathComponent("proj-in.safetensors"),
+                                                          output: staging.appendingPathComponent("proj-in.safetensors"))
+                try progress("spatial_proj_in_end")
             }
         }
         sampler.cancel()
