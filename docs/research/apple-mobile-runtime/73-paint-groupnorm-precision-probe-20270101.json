@@ -1,0 +1,262 @@
+{
+  "classification": "Verified",
+  "title": "Paint GroupNorm precision probe",
+  "source_head": "f648ee4333cb23bbfd1042294257892756643a52",
+  "production_source_modified": false,
+  "step_index": 14,
+  "input": "Aloe and Robot Python Quality conditions and frozen latent_13",
+  "mode_scope": {
+    "control": "unchanged",
+    "second-down-fp32": "down_block_1.resnets.0.norm1 and norm2",
+    "all-fp32": "all PaintUNet GroupNorm sites"
+  },
+  "comparison": {
+    "aloe": {
+      "control": {
+        "guided_vs_python": {
+          "nrmse": 0.014619223997318975,
+          "cosine": 0.9998931427695199,
+          "max_abs": 0.380615234375,
+          "bitwise": false
+        },
+        "guided_vs_control": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "noise_by_branch_vs_python": [
+          {
+            "nrmse": 0.0022950630070495926,
+            "cosine": 0.9999973663478676,
+            "max_abs": 0.050048828125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0022853542602930235,
+            "cosine": 0.9999973886297071,
+            "max_abs": 0.03466796875,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0023057662192247567,
+            "cosine": 0.9999973417224182,
+            "max_abs": 0.054443359375,
+            "bitwise": false
+          }
+        ],
+        "changed_groupnorm_calls": 0,
+        "changed_groupnorm_keys": 0,
+        "max_phys_footprint_bytes": 2052376424,
+        "max_mlx_peak_bytes": 2323546912
+      },
+      "second-down-fp32": {
+        "guided_vs_python": {
+          "nrmse": 0.014600104246588521,
+          "cosine": 0.9998934251520861,
+          "max_abs": 0.50341796875,
+          "bitwise": false
+        },
+        "guided_vs_control": {
+          "nrmse": 0.013798905652710044,
+          "cosine": 0.9999047973019061,
+          "max_abs": 0.292236328125,
+          "bitwise": false
+        },
+        "noise_by_branch_vs_python": [
+          {
+            "nrmse": 0.002289058926351435,
+            "cosine": 0.9999973801411535,
+            "max_abs": 0.04248046875,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002304857911518431,
+            "cosine": 0.9999973438115131,
+            "max_abs": 0.04736328125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0023108672716565305,
+            "cosine": 0.9999973299480898,
+            "max_abs": 0.065185546875,
+            "bitwise": false
+          }
+        ],
+        "changed_groupnorm_calls": 6,
+        "changed_groupnorm_keys": 2,
+        "max_phys_footprint_bytes": 2147992992,
+        "max_mlx_peak_bytes": 2323546912
+      },
+      "all-fp32": {
+        "guided_vs_python": {
+          "nrmse": 0.014381278819576532,
+          "cosine": 0.9998965865113446,
+          "max_abs": 0.244140625,
+          "bitwise": false
+        },
+        "guided_vs_control": {
+          "nrmse": 0.014597654624066932,
+          "cosine": 0.999893449502772,
+          "max_abs": 0.390869140625,
+          "bitwise": false
+        },
+        "noise_by_branch_vs_python": [
+          {
+            "nrmse": 0.002383039585327335,
+            "cosine": 0.9999971607164483,
+            "max_abs": 0.03662109375,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0024093885639785598,
+            "cosine": 0.9999970974297457,
+            "max_abs": 0.03631591796875,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002404461440043392,
+            "cosine": 0.9999971093611407,
+            "max_abs": 0.044189453125,
+            "bitwise": false
+          }
+        ],
+        "changed_groupnorm_calls": 183,
+        "changed_groupnorm_keys": 61,
+        "max_phys_footprint_bytes": 2398160504,
+        "max_mlx_peak_bytes": 2335363876
+      }
+    },
+    "robot": {
+      "control": {
+        "guided_vs_python": {
+          "nrmse": 0.015918114182300287,
+          "cosine": 0.9998733094336281,
+          "max_abs": 0.21875,
+          "bitwise": false
+        },
+        "guided_vs_control": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "noise_by_branch_vs_python": [
+          {
+            "nrmse": 0.0026586840745447694,
+            "cosine": 0.9999964657364436,
+            "max_abs": 0.0302734375,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002709574880708863,
+            "cosine": 0.9999963291443211,
+            "max_abs": 0.03564453125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002721376655136303,
+            "cosine": 0.9999962970657118,
+            "max_abs": 0.0361328125,
+            "bitwise": false
+          }
+        ],
+        "changed_groupnorm_calls": 0,
+        "changed_groupnorm_keys": 0,
+        "max_phys_footprint_bytes": 2341668520,
+        "max_mlx_peak_bytes": 2323563296
+      },
+      "second-down-fp32": {
+        "guided_vs_python": {
+          "nrmse": 0.015857336221870716,
+          "cosine": 0.999874272803731,
+          "max_abs": 0.224365234375,
+          "bitwise": false
+        },
+        "guided_vs_control": {
+          "nrmse": 0.015093908175580274,
+          "cosine": 0.9998860852395877,
+          "max_abs": 0.25,
+          "bitwise": false
+        },
+        "noise_by_branch_vs_python": [
+          {
+            "nrmse": 0.002636337735909353,
+            "cosine": 0.999996524872602,
+            "max_abs": 0.0302734375,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0027065377347212333,
+            "cosine": 0.9999963373725999,
+            "max_abs": 0.03125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0027167959891253204,
+            "cosine": 0.9999963095029673,
+            "max_abs": 0.03125,
+            "bitwise": false
+          }
+        ],
+        "changed_groupnorm_calls": 6,
+        "changed_groupnorm_keys": 2,
+        "max_phys_footprint_bytes": 2324088416,
+        "max_mlx_peak_bytes": 2323546912
+      },
+      "all-fp32": {
+        "guided_vs_python": {
+          "nrmse": 0.01589704880475354,
+          "cosine": 0.9998736453551897,
+          "max_abs": 0.2239990234375,
+          "bitwise": false
+        },
+        "guided_vs_control": {
+          "nrmse": 0.01585479482445986,
+          "cosine": 0.9998743134584361,
+          "max_abs": 0.257568359375,
+          "bitwise": false
+        },
+        "noise_by_branch_vs_python": [
+          {
+            "nrmse": 0.002733717482499614,
+            "cosine": 0.9999962635664339,
+            "max_abs": 0.03515625,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002785798889601625,
+            "cosine": 0.9999961197016551,
+            "max_abs": 0.03173828125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002792653049563018,
+            "cosine": 0.999996100651279,
+            "max_abs": 0.03271484375,
+            "bitwise": false
+          }
+        ],
+        "changed_groupnorm_calls": 183,
+        "changed_groupnorm_keys": 61,
+        "max_phys_footprint_bytes": 2212906352,
+        "max_mlx_peak_bytes": 2335363876
+      }
+    }
+  },
+  "thresholds": {
+    "guided_nrmse": 0.01,
+    "cosine": 0.9999
+  },
+  "device_readiness": {
+    "valid_signing_identities": 7,
+    "iphone_16_pro_max_tunnel": "connected",
+    "device_replay_performed": false
+  },
+  "evidence": {
+    "scope": "local experimental evidence",
+    "directory": "experiments/apple-mobile-runtime/evidence/paint-groupnorm-probe-20270101-5ee1a9bd-aad7-430e-9209-e609f5b53d2a",
+    "replays": "experiments/apple-mobile-runtime/evidence/paint-groupnorm-probe-20270101-5ee1a9bd-aad7-430e-9209-e609f5b53d2a/replays-9f7937c1-93fa-43e3-a0e9-7cb7bab7a386",
+    "result": "experiments/apple-mobile-runtime/evidence/paint-groupnorm-probe-20270101-5ee1a9bd-aad7-430e-9209-e609f5b53d2a/comparison.json"
+  }
+}
