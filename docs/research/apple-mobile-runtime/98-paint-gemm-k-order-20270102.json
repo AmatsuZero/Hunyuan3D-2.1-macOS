@@ -1,0 +1,271 @@
+{
+  "classification": "Verified",
+  "evidence": "experiments/apple-mobile-runtime/evidence/paint-gemm-k-order-49E44980-28BD-4FF3-9E98-E5A6EF211195",
+  "comparison_sha256": "520bae8b5e585d6fd92835ccfe723bd8ad973ca8c94e7374874ab7284c239b0f",
+  "backend": "Mac GPU, MLX Python 0.32.5",
+  "comparison_device": "archived iPhone 16 Pro Max Swift output from studies 88 and 95",
+  "new_device_replay": false,
+  "production_path_changed": false,
+  "lanes": {
+    "spatial": {
+      "prior_mac_vs_iphone": {
+        "elements": 15728640,
+        "bit_differences": 22565,
+        "max_abs": 0.001953125,
+        "nrmse": 1.251987677869379e-05,
+        "cosine": 0.9999999999216267
+      },
+      "prior_mac_vs_rounded_fp64": {
+        "elements": 15728640,
+        "bit_differences": 12225,
+        "max_abs": 0.0009765625,
+        "nrmse": 8.837689170635292e-06,
+        "cosine": 0.9999999999609477
+      },
+      "mac_fp32_tf32_off_vs_archived_iphone": {
+        "elements": 15728640,
+        "bit_differences": 0,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "mac_fp32_tf32_on_vs_archived_mac": {
+        "elements": 15728640,
+        "bit_differences": 0,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "mac_fp16_tf32_off_vs_archived_mac": {
+        "elements": 15728640,
+        "bit_differences": 0,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "mac_k32_forward_tf32_on": {
+        "sha256": "96b295e789f1713b06e479a474ea7a02c73448a760cc2c2d424ee6a76447e164",
+        "vs_oracle": {
+          "elements": 15728640,
+          "bit_differences": 8376,
+          "max_abs": 0.0009765625,
+          "nrmse": 6.996697215286e-06,
+          "cosine": 0.9999999999755235
+        },
+        "vs_saved_mac": {
+          "elements": 15728640,
+          "bit_differences": 13034,
+          "max_abs": 0.0009765625,
+          "nrmse": 8.77548098599392e-06,
+          "cosine": 0.9999999999614958
+        },
+        "vs_saved_iphone": {
+          "elements": 15728640,
+          "bit_differences": 21133,
+          "max_abs": 0.001953125,
+          "nrmse": 1.1975962298569976e-05,
+          "cosine": 0.9999999999282884
+        }
+      }
+    },
+    "albedo": {
+      "prior_mac_vs_iphone": {
+        "elements": 7864320,
+        "bit_differences": 16678,
+        "max_abs": 0.0009765625,
+        "nrmse": 1.3269888641733537e-05,
+        "cosine": 0.9999999999119558
+      },
+      "prior_mac_vs_rounded_fp64": {
+        "elements": 7864320,
+        "bit_differences": 8678,
+        "max_abs": 0.0009765625,
+        "nrmse": 9.878465419849534e-06,
+        "cosine": 0.9999999999512084
+      },
+      "mac_fp32_tf32_off_vs_archived_iphone": {
+        "elements": 7864320,
+        "bit_differences": 0,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "mac_fp32_tf32_on_vs_archived_mac": {
+        "elements": 7864320,
+        "bit_differences": 0,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "mac_fp16_tf32_off_vs_archived_mac": {
+        "elements": 7864320,
+        "bit_differences": 0,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "mac_k32_forward_tf32_on": {
+        "sha256": "357b0e96cfea56f348dca9f3feb9bd52948092a53e2c13a15fcbe5c5b70e57bf",
+        "vs_oracle": {
+          "elements": 7864320,
+          "bit_differences": 5935,
+          "max_abs": 0.00048828125,
+          "nrmse": 6.969388685125339e-06,
+          "cosine": 0.999999999975714
+        },
+        "vs_saved_mac": {
+          "elements": 7864320,
+          "bit_differences": 9413,
+          "max_abs": 0.0009765625,
+          "nrmse": 9.832682874924669e-06,
+          "cosine": 0.9999999999516597
+        },
+        "vs_saved_iphone": {
+          "elements": 7864320,
+          "bit_differences": 15709,
+          "max_abs": 0.0009765625,
+          "nrmse": 1.2555989813509387e-05,
+          "cosine": 0.9999999999211743
+        }
+      }
+    },
+    "material": {
+      "prior_mac_vs_iphone": {
+        "elements": 7864320,
+        "bit_differences": 11028,
+        "max_abs": 0.00048828125,
+        "nrmse": 1.1911264756388478e-05,
+        "cosine": 0.9999999999290611
+      },
+      "prior_mac_vs_rounded_fp64": {
+        "elements": 7864320,
+        "bit_differences": 5598,
+        "max_abs": 0.00048828125,
+        "nrmse": 8.5100605071374e-06,
+        "cosine": 0.9999999999637897
+      },
+      "mac_fp32_tf32_off_vs_archived_iphone": {
+        "elements": 7864320,
+        "bit_differences": 0,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "mac_fp32_tf32_on_vs_archived_mac": {
+        "elements": 7864320,
+        "bit_differences": 0,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "mac_fp16_tf32_off_vs_archived_mac": {
+        "elements": 7864320,
+        "bit_differences": 0,
+        "max_abs": 0.0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "mac_k32_forward_tf32_on": {
+        "sha256": "34c79475871a8b14eb10f3f18dfb49865e4290fd809860ef296a1ebb1bafe012",
+        "vs_oracle": {
+          "elements": 7864320,
+          "bit_differences": 3890,
+          "max_abs": 0.00048828125,
+          "nrmse": 7.042659642884828e-06,
+          "cosine": 0.9999999999752007
+        },
+        "vs_saved_mac": {
+          "elements": 7864320,
+          "bit_differences": 6093,
+          "max_abs": 0.00048828125,
+          "nrmse": 8.3561690928301e-06,
+          "cosine": 0.9999999999650875
+        },
+        "vs_saved_iphone": {
+          "elements": 7864320,
+          "bit_differences": 10338,
+          "max_abs": 0.00048828125,
+          "nrmse": 1.1170253313693934e-05,
+          "cosine": 0.9999999999376129
+        }
+      }
+    }
+  },
+  "swift_confirmation": {
+    "evidence": "experiments/apple-mobile-runtime/evidence/paint-gemm-swift-dispatch-ECEB7C1F-DC15-480F-BD09-6120C9BD98F3",
+    "source_commit": "8a2b4ffe819547186d00ef32a61878d0b397a412",
+    "comparison_sha256": "0d12d992ac2c1e86b9caccc517a4380bffb823dffc28edd8f590984980331d1e",
+    "build_hashes": {
+      "BlockParity": "77df4e2e9205a5c6dafc4a774edd9107cd4944f01231859a0d91016dd4b87278",
+      "default.metallib": "87f91a71721110c27670ba3635a45173fda8418034af32fa66ca34f1713a4492"
+    },
+    "lanes": {
+      "spatial": {
+        "tf32_0_fused_fp16": {
+          "elements": 15728640,
+          "diff_from_mac": 0,
+          "diff_from_iphone": 22565
+        },
+        "tf32_0_fused_fp32_cast_fp16": {
+          "elements": 15728640,
+          "diff_from_mac": 22565,
+          "diff_from_iphone": 0
+        },
+        "tf32_1_fused_fp16": {
+          "elements": 15728640,
+          "diff_from_mac": 0,
+          "diff_from_iphone": 22565
+        },
+        "tf32_1_fused_fp32_cast_fp16": {
+          "elements": 15728640,
+          "diff_from_mac": 0,
+          "diff_from_iphone": 22565
+        }
+      },
+      "albedo": {
+        "tf32_0_fused_fp16": {
+          "elements": 7864320,
+          "diff_from_mac": 0,
+          "diff_from_iphone": 16678
+        },
+        "tf32_0_fused_fp32_cast_fp16": {
+          "elements": 7864320,
+          "diff_from_mac": 16678,
+          "diff_from_iphone": 0
+        },
+        "tf32_1_fused_fp16": {
+          "elements": 7864320,
+          "diff_from_mac": 0,
+          "diff_from_iphone": 16678
+        },
+        "tf32_1_fused_fp32_cast_fp16": {
+          "elements": 7864320,
+          "diff_from_mac": 0,
+          "diff_from_iphone": 16678
+        }
+      },
+      "material": {
+        "tf32_0_fused_fp16": {
+          "elements": 7864320,
+          "diff_from_mac": 0,
+          "diff_from_iphone": 11028
+        },
+        "tf32_0_fused_fp32_cast_fp16": {
+          "elements": 7864320,
+          "diff_from_mac": 11028,
+          "diff_from_iphone": 0
+        },
+        "tf32_1_fused_fp16": {
+          "elements": 7864320,
+          "diff_from_mac": 0,
+          "diff_from_iphone": 11028
+        },
+        "tf32_1_fused_fp32_cast_fp16": {
+          "elements": 7864320,
+          "diff_from_mac": 0,
+          "diff_from_iphone": 11028
+        }
+      }
+    }
+  }
+}
