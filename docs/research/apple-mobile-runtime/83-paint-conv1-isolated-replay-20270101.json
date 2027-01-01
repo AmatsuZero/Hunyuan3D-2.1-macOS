@@ -1,0 +1,27 @@
+{
+  "status": "Verified",
+  "date": "2027-01-01",
+  "base_sha": "708a3ef58b0e9a3d0f1f301b27abe34c400bf901",
+  "evidence_root": "experiments/apple-mobile-runtime/evidence/paint-conv1-isolated-20270101-E74647ED-9F28-496E-84DA-381711393107",
+  "device": {"name": "iPhone 16 Pro Max", "udid": "00008140-0008703436D3001C", "minimum_ios": "17.0"},
+  "build": {"iphoneos": "passed", "macos": "passed", "python_tests": 10, "memoryprobe_tests": 18, "codesign": "passed", "install": "passed"},
+  "samples": {
+    "aloe": {
+      "run_id": "311646E9-1BB7-4103-B481-202E55CBFDF7",
+      "pre_bias": {"different_bits": 148705, "elements": 15728640, "nrmse": 0.00010118488531453734, "cosine": 0.9999999948808723},
+      "conv1": {"different_bits": 138599, "elements": 15728640, "nrmse": 0.0001010403704001279, "cosine": 0.999999994895497},
+      "isolated_vs_full_mac": true,
+      "isolated_vs_full_iphone": true,
+      "bias_reconstruction_bitwise": true
+    },
+    "robot": {
+      "run_id": "6D4638B1-8B54-4DA1-8B51-D939033BBA08",
+      "pre_bias": {"different_bits": 188763, "elements": 15728640, "nrmse": 0.0001624077467833079, "cosine": 0.9999999868119016},
+      "conv1": {"different_bits": 175107, "elements": 15728640, "nrmse": 0.00016091779685262474, "cosine": 0.9999999870527595},
+      "isolated_vs_full_mac": true,
+      "isolated_vs_full_iphone": true,
+      "bias_reconstruction_bitwise": true
+    }
+  },
+  "conclusion": "Verified: isolated conv1 reproduces the first full-UNet image-path boundary on both platforms; exact kernel attribution remains Hypothesis."
+}

@@ -84,6 +84,7 @@
 | 80 | [80-paint-precise-iphone-pair-20270101.md](80-paint-precise-iphone-pair-20270101.md) | current-source iPhone 16 Pro Max 精确双样本回放、旧手机 payload 对照与 #13 边界 |
 | 81 | [81-paint-iphone-frozen-trajectory-20270101.md](81-paint-iphone-frozen-trajectory-20270101.md) | 两个冻结 Python 条件的 iPhone 15 步回放及单步诊断入口 |
 | 82 | [82-paint-iphone-conv1-boundary-20270101.md](82-paint-iphone-conv1-boundary-20270101.md) | 冻结双样本确认 iPhone 图像支路首个可见位差在加偏置前的卷积 |
+| 83 | [83-paint-conv1-isolated-replay-20270101.md](83-paint-conv1-isolated-replay-20270101.md) | 相同 FP16 操作数的 macOS/iPhone 冻结 conv1 孤立重放与完整 UNet 边界复核 |
 
 ## 实验资产目录
 

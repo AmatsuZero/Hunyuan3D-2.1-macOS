@@ -130,6 +130,17 @@ xcrun devicectl device process launch --device "$device" "$bundle" -- "$uuid" --
 
 等 `receipt.json` 发布后，回读 `telemetry.jsonl` 和 `output/frozen-step.safetensors`。成功回执包含 UUID、步号和 trace 开关；遥测应有该步的三个 CFG 完成事件和最终 `released`。`traceFirstResNet=true` 额外保存无条件分支的首个 ResNet 和空间投影观测点，每个样本的输出约 215 MiB。该诊断不替代 15 步轨迹与双样本完整 Paint 验收，不复用已有输出的 UUID。
 
+### 冻结首个 ResNet 的 conv1
+
+这个诊断只运行一次卷积和一次偏置相加。输入为同一份 FP16 safetensors，键为 `input`（NHWC，`[12,64,64,320]`）、`weight`（OHWI，`[320,3,3,320]`）和 `bias`（`[320]`）。macOS 与 iPhone 使用相同的夹具，输出键为 `pre_bias` 和 `conv1`。
+
+```sh
+BlockParity --paint-conv1-frozen conv1.safetensors new-output.safetensors
+xcrun devicectl device process launch --device "$device" "$bundle" -- "$uuid" --probe-paint-conv1-frozen
+```
+
+真机每次用新 UUID，将夹具放入 `Documents/paint-conv1-frozen-<UUID>/fixture/conv1.safetensors`。取回 `receipt.json`、`telemetry.jsonl` 和 `output/conv1.safetensors`，核对回执 UUID 与 `status=success`，并在遥测中查找 `conv1_start`、`conv1_end` 和 `released`。与各平台完整 UNet trace 对照即可判断差异能否脱离完整网络重现。
+
 ### 单轮去噪中断测试
 
 沿用完整生成的输入和 `Documents/paint-engine-$ID` 目录，每次使用新 UUID。以下命令在去噪开始时通过现有监听器处理测试通知。将最后一个参数换成 `--probe-paint-engine-test-cancel` 可调用取消按钮的处理函数。
