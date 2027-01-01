@@ -94,6 +94,7 @@
 | 90 | [90-paint-first-projection-substitution-20270101.md](90-paint-first-projection-substitution-20270101.md) | 真机替换首个投影后，冻结去噪误差未下降 |
 | 91 | [91-paint-first-transformer-boundaries-20270101.md](91-paint-first-transformer-boundaries-20270101.md) | 固定首个 Transformer 输入，定位真机首处差异至自注意力增量 |
 | 92 | [92-paint-self-attention-qkv-boundary-20270101.md](92-paint-self-attention-qkv-boundary-20270101.md) | 拆分首个自注意力的 Q/K/V、注意力输出和输出投影 |
+| 93 | [93-paint-matched-qkv-gpu-20270101.md](93-paint-matched-qkv-gpu-20270101.md) | 真机固定 Q/K/V 后，首个注意力的跨端差异依然存在 |
 
 ## 实验资产目录
 
