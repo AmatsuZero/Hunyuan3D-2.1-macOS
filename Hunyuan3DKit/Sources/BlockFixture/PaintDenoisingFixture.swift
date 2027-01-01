@@ -5,6 +5,11 @@ import MLX
 public enum PaintDenoisingFixture {
     private static let steps = PaintDenoising.steps
     private static let azimuths = PaintDenoising.azimuths
+    private static let firstResNetKeys: Set<String> = [
+        "time_embedding.embedding", "time_embedding.linear_1", "time_embedding.input", "time_embedding.linear_2",
+        "conv_in", "down_0_resnet_0.norm1", "down_0_resnet_0.conv1", "down_0_resnet_0.time_emb_proj",
+        "down_0_resnet_0.norm2", "down_0_resnet_0.conv2", "down_0_resnet_0.output", "down_0_0_0.residual",
+    ]
 
     public enum Mode: String {
         case batched
@@ -22,7 +27,7 @@ public enum PaintDenoisingFixture {
 
     public static func run(input: URL, weights: URL, config: URL, output: URL,
                            mode: Mode, frozenTrajectory: URL? = nil, frozenStep: Int? = nil,
-                           diagnosticOutput: URL? = nil,
+                           diagnosticOutput: URL? = nil, traceFirstResNet: Bool = false,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
                            canRetain: ((Int) -> Bool)? = nil,
@@ -33,6 +38,9 @@ public enum PaintDenoisingFixture {
         let bounded = mode.streamWeights || mode == .bounded || mode == .sequentialBounded
         let sequentialCFG = mode == .sequential || mode == .sequentialBounded
             || mode == .sequentialStaged || mode == .reuseStages
+        guard !traceFirstResNet || (frozenStep != nil && mode == .sequentialStaged && stageCacheBytes == 0) else {
+            throw RuntimeError.invalidInput("First ResNet tracing requires a frozen step and streaming sequential CFG")
+        }
         let stepOutput: PaintFixtureOutput?
         if let frozenStep {
             guard (0..<steps).contains(frozenStep), frozenTrajectory != nil, diagnosticOutput == nil else {
@@ -85,6 +93,14 @@ public enum PaintDenoisingFixture {
         try progress("load_end")
         if let index = frozenStep, let frozenInput, let stepOutput {
             let timestep = schedule.timesteps[index]
+            // Hold only branch zero's selected arrays. Evaluate on publication
+            // so tracing does not add a materialization boundary to inference.
+            var trace: [String: MLXArray] = [:]
+            var duplicateTraceKey = false
+            let record: ((Int, String, MLXArray) -> Void)? = traceFirstResNet ? { branch, key, value in
+                guard branch == 0, firstResNetKeys.contains(key) else { return }
+                if trace.updateValue(value, forKey: key) != nil { duplicateTraceKey = true }
+            } : nil
             try progress("step_\(index)_start")
             let noise = try sequentialCFG
                 ? network.predictSequential(sample: frozenInput, timestep: timestep, conditions: condition,
@@ -93,15 +109,20 @@ public enum PaintDenoisingFixture {
                     try progress("step_\(index)_branch_\(branch)_\(block)_end")
                 }, branchCompleted: { branch in
                     try progress("step_\(index)_branch_\(branch)_end")
-                })
+                }, diagnostic: record)
                 : network.predict(sample: frozenInput, timestep: timestep, conditions: condition,
                                   bounded: bounded) { block in
                     try progress("step_\(index)_batched_\(block)_end")
                 }
             let guided = try PaintGuidance(guidance: 3, azimuths: azimuths).combine(noise)
             eval(noise, guided)
-            try stepOutput.publish(["model_input": frozenInput, "timestep": MLXArray([Int32(timestep)]),
-                                    "noise_\(index)": noise, "guided_\(index)": guided])
+            if traceFirstResNet, duplicateTraceKey || Set(trace.keys) != firstResNetKeys {
+                throw RuntimeError.invalidInput("Incomplete or duplicate Paint first ResNet trace")
+            }
+            var tensors = ["model_input": frozenInput, "timestep": MLXArray([Int32(timestep)]),
+                           "noise_\(index)": noise, "guided_\(index)": guided]
+            for (key, value) in trace { tensors["first_resnet.\(key)"] = value }
+            try stepOutput.publish(tensors)
             try progress("step_\(index)_end")
             return
         }

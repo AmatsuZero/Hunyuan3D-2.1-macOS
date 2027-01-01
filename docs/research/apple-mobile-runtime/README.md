@@ -79,6 +79,7 @@
 | 75 | [75-paint-frozen-step-cli-20270101.md](75-paint-frozen-step-cli-20270101.md) | 冻结 step14 CLI：双样本 batched/sequential 逐位一致与负例门禁 |
 | 76 | [76-paint-current-source-paired-device-replay-20270101.md](76-paint-current-source-paired-device-replay-20270101.md) | current-source iPhone 16 Pro Max Aloe/Robot 双样本回放与 #13 验收边界 |
 | 77 | [77-paint-frozen-operator-parity-20270101.md](77-paint-frozen-operator-parity-20270101.md) | 冻结 timestep/conv2 逐项校验与首个可比 spatial transformer 边界 |
+| 78 | [78-paint-first-resnet-trace-20270101.md](78-paint-first-resnet-trace-20270101.md) | 冻结单步的首个 ResNet 捕获与卷积输入对照 |
 
 ## 实验资产目录
 
