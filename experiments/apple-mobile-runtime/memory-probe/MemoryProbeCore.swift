@@ -600,6 +600,7 @@ private enum PaintValidationRun {
         let traceFirstSpatial: Bool?
         let traceSpatialProjInAll: Bool?
         let traceFirstSpatialTransformerBranch: Int?
+        let traceFirstReferenceMultiview: Bool?
         let substituteFirstSpatialProjIn: Bool?
         let substituteFirstSelfAttentionQKV: Bool?
 
@@ -624,6 +625,9 @@ private enum PaintValidationRun {
                       options.substituteFirstSpatialProjIn == true else {
                     throw RuntimeError.invalidInput("Paint Transformer tracing requires one branch (0...2), all projection traces, and a proj_in donor")
                 }
+            }
+            guard options.traceFirstReferenceMultiview != true || options.traceFirstSpatialTransformerBranch != nil else {
+                throw RuntimeError.invalidInput("Paint Reference/Multiview tracing requires a selected Transformer trace branch")
             }
             guard options.substituteFirstSelfAttentionQKV != true || options.traceFirstSpatialTransformerBranch != nil else {
                 throw RuntimeError.invalidInput("Paint Q/K/V substitution requires a selected Transformer trace branch")
@@ -816,6 +820,9 @@ private enum PaintValidationRun {
                 if frozenStep?.traceFirstSpatial == true { fields["traceFirstSpatial"] = true }
                 if frozenStep?.traceSpatialProjInAll == true { fields["traceSpatialProjInAll"] = true }
                 fields["traceFirstSpatialTransformerBranch"] = frozenStep?.traceFirstSpatialTransformerBranch
+                if frozenStep?.traceFirstReferenceMultiview == true {
+                    fields["traceFirstReferenceMultiview"] = true
+                }
                 fields["substituteFirstSpatialProjIn"] = frozenStep?.substituteFirstSpatialProjIn ?? false
                 if frozenStep?.substituteFirstSelfAttentionQKV == true {
                     fields["substituteFirstSelfAttentionQKV"] = true
@@ -916,6 +923,7 @@ private enum PaintValidationRun {
                                       traceFirstSpatial: frozenStep?.traceFirstSpatial ?? false,
                                       traceSpatialProjInAll: frozenStep?.traceSpatialProjInAll ?? false,
                                       traceFirstSpatialTransformerBranch: frozenStep?.traceFirstSpatialTransformerBranch,
+                                      traceFirstReferenceMultiview: frozenStep?.traceFirstReferenceMultiview ?? false,
                                       substituteFirstSpatialProjIn: donor,
                                       substituteFirstSelfAttentionQKV: qkvDonor,
                                       recordSelfAttentionQKVDonorSHA256: recordSelfAttentionQKVDonorSHA256,

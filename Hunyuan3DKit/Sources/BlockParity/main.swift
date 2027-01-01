@@ -286,15 +286,26 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-self-att
         let traceFirstResNet = options.last == "--trace-first-resnet"
         let traceFirstSpatial = options.last == "--trace-first-spatial"
         let transformerTracePrefix = "--trace-first-spatial-transformer="
+        let transformerReferenceMultiviewPrefix = "--trace-first-spatial-transformer-refmv="
         let transformerBranch: Int?
-        if let flag = options.last, flag.hasPrefix(transformerTracePrefix) {
+        let traceReferenceMultiview: Bool
+        if let flag = options.last, flag.hasPrefix(transformerReferenceMultiviewPrefix) {
+            guard let branch = Int(flag.dropFirst(transformerReferenceMultiviewPrefix.count)),
+                  (0..<3).contains(branch), !substitutionPaths.isEmpty else {
+                throw RuntimeError.invalidInput("Paint Reference/Multiview tracing requires one branch (0...2) and a proj_in donor")
+            }
+            transformerBranch = branch
+            traceReferenceMultiview = true
+        } else if let flag = options.last, flag.hasPrefix(transformerTracePrefix) {
             guard let branch = Int(flag.dropFirst(transformerTracePrefix.count)), (0..<3).contains(branch),
                   !substitutionPaths.isEmpty else {
                 throw RuntimeError.invalidInput("Paint Transformer tracing requires one branch (0...2) and a proj_in donor")
             }
             transformerBranch = branch
+            traceReferenceMultiview = false
         } else {
             transformerBranch = nil
+            traceReferenceMultiview = false
         }
         let traceSpatialProjInAll = options.last == "--trace-spatial-proj-in-all" || transformerBranch != nil
         let traceEnabled = traceFirstResNet || traceFirstSpatial || traceSpatialProjInAll
@@ -366,6 +377,7 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-self-att
                                                   traceFirstSpatial: traceFirstSpatial,
                                                   traceSpatialProjInAll: traceSpatialProjInAll,
                                                   traceFirstSpatialTransformerBranch: transformerBranch,
+                                                  traceFirstReferenceMultiview: traceReferenceMultiview,
                                                   substituteFirstSpatialProjIn: substitutionURL,
                                                   substituteFirstSelfAttentionQKV: qkvSubstitutionURL,
                                                   weightAccess: mode.streamWeights ? metrics.record : nil,
@@ -493,7 +505,7 @@ default:
     print("BlockParity --paint-spatial-proj-in-frozen PROJ_IN_OPERANDS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
-    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial|--trace-spatial-proj-in-all|--trace-first-spatial-transformer=0...2] [--substitute-first-spatial-proj-in=/absolute/PATH]")
+    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial|--trace-spatial-proj-in-all|--trace-first-spatial-transformer=0...2|--trace-first-spatial-transformer-refmv=0...2] [--substitute-first-spatial-proj-in=/absolute/PATH]")
     print("  Transformer tracing also accepts --substitute-first-self-attention-qkv=/absolute/PATH")
     print("  Sequential streaming modes: --stream-inner-weights, --adaptive-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
