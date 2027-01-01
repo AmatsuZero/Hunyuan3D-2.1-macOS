@@ -172,13 +172,19 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
         if command == "--paint-engine" {
-            let capture = paths.count == 4 && args.last == "--capture-trajectory"
-            guard paths.count == 3 || capture,
-                  !args.dropFirst(2).prefix(3).contains(where: { $0.hasPrefix("--") }) else {
-                throw RuntimeError.invalidInput("Expected Paint fixture, assets JSON, new output and optional --capture-trajectory")
+            let values = Array(args.dropFirst(2))
+            let options = Array(values.dropFirst(3))
+            let capture = options.contains("--capture-trajectory")
+            let balanced = options.contains("--balanced-q8")
+            guard values.count >= 3, values.prefix(3).allSatisfy({ !$0.hasPrefix("--") }),
+                  options.allSatisfy({ $0 == "--capture-trajectory" || $0 == "--balanced-q8" }) else {
+                throw RuntimeError.invalidInput("Expected Paint fixture, assets JSON, new output and optional --capture-trajectory/--balanced-q8")
             }
             try withFootprintSampling { progress in
-                try PaintEngineFixture.run(input: paths[0], assets: paths[1], output: paths[2],
+                try PaintEngineFixture.run(input: URL(fileURLWithPath: values[0]),
+                                           assets: URL(fileURLWithPath: values[1]),
+                                           output: URL(fileURLWithPath: values[2]),
+                                           balancedQ8: balanced,
                                            captureTrajectory: capture, progress: progress)
             }
             break
@@ -387,7 +393,7 @@ case _ where args.count == 3 && command?.hasPrefix("--") == false:
     print("rasterizer functions \(library.functionNames.sorted())")
 default:
     print("BlockParity --paint-bake INPUT OUTPUT")
-    print("BlockParity --paint-engine INPUT ASSETS_JSON OUTPUT [--capture-trajectory]")
+    print("BlockParity --paint-engine INPUT ASSETS_JSON OUTPUT [--capture-trajectory] [--balanced-q8]")
     print("BlockParity --paint-geometry INPUT OUTPUT")
     print("BlockParity --paint-reference LATENTS WEIGHTS CONDITIONS OUTPUT")
     print("BlockParity --paint-vae-encode INPUT WEIGHTS CONFIG OUTPUT")

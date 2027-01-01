@@ -6,6 +6,32 @@ import MLX
 package struct PaintEngine {
     package static let bakeWeights: [Float] = [1, 0.1, 0.5, 0.1, 0.05, 0.05]
 
+    /// Runtime model policy. Balanced q8 remains explicit opt-in because its
+    /// measured replay quality does not satisfy the default Quality gate.
+    package enum ExecutionPolicy: String {
+        case quality
+        case balancedQ8 = "balanced-q8"
+
+        fileprivate func validate(_ assets: Assets) throws {
+            switch self {
+            case .quality:
+                guard case .dense = assets.dino,
+                      case .quality = assets.referenceUNet,
+                      case .dense = assets.innerUNet else {
+                    throw RuntimeError.invalidInput(
+                        "Quality policy requires dense DINO, quality Reference UNet, and dense Inner UNet")
+                }
+            case .balancedQ8:
+                guard case .q8Bundle = assets.dino,
+                      case .fp16Bundle = assets.referenceUNet,
+                      case .q8Bundle = assets.innerUNet else {
+                    throw RuntimeError.invalidInput(
+                        "Balanced q8 policy requires DINO q8, Reference FP16 bundle, and Inner UNet q8")
+                }
+            }
+        }
+    }
+
     package struct Assets {
         let vae: URL
         let vaeConfig: URL
@@ -48,11 +74,13 @@ package struct PaintEngine {
     package static func generate(
         device: any MTLDevice, assets: Assets, vertices: [SIMD3<Float>], faces: [Int32],
         uv: [SIMD2<Float>], referenceRGB: [UInt8], initialLatents: MLXArray,
+        policy: ExecutionPolicy = .quality,
         snapshot: (([String: MLXArray]) throws -> Void)? = nil,
         trajectory: (([String: MLXArray]) throws -> Void)? = nil,
         trajectoryStep: ((TrajectoryStep) throws -> Void)? = nil,
         progress: (String) throws -> Void
     ) throws -> Output {
+        try policy.validate(assets)
         guard referenceRGB.count == 512 * 512 * 3 else {
             throw RuntimeError.invalidInput("Expected a 512 × 512 Paint RGB8 reference")
         }

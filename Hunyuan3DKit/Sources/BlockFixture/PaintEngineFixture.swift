@@ -69,6 +69,7 @@ public enum PaintEngineFixture {
     }
 
     public static func run(input: URL, assets: URL, output: URL, assetRoot: URL? = nil,
+                           balancedQ8: Bool = false,
                            captureTrajectory: Bool = false, progress: (String) throws -> Void) throws {
         let mesh = try PaintMeshFixture(input: input)
         guard mesh.cameras.elevations == PaintGeometry.cameras.map(\.elevation),
@@ -89,6 +90,7 @@ public enum PaintEngineFixture {
             let result = try PaintEngine.generate(
                 device: device, assets: models, vertices: mesh.vertices, faces: mesh.faces, uv: mesh.uv,
                 referenceRGB: PaintGeometryFixture.reference(input: input), initialLatents: initial,
+                policy: balancedQ8 ? .balancedQ8 : .quality,
                 snapshot: { tensors in
                     try save(arrays: tensors, url: output.appendingPathComponent("conditions.safetensors"))
                 }, trajectory: captureTrajectory ? saveTrajectory : nil, progress: progress)

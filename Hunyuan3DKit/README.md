@@ -537,6 +537,19 @@ coverage mask. Supply `--reference-coverage PATH` to check IoU ≥ 0.995.
 The [Paint acceptance report](https://github.com/AmatsuZero/Hunyuan3D-2.1-macOS/wiki/Paint-Engine-Alpha)
 records separate image comparisons, atlas errors and seam measurements.
 
+The engine defaults to the Quality policy and rejects mixed or quantized model
+manifests. The explicit Balanced q8 policy uses the DINO q8 bundle, the FP16
+Reference UNet bundle and the Inner UNet q8 bundle together:
+
+```sh
+"$CLI" --paint-engine "$RUN/engine-input" "$RUN/assets-q8.json" "$RUN/q8-output" \
+  --balanced-q8 > "$RUN/q8.jsonl"
+```
+
+Balanced q8 remains opt-in. Its measured combination exceeds the strict trajectory
+gate documented in [the policy closeout](../docs/research/apple-mobile-runtime/52-balanced-policy-closeout-20270101.md),
+so it must not be used as the default Quality path.
+
 To isolate DINO q8 in a full run, copy `assets.json` and replace both `dino`
 and `dino_config` with a single `dino_q8_manifest` pointing to the bundle's
 regular `manifest.json`. Keep the other six entries and use a fresh output
