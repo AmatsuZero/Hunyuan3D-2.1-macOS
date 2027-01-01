@@ -1,0 +1,303 @@
+{
+  "classification": "Verified",
+  "scope": "15-step frozen-condition denoise; no native conditioning, VAE, PBR or export",
+  "analysis_base_sha": "2e6b299d848f0e138ce64a30a1ab615216194872",
+  "process_environment": {
+    "MLX_CONV_WINOGRAD": "0"
+  },
+  "gate": {
+    "nrmse_max": 0.01,
+    "cosine_min": 0.9999
+  },
+  "samples": {
+    "aloe": {
+      "conditions_sha256": "299be2527aca4df89d858c3ef0d27a649f60dbd5a9f5a531ed17db7979b368ab",
+      "device_run_uuid": "2DD0E74A-51E2-4F6A-9191-AAA89F118E8D",
+      "result_hashes": {
+        "receipt.json": "83bde0a21f82d504e0e58a97ee80368fa603fcc1106c5bd9aa8eb9e5ea8e837a",
+        "telemetry.jsonl": "a68435ad0ac81cfea5e52c2ac51d9fa18808e522c938f0b4bba6c826ccfcb4b6",
+        "output/trajectory.safetensors": "8303e0194011f5b2f50c47933cbf4b3318fd65a465f17c2ca010f9cd5e717992"
+      },
+      "branches_completed": 45,
+      "released_cache_bytes": 0,
+      "elapsed_s": 1132.9280527916853,
+      "xnu_peak_mib": 1664.455909729004,
+      "mlx_peak_mib": 1553.0741386413574,
+      "memory_warning": false,
+      "thermal_states": [
+        "fair",
+        "nominal",
+        "serious"
+      ],
+      "python_vs_mac_override": {
+        "passed_items": 73,
+        "total_items": 75,
+        "max_nrmse": 0.01633967308073388,
+        "min_cosine": 0.9998665061618885,
+        "failing_items": [
+          "guided_13",
+          "guided_14"
+        ],
+        "final_latent_nrmse": 0.00526055326941263
+      },
+      "mac_override_vs_iphone_override": {
+        "passed_items": 75,
+        "total_items": 75,
+        "max_nrmse": 0.008236411263035199,
+        "min_cosine": 0.9999660804568521,
+        "failing_items": [],
+        "final_latent_nrmse": 0.0025732486372318664
+      },
+      "python_vs_iphone_override": {
+        "passed_items": 73,
+        "total_items": 75,
+        "max_nrmse": 0.01681027971132707,
+        "min_cosine": 0.9998587044333022,
+        "failing_items": [
+          "guided_13",
+          "guided_14"
+        ],
+        "final_latent_nrmse": 0.005426576630093184
+      },
+      "python_vs_iphone_default": {
+        "passed_items": 68,
+        "total_items": 75,
+        "max_nrmse": 0.021630296782895915,
+        "min_cosine": 0.9997660735873961,
+        "failing_items": [
+          "guided_11",
+          "guided_12",
+          "guided_13",
+          "noise_14/unconditional",
+          "noise_14/reference",
+          "noise_14/reference_dino",
+          "guided_14"
+        ],
+        "final_latent_nrmse": 0.006797440747262179
+      },
+      "evidence": {
+        "iphone_override": "experiments/apple-mobile-runtime/evidence/paint-conv1-winograd0-20270101-4A9E47EC-E489-4A72-8893-45378F9E55E8/device-frozen-aloe-2DD0E74A-51E2-4F6A-9191-AAA89F118E8D",
+        "mac_override": "experiments/apple-mobile-runtime/evidence/paint-groupnorm-isolation-20270101-f9d226c9-a9c0-423d-9424-c826e1ed6259/trajectory-d63fa4a7-f9d1-4e73-8e32-3a85e5e8b773/aloe"
+      }
+    },
+    "robot": {
+      "conditions_sha256": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+      "device_run_uuid": "ED101F78-2188-4162-97F2-19DD7839C71B",
+      "result_hashes": {
+        "receipt.json": "83bde0a21f82d504e0e58a97ee80368fa603fcc1106c5bd9aa8eb9e5ea8e837a",
+        "telemetry.jsonl": "d3f2fedf56b366440f54e690074076adda041b61fa4daf552e2ca4e94e55f85f",
+        "output/trajectory.safetensors": "34c66c323af4723925db66c8061cb0b72a59390d8b033805aefa2e175536ae6f"
+      },
+      "branches_completed": 45,
+      "released_cache_bytes": 0,
+      "elapsed_s": 1216.9442127916845,
+      "xnu_peak_mib": 1669.627784729004,
+      "mlx_peak_mib": 1553.0585136413574,
+      "memory_warning": false,
+      "thermal_states": [
+        "serious"
+      ],
+      "python_vs_mac_override": {
+        "passed_items": 64,
+        "total_items": 75,
+        "max_nrmse": 0.02800587202827871,
+        "min_cosine": 0.9996077593360768,
+        "failing_items": [
+          "guided_7",
+          "guided_8",
+          "guided_9",
+          "guided_10",
+          "guided_11",
+          "guided_12",
+          "guided_13",
+          "noise_14/unconditional",
+          "noise_14/reference",
+          "noise_14/reference_dino",
+          "guided_14"
+        ],
+        "final_latent_nrmse": 0.008748780671568462
+      },
+      "mac_override_vs_iphone_override": {
+        "passed_items": 71,
+        "total_items": 75,
+        "max_nrmse": 0.018388862447872453,
+        "min_cosine": 0.9998309243548307,
+        "failing_items": [
+          "guided_8",
+          "guided_9",
+          "guided_13",
+          "guided_14"
+        ],
+        "final_latent_nrmse": 0.006006886462928125
+      },
+      "python_vs_iphone_override": {
+        "passed_items": 62,
+        "total_items": 75,
+        "max_nrmse": 0.03230138752826082,
+        "min_cosine": 0.9994781782426775,
+        "failing_items": [
+          "guided_4",
+          "guided_7",
+          "guided_8",
+          "guided_9",
+          "guided_10",
+          "guided_11",
+          "guided_12",
+          "guided_13",
+          "noise_14/unconditional",
+          "noise_14/reference",
+          "noise_14/reference_dino",
+          "guided_14",
+          "latent_14"
+        ],
+        "final_latent_nrmse": 0.011045393650565567
+      },
+      "python_vs_iphone_default": {
+        "passed_items": 58,
+        "total_items": 75,
+        "max_nrmse": 0.03581033755978697,
+        "min_cosine": 0.9993586879589788,
+        "failing_items": [
+          "guided_4",
+          "guided_5",
+          "guided_6",
+          "guided_7",
+          "noise_8/unconditional",
+          "noise_8/reference",
+          "guided_8",
+          "guided_9",
+          "guided_10",
+          "guided_11",
+          "guided_12",
+          "guided_13",
+          "noise_14/unconditional",
+          "noise_14/reference",
+          "noise_14/reference_dino",
+          "guided_14",
+          "latent_14"
+        ],
+        "final_latent_nrmse": 0.012146021737437859
+      },
+      "evidence": {
+        "iphone_override": "experiments/apple-mobile-runtime/evidence/paint-conv1-winograd0-20270101-4A9E47EC-E489-4A72-8893-45378F9E55E8/device-frozen-robot-ED101F78-2188-4162-97F2-19DD7839C71B",
+        "mac_override": "experiments/apple-mobile-runtime/evidence/paint-groupnorm-isolation-20270101-f9d226c9-a9c0-423d-9424-c826e1ed6259/trajectory-d63fa4a7-f9d1-4e73-8e32-3a85e5e8b773/robot"
+      }
+    }
+  },
+  "mac_tile_batch_sweep": {
+    "values": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      12
+    ],
+    "evidence": "experiments/apple-mobile-runtime/evidence/paint-conv1-tile-batch-sweep-7858B8EC-E0F8-47BB-8BC3-5C202E9EA8E9/tile-batch-comparison.json",
+    "samples": {
+      "aloe": {
+        "1": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 148705,
+          "iphone_conv1_bit_differences": 138599,
+          "iphone_pre_bias_nrmse": 0.00010118487455666806
+        },
+        "2": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 148705,
+          "iphone_conv1_bit_differences": 138599,
+          "iphone_pre_bias_nrmse": 0.00010118487455666806
+        },
+        "3": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 148705,
+          "iphone_conv1_bit_differences": 138599,
+          "iphone_pre_bias_nrmse": 0.00010118487455666806
+        },
+        "4": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 148705,
+          "iphone_conv1_bit_differences": 138599,
+          "iphone_pre_bias_nrmse": 0.00010118487455666806
+        },
+        "6": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 148705,
+          "iphone_conv1_bit_differences": 138599,
+          "iphone_pre_bias_nrmse": 0.00010118487455666806
+        },
+        "8": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 148705,
+          "iphone_conv1_bit_differences": 138599,
+          "iphone_pre_bias_nrmse": 0.00010118487455666806
+        },
+        "12": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 148705,
+          "iphone_conv1_bit_differences": 138599,
+          "iphone_pre_bias_nrmse": 0.00010118487455666806
+        }
+      },
+      "robot": {
+        "1": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 188763,
+          "iphone_conv1_bit_differences": 175107,
+          "iphone_pre_bias_nrmse": 0.00016240774916885693
+        },
+        "2": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 188763,
+          "iphone_conv1_bit_differences": 175107,
+          "iphone_pre_bias_nrmse": 0.00016240774916885693
+        },
+        "3": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 188763,
+          "iphone_conv1_bit_differences": 175107,
+          "iphone_pre_bias_nrmse": 0.00016240774916885693
+        },
+        "4": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 188763,
+          "iphone_conv1_bit_differences": 175107,
+          "iphone_pre_bias_nrmse": 0.00016240774916885693
+        },
+        "6": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 188763,
+          "iphone_conv1_bit_differences": 175107,
+          "iphone_pre_bias_nrmse": 0.00016240774916885693
+        },
+        "8": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 188763,
+          "iphone_conv1_bit_differences": 175107,
+          "iphone_pre_bias_nrmse": 0.00016240774916885693
+        },
+        "12": {
+          "mac_pre_bias_bit_differences": 0,
+          "mac_conv1_bit_differences": 0,
+          "iphone_pre_bias_bit_differences": 188763,
+          "iphone_conv1_bit_differences": 175107,
+          "iphone_pre_bias_nrmse": 0.00016240774916885693
+        }
+      }
+    }
+  }
+}
