@@ -1,0 +1,1324 @@
+{
+  "hardware": "iPhone 16 Pro Max",
+  "scope": "15-step dense sequential staged denoising from frozen Python Quality conditions",
+  "source_sha": "773e44f99e2ce30b686f8262bec2af24a1961ace",
+  "embedded_metallib_sha256": "10a2f35e88fc18fcf9bd5b3bc1754c6e4d9464d75b2084766150c631bce5d413",
+  "strict_gate": {
+    "nrmse_max": 0.01,
+    "cosine_min": 0.9999
+  },
+  "evidence_directory": "experiments/apple-mobile-runtime/evidence/paint-groupnorm-isolation-20270101-f9d226c9-a9c0-423d-9424-c826e1ed6259/",
+  "samples": {
+    "aloe": {
+      "run": "device-frozen-aloe-7954FD4B-A6E1-4895-ACC8-A1DF12B586D9",
+      "conditions_sha256": "299be2527aca4df89d858c3ef0d27a649f60dbd5a9f5a531ed17db7979b368ab",
+      "python_sha256": "8472ae4301c1578204ecb8d240fffe9c92ff7d0e26ef4689963a1f4ed76ba6f1",
+      "iphone_trajectory_sha256": "4dd121c512ba1449d8c6956632694de99a981c55a36c1af454de619531a2c7b8",
+      "mac_trajectory_sha256": "4b94c03287da19a884a199f9f675a764c06695e8f37cd3a06283140f7d34f82f",
+      "result_manifest_sha256": "22b8e7eb3967c6315315836e43c729af1f50ab60493ee160a46fae083706027a",
+      "metrics_passed": 68,
+      "metrics_total": 75,
+      "first_failed": "guided_11",
+      "max_nrmse": 0.021630296782895915,
+      "min_cosine": 0.9997660735873961,
+      "latent_14": {
+        "nrmse": 0.006797440747262179,
+        "cosine": 0.9999768983459439,
+        "passed": true
+      },
+      "mac_vs_python_metrics_passed": 75,
+      "mac_vs_python_max_nrmse": 0.0,
+      "iphone_vs_mac_exact_tensor_keys": [
+        "sigma",
+        "timestep"
+      ],
+      "iphone_vs_mac_total_tensors": 47,
+      "telemetry": {
+        "branches_completed": 45,
+        "released_cache_bytes": 0,
+        "elapsed_s": 1007.845502000011,
+        "xnu_peak_mib": 2298.4246826171875,
+        "mlx_peak_mib": 2188.4022674560547,
+        "thermal_states": [
+          "fair",
+          "nominal",
+          "serious"
+        ],
+        "memory_warning": false
+      },
+      "metrics": {
+        "noise_0/unconditional": {
+          "nrmse": 0.0007945956562584129,
+          "cosine": 0.9999996856369263,
+          "passed": true
+        },
+        "noise_0/reference": {
+          "nrmse": 0.0009361695185930211,
+          "cosine": 0.9999995687167306,
+          "passed": true
+        },
+        "noise_0/reference_dino": {
+          "nrmse": 0.0009461677298002722,
+          "cosine": 0.999999555038098,
+          "passed": true
+        },
+        "guided_0": {
+          "nrmse": 0.002389653260212943,
+          "cosine": 0.9999971560516601,
+          "passed": true
+        },
+        "latent_0": {
+          "nrmse": 0.00023938881394050543,
+          "cosine": 0.9999999713467231,
+          "passed": true
+        },
+        "noise_1/unconditional": {
+          "nrmse": 0.0009751107294805646,
+          "cosine": 0.99999952739065,
+          "passed": true
+        },
+        "noise_1/reference": {
+          "nrmse": 0.0008694453785649414,
+          "cosine": 0.9999996252813309,
+          "passed": true
+        },
+        "noise_1/reference_dino": {
+          "nrmse": 0.000909533457575583,
+          "cosine": 0.9999995904262632,
+          "passed": true
+        },
+        "guided_1": {
+          "nrmse": 0.00535689868494108,
+          "cosine": 0.999985721727134,
+          "passed": true
+        },
+        "latent_1": {
+          "nrmse": 0.0004736797613831751,
+          "cosine": 0.9999998878170488,
+          "passed": true
+        },
+        "noise_2/unconditional": {
+          "nrmse": 0.0012990177749793211,
+          "cosine": 0.9999991590179131,
+          "passed": true
+        },
+        "noise_2/reference": {
+          "nrmse": 0.0012671721587564316,
+          "cosine": 0.9999992006013984,
+          "passed": true
+        },
+        "noise_2/reference_dino": {
+          "nrmse": 0.001152341371243666,
+          "cosine": 0.999999341442851,
+          "passed": true
+        },
+        "guided_2": {
+          "nrmse": 0.00526781244773088,
+          "cosine": 0.9999861254563478,
+          "passed": true
+        },
+        "latent_2": {
+          "nrmse": 0.000686819550512079,
+          "cosine": 0.9999997641399889,
+          "passed": true
+        },
+        "noise_3/unconditional": {
+          "nrmse": 0.0013113150860738251,
+          "cosine": 0.9999991409349321,
+          "passed": true
+        },
+        "noise_3/reference": {
+          "nrmse": 0.0012670704955523083,
+          "cosine": 0.9999991982494326,
+          "passed": true
+        },
+        "noise_3/reference_dino": {
+          "nrmse": 0.0012012794328966718,
+          "cosine": 0.9999992810128406,
+          "passed": true
+        },
+        "guided_3": {
+          "nrmse": 0.00615676704439898,
+          "cosine": 0.999981065466518,
+          "passed": true
+        },
+        "latent_3": {
+          "nrmse": 0.0009025248909124165,
+          "cosine": 0.9999995927287275,
+          "passed": true
+        },
+        "noise_4/unconditional": {
+          "nrmse": 0.001572525151031599,
+          "cosine": 0.999998766291514,
+          "passed": true
+        },
+        "noise_4/reference": {
+          "nrmse": 0.0014564974782745527,
+          "cosine": 0.9999989408886721,
+          "passed": true
+        },
+        "noise_4/reference_dino": {
+          "nrmse": 0.0014739927304355364,
+          "cosine": 0.999998914935513,
+          "passed": true
+        },
+        "guided_4": {
+          "nrmse": 0.006107910696922855,
+          "cosine": 0.9999813499004864,
+          "passed": true
+        },
+        "latent_4": {
+          "nrmse": 0.0010531790887498443,
+          "cosine": 0.9999994454111661,
+          "passed": true
+        },
+        "noise_5/unconditional": {
+          "nrmse": 0.001526115519629844,
+          "cosine": 0.9999988356655065,
+          "passed": true
+        },
+        "noise_5/reference": {
+          "nrmse": 0.0014974359618709567,
+          "cosine": 0.9999988795471607,
+          "passed": true
+        },
+        "noise_5/reference_dino": {
+          "nrmse": 0.001481973862079713,
+          "cosine": 0.9999989029709808,
+          "passed": true
+        },
+        "guided_5": {
+          "nrmse": 0.0064699933930614075,
+          "cosine": 0.9999790748408396,
+          "passed": true
+        },
+        "latent_5": {
+          "nrmse": 0.0012883419747693637,
+          "cosine": 0.9999991701621458,
+          "passed": true
+        },
+        "noise_6/unconditional": {
+          "nrmse": 0.001758435459901551,
+          "cosine": 0.999998458723771,
+          "passed": true
+        },
+        "noise_6/reference": {
+          "nrmse": 0.0016564129894249895,
+          "cosine": 0.9999986329380677,
+          "passed": true
+        },
+        "noise_6/reference_dino": {
+          "nrmse": 0.0016247487849934449,
+          "cosine": 0.9999986843632641,
+          "passed": true
+        },
+        "guided_6": {
+          "nrmse": 0.007155876171776022,
+          "cosine": 0.9999743966712649,
+          "passed": true
+        },
+        "latent_6": {
+          "nrmse": 0.0015583723864053271,
+          "cosine": 0.9999987857421647,
+          "passed": true
+        },
+        "noise_7/unconditional": {
+          "nrmse": 0.0017842747750916239,
+          "cosine": 0.999998411705784,
+          "passed": true
+        },
+        "noise_7/reference": {
+          "nrmse": 0.001718337381205925,
+          "cosine": 0.9999985269972903,
+          "passed": true
+        },
+        "noise_7/reference_dino": {
+          "nrmse": 0.0017257216850351245,
+          "cosine": 0.999998513667445,
+          "passed": true
+        },
+        "guided_7": {
+          "nrmse": 0.0073038092487807725,
+          "cosine": 0.9999733284908342,
+          "passed": true
+        },
+        "latent_7": {
+          "nrmse": 0.0017876818149658775,
+          "cosine": 0.9999984022385967,
+          "passed": true
+        },
+        "noise_8/unconditional": {
+          "nrmse": 0.002012940902044282,
+          "cosine": 0.999997975805582,
+          "passed": true
+        },
+        "noise_8/reference": {
+          "nrmse": 0.001974559091555639,
+          "cosine": 0.9999980517114374,
+          "passed": true
+        },
+        "noise_8/reference_dino": {
+          "nrmse": 0.0019434552474051937,
+          "cosine": 0.9999981130272991,
+          "passed": true
+        },
+        "guided_8": {
+          "nrmse": 0.007633878499215013,
+          "cosine": 0.9999708634671304,
+          "passed": true
+        },
+        "latent_8": {
+          "nrmse": 0.00205668043109238,
+          "cosine": 0.9999978851725547,
+          "passed": true
+        },
+        "noise_9/unconditional": {
+          "nrmse": 0.0021277177469128977,
+          "cosine": 0.9999977370015318,
+          "passed": true
+        },
+        "noise_9/reference": {
+          "nrmse": 0.002116189620888609,
+          "cosine": 0.9999977619357816,
+          "passed": true
+        },
+        "noise_9/reference_dino": {
+          "nrmse": 0.0021142767539578575,
+          "cosine": 0.9999977655071136,
+          "passed": true
+        },
+        "guided_9": {
+          "nrmse": 0.008310952457009045,
+          "cosine": 0.9999654673655243,
+          "passed": true
+        },
+        "latent_9": {
+          "nrmse": 0.002388112454663912,
+          "cosine": 0.9999971485959576,
+          "passed": true
+        },
+        "noise_10/unconditional": {
+          "nrmse": 0.0025898156801977485,
+          "cosine": 0.9999966471647497,
+          "passed": true
+        },
+        "noise_10/reference": {
+          "nrmse": 0.0026104131795961585,
+          "cosine": 0.99999659342082,
+          "passed": true
+        },
+        "noise_10/reference_dino": {
+          "nrmse": 0.0025919017205222688,
+          "cosine": 0.9999966413885432,
+          "passed": true
+        },
+        "guided_10": {
+          "nrmse": 0.009228114491621878,
+          "cosine": 0.9999574218767457,
+          "passed": true
+        },
+        "latent_10": {
+          "nrmse": 0.0027420722625588223,
+          "cosine": 0.9999962407399366,
+          "passed": true
+        },
+        "noise_11/unconditional": {
+          "nrmse": 0.0032337994884609365,
+          "cosine": 0.9999947713172872,
+          "passed": true
+        },
+        "noise_11/reference": {
+          "nrmse": 0.0032817172647954763,
+          "cosine": 0.9999946153972734,
+          "passed": true
+        },
+        "noise_11/reference_dino": {
+          "nrmse": 0.00327257658545147,
+          "cosine": 0.999994645334885,
+          "passed": true
+        },
+        "guided_11": {
+          "nrmse": 0.010239976627089831,
+          "cosine": 0.9999475776438651,
+          "passed": false
+        },
+        "latent_11": {
+          "nrmse": 0.003212808798378827,
+          "cosine": 0.9999948392206269,
+          "passed": true
+        },
+        "noise_12/unconditional": {
+          "nrmse": 0.004315733169070366,
+          "cosine": 0.9999906876279473,
+          "passed": true
+        },
+        "noise_12/reference": {
+          "nrmse": 0.004299456771958969,
+          "cosine": 0.999990757611104,
+          "passed": true
+        },
+        "noise_12/reference_dino": {
+          "nrmse": 0.0043256572984884745,
+          "cosine": 0.9999906446374914,
+          "passed": true
+        },
+        "guided_12": {
+          "nrmse": 0.01192595459396916,
+          "cosine": 0.9999288852915582,
+          "passed": false
+        },
+        "latent_12": {
+          "nrmse": 0.0038774966349515577,
+          "cosine": 0.9999924830660403,
+          "passed": true
+        },
+        "noise_13/unconditional": {
+          "nrmse": 0.006234172290668918,
+          "cosine": 0.9999805677417628,
+          "passed": true
+        },
+        "noise_13/reference": {
+          "nrmse": 0.006200034769796896,
+          "cosine": 0.9999807799577015,
+          "passed": true
+        },
+        "noise_13/reference_dino": {
+          "nrmse": 0.006275042230216397,
+          "cosine": 0.9999803126392958,
+          "passed": true
+        },
+        "guided_13": {
+          "nrmse": 0.015185091590815865,
+          "cosine": 0.9998847348155363,
+          "passed": false
+        },
+        "latent_13": {
+          "nrmse": 0.005076597165710325,
+          "cosine": 0.999987114260904,
+          "passed": true
+        },
+        "noise_14/unconditional": {
+          "nrmse": 0.010565336565981798,
+          "cosine": 0.9999441861303043,
+          "passed": false
+        },
+        "noise_14/reference": {
+          "nrmse": 0.010776857773348976,
+          "cosine": 0.9999419293426026,
+          "passed": false
+        },
+        "noise_14/reference_dino": {
+          "nrmse": 0.010757901599840868,
+          "cosine": 0.9999421329198075,
+          "passed": false
+        },
+        "guided_14": {
+          "nrmse": 0.021630296782895915,
+          "cosine": 0.9997660735873961,
+          "passed": false
+        },
+        "latent_14": {
+          "nrmse": 0.006797440747262179,
+          "cosine": 0.9999768983459439,
+          "passed": true
+        }
+      }
+    },
+    "robot": {
+      "run": "device-frozen-robot-7B2CA0FE-33BD-444A-9A58-29F5AC9274B2",
+      "conditions_sha256": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+      "python_sha256": "43dd28ce6d8ed1a48595bbd394cdac9d269e12ad8bfd0747608dd69859f70253",
+      "iphone_trajectory_sha256": "aa98de305ef75acf6e27e9bd118f7dc77a133cbb5fcddafdcfe3ff46d88d0029",
+      "mac_trajectory_sha256": "461c8f3a129d230461ef49032d1ce3555eb57dbf4bf893f3c07e2095c4b59540",
+      "result_manifest_sha256": "0357db9ea0ae1ee2560161b9a293a8d73b2f57c17c20d3413f0e5f655cca43ce",
+      "metrics_passed": 58,
+      "metrics_total": 75,
+      "first_failed": "guided_4",
+      "max_nrmse": 0.03581033755978697,
+      "min_cosine": 0.9993586879589788,
+      "latent_14": {
+        "nrmse": 0.012146021737437859,
+        "cosine": 0.9999262448037655,
+        "passed": false
+      },
+      "mac_vs_python_metrics_passed": 75,
+      "mac_vs_python_max_nrmse": 0.0,
+      "iphone_vs_mac_exact_tensor_keys": [
+        "sigma",
+        "timestep"
+      ],
+      "iphone_vs_mac_total_tensors": 47,
+      "telemetry": {
+        "branches_completed": 45,
+        "released_cache_bytes": 0,
+        "elapsed_s": 1097.2450647500227,
+        "xnu_peak_mib": 2298.471649169922,
+        "mlx_peak_mib": 2190.2616424560547,
+        "thermal_states": [
+          "serious"
+        ],
+        "memory_warning": false
+      },
+      "metrics": {
+        "noise_0/unconditional": {
+          "nrmse": 0.0008173538622260021,
+          "cosine": 0.9999996661798994,
+          "passed": true
+        },
+        "noise_0/reference": {
+          "nrmse": 0.0011573433737507534,
+          "cosine": 0.9999993322165156,
+          "passed": true
+        },
+        "noise_0/reference_dino": {
+          "nrmse": 0.001138281639761545,
+          "cosine": 0.999999353857959,
+          "passed": true
+        },
+        "guided_0": {
+          "nrmse": 0.0034083549547670035,
+          "cosine": 0.9999941977472203,
+          "passed": true
+        },
+        "latent_0": {
+          "nrmse": 0.0002399854637355102,
+          "cosine": 0.9999999712036696,
+          "passed": true
+        },
+        "noise_1/unconditional": {
+          "nrmse": 0.0010774902410311045,
+          "cosine": 0.9999994259881124,
+          "passed": true
+        },
+        "noise_1/reference": {
+          "nrmse": 0.0012289280628697738,
+          "cosine": 0.9999992494276612,
+          "passed": true
+        },
+        "noise_1/reference_dino": {
+          "nrmse": 0.0011872453527287784,
+          "cosine": 0.99999930709026,
+          "passed": true
+        },
+        "guided_1": {
+          "nrmse": 0.005164323933724536,
+          "cosine": 0.9999867800196431,
+          "passed": true
+        },
+        "latent_1": {
+          "nrmse": 0.0004903479241693513,
+          "cosine": 0.9999998797827666,
+          "passed": true
+        },
+        "noise_2/unconditional": {
+          "nrmse": 0.0018611953898328793,
+          "cosine": 0.9999983398493603,
+          "passed": true
+        },
+        "noise_2/reference": {
+          "nrmse": 0.0015755666776524043,
+          "cosine": 0.9999987969043289,
+          "passed": true
+        },
+        "noise_2/reference_dino": {
+          "nrmse": 0.001482932905529327,
+          "cosine": 0.9999989256577166,
+          "passed": true
+        },
+        "guided_2": {
+          "nrmse": 0.006843590984078772,
+          "cosine": 0.9999769244588066,
+          "passed": true
+        },
+        "latent_2": {
+          "nrmse": 0.0008530659773604698,
+          "cosine": 0.999999636147381,
+          "passed": true
+        },
+        "noise_3/unconditional": {
+          "nrmse": 0.0028570611539742528,
+          "cosine": 0.9999959246833191,
+          "passed": true
+        },
+        "noise_3/reference": {
+          "nrmse": 0.002878043405537475,
+          "cosine": 0.9999958604340963,
+          "passed": true
+        },
+        "noise_3/reference_dino": {
+          "nrmse": 0.003139852958643563,
+          "cosine": 0.9999950706849546,
+          "passed": true
+        },
+        "guided_3": {
+          "nrmse": 0.008910470042715557,
+          "cosine": 0.9999605077072868,
+          "passed": true
+        },
+        "latent_3": {
+          "nrmse": 0.0012891631841025154,
+          "cosine": 0.9999991691428101,
+          "passed": true
+        },
+        "noise_4/unconditional": {
+          "nrmse": 0.006198128763321431,
+          "cosine": 0.9999807945207853,
+          "passed": true
+        },
+        "noise_4/reference": {
+          "nrmse": 0.005882156933531427,
+          "cosine": 0.9999827043309416,
+          "passed": true
+        },
+        "noise_4/reference_dino": {
+          "nrmse": 0.005674091418528628,
+          "cosine": 0.9999839159217455,
+          "passed": true
+        },
+        "guided_4": {
+          "nrmse": 0.015994420399233912,
+          "cosine": 0.9998721113665631,
+          "passed": false
+        },
+        "latent_4": {
+          "nrmse": 0.0023597409364665505,
+          "cosine": 0.999997216015499,
+          "passed": true
+        },
+        "noise_5/unconditional": {
+          "nrmse": 0.004861999569831635,
+          "cosine": 0.9999882138742546,
+          "passed": true
+        },
+        "noise_5/reference": {
+          "nrmse": 0.004108551892908102,
+          "cosine": 0.9999915795736123,
+          "passed": true
+        },
+        "noise_5/reference_dino": {
+          "nrmse": 0.00430892271418243,
+          "cosine": 0.9999907350818247,
+          "passed": true
+        },
+        "guided_5": {
+          "nrmse": 0.01421495370132559,
+          "cosine": 0.9998989710730928,
+          "passed": false
+        },
+        "latent_5": {
+          "nrmse": 0.002530114813624002,
+          "cosine": 0.9999967992569444,
+          "passed": true
+        },
+        "noise_6/unconditional": {
+          "nrmse": 0.0054290309737724295,
+          "cosine": 0.99998526343484,
+          "passed": true
+        },
+        "noise_6/reference": {
+          "nrmse": 0.00452580099516102,
+          "cosine": 0.9999897585517376,
+          "passed": true
+        },
+        "noise_6/reference_dino": {
+          "nrmse": 0.004180896091399658,
+          "cosine": 0.9999912603020434,
+          "passed": true
+        },
+        "guided_6": {
+          "nrmse": 0.013559416258958288,
+          "cosine": 0.9999082324127291,
+          "passed": false
+        },
+        "latent_6": {
+          "nrmse": 0.00287206908947574,
+          "cosine": 0.9999958768120525,
+          "passed": true
+        },
+        "noise_7/unconditional": {
+          "nrmse": 0.005781102933083009,
+          "cosine": 0.9999832905075958,
+          "passed": true
+        },
+        "noise_7/reference": {
+          "nrmse": 0.0066625431440731665,
+          "cosine": 0.9999778051462267,
+          "passed": true
+        },
+        "noise_7/reference_dino": {
+          "nrmse": 0.0071959362148882895,
+          "cosine": 0.9999741091388324,
+          "passed": true
+        },
+        "guided_7": {
+          "nrmse": 0.01950422535740604,
+          "cosine": 0.9998098539570488,
+          "passed": false
+        },
+        "latent_7": {
+          "nrmse": 0.004635985532533668,
+          "cosine": 0.9999892539080774,
+          "passed": true
+        },
+        "noise_8/unconditional": {
+          "nrmse": 0.012966965392713319,
+          "cosine": 0.9999159273839741,
+          "passed": false
+        },
+        "noise_8/reference": {
+          "nrmse": 0.011634872210959792,
+          "cosine": 0.9999323169570568,
+          "passed": false
+        },
+        "noise_8/reference_dino": {
+          "nrmse": 0.009997661633748892,
+          "cosine": 0.9999500255140713,
+          "passed": true
+        },
+        "guided_8": {
+          "nrmse": 0.03578575391944614,
+          "cosine": 0.9993602655433439,
+          "passed": false
+        },
+        "latent_8": {
+          "nrmse": 0.007682626223026253,
+          "cosine": 0.9999704903251949,
+          "passed": true
+        },
+        "noise_9/unconditional": {
+          "nrmse": 0.009408814391550401,
+          "cosine": 0.9999557364991368,
+          "passed": true
+        },
+        "noise_9/reference": {
+          "nrmse": 0.006978035798418552,
+          "cosine": 0.999975653560484,
+          "passed": true
+        },
+        "noise_9/reference_dino": {
+          "nrmse": 0.007034978186502237,
+          "cosine": 0.9999752547732257,
+          "passed": true
+        },
+        "guided_9": {
+          "nrmse": 0.029229452530747543,
+          "cosine": 0.9995728017378042,
+          "passed": false
+        },
+        "latent_9": {
+          "nrmse": 0.006805269249740415,
+          "cosine": 0.9999768451718403,
+          "passed": true
+        },
+        "noise_10/unconditional": {
+          "nrmse": 0.007155721486665616,
+          "cosine": 0.9999743992848291,
+          "passed": true
+        },
+        "noise_10/reference": {
+          "nrmse": 0.0066549405839608404,
+          "cosine": 0.9999778573675809,
+          "passed": true
+        },
+        "noise_10/reference_dino": {
+          "nrmse": 0.006624355214558589,
+          "cosine": 0.9999780614827309,
+          "passed": true
+        },
+        "guided_10": {
+          "nrmse": 0.02168387476627581,
+          "cosine": 0.9997649565059837,
+          "passed": false
+        },
+        "latent_10": {
+          "nrmse": 0.006192774382090742,
+          "cosine": 0.9999808305078718,
+          "passed": true
+        },
+        "noise_11/unconditional": {
+          "nrmse": 0.006907496172832644,
+          "cosine": 0.999976143062407,
+          "passed": true
+        },
+        "noise_11/reference": {
+          "nrmse": 0.0068014455329948355,
+          "cosine": 0.9999768699962182,
+          "passed": true
+        },
+        "noise_11/reference_dino": {
+          "nrmse": 0.006864493349266977,
+          "cosine": 0.9999764391624454,
+          "passed": true
+        },
+        "guided_11": {
+          "nrmse": 0.021348439882510995,
+          "cosine": 0.9997721766058467,
+          "passed": false
+        },
+        "latent_11": {
+          "nrmse": 0.007038888815848332,
+          "cosine": 0.9999752330590691,
+          "passed": true
+        },
+        "noise_12/unconditional": {
+          "nrmse": 0.008435447531144122,
+          "cosine": 0.99996442098522,
+          "passed": true
+        },
+        "noise_12/reference": {
+          "nrmse": 0.008151784743203895,
+          "cosine": 0.999966773779125,
+          "passed": true
+        },
+        "noise_12/reference_dino": {
+          "nrmse": 0.008230740026342269,
+          "cosine": 0.9999661269156473,
+          "passed": true
+        },
+        "guided_12": {
+          "nrmse": 0.023558166535408945,
+          "cosine": 0.9997225458800937,
+          "passed": false
+        },
+        "latent_12": {
+          "nrmse": 0.008145234750162895,
+          "cosine": 0.9999668405644104,
+          "passed": true
+        },
+        "noise_13/unconditional": {
+          "nrmse": 0.009736150269093273,
+          "cosine": 0.9999526027043515,
+          "passed": true
+        },
+        "noise_13/reference": {
+          "nrmse": 0.00972925408283531,
+          "cosine": 0.9999526697371092,
+          "passed": true
+        },
+        "noise_13/reference_dino": {
+          "nrmse": 0.009802484525141372,
+          "cosine": 0.9999519546202482,
+          "passed": true
+        },
+        "guided_13": {
+          "nrmse": 0.027422010685175986,
+          "cosine": 0.9996239579105141,
+          "passed": false
+        },
+        "latent_13": {
+          "nrmse": 0.00965637601090182,
+          "cosine": 0.9999533843499114,
+          "passed": true
+        },
+        "noise_14/unconditional": {
+          "nrmse": 0.014192794712309283,
+          "cosine": 0.9998992795760553,
+          "passed": false
+        },
+        "noise_14/reference": {
+          "nrmse": 0.015264043571323875,
+          "cosine": 0.9998834998010122,
+          "passed": false
+        },
+        "noise_14/reference_dino": {
+          "nrmse": 0.015311866575333866,
+          "cosine": 0.9998827688299005,
+          "passed": false
+        },
+        "guided_14": {
+          "nrmse": 0.03581033755978697,
+          "cosine": 0.9993586879589788,
+          "passed": false
+        },
+        "latent_14": {
+          "nrmse": 0.012146021737437859,
+          "cosine": 0.9999262448037655,
+          "passed": false
+        }
+      }
+    }
+  },
+  "single_step_trace": {
+    "evidence_directory": "experiments/apple-mobile-runtime/evidence/paint-frozen-iphone-step-20270101-0B8C3BA8-5B50-4FE5-A017-834F03DC2BF4/",
+    "same_operands": true,
+    "iphone_unsigned_minos": "17.0",
+    "sample_results": {
+      "aloe": {
+        "run": "device-step11-aloe-B1254B87-843E-448E-A6F6-5468F913704E",
+        "step": 11,
+        "timestep": 266,
+        "trace_count": 12,
+        "receipt_status": "success",
+        "sha256": {
+          "fixture_conditions": "299be2527aca4df89d858c3ef0d27a649f60dbd5a9f5a531ed17db7979b368ab",
+          "fixture_trajectory": "4b94c03287da19a884a199f9f675a764c06695e8f37cd3a06283140f7d34f82f",
+          "mac": "bf55bf8d166ec3137d73dfe2b0fe66f43e3912cc596b08331161e9411ab80263",
+          "iphone": "c460856c7dea8dbbf627ac861d07f4731df970cbe62fa70ebef444be7153d0b3",
+          "python": "8472ae4301c1578204ecb8d240fffe9c92ff7d0e26ef4689963a1f4ed76ba6f1"
+        },
+        "mac_vs_python": {
+          "noise_11": {
+            "shape": [
+              36,
+              4,
+              64,
+              64
+            ],
+            "different_bits": 0,
+            "elements": 589824,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "guided_11": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "different_bits": 0,
+            "elements": 196608,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "iphone_vs_mac": {
+          "model_input": {
+            "shape": [
+              36,
+              12,
+              64,
+              64
+            ],
+            "different_bits": 0,
+            "elements": 1769472,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "first_resnet.time_embedding.embedding": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "first_resnet.time_embedding.linear_1": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 12,
+            "elements": 15360,
+            "max_abs": 7.62939453125e-06,
+            "nrmse": 2.0451061966313677e-07,
+            "cosine": 0.9999999999999791
+          },
+          "first_resnet.time_embedding.input": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 12,
+            "elements": 15360,
+            "max_abs": 3.814697265625e-06,
+            "nrmse": 7.308666673680781e-07,
+            "cosine": 0.9999999999997329
+          },
+          "first_resnet.time_embedding.linear_2": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 120,
+            "elements": 15360,
+            "max_abs": 7.62939453125e-06,
+            "nrmse": 1.4796259011656238e-06,
+            "cosine": 0.9999999999989054
+          },
+          "first_resnet.conv_in": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "first_resnet.down_0_resnet_0.norm1": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "first_resnet.down_0_resnet_0.conv1": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 138599,
+            "elements": 15728640,
+            "max_abs": 0.03125,
+            "nrmse": 0.00010104037039998856,
+            "cosine": 0.999999994895429
+          },
+          "first_resnet.down_0_resnet_0.time_emb_proj": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 12,
+            "elements": 3840,
+            "max_abs": 7.62939453125e-06,
+            "nrmse": 6.080518892859197e-07,
+            "cosine": 0.9999999999998151
+          },
+          "first_resnet.down_0_resnet_0.norm2": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 140445,
+            "elements": 15728640,
+            "max_abs": 0.0322265625,
+            "nrmse": 0.00010868740343153742,
+            "cosine": 0.9999999940935272
+          },
+          "first_resnet.down_0_resnet_0.conv2": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 11030840,
+            "elements": 15728640,
+            "max_abs": 0.06640625,
+            "nrmse": 0.0012169889943787079,
+            "cosine": 0.9999992594686702
+          },
+          "first_resnet.down_0_resnet_0.output": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 9598335,
+            "elements": 15728640,
+            "max_abs": 0.06640625,
+            "nrmse": 0.001075095780576059,
+            "cosine": 0.9999994220843633
+          },
+          "first_resnet.down_0_0_0.residual": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 12350046,
+            "elements": 15728640,
+            "max_abs": 0.048828125,
+            "nrmse": 0.0012953140169733117,
+            "cosine": 0.9999991612505303
+          },
+          "noise_11": {
+            "shape": [
+              36,
+              4,
+              64,
+              64
+            ],
+            "different_bits": 402274,
+            "elements": 589824,
+            "max_abs": 0.03271484375,
+            "nrmse": 0.0014017261598635907,
+            "cosine": 0.9999990175953453
+          },
+          "guided_11": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "different_bits": 164648,
+            "elements": 196608,
+            "max_abs": 0.270751953125,
+            "nrmse": 0.008924141304418563,
+            "cosine": 0.9999601855380493
+          }
+        },
+        "branches": 3,
+        "released_cache_bytes": 0,
+        "memory_warning": false,
+        "elapsed_s": 63.77783779165475,
+        "xnu_peak_mib": 2453.5498428344727,
+        "mlx_peak_mib": 2373.245876312256
+      },
+      "robot": {
+        "run": "device-step4-robot-25104471-7C08-431D-913A-02DC6E885D3F",
+        "step": 4,
+        "timestep": 732,
+        "trace_count": 12,
+        "receipt_status": "success",
+        "sha256": {
+          "fixture_conditions": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+          "fixture_trajectory": "461c8f3a129d230461ef49032d1ce3555eb57dbf4bf893f3c07e2095c4b59540",
+          "mac": "521182a1802f65b1bc7df08881e2e46cdf48621b2b8361c1d2d88f13da7d6526",
+          "iphone": "c7db4adae12457baa1889d5d273b8cc82c609abcb85d50f5e2feac1a22a0d62d",
+          "python": "43dd28ce6d8ed1a48595bbd394cdac9d269e12ad8bfd0747608dd69859f70253"
+        },
+        "mac_vs_python": {
+          "noise_4": {
+            "shape": [
+              36,
+              4,
+              64,
+              64
+            ],
+            "different_bits": 0,
+            "elements": 589824,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "guided_4": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "different_bits": 0,
+            "elements": 196608,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          }
+        },
+        "iphone_vs_mac": {
+          "model_input": {
+            "shape": [
+              36,
+              12,
+              64,
+              64
+            ],
+            "different_bits": 0,
+            "elements": 1769472,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "first_resnet.time_embedding.embedding": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "first_resnet.time_embedding.linear_1": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 48,
+            "elements": 15360,
+            "max_abs": 1.52587890625e-05,
+            "nrmse": 4.412928503903327e-07,
+            "cosine": 0.9999999999999026
+          },
+          "first_resnet.time_embedding.input": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 36,
+            "elements": 15360,
+            "max_abs": 7.62939453125e-06,
+            "nrmse": 8.77309209275447e-07,
+            "cosine": 0.9999999999996158
+          },
+          "first_resnet.time_embedding.linear_2": {
+            "shape": [
+              12,
+              1280
+            ],
+            "different_bits": 84,
+            "elements": 15360,
+            "max_abs": 1.52587890625e-05,
+            "nrmse": 2.285494468299646e-06,
+            "cosine": 0.9999999999973886
+          },
+          "first_resnet.conv_in": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "first_resnet.down_0_resnet_0.norm1": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 15728640,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "first_resnet.down_0_resnet_0.conv1": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 175107,
+            "elements": 15728640,
+            "max_abs": 0.03125,
+            "nrmse": 0.0001609177968525321,
+            "cosine": 0.9999999870527322
+          },
+          "first_resnet.down_0_resnet_0.time_emb_proj": {
+            "shape": [
+              12,
+              320
+            ],
+            "different_bits": 0,
+            "elements": 3840,
+            "max_abs": 0.0,
+            "nrmse": 0.0,
+            "cosine": 1.0
+          },
+          "first_resnet.down_0_resnet_0.norm2": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 183993,
+            "elements": 15728640,
+            "max_abs": 0.021484375,
+            "nrmse": 0.00010253733321847381,
+            "cosine": 0.9999999947430487
+          },
+          "first_resnet.down_0_resnet_0.conv2": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 11639847,
+            "elements": 15728640,
+            "max_abs": 0.02587890625,
+            "nrmse": 0.001450197852481597,
+            "cosine": 0.9999989484625602
+          },
+          "first_resnet.down_0_resnet_0.output": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 10180202,
+            "elements": 15728640,
+            "max_abs": 0.025390625,
+            "nrmse": 0.0011886966812512418,
+            "cosine": 0.9999992934998514
+          },
+          "first_resnet.down_0_0_0.residual": {
+            "shape": [
+              12,
+              64,
+              64,
+              320
+            ],
+            "different_bits": 12496714,
+            "elements": 15728640,
+            "max_abs": 0.0205078125,
+            "nrmse": 0.0013498911720081284,
+            "cosine": 0.9999990891276325
+          },
+          "noise_4": {
+            "shape": [
+              36,
+              4,
+              64,
+              64
+            ],
+            "different_bits": 352282,
+            "elements": 589824,
+            "max_abs": 0.03515625,
+            "nrmse": 0.0012007327975951324,
+            "cosine": 0.9999992802793675
+          },
+          "guided_4": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "different_bits": 152012,
+            "elements": 196608,
+            "max_abs": 0.1875,
+            "nrmse": 0.006740413535688402,
+            "cosine": 0.9999772833137348
+          }
+        },
+        "branches": 3,
+        "released_cache_bytes": 0,
+        "memory_warning": false,
+        "elapsed_s": 59.96265220834175,
+        "xnu_peak_mib": 2421.7215576171875,
+        "mlx_peak_mib": 2319.429958343506
+      }
+    },
+    "invalid_step": {
+      "step": 15,
+      "rejected_before_inference": true,
+      "output_published": false,
+      "receipt_sha256": "f38d085dc73ebbbcd41485a2b55ee7396708086119c6fbadaa13650532d27a0d"
+    }
+  }
+}

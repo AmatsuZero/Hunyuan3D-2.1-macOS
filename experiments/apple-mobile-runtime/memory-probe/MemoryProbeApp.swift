@@ -60,6 +60,7 @@ struct MemoryProbeApp: App {
                     case PaintStopTest.warning.argument:
                         await probe.runPaintValidation(.engine, testStop: .warning)
                     case "--probe-paint-trajectory": await probe.runPaintValidation(.trajectory)
+                    case "--probe-paint-frozen-step": await probe.runPaintValidation(.frozenStep)
                     case "--probe-paint-bake": await probe.runPaintValidation(.bake)
                     default: break
                     }
