@@ -1,0 +1,452 @@
+{
+  "status": "Verified",
+  "step": 14,
+  "target": "down_block_1.resnets.0.conv2 input",
+  "samples": {
+    "aloe": {
+      "guided": {
+        "control": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "dtype": "float16",
+          "reference_sha256": "4869204881b8222d190deb1953adb7313f01a35e5a24b42543aedd8406fc3306",
+          "candidate_sha256": "4ea8a9ac638e316d781445ed470adfdb3f5f637c51145d78673fee958da35624",
+          "bitwise": false,
+          "nrmse": 0.013837467218020998,
+          "cosine": 0.9999042600736685,
+          "max_abs": 0.3037109375
+        },
+        "inject": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "dtype": "float16",
+          "reference_sha256": "4869204881b8222d190deb1953adb7313f01a35e5a24b42543aedd8406fc3306",
+          "candidate_sha256": "a69f9b2915d630e99c6ddfb47386526e70acbde916024e3e10e71b458a3e4141",
+          "bitwise": false,
+          "nrmse": 0.013717165008114256,
+          "cosine": 0.9999059223600617,
+          "max_abs": 0.24609375
+        }
+      },
+      "branches": {
+        "0": {
+          "batch_to_control_conv2_input": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "cbe6a93dda2c6984e423256982de9180731c9da9911dbbe6501356d3d008120d",
+            "candidate_sha256": "429e52b0af0d9d7746596349e0043d7d1fdf2b0f75f4254235aff6fc68458d11",
+            "bitwise": false,
+            "nrmse": 3.573597497732838e-06,
+            "cosine": 0.9999999999936146,
+            "max_abs": 0.00048828125
+          },
+          "batch_to_control_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "2fb683f580fe416f6be842bd45156ffee0234a21061ab4ccb0bdcbc2b3aaef58",
+            "candidate_sha256": "eb5c7874e49b472592938d4c27e34b2531dc4e0de1e4497d43484d422d1e6912",
+            "bitwise": false,
+            "nrmse": 0.0002285587560665849,
+            "cosine": 0.9999999738805658,
+            "max_abs": 0.01611328125
+          },
+          "batch_to_injected_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "2fb683f580fe416f6be842bd45156ffee0234a21061ab4ccb0bdcbc2b3aaef58",
+            "candidate_sha256": "2fb683f580fe416f6be842bd45156ffee0234a21061ab4ccb0bdcbc2b3aaef58",
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 0.9999999999999998,
+            "max_abs": 0.0
+          },
+          "batch_to_injected_noise": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "dtype": "float16",
+            "reference_sha256": "c61979272444be61e476e4c517ea718ddc9e0184da6dc0d77217fcff83daa9f8",
+            "candidate_sha256": "6d6cac851f1df724b6156739fef4668fd8eed0812cc3dba76bb3542cf7edbdc3",
+            "bitwise": false,
+            "nrmse": 0.002146975061722291,
+            "cosine": 0.999997695246982,
+            "max_abs": 0.038330078125
+          }
+        },
+        "1": {
+          "batch_to_control_conv2_input": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "bdebbe390bd5f234518f49319f736fee479f586ff77b777d00550e6f56a87735",
+            "candidate_sha256": "00553210c261482d7cd4c9d44f3fd2725b4dab43f466b08e95333e4cc64a5f97",
+            "bitwise": false,
+            "nrmse": 3.8008789627727024e-06,
+            "cosine": 0.9999999999927766,
+            "max_abs": 0.000732421875
+          },
+          "batch_to_control_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "5269fe3c2d7a18d88eda79c4fd3dad7e86c7d7e3e3c1efd926fe7d993b2d854d",
+            "candidate_sha256": "e597076f51e3b8b94461efa3083e109344680c6dd87a64ad1f326c4382ed3fcd",
+            "bitwise": false,
+            "nrmse": 0.000251148795145878,
+            "cosine": 0.999999968462311,
+            "max_abs": 0.0157470703125
+          },
+          "batch_to_injected_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "5269fe3c2d7a18d88eda79c4fd3dad7e86c7d7e3e3c1efd926fe7d993b2d854d",
+            "candidate_sha256": "5269fe3c2d7a18d88eda79c4fd3dad7e86c7d7e3e3c1efd926fe7d993b2d854d",
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "batch_to_injected_noise": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "dtype": "float16",
+            "reference_sha256": "4f93555a6cb37c05b6788be3e9e5dd641221f4b73fec32db973200ba5de17811",
+            "candidate_sha256": "6c4eca5ad43cc7d6f784ab6d382dffeb255e282170f29968e7890ed6823f9c64",
+            "bitwise": false,
+            "nrmse": 0.002177446458695166,
+            "cosine": 0.9999976293607215,
+            "max_abs": 0.03564453125
+          }
+        },
+        "2": {
+          "batch_to_control_conv2_input": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "92f4df71e6e79b2d445da90e16bec21f300f503ffa7f8597fd5588b3c21abfa0",
+            "candidate_sha256": "42af75f1ffca9359303cc5388ace7201d025d51877fec53b1c560180a1e9be91",
+            "bitwise": false,
+            "nrmse": 4.003616955856467e-06,
+            "cosine": 0.9999999999919856,
+            "max_abs": 0.00048828125
+          },
+          "batch_to_control_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "f7b1fbf9db7fd38eaf5c61e6a6c3b555dde2787d369506957ea8eec51ec953a8",
+            "candidate_sha256": "4c80e1705519228dcf5b194612b57bd17b6bc98d1f2eb5afc0c5b068ec06cdc9",
+            "bitwise": false,
+            "nrmse": 0.00026934122077016136,
+            "cosine": 0.9999999637278142,
+            "max_abs": 0.0166015625
+          },
+          "batch_to_injected_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "f7b1fbf9db7fd38eaf5c61e6a6c3b555dde2787d369506957ea8eec51ec953a8",
+            "candidate_sha256": "f7b1fbf9db7fd38eaf5c61e6a6c3b555dde2787d369506957ea8eec51ec953a8",
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "batch_to_injected_noise": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "dtype": "float16",
+            "reference_sha256": "30bbd21d3bb1a8e31218c016c6945291eb2ef737fd51655577f487e8b7cf515e",
+            "candidate_sha256": "c55e2bb7b59e68646c616aeac708b1aff16b6e0254e87eb8f21b93451e563844",
+            "bitwise": false,
+            "nrmse": 0.0021805188348239936,
+            "cosine": 0.9999976226705128,
+            "max_abs": 0.033203125
+          }
+        }
+      }
+    },
+    "robot": {
+      "guided": {
+        "control": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "dtype": "float16",
+          "reference_sha256": "c35ac233e9779eaed50477c3125a156bc417f69862f77c9e84f0d6eb665352f0",
+          "candidate_sha256": "2b04c2291e952e104381536357d3185b70ee105682d8457757f2fde04e06817e",
+          "bitwise": false,
+          "nrmse": 0.014992374362362108,
+          "cosine": 0.9998876173142383,
+          "max_abs": 0.185546875
+        },
+        "inject": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "dtype": "float16",
+          "reference_sha256": "c35ac233e9779eaed50477c3125a156bc417f69862f77c9e84f0d6eb665352f0",
+          "candidate_sha256": "479c48b28020600acca8b9427bf619884502ad64106bbe40864c379a3b5cb6ea",
+          "bitwise": false,
+          "nrmse": 0.015070082047487969,
+          "cosine": 0.999886447771436,
+          "max_abs": 0.19677734375
+        }
+      },
+      "branches": {
+        "0": {
+          "batch_to_control_conv2_input": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "327a2840192f7e57df377bec8d221a91377388daac54a9f66ad4dff1ea7ecaed",
+            "candidate_sha256": "246af9ec02fb6f8c0950af6627be0ef67d3068b1dcbacc462a6287d5ad8a630a",
+            "bitwise": false,
+            "nrmse": 4.4179087465474355e-06,
+            "cosine": 0.999999999990241,
+            "max_abs": 0.000732421875
+          },
+          "batch_to_control_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "6ebeb61089902ae414dac904806bf8f8dced57bff077755534b910f0fa85cc35",
+            "candidate_sha256": "6766b18b171a4f0f6808ba15c124ae24daca10e02f6d8ecfe2adbd114807218a",
+            "bitwise": false,
+            "nrmse": 0.00026281054573295545,
+            "cosine": 0.9999999654653832,
+            "max_abs": 0.0166015625
+          },
+          "batch_to_injected_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "6ebeb61089902ae414dac904806bf8f8dced57bff077755534b910f0fa85cc35",
+            "candidate_sha256": "6ebeb61089902ae414dac904806bf8f8dced57bff077755534b910f0fa85cc35",
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "batch_to_injected_noise": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "dtype": "float16",
+            "reference_sha256": "660385325f200617355d5f5f3fda2ac6fcd4caa6ffb612d03661a1c9c1ffbdbc",
+            "candidate_sha256": "74c09787b4e577e814dbcab31043049079c875aff9b5fd36b8dbad4794156c0d",
+            "bitwise": false,
+            "nrmse": 0.002459298754731254,
+            "cosine": 0.9999969759299038,
+            "max_abs": 0.02685546875
+          }
+        },
+        "1": {
+          "batch_to_control_conv2_input": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "b9c09d94d344ecdf48709196fdf759e74b9abfab77ce3e7e1e7b89ab161b0105",
+            "candidate_sha256": "22e56b15666944dbd478326b203a95266e67b895356dda1168563e4b16cbc0f4",
+            "bitwise": false,
+            "nrmse": 4.921843281544727e-06,
+            "cosine": 0.9999999999878877,
+            "max_abs": 0.0009765625
+          },
+          "batch_to_control_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "cd287d30e47cbfd515868dc1f5431dd0d61b2e5d4dc9e770f1d61a4dce843f3a",
+            "candidate_sha256": "49ad5c6f69080997a9a5f79136aad7a8af87633c4d15f14f742c1de28bac461c",
+            "bitwise": false,
+            "nrmse": 0.00027598503227746414,
+            "cosine": 0.9999999619162837,
+            "max_abs": 0.01953125
+          },
+          "batch_to_injected_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "cd287d30e47cbfd515868dc1f5431dd0d61b2e5d4dc9e770f1d61a4dce843f3a",
+            "candidate_sha256": "cd287d30e47cbfd515868dc1f5431dd0d61b2e5d4dc9e770f1d61a4dce843f3a",
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "batch_to_injected_noise": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "dtype": "float16",
+            "reference_sha256": "466a24a5002c3ff74d872aa3b3f8e44f853c280206eb9cde6b475f6fd3e38ceb",
+            "candidate_sha256": "066a29ef90c98b55ac9192e1d1298f71e327eec794859f57d05cabbbcc63088e",
+            "bitwise": false,
+            "nrmse": 0.0025557453144963676,
+            "cosine": 0.9999967340910102,
+            "max_abs": 0.0257568359375
+          }
+        },
+        "2": {
+          "batch_to_control_conv2_input": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "f002346350ea8cfd167f962893466138a4009aa66d7f97d742281b21587506cd",
+            "candidate_sha256": "387ff7d5f9868fdb5501f7cf317d257b5f4fb503972d6d2a08450d4d2e5d633f",
+            "bitwise": false,
+            "nrmse": 3.489681323780378e-06,
+            "cosine": 0.9999999999939111,
+            "max_abs": 0.0003662109375
+          },
+          "batch_to_control_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "dfbdcf19def6c637446ac1769d49cb321207bfaaf4c90c37d5ef39f6f3645aef",
+            "candidate_sha256": "2ef32ecb25cae2583d1ba55829c676d88372639879f56bccc48eb3c5179d2cd2",
+            "bitwise": false,
+            "nrmse": 0.0002599405262807215,
+            "cosine": 0.9999999662155247,
+            "max_abs": 0.015625
+          },
+          "batch_to_injected_conv2_output": {
+            "shape": [
+              12,
+              32,
+              32,
+              640
+            ],
+            "dtype": "float16",
+            "reference_sha256": "dfbdcf19def6c637446ac1769d49cb321207bfaaf4c90c37d5ef39f6f3645aef",
+            "candidate_sha256": "dfbdcf19def6c637446ac1769d49cb321207bfaaf4c90c37d5ef39f6f3645aef",
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "batch_to_injected_noise": {
+            "shape": [
+              12,
+              4,
+              64,
+              64
+            ],
+            "dtype": "float16",
+            "reference_sha256": "c9565d771ccbfe1445c687e18f469877a3a309bff3b6bdba0f63a085db155a8d",
+            "candidate_sha256": "ae4590e55428bda4411e5b9033952c1b9d9f3c370f233a729d8fdbdfadbe856d",
+            "bitwise": false,
+            "nrmse": 0.0025493341449695723,
+            "cosine": 0.99999675049046,
+            "max_abs": 0.04052734375
+          }
+        }
+      }
+    }
+  },
+  "evidence": "experiments/apple-mobile-runtime/evidence/paint-conv2-frozen-input-20270101-d364e0b2-c85d-49ab-84b9-df824d61a6a6"
+}

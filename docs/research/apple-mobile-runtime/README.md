@@ -71,6 +71,7 @@
 | 67 | [67-paint-paired-device-acceptance-20270101.md](67-paint-paired-device-acceptance-20270101.md) | 双样本真机质量门槛、完整 Mac 对照与内存释放 |
 | 68 | [68-paint-scheduler-condition-isolation-20270101.md](68-paint-scheduler-condition-isolation-20270101.md) | 同噪声 scheduler 逐位重放与两例条件替换 |
 | 69 | [69-paint-inner-unet-batch-order-20270101.md](69-paint-inner-unet-batch-order-20270101.md) | 冻结一步对照三路噪声、Python 批次形状与首个卷积边界 |
+| 70 | [70-paint-inner-unet-conv2-freeze-20270101.md](70-paint-inner-unet-conv2-freeze-20270101.md) | 冻结 conv2 输入，检验该边界能否消除双样本漂移 |
 
 ## 实验资产目录
 
