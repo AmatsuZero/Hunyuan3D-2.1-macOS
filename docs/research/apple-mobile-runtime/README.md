@@ -83,6 +83,7 @@
 | 79 | [79-paint-layernorm-metal-precision-20270101.md](79-paint-layernorm-metal-precision-20270101.md) | Metal LayerNorm 精度修复，Mac 双样本 15 步去噪逐位对齐 |
 | 80 | [80-paint-precise-iphone-pair-20270101.md](80-paint-precise-iphone-pair-20270101.md) | current-source iPhone 16 Pro Max 精确双样本回放、旧手机 payload 对照与 #13 边界 |
 | 81 | [81-paint-iphone-frozen-trajectory-20270101.md](81-paint-iphone-frozen-trajectory-20270101.md) | 两个冻结 Python 条件的 iPhone 15 步回放及单步诊断入口 |
+| 82 | [82-paint-iphone-conv1-boundary-20270101.md](82-paint-iphone-conv1-boundary-20270101.md) | 冻结双样本确认 iPhone 图像支路首个可见位差在加偏置前的卷积 |
 
 ## 实验资产目录
 
