@@ -100,6 +100,7 @@
 | 96 | [96-paint-reference-multiview-boundary-20270102.md](96-paint-reference-multiview-boundary-20270102.md) | Robot 冻结第 4 步 Reference 与 Multiview 首次投影、RoPE 和 SDPA 的跨端对照 |
 | 97 | [97-paint-reference-multiview-delta-substitution-20270102.md](97-paint-reference-multiview-delta-substitution-20270102.md) | 真机对照分别和联合替换两路注意力增量，验证消费路径及整步差异 |
 | 98 | [98-paint-gemm-k-order-20270102.md](98-paint-gemm-k-order-20270102.md) | 固定 K 分块累加筛选与拒绝结果 |
+| 99 | [99-paint-dense-dispatch-20270102.md](99-paint-dense-dispatch-20270102.md) | Mac NAX/Steel dense AddMM 调度与 Robot frozen step 边界 |
 
 ## 实验资产目录
 

@@ -1,0 +1,429 @@
+{
+  "classification": "Verified",
+  "step": 4,
+  "replay": {
+    "native": {
+      "routes": {
+        "nax-thin": 72,
+        "nax-regular": 528
+      },
+      "peak_mlx_bytes": 1892912412,
+      "peak_sampled_phys_footprint_bytes": 2002765552,
+      "released_cache_bytes": 0,
+      "vs_saved_iphone": {
+        "first_spatial.down_0_0_0.norm": {
+          "elements": 15728640,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "first_spatial.down_0_0_0.proj_in": {
+          "elements": 15728640,
+          "different_bits": 22565,
+          "nrmse": 1.251987677870626e-05,
+          "cosine": 0.9999999999216418
+        },
+        "first_spatial.down_0_0_0.proj_out": {
+          "elements": 15728640,
+          "different_bits": 12001596,
+          "nrmse": 0.0008854221021499072,
+          "cosine": 0.9999996122726232
+        },
+        "first_spatial.down_0_0_0.residual": {
+          "elements": 15728640,
+          "different_bits": 9795074,
+          "nrmse": 0.0005871124792284089,
+          "cosine": 0.9999998278937483
+        },
+        "first_spatial.down_0_0_0.transformer_out": {
+          "elements": 15728640,
+          "different_bits": 11141054,
+          "nrmse": 0.0009115813368410467,
+          "cosine": 0.9999995918008417
+        },
+        "first_spatial.down_0_resnet_0.output": {
+          "elements": 15728640,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "guided_4": {
+          "elements": 196608,
+          "different_bits": 119931,
+          "nrmse": 0.002718509822047956,
+          "cosine": 0.9999963097917962
+        },
+        "model_input": {
+          "elements": 1769472,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "noise_4": {
+          "elements": 589824,
+          "different_bits": 255147,
+          "nrmse": 0.0004839908552622118,
+          "cosine": 0.9999998838496625
+        },
+        "timestep": {
+          "elements": 1,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        }
+      },
+      "different_bits_from_saved_mac": {
+        "first_spatial.down_0_0_0.norm": 0,
+        "first_spatial.down_0_0_0.proj_in": 0,
+        "first_spatial.down_0_0_0.proj_out": 0,
+        "first_spatial.down_0_0_0.residual": 0,
+        "first_spatial.down_0_0_0.transformer_out": 0,
+        "first_spatial.down_0_resnet_0.output": 0,
+        "guided_4": 0,
+        "model_input": 0,
+        "noise_4": 0,
+        "timestep": 0
+      },
+      "different_bits_from_steel_fp16": {
+        "first_spatial.down_0_0_0.norm": 0,
+        "first_spatial.down_0_0_0.proj_in": 22565,
+        "first_spatial.down_0_0_0.proj_out": 10085092,
+        "first_spatial.down_0_0_0.residual": 7537789,
+        "first_spatial.down_0_0_0.transformer_out": 8177305,
+        "first_spatial.down_0_resnet_0.output": 0,
+        "guided_4": 116202,
+        "model_input": 0,
+        "noise_4": 246279,
+        "timestep": 0
+      },
+      "noise_by_branch_vs_saved_iphone": [
+        {
+          "elements": 196608,
+          "different_bits": 83115,
+          "nrmse": 0.0004583382660987499,
+          "cosine": 0.999999895689027
+        },
+        {
+          "elements": 196608,
+          "different_bits": 86063,
+          "nrmse": 0.0004982649612171526,
+          "cosine": 0.9999998768834901
+        },
+        {
+          "elements": 196608,
+          "different_bits": 85969,
+          "nrmse": 0.0004948404232317394,
+          "cosine": 0.9999998787796152
+        }
+      ]
+    },
+    "steel_fp16": {
+      "routes": {
+        "steel-regular": 531,
+        "steel-split-k": 69
+      },
+      "peak_mlx_bytes": 1893305628,
+      "peak_sampled_phys_footprint_bytes": 2003240832,
+      "released_cache_bytes": 0,
+      "vs_saved_iphone": {
+        "first_spatial.down_0_0_0.norm": {
+          "elements": 15728640,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "first_spatial.down_0_0_0.proj_in": {
+          "elements": 15728640,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "first_spatial.down_0_0_0.proj_out": {
+          "elements": 15728640,
+          "different_bits": 12001820,
+          "nrmse": 0.0008852214931599582,
+          "cosine": 0.9999996124596717
+        },
+        "first_spatial.down_0_0_0.residual": {
+          "elements": 15728640,
+          "different_bits": 9794455,
+          "nrmse": 0.0005870583339273849,
+          "cosine": 0.9999998279252063
+        },
+        "first_spatial.down_0_0_0.transformer_out": {
+          "elements": 15728640,
+          "different_bits": 11138714,
+          "nrmse": 0.0009111763656387819,
+          "cosine": 0.9999995921895033
+        },
+        "first_spatial.down_0_resnet_0.output": {
+          "elements": 15728640,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "guided_4": {
+          "elements": 196608,
+          "different_bits": 120150,
+          "nrmse": 0.0027420547318254013,
+          "cosine": 0.9999962463349699
+        },
+        "model_input": {
+          "elements": 1769472,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "noise_4": {
+          "elements": 589824,
+          "different_bits": 256167,
+          "nrmse": 0.0004907241471613592,
+          "cosine": 0.9999998805866387
+        },
+        "timestep": {
+          "elements": 1,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        }
+      },
+      "different_bits_from_saved_mac": {
+        "first_spatial.down_0_0_0.norm": 0,
+        "first_spatial.down_0_0_0.proj_in": 22565,
+        "first_spatial.down_0_0_0.proj_out": 10085092,
+        "first_spatial.down_0_0_0.residual": 7537789,
+        "first_spatial.down_0_0_0.transformer_out": 8177305,
+        "first_spatial.down_0_resnet_0.output": 0,
+        "guided_4": 116202,
+        "model_input": 0,
+        "noise_4": 246279,
+        "timestep": 0
+      },
+      "different_bits_from_steel_fp16": {
+        "first_spatial.down_0_0_0.norm": 0,
+        "first_spatial.down_0_0_0.proj_in": 0,
+        "first_spatial.down_0_0_0.proj_out": 0,
+        "first_spatial.down_0_0_0.residual": 0,
+        "first_spatial.down_0_0_0.transformer_out": 0,
+        "first_spatial.down_0_resnet_0.output": 0,
+        "guided_4": 0,
+        "model_input": 0,
+        "noise_4": 0,
+        "timestep": 0
+      },
+      "noise_by_branch_vs_saved_iphone": [
+        {
+          "elements": 196608,
+          "different_bits": 83459,
+          "nrmse": 0.00045736796906809554,
+          "cosine": 0.9999998964788187
+        },
+        {
+          "elements": 196608,
+          "different_bits": 86392,
+          "nrmse": 0.0005110541043961863,
+          "cosine": 0.9999998700167184
+        },
+        {
+          "elements": 196608,
+          "different_bits": 86316,
+          "nrmse": 0.0005026731904117451,
+          "cosine": 0.9999998750379675
+        }
+      ]
+    },
+    "steel_fp32": {
+      "routes": {
+        "steel-regular": 531,
+        "steel-split-k": 69
+      },
+      "peak_mlx_bytes": 2372694670,
+      "peak_sampled_phys_footprint_bytes": 2299725720,
+      "released_cache_bytes": 0,
+      "vs_saved_iphone": {
+        "first_spatial.down_0_0_0.norm": {
+          "elements": 15728640,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "first_spatial.down_0_0_0.proj_in": {
+          "elements": 15728640,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "first_spatial.down_0_0_0.proj_out": {
+          "elements": 15728640,
+          "different_bits": 12001820,
+          "nrmse": 0.0008852214931599582,
+          "cosine": 0.9999996124596717
+        },
+        "first_spatial.down_0_0_0.residual": {
+          "elements": 15728640,
+          "different_bits": 9794455,
+          "nrmse": 0.0005870583339273849,
+          "cosine": 0.9999998279252063
+        },
+        "first_spatial.down_0_0_0.transformer_out": {
+          "elements": 15728640,
+          "different_bits": 11138714,
+          "nrmse": 0.0009111763656387819,
+          "cosine": 0.9999995921895033
+        },
+        "first_spatial.down_0_resnet_0.output": {
+          "elements": 15728640,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "guided_4": {
+          "elements": 196608,
+          "different_bits": 120150,
+          "nrmse": 0.0027420547318254013,
+          "cosine": 0.9999962463349699
+        },
+        "model_input": {
+          "elements": 1769472,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        },
+        "noise_4": {
+          "elements": 589824,
+          "different_bits": 256167,
+          "nrmse": 0.0004907241471613592,
+          "cosine": 0.9999998805866387
+        },
+        "timestep": {
+          "elements": 1,
+          "different_bits": 0,
+          "nrmse": 0.0,
+          "cosine": 1.0
+        }
+      },
+      "different_bits_from_saved_mac": {
+        "first_spatial.down_0_0_0.norm": 0,
+        "first_spatial.down_0_0_0.proj_in": 22565,
+        "first_spatial.down_0_0_0.proj_out": 10085092,
+        "first_spatial.down_0_0_0.residual": 7537789,
+        "first_spatial.down_0_0_0.transformer_out": 8177305,
+        "first_spatial.down_0_resnet_0.output": 0,
+        "guided_4": 116202,
+        "model_input": 0,
+        "noise_4": 246279,
+        "timestep": 0
+      },
+      "different_bits_from_steel_fp16": {
+        "first_spatial.down_0_0_0.norm": 0,
+        "first_spatial.down_0_0_0.proj_in": 0,
+        "first_spatial.down_0_0_0.proj_out": 0,
+        "first_spatial.down_0_0_0.residual": 0,
+        "first_spatial.down_0_0_0.transformer_out": 0,
+        "first_spatial.down_0_resnet_0.output": 0,
+        "guided_4": 0,
+        "model_input": 0,
+        "noise_4": 0,
+        "timestep": 0
+      },
+      "noise_by_branch_vs_saved_iphone": [
+        {
+          "elements": 196608,
+          "different_bits": 83459,
+          "nrmse": 0.00045736796906809554,
+          "cosine": 0.9999998964788187
+        },
+        {
+          "elements": 196608,
+          "different_bits": 86392,
+          "nrmse": 0.0005110541043961863,
+          "cosine": 0.9999998700167184
+        },
+        {
+          "elements": 196608,
+          "different_bits": 86316,
+          "nrmse": 0.0005026731904117451,
+          "cosine": 0.9999998750379675
+        }
+      ]
+    }
+  },
+  "isolated": {
+    "spatial": {
+      "native_fp16": {
+        "elements": 15728640,
+        "different_bits": 22565,
+        "nrmse": 1.251987677870626e-05,
+        "cosine": 0.9999999999216418
+      },
+      "steel_fp16": {
+        "elements": 15728640,
+        "different_bits": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "steel_fp32": {
+        "elements": 15728640,
+        "different_bits": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      }
+    },
+    "albedo": {
+      "native_fp16": {
+        "elements": 7864320,
+        "different_bits": 16678,
+        "nrmse": 1.326988864173655e-05,
+        "cosine": 0.9999999999119646
+      },
+      "steel_fp16": {
+        "elements": 7864320,
+        "different_bits": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "steel_fp32": {
+        "elements": 7864320,
+        "different_bits": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      }
+    },
+    "material": {
+      "native_fp16": {
+        "elements": 7864320,
+        "different_bits": 11028,
+        "nrmse": 1.1911264756392514e-05,
+        "cosine": 0.9999999999290737
+      },
+      "steel_fp16": {
+        "elements": 7864320,
+        "different_bits": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      },
+      "steel_fp32": {
+        "elements": 7864320,
+        "different_bits": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0
+      }
+    }
+  },
+  "sha256": {
+    "experiments/apple-mobile-runtime/evidence/paint-winograd0-robot-early-FC46FFBB-D12B-4AA8-AE4A-9045E2A7400C/spatial-step-4/mac/frozen-step.safetensors": "a7c5356f6ba6488649993a36245aae01779a5053b3c52a8ae9990696d1362e35",
+    "experiments/apple-mobile-runtime/evidence/paint-winograd0-robot-early-FC46FFBB-D12B-4AA8-AE4A-9045E2A7400C/spatial-step-4/device-5854568C-D19A-419F-AAA7-B1BA4AF654B9/result/output/frozen-step.safetensors": "f3ca741654ef744b8fd6de398eff726f5863d2e6770fecf03891863a39a01c79",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/robot-step4-native-1A31F404-42D3-40B2-AAF9-FE73C8124215/frozen-step.safetensors": "c9e70d8885e734ba0e7f77627261e4bfcde8e15b76d91b1017387e85d463952a",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/robot-step4-regular-8D3402A1-E95E-4D37-817C-DFE42627E478/frozen-step.safetensors": "062ee98de254ef7cfdecddb331619fbd00537f3ca1e3660015532629706677eb",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/robot-step4-wide-9E7B3915-719B-4B12-8DAB-7A88B2955083/frozen-step.safetensors": "99f88cd25c8add6342d4cd7faf00158bd41913d61cfec80fc6305c43a3213f72",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/robot-step4-native-1A31F404-42D3-40B2-AAF9-FE73C8124215/guard.log": "80bdfd0ad69b3f243c849732bbc4bcda64a7e1777d8a53196b2cdac46d4de214",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/robot-step4-regular-8D3402A1-E95E-4D37-817C-DFE42627E478/guard.log": "e979aa0789405e434ba60d8b955a71ed5b3f7f4bf7249180ac5d141822f06aea",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/robot-step4-wide-9E7B3915-719B-4B12-8DAB-7A88B2955083/guard.log": "f948f0ce948559eb102006f6844e9c256f27446527684e47fe478ae4c915b745",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/isolated-native-F7C092EB-B08E-47F6-9FD4-57B2D61C818A/proj-in.safetensors": "c0b6c03b0f1f7ca8b9f4ed0067f435fa26175dd9f119db297bf12329ff8bb71c",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/isolated-regular-4B4CC732-61EC-424F-98FA-EA8198C6F60E/proj-in.safetensors": "f159eec4ef8e86a0a96c0bccd0238aa7f270ee12e86edbf66ad631a7d64a8b44",
+    "experiments/apple-mobile-runtime/evidence/paint-spatial-proj-in-isolation-C9093B1A-5FC0-4AAB-A3CE-AF39B2F23E2B/device-F87A9008-B4B1-40EF-AC34-5FF4672C2EB0/result/output/proj-in.safetensors": "ed9ddd3036eedb3e20c9916dd7aeb4359b6a9c7e52dc70ae5e357408ebf35c19",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/isolated-native-F7C092EB-B08E-47F6-9FD4-57B2D61C818A/self-attention.safetensors": "a8247cafe02b8090696432b64bc7bebce9b2d5241863f8a0e0699fb9e31858ab",
+    "experiments/apple-mobile-runtime/evidence/paint-dense-dispatch-step-3AFD71CB-902A-4E2B-AC36-555E75E8D538/isolated-regular-4B4CC732-61EC-424F-98FA-EA8198C6F60E/self-attention.safetensors": "d1a8b0bf46a0dd186bb3786e7e42cc7fb734e2d8c689e0d1194656927f88b7fb",
+    "experiments/apple-mobile-runtime/evidence/paint-self-attention-output-FC63EC01-3066-45B8-84F2-58BD71B85CAB.PcGWFW/device-C346B2A7-FAC5-4760-8583-828A1D1A208D/readback-029417B2-066C-416D-9C86-39D43AABFF65/self-attention-output.safetensors": "d46c57e9edc8329ce577ff68837b9572470f2a9c579ddccd4e73d5347d58c4c9"
+  }
+}
