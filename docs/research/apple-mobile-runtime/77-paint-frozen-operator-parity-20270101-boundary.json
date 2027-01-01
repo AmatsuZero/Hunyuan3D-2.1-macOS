@@ -1,0 +1,88 @@
+{
+  "aloe": {
+    "bytes": 15983547567,
+    "base_bitwise": {
+      "sequential": {
+        "model_input": true,
+        "timestep": true,
+        "noise_14": true,
+        "guided_14": true
+      },
+      "batched": {
+        "model_input": true,
+        "timestep": true,
+        "noise_14": true,
+        "guided_14": true
+      }
+    },
+    "python_sequential_vs_batch": {
+      "shape": [
+        12,
+        64,
+        64,
+        320
+      ],
+      "different_bits": 0,
+      "elements": 15728640,
+      "max_abs": 0.0,
+      "nrmse": 0.0,
+      "cosine": 1.0
+    },
+    "swift_vs_python_first_shared_residual": {
+      "shape": [
+        12,
+        64,
+        64,
+        320
+      ],
+      "different_bits": 11974793,
+      "elements": 15728640,
+      "max_abs": 0.06640625,
+      "nrmse": 0.001268089497487152,
+      "cosine": 0.9999991959747668
+    }
+  },
+  "robot": {
+    "bytes": 15983547531,
+    "base_bitwise": {
+      "sequential": {
+        "model_input": true,
+        "timestep": true,
+        "noise_14": true,
+        "guided_14": true
+      },
+      "batched": {
+        "model_input": true,
+        "timestep": true,
+        "noise_14": true,
+        "guided_14": true
+      }
+    },
+    "python_sequential_vs_batch": {
+      "shape": [
+        12,
+        64,
+        64,
+        320
+      ],
+      "different_bits": 0,
+      "elements": 15728640,
+      "max_abs": 0.0,
+      "nrmse": 0.0,
+      "cosine": 1.0
+    },
+    "swift_vs_python_first_shared_residual": {
+      "shape": [
+        12,
+        64,
+        64,
+        320
+      ],
+      "different_bits": 12022880,
+      "elements": 15728640,
+      "max_abs": 0.1572265625,
+      "nrmse": 0.001365066352342324,
+      "cosine": 0.9999990682966537
+    }
+  }
+}

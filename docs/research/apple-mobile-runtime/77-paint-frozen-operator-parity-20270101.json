@@ -1,0 +1,29 @@
+{
+  "columns": ["sample", "operator", "replay_shape", "different_fp16_elements"],
+  "comparisons": ["py324_vs_captured", "py325_vs_captured", "swift_vs_captured", "py325_vs_py324", "swift_vs_py324", "swift_vs_py325"],
+  "notes": "Captured batch timestep references retain the first 12 of 36 reconstructed rows.",
+  "results": [
+    ["aloe", "batch.time_embedding.linear_1", [36, 1280], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "batch.time_embedding.linear_2", [36, 1280], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "sequential.time_embedding.linear_1", [12, 1280], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "sequential.time_embedding.linear_2", [12, 1280], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "conv2.batch", [36, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "conv2.control.0", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "conv2.control.1", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "conv2.control.2", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "conv2.inject.0", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "conv2.inject.1", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["aloe", "conv2.inject.2", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["robot", "batch.time_embedding.linear_1", [36, 1280], [0, 0, 0, 0, 0, 0]],
+    ["robot", "batch.time_embedding.linear_2", [36, 1280], [0, 0, 0, 0, 0, 0]],
+    ["robot", "sequential.time_embedding.linear_1", [12, 1280], [0, 0, 0, 0, 0, 0]],
+    ["robot", "sequential.time_embedding.linear_2", [12, 1280], [0, 0, 0, 0, 0, 0]],
+    ["robot", "conv2.batch", [36, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["robot", "conv2.control.0", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["robot", "conv2.control.1", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["robot", "conv2.control.2", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["robot", "conv2.inject.0", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["robot", "conv2.inject.1", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]],
+    ["robot", "conv2.inject.2", [12, 32, 32, 640], [0, 0, 0, 0, 0, 0]]
+  ]
+}
