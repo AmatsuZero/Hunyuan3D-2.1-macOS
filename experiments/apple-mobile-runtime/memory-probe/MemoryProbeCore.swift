@@ -577,6 +577,7 @@ enum PaintValidationMode: String, Sendable {
     case bake = "paint-bake"
     case trajectory = "paint-trajectory"
     case frozenStep = "paint-frozen-step"
+    case conv1 = "paint-conv1-frozen"
     case engine = "paint-engine"
 }
 
@@ -615,8 +616,8 @@ private enum PaintValidationRun {
             let ids = arguments.dropFirst().dropLast().compactMap(UUID.init(uuidString:))
             return Set(ids).count == 3 ? ids : nil
         }
-        if mode == .frozenStep {
-            guard arguments.count == 3, arguments.last == "--probe-paint-frozen-step" else { return nil }
+        if mode == .frozenStep || mode == .conv1 {
+            guard arguments.count == 3, arguments.last == "--probe-\(mode.rawValue)" else { return nil }
         }
         guard arguments.count >= 3, let id = UUID(uuidString: arguments[arguments.count - 2]) else { return nil }
         return [id]
@@ -628,7 +629,7 @@ private enum PaintValidationRun {
         for (index, id) in ids.enumerated() {
             let root = directory.appendingPathComponent("\(mode.rawValue)-\(id.uuidString)", isDirectory: true)
             let context: [String: Any]
-            if mode == .frozenStep {
+            if mode == .frozenStep || mode == .conv1 {
                 context = ["runID": id.uuidString]
             } else if ids.count > 1 {
                 context = [
@@ -650,7 +651,7 @@ private enum PaintValidationRun {
     private static func run(root: URL, mode: PaintValidationMode, stop: ShapeAlphaStop,
                             context: [String: Any], testStop: PaintStopTest?,
                             inject: @escaping @MainActor @Sendable (PaintStopTest) -> Void) throws -> Bool {
-        if mode == .engine || mode == .frozenStep {
+        if mode == .engine || mode == .frozenStep || mode == .conv1 {
             guard try root.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false else {
                 throw CocoaError(.fileReadInvalidFileName)
             }
@@ -687,7 +688,7 @@ private enum PaintValidationRun {
             if validate {
                 try log.synchronize()
                 if mode != .bake && (snapshot.osProcAvailableMiB < 512 ||
-                    (label == "paint_preflight" && snapshot.osProcAvailableMiB < 5500)) {
+                    (mode != .conv1 && label == "paint_preflight" && snapshot.osProcAvailableMiB < 5500)) {
                     stop.request(.lowMemory)
                 }
                 try stop.check(availableMiB: snapshot.osProcAvailableMiB, thermalState: snapshot.thermalState)
@@ -744,6 +745,13 @@ private enum PaintValidationRun {
                 let options = try FrozenStep.read(from: input)
                 frozenStep = options
                 try replayDenoising(input: input, output: staging, frozenStep: options, progress: progress)
+            case .conv1:
+                try validateFixtureRoot(input)
+                try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
+                try progress("conv1_start")
+                try PaintConv1Fixture.run(input: input.appendingPathComponent("conv1.safetensors"),
+                                          output: staging.appendingPathComponent("conv1.safetensors"))
+                try progress("conv1_end")
             }
         }
         sampler.cancel()
