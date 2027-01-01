@@ -167,7 +167,7 @@ if reportsMLX {
     try report("start")
 }
 switch command {
-case "--paint-conv1-frozen", "--paint-operators-frozen", "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-dino-q8", "--paint-bake",
+case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operators-frozen", "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-dino-q8", "--paint-bake",
      "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry", "--paint-reference", "--paint-engine":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
@@ -176,6 +176,13 @@ case "--paint-conv1-frozen", "--paint-operators-frozen", "--paint-denoise", "--p
                 throw RuntimeError.invalidInput("Expected conv1 operands and new output")
             }
             try PaintConv1Fixture.run(input: paths[0], output: paths[1])
+            break
+        }
+        if command == "--paint-spatial-proj-in-frozen" {
+            guard paths.count == 2, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected frozen first spatial projection operands and new output")
+            }
+            try PaintOperatorFixture.runSpatialProjIn(input: paths[0], output: paths[1])
             break
         }
         if command == "--paint-operators-frozen" {
@@ -438,6 +445,7 @@ default:
     print("BlockParity --paint-dino-q8 REFERENCE_RGB8 BUNDLE CONDITIONS OUTPUT")
     print("BlockParity --paint-operators-frozen TIMESTEP_OPERANDS CONV2_OPERANDS WEIGHTS OUTPUT")
     print("BlockParity --paint-conv1-frozen CONV1_OPERANDS OUTPUT")
+    print("BlockParity --paint-spatial-proj-in-frozen PROJ_IN_OPERANDS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial]")
