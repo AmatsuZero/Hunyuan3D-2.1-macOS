@@ -1,0 +1,222 @@
+{
+  "classification": "Verified",
+  "scope": "Robot frozen step 4, CFG branch 2, both streams matched FP16 Q/K/V",
+  "device_uuid": "A716687F-2684-45E7-9819-B3B4ABA7DABE",
+  "zero_memory_warnings": true,
+  "cache_bytes_after_release": 0,
+  "completed_branches": [
+    "step_4_branch_0_end",
+    "step_4_branch_1_end",
+    "step_4_branch_2_end"
+  ],
+  "dispatch": {
+    "mac_auto": {
+      "mode": "auto",
+      "backend": "nax",
+      "kernel": "steel_attention_float16_bq64_bk32_bd64_bv64_wm4_wn1_maskfloat16",
+      "architecture_generation": 17,
+      "calls": 30,
+      "sha256": "afd49f930be7cf14b943e74586809bf4f12a3d598d9aa76f8f8fd6a654cc08b4"
+    },
+    "mac_regular": {
+      "mode": "regular",
+      "backend": "regular",
+      "kernel": "steel_attention_float16_bq32_bk32_bd64_bv64_wm4_wn1_maskfloat16",
+      "architecture_generation": 17,
+      "calls": 30,
+      "sha256": "c969cf582b9472519f256328916d16ecb97207aec33a3f6aa53bce81cbf432ea"
+    },
+    "iphone_auto": {
+      "mode": "auto",
+      "backend": "regular",
+      "kernel": "steel_attention_float16_bq32_bk32_bd64_bv64_wm4_wn1_maskfloat16",
+      "architecture_generation": 17,
+      "calls": 30,
+      "sha256": "0463507b896dc1625307a13cb7327fde99eb7a13b53d015e62b97e8e0ce9cfb1"
+    }
+  },
+  "auto_exact_tensors_vs_pr129": {
+    "mac_auto": 46,
+    "iphone_auto": 46
+  },
+  "sha256": {
+    "mac_auto": "ca117ddff526c78dab8ed92b39a812b6f965f57b9a7bf3aa4cff874f6c28fd29",
+    "mac_regular": "9e83ec56d3421743e1fa79c1ec63ade5f926c601abff18c85b27ee128ae2c0e0",
+    "iphone_auto": "ceacc3753a8e9067897cd7bc5858e8d41d458d857c7820b25057f0020d69df3f",
+    "prior_mac": "df50daec3901922598a9d07c8b6ab71982ee90c45cbc9f6d293e019a134f64db",
+    "prior_iphone": "28bf87566f590a5e3f15cb8d111be3b80cf9bf0fcd396b55c0e22ea111f1459b",
+    "donor": "db507e7b91bea292d37ac3d16426dd7b9bbdeeca486b178748cb8c3657def3f5",
+    "iphone_receipt": "c3acea0e27f73909afd2a912c044f4a686eb9f30e07d097ce0e0393a6bfe7ea7"
+  },
+  "comparisons": {
+    "mac_auto_vs_iphone_auto": {
+      "self_albedo_attention": {
+        "elements": 7864320,
+        "different_bits_elements": 4010705,
+        "nrmse": 0.0004923837855739317
+      },
+      "self_material_attention": {
+        "elements": 7864320,
+        "different_bits_elements": 4004187,
+        "nrmse": 0.0004899003530360455
+      },
+      "self_albedo_out": {
+        "elements": 7864320,
+        "different_bits_elements": 5293149,
+        "nrmse": 0.0005859080624145563
+      },
+      "self_material_out": {
+        "elements": 7864320,
+        "different_bits_elements": 4845170,
+        "nrmse": 0.0005154516859381436
+      },
+      "self_attention_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 10138319,
+        "nrmse": 0.0005459608793616646
+      },
+      "reference_attention_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 8326087,
+        "nrmse": 0.00045192211777506146
+      },
+      "multiview_attention_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 9199551,
+        "nrmse": 0.0005010182195451645
+      },
+      "feed_forward_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 12224175,
+        "nrmse": 0.0008319935526726019
+      },
+      "proj_out": {
+        "elements": 15728640,
+        "different_bits_elements": 11966449,
+        "nrmse": 0.000876909492595294
+      },
+      "guided_4": {
+        "elements": 196608,
+        "different_bits_elements": 120244,
+        "nrmse": 0.002727710001657653
+      }
+    },
+    "mac_regular_vs_iphone_auto": {
+      "self_albedo_attention": {
+        "elements": 7864320,
+        "different_bits_elements": 0,
+        "nrmse": 0.0
+      },
+      "self_material_attention": {
+        "elements": 7864320,
+        "different_bits_elements": 0,
+        "nrmse": 0.0
+      },
+      "self_albedo_out": {
+        "elements": 7864320,
+        "different_bits_elements": 16678,
+        "nrmse": 1.3269888658135395e-05
+      },
+      "self_material_out": {
+        "elements": 7864320,
+        "different_bits_elements": 11028,
+        "nrmse": 1.191126470326906e-05
+      },
+      "self_attention_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 27706,
+        "nrmse": 1.2496204526122043e-05
+      },
+      "reference_attention_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 8326087,
+        "nrmse": 0.00045192211777506146
+      },
+      "multiview_attention_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 9199551,
+        "nrmse": 0.0005010182195451645
+      },
+      "feed_forward_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 11294335,
+        "nrmse": 0.0006601881297357247
+      },
+      "proj_out": {
+        "elements": 15728640,
+        "different_bits_elements": 11019357,
+        "nrmse": 0.0006981408250452813
+      },
+      "guided_4": {
+        "elements": 196608,
+        "different_bits_elements": 118080,
+        "nrmse": 0.002718535155436904
+      }
+    },
+    "mac_auto_vs_mac_regular": {
+      "self_albedo_attention": {
+        "elements": 7864320,
+        "different_bits_elements": 4010705,
+        "nrmse": 0.0004923837855739317
+      },
+      "self_material_attention": {
+        "elements": 7864320,
+        "different_bits_elements": 4004187,
+        "nrmse": 0.0004899003530360455
+      },
+      "self_albedo_out": {
+        "elements": 7864320,
+        "different_bits_elements": 5293079,
+        "nrmse": 0.0005859035393116192
+      },
+      "self_material_out": {
+        "elements": 7864320,
+        "different_bits_elements": 4845126,
+        "nrmse": 0.0005154548885972581
+      },
+      "self_attention_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 10138205,
+        "nrmse": 0.0005459606155535799
+      },
+      "reference_attention_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 0,
+        "nrmse": 0.0
+      },
+      "multiview_attention_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 0,
+        "nrmse": 0.0
+      },
+      "feed_forward_delta": {
+        "elements": 15728640,
+        "different_bits_elements": 11840976,
+        "nrmse": 0.0007479887518771447
+      },
+      "proj_out": {
+        "elements": 15728640,
+        "different_bits_elements": 11556443,
+        "nrmse": 0.0007867444727105764
+      },
+      "guided_4": {
+        "elements": 196608,
+        "different_bits_elements": 119182,
+        "nrmse": 0.002733504560216773
+      }
+    }
+  },
+  "source_commit": "7b8e420c488d1145d6f37ae8da7e5cf9b1f56a04",
+  "build_metal_gates": {
+    "paint-macos.metallib": "c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31",
+    "paint-iphoneos.metallib": "4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe",
+    "BlockParity-iphoneos": "54452e7eb50fc81b20a91e2f3745e840e905a8ac60bbad8b0702ed145c888d84"
+  },
+  "experiment": "paint-sdpa-dispatch-C1B3EFE4-AF3B-4D4A-91D4-93DE4FF30D9C",
+  "mlx_patches": {
+    "classification": "Verified",
+    "original_sha256": "a2fac3c3bffd7f0ae026236148ae1b569509c4031de1811250a948fb4f8753ca",
+    "mac_sha256": "5ecd6e7da699d9dd302aad4092eb01afae57a7140295ccedc483f14bfec395c6",
+    "iphone_sha256": "bd51d0887b9523b047193c00a615f7eae79613cc6087474619c07d6f6cb05692"
+  }
+}

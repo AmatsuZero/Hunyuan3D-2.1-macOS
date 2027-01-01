@@ -1,0 +1,20 @@
+--- a/Source/Cmlx/mlx/mlx/backend/metal/scaled_dot_product_attention.cpp
++++ b/Source/Cmlx/mlx/mlx/backend/metal/scaled_dot_product_attention.cpp
+@@ -36,0 +37,13 @@
++}
++
++void paint_dispatch_record(
++    const char* mode, const char* backend, const std::string& kernel, int arch_gen) {
++  const char* name = std::getenv("HY3D_PAINT_SDPA_LOG");
++  const char* home = std::getenv("HOME");
++  if (!name || !home || !*name || !*home) return;
++  std::string path = std::string(home) + "/Documents/" + name;
++  if (auto* f = std::fopen(path.c_str(), "a")) {
++    std::fprintf(f, "HY3D_PAINT_SDPA_DISPATCH mode=%s backend=%s kernel=%s arch_gen=%d\n",
++                 mode, backend, kernel.c_str(), arch_gen);
++    std::fclose(f);
++  }
+@@ -355,0 +369 @@
++    paint_dispatch_record(probe, "nax", base_name, d.get_architecture_gen());
+@@ -625,0 +640 @@
++    paint_dispatch_record(probe, "regular", base_name, d.get_architecture_gen());
