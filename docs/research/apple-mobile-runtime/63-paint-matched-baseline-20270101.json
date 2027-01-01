@@ -1,0 +1,2913 @@
+{
+  "classification": "Verified",
+  "fixture": "Aloe dense matched conditions",
+  "weights_sha256": "1b294fe2deae518100b0d188d5d2f7dfe14c8d04a5ae87f1d4cb53ceff13107e",
+  "scheduler_sha256": "9a6a7268e4d7c1bc5000450927070e338dc57a51f4530078627c88f5828e792d",
+  "historical_trajectory_sha256": "e076a41bc03558e3d111742b86a15f964d8eacc4a0f1f4be9734c536c7b21bd7",
+  "build_exit": {
+    "historical": 0,
+    "current": 0
+  },
+  "comparisons": {
+    "step_0_branch_0": {
+      "raw_comparison_sha256": "8b51c6c9f203bf1804f0474bc9334237f27daac544cbbda21389e2b0994d9514",
+      "output_sha256": {
+        "historical_control": "f509dd5ad0554064584448843f1ce965c73fc76765b857032c2d9c110553ba23",
+        "historical_capture": "be525024b975b4eb36d8c48504fcb21f0c04a78c375d5f93fd71ed805e96b6cf",
+        "current_control": "49ca71924e756e40ae834dcd8560d77a385043f352532f1a882a4ded067e7334",
+        "current_capture": "18945a07366bffadd77304e95e0f2377b33d8d34aa8351e242edb943f860c983"
+      },
+      "tensors": {
+        "historical capture control": [
+          {
+            "key": "model_input",
+            "left": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "820b9c55e9b4c9b3ae399d1a3b7a02393fbf549818765db54db0aca91275ccef"
+            },
+            "right": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "820b9c55e9b4c9b3ae399d1a3b7a02393fbf549818765db54db0aca91275ccef"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "paint_dino",
+            "left": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "right": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "timestep",
+            "left": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "d8c85b9b0590a3ea8618fca78dd2451ac34658cdbb9bf2bb065564e92260df9d"
+            },
+            "right": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "d8c85b9b0590a3ea8618fca78dd2451ac34658cdbb9bf2bb065564e92260df9d"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "noise_0",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "79803653d6378116ec0bf38faf64133487df2ce6a0d6d27e34988b0e586249e3"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "79803653d6378116ec0bf38faf64133487df2ce6a0d6d27e34988b0e586249e3"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "guided_0",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "be24712c3ad0ea701dd0587f0d6f16abd141d34c4ebea36bd530dfb88b12df27"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "be24712c3ad0ea701dd0587f0d6f16abd141d34c4ebea36bd530dfb88b12df27"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          }
+        ],
+        "current capture control": [
+          {
+            "key": "model_input",
+            "left": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "820b9c55e9b4c9b3ae399d1a3b7a02393fbf549818765db54db0aca91275ccef"
+            },
+            "right": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "820b9c55e9b4c9b3ae399d1a3b7a02393fbf549818765db54db0aca91275ccef"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "paint_dino",
+            "left": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "right": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "timestep",
+            "left": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "d8c85b9b0590a3ea8618fca78dd2451ac34658cdbb9bf2bb065564e92260df9d"
+            },
+            "right": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "d8c85b9b0590a3ea8618fca78dd2451ac34658cdbb9bf2bb065564e92260df9d"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "noise_0",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "bb8ff42d0a609d309590d05c682d6b82f63ab7f3c62aa17a9d2adea141ca8767"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "bb8ff42d0a609d309590d05c682d6b82f63ab7f3c62aa17a9d2adea141ca8767"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "guided_0",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "4ca1b5986e887f3c8387ff17d8d9c2b3d6ab52a63152e974320d63f3f81bb8c4"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "4ca1b5986e887f3c8387ff17d8d9c2b3d6ab52a63152e974320d63f3f81bb8c4"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          }
+        ],
+        "historical trajectory reproduction": [
+          {
+            "key": "noise_0",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "79803653d6378116ec0bf38faf64133487df2ce6a0d6d27e34988b0e586249e3"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "79803653d6378116ec0bf38faf64133487df2ce6a0d6d27e34988b0e586249e3"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "guided_0",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "be24712c3ad0ea701dd0587f0d6f16abd141d34c4ebea36bd530dfb88b12df27"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "be24712c3ad0ea701dd0587f0d6f16abd141d34c4ebea36bd530dfb88b12df27"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          }
+        ],
+        "matched inputs, projections and boundaries": [
+          {
+            "key": "model_input",
+            "left": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "820b9c55e9b4c9b3ae399d1a3b7a02393fbf549818765db54db0aca91275ccef"
+            },
+            "right": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "820b9c55e9b4c9b3ae399d1a3b7a02393fbf549818765db54db0aca91275ccef"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "paint_dino",
+            "left": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "right": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "timestep",
+            "left": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "d8c85b9b0590a3ea8618fca78dd2451ac34658cdbb9bf2bb065564e92260df9d"
+            },
+            "right": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "d8c85b9b0590a3ea8618fca78dd2451ac34658cdbb9bf2bb065564e92260df9d"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "step_0_branch_0_down_0_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "b75d1a42728b6cac17237428095e42445bf38b06a45d5e01a327542ffce234c5"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "ce4234322f9677737ad904b300fe01e7f843af2de3c8466d31a2db91efc6d4c6"
+            },
+            "bitwise": false,
+            "nrmse": 3.689268842064755e-05,
+            "cosine": 0.9999999993195811,
+            "max_abs": 0.001953125,
+            "differing_values": 139034
+          },
+          {
+            "key": "step_0_branch_0_down_0_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "9a1b5251e944cc02fe25803ca7a59fb44072ad7219503c2c3c646c3ad3652813"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "ae3181f1d2872f8b3ab40ec03b4ed539cc52c4ec4e9c833234814cd05196c616"
+            },
+            "bitwise": false,
+            "nrmse": 0.1889753312811967,
+            "cosine": 0.9840431204637807,
+            "max_abs": 0.923828125,
+            "differing_values": 15711806
+          },
+          {
+            "key": "step_0_branch_0_down_1_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "bd6774a831b4ce4d4d3655346d33aabe7cfa07f63e1dbc74a9a3026d6131f8ac"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "29d6313143980a6f776e50cac117ff9bcfee8ae01735614893fd1f746b9ecfcc"
+            },
+            "bitwise": false,
+            "nrmse": 0.22167235908215638,
+            "cosine": 0.9757519152144805,
+            "max_abs": 1.56689453125,
+            "differing_values": 7857686
+          },
+          {
+            "key": "step_0_branch_0_down_1_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "174c988dfcde633d9e94484a8223e98c5bb2c681754f6c09dda59bc8df039442"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "9248de06e14966ab4937626f5e61c488f61ff74e315e5e52077681a023f577b1"
+            },
+            "bitwise": false,
+            "nrmse": 0.3483937477249609,
+            "cosine": 0.9384855547465923,
+            "max_abs": 3.625,
+            "differing_values": 7860634
+          },
+          {
+            "key": "step_0_branch_0_down_2_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "d9a4264ad1680003b744f77680826c0e783f3f671f992adbb57d84be828dcac6"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "2ef6b1b4dc7a8c23ee16058ce5b9db7ba7f9b005052203733ec0f165c9e97504"
+            },
+            "bitwise": false,
+            "nrmse": 0.3259096736675115,
+            "cosine": 0.9454298651968883,
+            "max_abs": 9.53125,
+            "differing_values": 3930096
+          },
+          {
+            "key": "step_0_branch_0_down_2_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "a466ba56d554c2a15028a4c1d6708b4ba7fc6378a5259efb032318e5e62338ac"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "7a5be92b632303c7377edddc4c99667751de15c82274761bfcf66dce78bad9dd"
+            },
+            "bitwise": false,
+            "nrmse": 0.40050331616079665,
+            "cosine": 0.9162969490711339,
+            "max_abs": 23.5625,
+            "differing_values": 3930514
+          },
+          {
+            "key": "step_0_branch_0_mid_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                64,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "de2269219e0f2afce4c027c956e2f0e70bc3a0aa138d37e28a5fbea3c74369c2"
+            },
+            "right": {
+              "shape": [
+                12,
+                64,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "c8ff2050f45ef9bebd3ed5c8bfe4ebd569ee61d67f86fed6bea1a8422c206879"
+            },
+            "bitwise": false,
+            "nrmse": 0.44923816754930307,
+            "cosine": 0.8945831942239193,
+            "max_abs": 3.291015625,
+            "differing_values": 982548
+          },
+          {
+            "key": "step_0_branch_0_up_1_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "e41bc0625f62d053ce167ff9c0140f36cc0d883a1716ee7de96d7fd4a1e37559"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "0acc0685436c5214a001d31bcc67726773b48cc92cbf30aca8adbe128682e2b0"
+            },
+            "bitwise": false,
+            "nrmse": 0.40633416697862146,
+            "cosine": 0.915958603227137,
+            "max_abs": 17.875,
+            "differing_values": 3930303
+          },
+          {
+            "key": "step_0_branch_0_up_1_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "15d2ab06d1188e2f17a7d5f8033834547f333f7d8e2cd969bf1b46b6636e937d"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "813ef22445753ca5d95a1e2618a8aecf4936b9aa1f4083ab401c564f027d5c2c"
+            },
+            "bitwise": false,
+            "nrmse": 0.434441705683327,
+            "cosine": 0.9030928594399759,
+            "max_abs": 26.875,
+            "differing_values": 3930533
+          },
+          {
+            "key": "step_0_branch_0_up_1_2_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "aff8a748c270219b5de67ab4c056f52935d31d0a6f3406f235d767b8ba3bb292"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "7a01d65de64be0b2274d46aabf356487f8c9c6037a6632dfececc46b1b195e68"
+            },
+            "bitwise": false,
+            "nrmse": 0.414534841689465,
+            "cosine": 0.9100335237579471,
+            "max_abs": 301.78125,
+            "differing_values": 3930769
+          },
+          {
+            "key": "step_0_branch_0_up_2_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "d5aa41479bb403a25cf61f1a53a2c5cbb7a6f38e78b2bab11fcae54da489a81c"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "15219e4a6bbdfed242d13af5e07c53f97c914b42bab6e1956de040c4528b8889"
+            },
+            "bitwise": false,
+            "nrmse": 0.5156585957475966,
+            "cosine": 0.8573713870868536,
+            "max_abs": 407.5,
+            "differing_values": 7861869
+          },
+          {
+            "key": "step_0_branch_0_up_2_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "a4d5041414e417b0b500fb8c37735acfe604703f8fff6d93697304176a311308"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "3ea8769523c07b244de789b38a2747258876b86e9d6f3bb7d872efdcb4451522"
+            },
+            "bitwise": false,
+            "nrmse": 0.5316685786392851,
+            "cosine": 0.8483917697594697,
+            "max_abs": 318.71875,
+            "differing_values": 7861719
+          },
+          {
+            "key": "step_0_branch_0_up_2_2_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "2ac570a03781de361bba7315ce05c25dbaa1ba23547d03dca69f2404c0760f59"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "f5dfce1ed479fe943ae0ede9e53e2eebb59b079d44807cbb326f4a6b2e27fa0b"
+            },
+            "bitwise": false,
+            "nrmse": 0.6001522182084674,
+            "cosine": 0.8049936914585792,
+            "max_abs": 227.34375,
+            "differing_values": 7862054
+          },
+          {
+            "key": "step_0_branch_0_up_3_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "c245b33f3eb99d4da481e38cebf84bdffbb5a396d05abe4a4ab01bb9c8a12f4d"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "104b47cdcb06433348567d1a473dd06cb9c860c552e9157f68f274e5ba797446"
+            },
+            "bitwise": false,
+            "nrmse": 0.43277942889922905,
+            "cosine": 0.9028683688054499,
+            "max_abs": 26.765625,
+            "differing_values": 15721870
+          },
+          {
+            "key": "step_0_branch_0_up_3_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "8eaf171a5b1799379f1135dbce92e661b1da214ff7a5f9b5efd0c769569af1f3"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "d27d68ab15bd7f9c42fc1b18d0636a1adffdd48f7cdd174d12877c7399aa5fc5"
+            },
+            "bitwise": false,
+            "nrmse": 0.44080423421344755,
+            "cosine": 0.9081989015252561,
+            "max_abs": 6.36328125,
+            "differing_values": 15721777
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.norm",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "c3fd8465f5446d8f2a114ecd3bd4f36a65ac4de6de85bc8eb3eb7728fc5fd86a"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "9fa4bf23576f3982d3963046a0026ba60a269b64a0d5354e7f7facf4fda5e1ae"
+            },
+            "bitwise": false,
+            "nrmse": 0.42292137187943335,
+            "cosine": 0.9146232877049932,
+            "max_abs": 2.742919921875,
+            "differing_values": 15706620
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "f4ec17cc96eab58b643fa479e37bb36ba9b1b63918267d015e5b3e7c89fe71e7"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "3ffa7bca9791fcd8435ee9caa9ddea26d0549fb67922a42e94faaee0a9d617d3"
+            },
+            "bitwise": false,
+            "nrmse": 0.34506918926339336,
+            "cosine": 0.9460587123028438,
+            "max_abs": 3.8828125,
+            "differing_values": 15719216
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.norm1",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "ef8c18019ae949b815ac8742d1c238ddeee5857dac21d562ed8841be8d35eba9"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "1580446d3a66eed1e567f4af5bf32b26a93df2342f721cd95c42f1202ba51a5d"
+            },
+            "bitwise": false,
+            "nrmse": 0.003625609407293912,
+            "cosine": 0.9999934274703964,
+            "max_abs": 0.03084564208984375,
+            "differing_values": 14336160
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.self_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "47b6b4928b4b16c88e51aca83a340dc31a479f4e245ee7efd41e751a1e34d334"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "c905d62c2abd0729976463ba4757959d045a389d73771aa3e29481e874030101"
+            },
+            "bitwise": false,
+            "nrmse": 0.0008415956733067508,
+            "cosine": 0.9999996467761711,
+            "max_abs": 0.008056640625,
+            "differing_values": 10873057
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.self_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "6fba313bfc94f345fe6dc24bf0bffb7b5831f0b7c9e366433dce4c147302466a"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "783fe25a4fb54988ab2bb9e026877e1f1e513326053a8762c8f27fc30d59a9b8"
+            },
+            "bitwise": false,
+            "nrmse": 0.002358507168643341,
+            "cosine": 0.9999972187199043,
+            "max_abs": 0.0390625,
+            "differing_values": 14032527
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.reference_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "59433e4adcbefaba5033731036ab55f9c1cf4ac209830c63d44cbc3017e7ca4b"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "b4be23d44e6d84d0a7ae51160e09928601fbd5e4a6aa436cae317f1a56e72c0d"
+            },
+            "bitwise": false,
+            "nrmse": 0.0,
+            "cosine": null,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.reference_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "6fba313bfc94f345fe6dc24bf0bffb7b5831f0b7c9e366433dce4c147302466a"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "783fe25a4fb54988ab2bb9e026877e1f1e513326053a8762c8f27fc30d59a9b8"
+            },
+            "bitwise": false,
+            "nrmse": 0.002358507168643341,
+            "cosine": 0.9999972187199043,
+            "max_abs": 0.0390625,
+            "differing_values": 14032527
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.multiview_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "48f5a009346abf9c44e6871344c2a27da576da5989a650cba7b66e50d91009c0"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "a682ef4d615fdfe708405e909e4cea9cba7bfb4c19571006fa91e23ea584641f"
+            },
+            "bitwise": false,
+            "nrmse": 0.0012148361362015183,
+            "cosine": 0.9999992678952622,
+            "max_abs": 0.003662109375,
+            "differing_values": 12005072
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.multiview_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "f40e6d0f21607821eeab045a53c1f0dde461771d5c58f98af453b0028cc51925"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "9e5557e2622bb8af0d885755476e87c84d8183a942ba772bf0f3a9205914c7f3"
+            },
+            "bitwise": false,
+            "nrmse": 0.00224079723752289,
+            "cosine": 0.9999974894134138,
+            "max_abs": 0.0390625,
+            "differing_values": 13952767
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.norm2",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "1d51bf2ad9977bde9040868a8d24ced86609a8cd42ba209f09849c8154df4ed4"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "82cbb42043689b31247377c16f5e18270422fd35cbe1138dccb6b2f353d3653a"
+            },
+            "bitwise": false,
+            "nrmse": 0.0022828410344065833,
+            "cosine": 0.9999973943490355,
+            "max_abs": 0.015625,
+            "differing_values": 13764787
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.text_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "8c2cc36abfb96ac1f3cf61d591a83ec3c67f094deb3a270f6eef4e7077415699"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "b554b04128042569c9a7884265f79a5b4bea4c459bd8ba7332faa43f632afeb4"
+            },
+            "bitwise": false,
+            "nrmse": 0.0034350026417324076,
+            "cosine": 0.999994100389985,
+            "max_abs": 0.005767822265625,
+            "differing_values": 7334757
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.text_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "5554af84ce34793e41a946ecb950e29e19af6747a348027951df6808399b88aa"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "e16f4cfacdf3695d7b77907995d407d89750bdabe644b34f615ec721e275aaac"
+            },
+            "bitwise": false,
+            "nrmse": 0.0021665452832067772,
+            "cosine": 0.9999976530388845,
+            "max_abs": 0.0390625,
+            "differing_values": 13973342
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.dino_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "2e3b2bce84ead92e5d68252c05429e0b0c2caa3ae4da3be136e5c229dd600c7d"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "200388ca21907b07632788a914856d3249abb03cf4f466bfc1f6d9ce46b2b8d9"
+            },
+            "bitwise": false,
+            "nrmse": 0.003949135160424803,
+            "cosine": 0.9999922022243906,
+            "max_abs": 0.013671875,
+            "differing_values": 14484062
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.dino_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "b56e83918a617a7413cc3d0abb14790956d6caefaee721e18155952f735718ad"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "7d6fcbd684443e7a5df726ed52052b3865e734c7fc3f271af9077cbfbb79256f"
+            },
+            "bitwise": false,
+            "nrmse": 0.002120867376954246,
+            "cosine": 0.999997750982767,
+            "max_abs": 0.04296875,
+            "differing_values": 14108687
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.norm3",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "e8532ca782abe2e9ec4dbeaae8656e299f0c2d4f0b90cc9c43089258f4069f98"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "a6e1b011a01ab5467d85087b2ed2bbceca440904027355cbef225669d9d40cba"
+            },
+            "bitwise": false,
+            "nrmse": 0.0033462054646451757,
+            "cosine": 0.9999944015719348,
+            "max_abs": 0.0244140625,
+            "differing_values": 14000180
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.feed_forward_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "df651c270a6417c62424a25d4d06da95e2a23798eaa2a6c4cf97f4417357653f"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "59d02a79e2feae5637d4eb70e6b0c176717a97aff9d5d12e43d4a983cf378754"
+            },
+            "bitwise": false,
+            "nrmse": 0.0023179119552310355,
+            "cosine": 0.9999973136949013,
+            "max_abs": 0.041015625,
+            "differing_values": 13487106
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.feed_forward",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "0c2fe01c1a9d1f3a28f0cc3eeae97e76071942036fa25573ac4ffeec0f215464"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "45269112b34e0223d97f37939458f13af241446ddc4d566e16dabd72e9f46f57"
+            },
+            "bitwise": false,
+            "nrmse": 0.0022350760686205865,
+            "cosine": 0.9999975022255557,
+            "max_abs": 0.044921875,
+            "differing_values": 13477508
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.proj_out",
+            "left": {
+              "shape": [
+                12,
+                64,
+                64,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "6646dafb96e4a7a63250d9bdc33005db13d02218bab80188cc25274cff4a0a49"
+            },
+            "right": {
+              "shape": [
+                12,
+                64,
+                64,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "fbf361f391751821329414e93c1c392a6434fc8b0399e8ded92c14bf0f10d5e4"
+            },
+            "bitwise": false,
+            "nrmse": 0.3005402893718546,
+            "cosine": 0.9557887160830554,
+            "max_abs": 82.65625,
+            "differing_values": 15709883
+          },
+          {
+            "key": "step_0_branch_0_up_3_2_0.residual",
+            "left": {
+              "shape": [
+                12,
+                64,
+                64,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "81cfa34775f5a7c76ee34346c526646182e51d748c915fb5de0f3b4c228fbfa2"
+            },
+            "right": {
+              "shape": [
+                12,
+                64,
+                64,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "72b0b4e5cd879debc6117ace14cc8cce4a049434cc900445431ad90b9d2d8ce0"
+            },
+            "bitwise": false,
+            "nrmse": 0.1790995513641159,
+            "cosine": 0.9844004388242374,
+            "max_abs": 86.21875,
+            "differing_values": 15704362
+          },
+          {
+            "key": "noise_0",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "79803653d6378116ec0bf38faf64133487df2ce6a0d6d27e34988b0e586249e3"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "bb8ff42d0a609d309590d05c682d6b82f63ab7f3c62aa17a9d2adea141ca8767"
+            },
+            "bitwise": false,
+            "nrmse": 0.0008709791948580263,
+            "cosine": 0.9999996208268848,
+            "max_abs": 0.0244140625,
+            "differing_values": 348563
+          },
+          {
+            "key": "guided_0",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "be24712c3ad0ea701dd0587f0d6f16abd141d34c4ebea36bd530dfb88b12df27"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "4ca1b5986e887f3c8387ff17d8d9c2b3d6ab52a63152e974320d63f3f81bb8c4"
+            },
+            "bitwise": false,
+            "nrmse": 0.0023829374199769663,
+            "cosine": 0.9999971658023638,
+            "max_abs": 0.11328125,
+            "differing_values": 150196
+          }
+        ],
+        "selected CFG branch": [
+          {
+            "key": "noise_0",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "a685dac092a8959bdb840e52b900a6bba3785676021f9a9c4e25148cb8a45803"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "b72929af111673eff63cab96f006755988c0858a81129fdb7297b9d1b5badffd"
+            },
+            "bitwise": false,
+            "nrmse": 0.00082222156204072,
+            "cosine": 0.9999996663894187,
+            "max_abs": 0.01171875,
+            "differing_values": 116444
+          }
+        ],
+        "Python and historical Swift trajectory endpoints": [
+          {
+            "key": "noise_0",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "a82491af48633614a3b9a84991cb802174fbd5eb562b2fb2587ad57e00ff08f4"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "79803653d6378116ec0bf38faf64133487df2ce6a0d6d27e34988b0e586249e3"
+            },
+            "bitwise": false,
+            "nrmse": 0.000872899200768534,
+            "cosine": 0.9999996191914118,
+            "max_abs": 0.02618408203125,
+            "differing_values": 350354
+          },
+          {
+            "key": "guided_0",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "c28b407f0e79b8e7a626dbd1621d513a5bbd21a16f57bed60b7f4ee033e384c1"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "be24712c3ad0ea701dd0587f0d6f16abd141d34c4ebea36bd530dfb88b12df27"
+            },
+            "bitwise": false,
+            "nrmse": 0.0023416657519925157,
+            "cosine": 0.999997260819865,
+            "max_abs": 0.125,
+            "differing_values": 150258
+          }
+        ]
+      },
+      "candidate_fixture_tensors_bitwise_equal": 27
+    },
+    "step_11_branch_0": {
+      "raw_comparison_sha256": "4bebcd053e9c3f5e7df452a22f4b4c95e669983a39170098f525d7ef40f52165",
+      "output_sha256": {
+        "historical_control": "80a500baf09381206b32e853f4e567613763b31ed864bcd3e397dc0297ebd393",
+        "historical_capture": "2c88483163bd78366d7c762a1d92866fa078a35f37bded42ce3b0b3c5e99672d",
+        "current_control": "b9bdbd2967550d34f4caeeb3257f63fbcbe1fb2607fa541015d9d53acddf66a6",
+        "current_capture": "75ea76b2811856e540095042bd80dbc7cb5eec417a27fc476a2b6d4eb99c0e49"
+      },
+      "tensors": {
+        "historical capture control": [
+          {
+            "key": "model_input",
+            "left": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "872e607d1912828607250eff3f701606c068c2961ff528b1b7433677b15083a6"
+            },
+            "right": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "872e607d1912828607250eff3f701606c068c2961ff528b1b7433677b15083a6"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "paint_dino",
+            "left": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "right": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "timestep",
+            "left": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "534c8fab61220a1b6d38a9af3b3d37c030b15ee36211031b135e294669438f69"
+            },
+            "right": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "534c8fab61220a1b6d38a9af3b3d37c030b15ee36211031b135e294669438f69"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "noise_11",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "00e939b004f26f24e767b7cfbe76822916933d132fd982add76f7e1272f9ceee"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "00e939b004f26f24e767b7cfbe76822916933d132fd982add76f7e1272f9ceee"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "guided_11",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "9bcbfe0dd782fd85a11f64634b287346ab92a727526f32928bf52ee3cb304526"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "9bcbfe0dd782fd85a11f64634b287346ab92a727526f32928bf52ee3cb304526"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          }
+        ],
+        "current capture control": [
+          {
+            "key": "model_input",
+            "left": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "872e607d1912828607250eff3f701606c068c2961ff528b1b7433677b15083a6"
+            },
+            "right": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "872e607d1912828607250eff3f701606c068c2961ff528b1b7433677b15083a6"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "paint_dino",
+            "left": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "right": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "timestep",
+            "left": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "534c8fab61220a1b6d38a9af3b3d37c030b15ee36211031b135e294669438f69"
+            },
+            "right": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "534c8fab61220a1b6d38a9af3b3d37c030b15ee36211031b135e294669438f69"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "noise_11",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "59a6d263725a2d2039f206636e92e6536afe98683404b97598ee9fa40c36a093"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "59a6d263725a2d2039f206636e92e6536afe98683404b97598ee9fa40c36a093"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 0.9999999999999999,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "guided_11",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "a9d0c7374d773e91a6bd62d940b7270bf13510fa6d26ef05133475cfa41db90f"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "a9d0c7374d773e91a6bd62d940b7270bf13510fa6d26ef05133475cfa41db90f"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          }
+        ],
+        "historical trajectory reproduction": [
+          {
+            "key": "noise_11",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "00e939b004f26f24e767b7cfbe76822916933d132fd982add76f7e1272f9ceee"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "00e939b004f26f24e767b7cfbe76822916933d132fd982add76f7e1272f9ceee"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "guided_11",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "9bcbfe0dd782fd85a11f64634b287346ab92a727526f32928bf52ee3cb304526"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "9bcbfe0dd782fd85a11f64634b287346ab92a727526f32928bf52ee3cb304526"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          }
+        ],
+        "matched inputs, projections and boundaries": [
+          {
+            "key": "model_input",
+            "left": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "872e607d1912828607250eff3f701606c068c2961ff528b1b7433677b15083a6"
+            },
+            "right": {
+              "shape": [
+                36,
+                12,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "872e607d1912828607250eff3f701606c068c2961ff528b1b7433677b15083a6"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "paint_dino",
+            "left": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "right": {
+              "shape": [
+                3,
+                1028,
+                1024
+              ],
+              "dtype": "float16",
+              "sha256": "b7b66766bc387f262a22b8d8a5f00c87a4f82e71a311c7c1b788fb45533ab6dd"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "timestep",
+            "left": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "534c8fab61220a1b6d38a9af3b3d37c030b15ee36211031b135e294669438f69"
+            },
+            "right": {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "sha256": "534c8fab61220a1b6d38a9af3b3d37c030b15ee36211031b135e294669438f69"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "step_11_branch_0_down_0_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "2a21350eb3dfe9cb7146b365eeee38186fcfbfe00f340dacd4fbbdbfdad52707"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "2a21350eb3dfe9cb7146b365eeee38186fcfbfe00f340dacd4fbbdbfdad52707"
+            },
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 0.9999999999999999,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "step_11_branch_0_down_0_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "a5e9f047e8f7a7deb0672ef357bfd8a7a31f5dba025eb591856c8a80b44a8157"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "7168d50af43f0810f821e9960a0717d4956f162dabeb018a89a133dde6ea500f"
+            },
+            "bitwise": false,
+            "nrmse": 0.09960746373036891,
+            "cosine": 0.995182508699854,
+            "max_abs": 0.6435546875,
+            "differing_values": 15698390
+          },
+          {
+            "key": "step_11_branch_0_down_1_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "2acb0fe200403a1fc35b2040f503bcf99a67e773d8ffade22d068bedef16c98c"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "c27f45e6c2b3e8d463cfc9ccd9e46089f4e0a255994bc9395ddd5df4fac5eaed"
+            },
+            "bitwise": false,
+            "nrmse": 0.14735634479722215,
+            "cosine": 0.9891861175188363,
+            "max_abs": 1.568115234375,
+            "differing_values": 7853434
+          },
+          {
+            "key": "step_11_branch_0_down_1_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "64087856c90aca6807e10a19039ec6ef3e30520af6122673db9a1285d787133b"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "1f3ef86f1a609982993d56f07ec33790458a91d9818d6a2714e31085cd20cbb7"
+            },
+            "bitwise": false,
+            "nrmse": 0.18134344973804073,
+            "cosine": 0.9836247687009769,
+            "max_abs": 2.3623046875,
+            "differing_values": 7856371
+          },
+          {
+            "key": "step_11_branch_0_down_2_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "fe0f04c548869823555ebf0ea1e1f0a5325c254f4ba7815171521fb360cbf838"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "eaa9a27f935b1cc2a5204bea58802f161ee1c6ff96dc845f215ca9d57dcc04ae"
+            },
+            "bitwise": false,
+            "nrmse": 0.16954360337738147,
+            "cosine": 0.9856613346136706,
+            "max_abs": 2.8046875,
+            "differing_values": 3928244
+          },
+          {
+            "key": "step_11_branch_0_down_2_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "b95620baf050ddcb0559e31c951253819a1e717d0b1446a5518207b31cd2206f"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "c62ad41decd17d8175c8512d121be99aefb1fe63682495900e6a8a74c6fc82b9"
+            },
+            "bitwise": false,
+            "nrmse": 0.20997024352264057,
+            "cosine": 0.9779074206189535,
+            "max_abs": 7.46875,
+            "differing_values": 3929335
+          },
+          {
+            "key": "step_11_branch_0_mid_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                64,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "30b728c47669de2db9de0cd55fe76a636d59d3aeee865ae3368167db3506cd7c"
+            },
+            "right": {
+              "shape": [
+                12,
+                64,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "6070dc1524b2f702650ab8b9ece52028f667aeb18d32e47476913f3123b53f8c"
+            },
+            "bitwise": false,
+            "nrmse": 0.20924897871175305,
+            "cosine": 0.9778966098145311,
+            "max_abs": 1.728515625,
+            "differing_values": 982092
+          },
+          {
+            "key": "step_11_branch_0_up_1_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "3002158778808e3c38815681ed47d434c6e9087192358e583427fedbaf3cbba0"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "70b674b1efb3414fb28e577270601511e1c4d02d6a366984c3e628259a8ec7d6"
+            },
+            "bitwise": false,
+            "nrmse": 0.23688138457693983,
+            "cosine": 0.9718118693946393,
+            "max_abs": 6.8125,
+            "differing_values": 3929004
+          },
+          {
+            "key": "step_11_branch_0_up_1_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "af560d8f512d726e892b4bb42a73c818f029bcaa902f147d9e7549f3c7cfd4e7"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "6ad2851b04b9cd2632fdd561c7f1f04ff98a991052acb580b0aa5cebd67285eb"
+            },
+            "bitwise": false,
+            "nrmse": 0.27694239112758096,
+            "cosine": 0.9615562347767509,
+            "max_abs": 10.5625,
+            "differing_values": 3929693
+          },
+          {
+            "key": "step_11_branch_0_up_1_2_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "e661acd523baa9197a0f9470988b76be6d92203c1aacc590b9166949cfafa71d"
+            },
+            "right": {
+              "shape": [
+                12,
+                256,
+                1280
+              ],
+              "dtype": "float16",
+              "sha256": "69e8c95736e55118bd0dee8256176daa2908c93b0bb8ad35d338288b954a4f71"
+            },
+            "bitwise": false,
+            "nrmse": 0.2042340730656468,
+            "cosine": 0.9792391112985227,
+            "max_abs": 78.25,
+            "differing_values": 3929605
+          },
+          {
+            "key": "step_11_branch_0_up_2_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "8f90edae1fac3260b30b7fd960e28edebdd3215ffb4f1a74d898c85d3533e50a"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "5ba454a210233cfada4ed671352b804f1c598f45546d8573fca819cf9f7707e6"
+            },
+            "bitwise": false,
+            "nrmse": 0.18945498118994683,
+            "cosine": 0.9819058237975831,
+            "max_abs": 84.5,
+            "differing_values": 7858195
+          },
+          {
+            "key": "step_11_branch_0_up_2_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "f537f14993fb5b47fccc9623955b70dbc61e8eebbbba3d8c2b93c63528196205"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "972613c3a4f2f48b4d1459fdb5c6da6941b1272da8d7b27ecd755fa6d067b039"
+            },
+            "bitwise": false,
+            "nrmse": 0.19975070677898402,
+            "cosine": 0.9798703230604946,
+            "max_abs": 34.0,
+            "differing_values": 7857456
+          },
+          {
+            "key": "step_11_branch_0_up_2_2_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "fb03fb7de34a44bed82099728729aea563496678df90902d1df984a54f9a46a6"
+            },
+            "right": {
+              "shape": [
+                12,
+                1024,
+                640
+              ],
+              "dtype": "float16",
+              "sha256": "c7640b84b40224a9954c6bf93b53e7063a4e8838077da77ad3a588087d5037e2"
+            },
+            "bitwise": false,
+            "nrmse": 0.21439523613201159,
+            "cosine": 0.9769480547685527,
+            "max_abs": 21.125,
+            "differing_values": 7857083
+          },
+          {
+            "key": "step_11_branch_0_up_3_0_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "1a52708407966eadb7637b3202c45dab561e6e75c9479ab6101923ba6af5656c"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "b005f2bc488f66279bd3ea2dc80f37a73046fb19880cbd289a2650e324b22128"
+            },
+            "bitwise": false,
+            "nrmse": 0.11704036717376703,
+            "cosine": 0.9931670193400588,
+            "max_abs": 2.46875,
+            "differing_values": 15700278
+          },
+          {
+            "key": "step_11_branch_0_up_3_1_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "3ef715fac1208486f6af38cbeeec150fcff9850520c73ae26529ec60e8057f3e"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "98682e7772a531c5b75511ed312281b67e9a70b55567ea846723dfa33bb11ad7"
+            },
+            "bitwise": false,
+            "nrmse": 0.14195447799115612,
+            "cosine": 0.9902384447335894,
+            "max_abs": 3.25,
+            "differing_values": 15697729
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.norm",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "94812e2bb41f1ccdc618594bb32f3752c8082c574afbc02f507c63faae459cbe"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "16d0cd717c95ecb968e7ba67420e87d4b5a28876e4d83803b2f0874351b62861"
+            },
+            "bitwise": false,
+            "nrmse": 0.12370484759166257,
+            "cosine": 0.9923835349320989,
+            "max_abs": 1.13330078125,
+            "differing_values": 15626578
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.proj_in",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "af02df04802f178045e0440f12eabb3a5f4c4997333319fab496c19185f33c87"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "4e4712d6d909069422a8cdd275f586564dae39040160c6a741ad9683c4f49831"
+            },
+            "bitwise": false,
+            "nrmse": 0.11082710343751717,
+            "cosine": 0.9939640810295376,
+            "max_abs": 2.24169921875,
+            "differing_values": 15693418
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.norm1",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "30d2489462f2b176f0225b44f6a053368c7cf2287c9af4bcb32f10df30e6df73"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "8d1fd4487e308cf015e5f9a85dc7517d05ccd5b803781c8077650c5ad7a7cd57"
+            },
+            "bitwise": false,
+            "nrmse": 0.004440183162747598,
+            "cosine": 0.9999901423761831,
+            "max_abs": 0.060302734375,
+            "differing_values": 14367663
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.self_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "3dcbe8aebc13fca3ca030ddde999a82027fb337ac4fb77c7897c17f0fa65cc77"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "395660962b6ae816f710b65a84784d6971617c505b8ae731a4c00bb25a8ba4bd"
+            },
+            "bitwise": false,
+            "nrmse": 0.0017881035059988724,
+            "cosine": 0.999998401357985,
+            "max_abs": 0.02392578125,
+            "differing_values": 11272915
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.self_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "650ab570bfbfe0e9c04d7be81a8337acde639428ad1b897cf4a634e97f7abf34"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "cfcaac2d22c7725b5e009e8137eb16de8508909eca0fa041992a7a8694414d9a"
+            },
+            "bitwise": false,
+            "nrmse": 0.0028951190120528017,
+            "cosine": 0.9999958091601507,
+            "max_abs": 0.04931640625,
+            "differing_values": 14270690
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.reference_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "960d9d20f9b793f68ba0555a53f24ceb647cf6c2882a4a776b3473c36eb4e57e"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "29588488c3aa1c26a3441d072ce81e96407d5fc4b564f83bed5b36fb6b1457d3"
+            },
+            "bitwise": false,
+            "nrmse": 0.0,
+            "cosine": null,
+            "max_abs": 0.0,
+            "differing_values": 0
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.reference_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "650ab570bfbfe0e9c04d7be81a8337acde639428ad1b897cf4a634e97f7abf34"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "cfcaac2d22c7725b5e009e8137eb16de8508909eca0fa041992a7a8694414d9a"
+            },
+            "bitwise": false,
+            "nrmse": 0.0028951190120528017,
+            "cosine": 0.9999958091601507,
+            "max_abs": 0.04931640625,
+            "differing_values": 14270690
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.multiview_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "58a61fc95e789588e6c57d7bed8f59e0bb85319203e684b3aae068595f704438"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "ebb74f13b21e7726fd548de39f24d1fa1314cde8bbcaed272e3687492ae099f0"
+            },
+            "bitwise": false,
+            "nrmse": 0.0023222724869837387,
+            "cosine": 0.9999973037328502,
+            "max_abs": 0.00830078125,
+            "differing_values": 11178935
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.multiview_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "b9ab6f4a84b976f839ff46f2376ecaa145bec902f87efd639ceb5087c32eb269"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "51d197058d53ad6a802c5fdd53998672a54e0ed178bf81dd5303fad9a5c647e2"
+            },
+            "bitwise": false,
+            "nrmse": 0.002781704837567877,
+            "cosine": 0.999996131092084,
+            "max_abs": 0.05078125,
+            "differing_values": 14157544
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.norm2",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "24c441dd17b6944fc8aec55a83feec0471f207fd6be0ba312bceee25740f8605"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "0ef8638e500315a5db3c7af9ecd8ac16fbd2b1054c32e0a714c730c132b0844e"
+            },
+            "bitwise": false,
+            "nrmse": 0.0027662217046462746,
+            "cosine": 0.9999961740078848,
+            "max_abs": 0.019287109375,
+            "differing_values": 13934298
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.text_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "af1d74a6396688ca562ea37a70867de78e661ceee6f9902d2e48c9ef22aae1e7"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "e42cde32b777fc2e4ab50cf28516bf2276281763e31b7251aa501cb57b4dd03f"
+            },
+            "bitwise": false,
+            "nrmse": 0.004121249871276863,
+            "cosine": 0.9999915076610163,
+            "max_abs": 0.01318359375,
+            "differing_values": 7342045
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.text_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "88d5adc0dd39804bfab68e9abcaae31b2c12c5942e90fd68909fe2338f09f4ae"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "b30ae26d75d431b418c184f0c5584a7d3af52e8928841b3ae748e52d0f19b6cd"
+            },
+            "bitwise": false,
+            "nrmse": 0.0027130265561177147,
+            "cosine": 0.999996319781402,
+            "max_abs": 0.05078125,
+            "differing_values": 14196264
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.dino_attention_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "736f0def9a660de15f89fc764193db41dd7c6ec04dd2ac17cb9a88eba391979d"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "da52c68fd9cf06571fa5d5977b1733771f205560616fd9bd834cb8b235d1987f"
+            },
+            "bitwise": false,
+            "nrmse": 0.005679357928570694,
+            "cosine": 0.9999838729610122,
+            "max_abs": 0.033935546875,
+            "differing_values": 14764395
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.dino_attention",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "d6ad9246355b9bb4c269bb92b49b3d436a921a524e8efd0f33fdc04c43c0e879"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "dd9f71bbb65ecd0288ff1a03b8a9f4f060d011983c87ab36917184b8b6d79fd4"
+            },
+            "bitwise": false,
+            "nrmse": 0.002668670232737799,
+            "cosine": 0.9999964391312194,
+            "max_abs": 0.0546875,
+            "differing_values": 14385267
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.norm3",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "358e21b05d5aa52ef889c7478658a7e62daac791d2b54db5a0e047d63c424b52"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "d2ad0e22ab774078dc39f37909bb7031a2252973bf8863bbb7d6bb4925566725"
+            },
+            "bitwise": false,
+            "nrmse": 0.00454609195159652,
+            "cosine": 0.9999896664738649,
+            "max_abs": 0.0537109375,
+            "differing_values": 14289422
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.feed_forward_delta",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "7aadee40c1850991e0164c92fde4aa9e7b26052ed56830c546dce2b05851262d"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "7e640fb2743700431a7bc6e97a5969b25a933e2480531df1ee37a8cab0026163"
+            },
+            "bitwise": false,
+            "nrmse": 0.004604752213684699,
+            "cosine": 0.9999893984319068,
+            "max_abs": 0.0770263671875,
+            "differing_values": 14079170
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.feed_forward",
+            "left": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "9dc739ca1c2492621244abb88f60d94cc24ba038034efff3f897b44e7551cd21"
+            },
+            "right": {
+              "shape": [
+                12,
+                4096,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "eeb0c74347f8ce48a09b668d9daf18c717a6ecc9240685063aa45ec218aa047a"
+            },
+            "bitwise": false,
+            "nrmse": 0.003774129529459082,
+            "cosine": 0.9999928779596752,
+            "max_abs": 0.0966796875,
+            "differing_values": 14080247
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.proj_out",
+            "left": {
+              "shape": [
+                12,
+                64,
+                64,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "e034da07a4ae8627fddfb1065355f3d73e27e673700067d3ae7a77b4c789963a"
+            },
+            "right": {
+              "shape": [
+                12,
+                64,
+                64,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "579d27eaca2c4d572377d27c4a29171606dac48f9013ac4adde77560bea4bfc7"
+            },
+            "bitwise": false,
+            "nrmse": 0.11973572837153092,
+            "cosine": 0.992925975961869,
+            "max_abs": 11.03515625,
+            "differing_values": 15674156
+          },
+          {
+            "key": "step_11_branch_0_up_3_2_0.residual",
+            "left": {
+              "shape": [
+                12,
+                64,
+                64,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "67a0e89a73557219bcedc41f25428847e66fec119afe3b39d264aa7a4a2bb2ea"
+            },
+            "right": {
+              "shape": [
+                12,
+                64,
+                64,
+                320
+              ],
+              "dtype": "float16",
+              "sha256": "93dded2beb6df8e5c1b2331c0793df7d8d7e601716f27cf9831e52280c9717c2"
+            },
+            "bitwise": false,
+            "nrmse": 0.08788104301184346,
+            "cosine": 0.996147877115583,
+            "max_abs": 12.4765625,
+            "differing_values": 15644200
+          },
+          {
+            "key": "noise_11",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "00e939b004f26f24e767b7cfbe76822916933d132fd982add76f7e1272f9ceee"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "59a6d263725a2d2039f206636e92e6536afe98683404b97598ee9fa40c36a093"
+            },
+            "bitwise": false,
+            "nrmse": 0.0012961843053113133,
+            "cosine": 0.9999991599531275,
+            "max_abs": 0.0224609375,
+            "differing_values": 397302
+          },
+          {
+            "key": "guided_11",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "9bcbfe0dd782fd85a11f64634b287346ab92a727526f32928bf52ee3cb304526"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "a9d0c7374d773e91a6bd62d940b7270bf13510fa6d26ef05133475cfa41db90f"
+            },
+            "bitwise": false,
+            "nrmse": 0.008324196139257146,
+            "cosine": 0.9999653542243983,
+            "max_abs": 0.169921875,
+            "differing_values": 163276
+          }
+        ],
+        "selected CFG branch": [
+          {
+            "key": "noise_11",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "498e84e74a00db47658308dffe690cc9351103818e9b826b988a6f7b2547a5d3"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "d6148769b0442929878c49e0676313cdcee51163a3ef7a8f7e3cb04c8537fe16"
+            },
+            "bitwise": false,
+            "nrmse": 0.0012774980862742798,
+            "cosine": 0.9999991839990249,
+            "max_abs": 0.017578125,
+            "differing_values": 132080
+          }
+        ],
+        "Python and historical Swift trajectory endpoints": [
+          {
+            "key": "noise_11",
+            "left": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "c6a2ca23a5d27656e9c1d9fa94e2fd15fba1320d30a73720839830992b6ca0f4"
+            },
+            "right": {
+              "shape": [
+                36,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "00e939b004f26f24e767b7cfbe76822916933d132fd982add76f7e1272f9ceee"
+            },
+            "bitwise": false,
+            "nrmse": 0.0032155569822045886,
+            "cosine": 0.9999948300850748,
+            "max_abs": 0.174163818359375,
+            "differing_values": 507214
+          },
+          {
+            "key": "guided_11",
+            "left": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "5b2c4c365360d421452e6bf32b34997cf53d4b171e813af43d48c4d278feef28"
+            },
+            "right": {
+              "shape": [
+                12,
+                4,
+                64,
+                64
+              ],
+              "dtype": "float16",
+              "sha256": "9bcbfe0dd782fd85a11f64634b287346ab92a727526f32928bf52ee3cb304526"
+            },
+            "bitwise": false,
+            "nrmse": 0.010182549292651801,
+            "cosine": 0.9999481576097775,
+            "max_abs": 0.3623046875,
+            "differing_values": 182988
+          }
+        ]
+      },
+      "candidate_fixture_tensors_bitwise_equal": 27
+    }
+  },
+  "conditions_file_sha256": "4847acb548ee3b8060fffeb6073963ad19d64dfb7613ca418849b0cbdd536dda",
+  "historical_source_archive_sha256": "44ee7ed61b879ead4e55487fb3529947753a2505b8a59cb1d2dad95930a73b9f",
+  "current_commit": "63a71a65af79996254e1eef7a9db366628e5ab83",
+  "normalization": "L2(left - right) / L2(left)"
+}
