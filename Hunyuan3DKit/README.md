@@ -277,6 +277,15 @@ Python noise predictions. The comparator checks the exact timestep and sigma arr
 then requires NRMSE ≤ 0.01 and cosine ≥ 0.9999 for every branch, guided prediction
 and latent (75 checks, or 30 for scheduler-only). A failed comparison exits nonzero.
 
+To isolate one prediction, add a final zero-based step selector, for example
+`--stream-inner-weights --step=14`. For indices 1–14, this reads the previous
+Float16 latent from the oracle and combines it with the original model input's
+geometry channels; index 0 uses the original model input directly. The output
+contains only `model_input`, a one-element `timestep`, `noise_<index>` and
+`guided_<index>`. No solver step or solver history is applied. Use a fresh
+`.safetensors` path and leave `HY3D_PAINT_DIAGNOSTIC_DIR` unset for this mode.
+This is an operator diagnostic, not the 75-check trajectory comparator.
+
 To check sequential streaming against the same capture, run
 
 ```sh

@@ -245,7 +245,20 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
               !args.dropFirst(2).prefix(required).contains(where: { $0.hasPrefix("--") }) else {
             throw RuntimeError.invalidInput("Expected conditions, weights, config, output, optional trajectory and one mode")
         }
-        let option = args.dropFirst(required + 2).first ?? "batched"
+        let options = Array(args.dropFirst(required + 2))
+        let stepPrefix = "--step="
+        var modeOptions = options
+        let frozenStep: Int?
+        if let flag = modeOptions.last, flag.hasPrefix(stepPrefix) {
+            guard frozen, let index = Int(flag.dropFirst(stepPrefix.count)), (0..<15).contains(index) else {
+                throw RuntimeError.invalidInput("--step requires --paint-denoise-frozen and an index from 0 to 14")
+            }
+            frozenStep = index
+            modeOptions.removeLast()
+        } else {
+            frozenStep = nil
+        }
+        let option = modeOptions.first ?? "batched"
         let prefix = "--retain-inner-mib="
         let mode: PaintDenoisingFixture.Mode
         let budget: Int
@@ -278,7 +291,7 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
             func run() throws {
                 try withFootprintSampling(denoising: metrics, round: round) { progress in
                     try PaintDenoisingFixture.run(input: paths[0], weights: paths[1], config: paths[2], output: output,
-                                                  mode: mode, frozenTrajectory: frozen ? paths[4] : nil,
+                                                  mode: mode, frozenTrajectory: frozen ? paths[4] : nil, frozenStep: frozenStep,
                                                   diagnosticOutput: ProcessInfo.processInfo.environment["HY3D_PAINT_DIAGNOSTIC_DIR"].map { URL(fileURLWithPath: $0) },
                                                   weightAccess: mode.streamWeights ? metrics.record : nil,
                                                   stageCacheBytes: budget, cacheAccess: metrics.recordCache,
@@ -294,7 +307,7 @@ case "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-
             }
             try boundary("round_released")
         }
-        if paths.count == required + 2, let flag = args.last {
+        if modeOptions.count == 2, let flag = modeOptions.last {
             guard !frozen, mode == .sequentialStaged, flag.hasPrefix(repeatPrefix),
                   let count = Int(flag.dropFirst(repeatPrefix.count)), (2...10).contains(count),
                   flag == "\(repeatPrefix)\(count)" else {
@@ -402,7 +415,7 @@ default:
     print("BlockParity --paint-dino-q8 REFERENCE_RGB8 BUNDLE CONDITIONS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
-    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE]")
+    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14]")
     print("  Sequential streaming modes: --stream-inner-weights, --adaptive-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")

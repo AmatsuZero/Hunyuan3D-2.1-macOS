@@ -21,7 +21,7 @@ public enum PaintDenoisingFixture {
     }
 
     public static func run(input: URL, weights: URL, config: URL, output: URL,
-                           mode: Mode, frozenTrajectory: URL? = nil,
+                           mode: Mode, frozenTrajectory: URL? = nil, frozenStep: Int? = nil,
                            diagnosticOutput: URL? = nil,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
@@ -33,7 +33,16 @@ public enum PaintDenoisingFixture {
         let bounded = mode.streamWeights || mode == .bounded || mode == .sequentialBounded
         let sequentialCFG = mode == .sequential || mode == .sequentialBounded
             || mode == .sequentialStaged || mode == .reuseStages
-        try validateOutput(output)
+        let stepOutput: PaintFixtureOutput?
+        if let frozenStep {
+            guard (0..<steps).contains(frozenStep), frozenTrajectory != nil, diagnosticOutput == nil else {
+                throw RuntimeError.invalidInput("Expected a frozen step index from 0 to 14, a trajectory and no layer diagnostic directory")
+            }
+            stepOutput = try PaintFixtureOutput(output)
+        } else {
+            try validateOutput(output)
+            stepOutput = nil
+        }
         let fixture = try loadArrays(url: input)
         func tensor(_ key: String) throws -> MLXArray {
             guard let value = fixture[key] else { throw RuntimeError.missingTensor(key) }
@@ -52,11 +61,50 @@ public enum PaintDenoisingFixture {
             references: fixture.filter { $0.key.hasPrefix("down_") || $0.key.hasPrefix("mid_") || $0.key.hasPrefix("up_") },
             rotary: rope, referenceScales: MLXArray([Float(0), 1, 1]).asType(.float16), views: azimuths.count)
         var schedule = try PaintScheduler(config: config, steps: steps)
+        let frozenInput: MLXArray?
+        if let index = frozenStep, let frozenTrajectory {
+            let frozen = try loadArrays(url: frozenTrajectory)
+            if index == 0 {
+                frozenInput = initial
+            } else {
+                let key = "latent_\(index - 1)"
+                guard let previous = frozen[key], previous.shape == [12, 4, 64, 64],
+                      previous.dtype == .float16 else {
+                    throw RuntimeError.invalidInput("Expected Float16 frozen \(key) with shape [12, 4, 64, 64]")
+                }
+                frozenInput = concatenated([concatenated([previous, previous, previous], axis: 0),
+                                            initial[0..., 4...]], axis: 1)
+            }
+        } else {
+            frozenInput = nil
+        }
         try progress("load_start")
         let network = try PaintInnerUNet(safetensors: weights, streamWeights: mode.streamWeights,
                                          weightAccess: weightAccess, stageCacheBytes: stageCacheBytes,
                                          cacheAccess: cacheAccess, canRetain: canRetain)
         try progress("load_end")
+        if let index = frozenStep, let frozenInput, let stepOutput {
+            let timestep = schedule.timesteps[index]
+            try progress("step_\(index)_start")
+            let noise = try sequentialCFG
+                ? network.predictSequential(sample: frozenInput, timestep: timestep, conditions: condition,
+                                            bounded: bounded, reuseStages: mode == .reuseStages,
+                                            blockCompleted: { branch, block in
+                    try progress("step_\(index)_branch_\(branch)_\(block)_end")
+                }, branchCompleted: { branch in
+                    try progress("step_\(index)_branch_\(branch)_end")
+                })
+                : network.predict(sample: frozenInput, timestep: timestep, conditions: condition,
+                                  bounded: bounded) { block in
+                    try progress("step_\(index)_batched_\(block)_end")
+                }
+            let guided = try PaintGuidance(guidance: 3, azimuths: azimuths).combine(noise)
+            eval(noise, guided)
+            try stepOutput.publish(["model_input": frozenInput, "timestep": MLXArray([Int32(timestep)]),
+                                    "noise_\(index)": noise, "guided_\(index)": guided])
+            try progress("step_\(index)_end")
+            return
+        }
         let frozen = try frozenTrajectory.map { try loadArrays(url: $0) }
         var diagnostics: [String: MLXArray] = [:]
         var duplicateDiagnostic: String?
