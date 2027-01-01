@@ -65,4 +65,14 @@ Low Memory 通过分阶段加载和 sequential CFG 降低峰值，Robot 与 Aloe
 - **Documented**：Balanced 的策略定义和 opt-in 边界已经固定。
 - **Blocked**：#24 仍不能关闭；关闭前需要对默认入口兼容性、更多硬件或审阅后的 q8 质量门限作明确决策。
 
+## Runtime contract（2027-01-01）
+
+本阶段已在独立 `PaintEngine` 中固定执行策略契约：
+
+- `Quality` 是默认策略，只接受 dense DINO、Quality Reference UNet 和 dense Inner UNet。
+- `Balanced/q8` 只能通过 `BlockParity --paint-engine ... --balanced-q8` 显式选择，只接受 DINO q8、Reference FP16 bundle 和 Inner UNet q8。
+- 混用模型或在默认策略下传入 q8 manifest 会在推理开始前拒绝，避免把实验性 q8 静默变成默认入口。
+
+该契约的源码构建已由本机 `swift build --package-path Hunyuan3DKit --product BlockParity` 验证，结论为 **Verified**。真机安装与 current-source q8 回放仍不在本阶段范围内，结论为 **Blocked**。
+
 本报告不改变 Project #1 的整体完成率，也不把 q8 或 Low Memory 的结果当作 iPhone 17 Pro Max / iPad 真机验收证据。
