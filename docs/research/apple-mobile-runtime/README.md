@@ -97,6 +97,7 @@
 | 93 | [93-paint-matched-qkv-gpu-20270101.md](93-paint-matched-qkv-gpu-20270101.md) | 真机固定 Q/K/V 后，首个注意力的跨端差异依然存在 |
 | 94 | [94-paint-sdpa-dispatch-20270101.md](94-paint-sdpa-dispatch-20270101.md) | 固定 Q/K/V 后切换 Mac 的 Metal SDPA 内核，首个自注意力输出与 iPhone 逐位一致 |
 | 95 | [95-paint-self-attention-output-projection-20270102.md](95-paint-self-attention-output-projection-20270102.md) | 同一 FP16 输入的独立回放复现首个自注意力输出投影的跨端位差 |
+| 96 | [96-paint-reference-multiview-boundary-20270102.md](96-paint-reference-multiview-boundary-20270102.md) | Robot 冻结第 4 步 Reference 与 Multiview 首次投影、RoPE 和 SDPA 的跨端对照 |
 
 ## 实验资产目录
 

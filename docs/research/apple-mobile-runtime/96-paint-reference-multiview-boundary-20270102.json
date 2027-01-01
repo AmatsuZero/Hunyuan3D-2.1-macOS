@@ -1,0 +1,314 @@
+{
+  "classification": "Verified",
+  "device_uuids": {
+    "control": "0A4BB6F7-23DA-441D-A11A-476DF63A3154",
+    "trace": "D86A6BD9-F226-4BA2-B5B7-DDDB99F57125"
+  },
+  "within_platform": {
+    "mac": {
+      "trace_vs_control_exact_tensors": 46,
+      "control_vs_prior_changed_keys": []
+    },
+    "iphone": {
+      "trace_vs_control_exact_tensors": 46,
+      "control_vs_prior_changed_keys": []
+    }
+  },
+  "input_sha256": {
+    "conditions.safetensors": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+    "frozen-trajectory.safetensors": "876a04dd04fb188dbac8578d2f1cac3940385f0460b3641c2e6e7106fe5bb90a",
+    "first-spatial-proj-in.safetensors": "d446212023b135f04869419dcf8afdf6f1e712cf752bdcf888e4dab910d9bfb6",
+    "self-attention-qkv.safetensors": "db507e7b91bea292d37ac3d16426dd7b9bbdeeca486b178748cb8c3657def3f5",
+    "assets.json": "b3c780cb21ecfb5714f8c2f64dfd0c34090dba1d615883e8e40f47d01aab93ce"
+  },
+  "capture_sha256": {
+    "mac_control": "1520810afc9d1945fb94d742ae0f136507def71223112900529c18719337f824",
+    "mac_trace": "047058f89ce6ad08b6968f2486c8237caab399c38dd95bff1c3c145c24baec7d",
+    "iphone_control": "6dca85969c77fdf77129f0c771ac45b06e5d37d365c02b971f873e911648238d",
+    "iphone_trace": "ff30d287ee7c1f04d43c295f25d8a250256b6f7d23b1c7d9ad2b2a3988ce5ef4",
+    "prior_mac": "ca117ddff526c78dab8ed92b39a812b6f965f57b9a7bf3aa4cff874f6c28fd29",
+    "prior_iphone": "ceacc3753a8e9067897cd7bc5858e8d41d458d857c7820b25057f0020d69df3f"
+  },
+  "mac_vs_iphone": {
+    "reference_input": {
+      "shape": [
+        1,
+        4096,
+        320
+      ],
+      "elements": 1310720,
+      "different_bits_elements": 0,
+      "nrmse": 0.0,
+      "cosine": 1.0,
+      "max_abs": 0.0
+    },
+    "reference_q": {
+      "shape": [
+        1,
+        24576,
+        320
+      ],
+      "elements": 7864320,
+      "different_bits_elements": 11319,
+      "nrmse": 1.3113206383212643e-05,
+      "cosine": 0.9999999999140221,
+      "max_abs": 0.001953125
+    },
+    "reference_k": {
+      "shape": [
+        1,
+        4096,
+        320
+      ],
+      "elements": 1310720,
+      "different_bits_elements": 1547,
+      "nrmse": 1.3603208781481156e-05,
+      "cosine": 0.9999999999074766,
+      "max_abs": 0.00390625
+    },
+    "reference_albedo_v": {
+      "shape": [
+        1,
+        4096,
+        320
+      ],
+      "elements": 1310720,
+      "different_bits_elements": 2796,
+      "nrmse": 1.346751295886765e-05,
+      "cosine": 0.9999999999093134,
+      "max_abs": 0.0009765625
+    },
+    "reference_material_v": {
+      "shape": [
+        1,
+        4096,
+        320
+      ],
+      "elements": 1310720,
+      "different_bits_elements": 1978,
+      "nrmse": 1.2990486938596071e-05,
+      "cosine": 0.9999999999156238,
+      "max_abs": 0.001953125
+    },
+    "reference_albedo_sdpa": {
+      "shape": [
+        1,
+        24576,
+        320
+      ],
+      "elements": 7864320,
+      "different_bits_elements": 4102599,
+      "nrmse": 0.0004876385419540884,
+      "cosine": 0.9999999391810087,
+      "max_abs": 0.00048828125
+    },
+    "reference_material_sdpa": {
+      "shape": [
+        1,
+        24576,
+        320
+      ],
+      "elements": 7864320,
+      "different_bits_elements": 4097170,
+      "nrmse": 0.0004857635559709477,
+      "cosine": 0.9999999377961456,
+      "max_abs": 0.0009765625
+    },
+    "reference_albedo_out": {
+      "shape": [
+        1,
+        24576,
+        320
+      ],
+      "elements": 7864320,
+      "different_bits_elements": 4197761,
+      "nrmse": 0.0004534951775841421,
+      "cosine": 0.9999999287195851,
+      "max_abs": 0.0001220703125
+    },
+    "reference_material_out": {
+      "shape": [
+        1,
+        24576,
+        320
+      ],
+      "elements": 7864320,
+      "different_bits_elements": 4128326,
+      "nrmse": 0.00045109488059568104,
+      "cosine": 0.9999999305441362,
+      "max_abs": 0.000244140625
+    },
+    "multiview_q": {
+      "shape": [
+        2,
+        24576,
+        320
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 17694,
+      "nrmse": 1.3491133023717823e-05,
+      "cosine": 0.999999999908995,
+      "max_abs": 0.00390625
+    },
+    "multiview_k": {
+      "shape": [
+        2,
+        24576,
+        320
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 19736,
+      "nrmse": 1.3515498786017618e-05,
+      "cosine": 0.9999999999086662,
+      "max_abs": 0.00390625
+    },
+    "multiview_v": {
+      "shape": [
+        2,
+        24576,
+        320
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 22124,
+      "nrmse": 1.3142728855964642e-05,
+      "cosine": 0.9999999999136345,
+      "max_abs": 0.001953125
+    },
+    "multiview_q_rotary": {
+      "shape": [
+        2,
+        5,
+        24576,
+        64
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 15382,
+      "nrmse": 1.4172217492454311e-05,
+      "cosine": 0.9999999998995744,
+      "max_abs": 0.00390625
+    },
+    "multiview_k_rotary": {
+      "shape": [
+        2,
+        5,
+        24576,
+        64
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 17061,
+      "nrmse": 1.4062773092929936e-05,
+      "cosine": 0.9999999999011197,
+      "max_abs": 0.00390625
+    },
+    "multiview_sdpa": {
+      "shape": [
+        2,
+        24576,
+        320
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 8032630,
+      "nrmse": 0.0004851398008666078,
+      "cosine": 0.9999999382923319,
+      "max_abs": 0.0009765625
+    },
+    "multiview_out": {
+      "shape": [
+        2,
+        24576,
+        320
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 9199551,
+      "nrmse": 0.0005010182195448401,
+      "cosine": 0.9999999255593937,
+      "max_abs": 0.0009765625
+    },
+    "norm1": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 0,
+      "nrmse": 0.0,
+      "cosine": 1.0,
+      "max_abs": 0.0
+    },
+    "reference_attention_delta": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 8326087,
+      "nrmse": 0.00045192211777476715,
+      "cosine": 0.9999999299154527,
+      "max_abs": 0.000244140625
+    },
+    "multiview_attention_delta": {
+      "shape": [
+        12,
+        4096,
+        320
+      ],
+      "elements": 15728640,
+      "different_bits_elements": 9199551,
+      "nrmse": 0.0005010182195448401,
+      "cosine": 0.9999999255593937,
+      "max_abs": 0.0009765625
+    },
+    "self_albedo_attention": {
+      "shape": [
+        6,
+        4096,
+        320
+      ],
+      "elements": 7864320,
+      "different_bits_elements": 4010705,
+      "nrmse": 0.0004923837855737934,
+      "cosine": 0.9999999369355516,
+      "max_abs": 0.0009765625
+    },
+    "self_material_attention": {
+      "shape": [
+        6,
+        4096,
+        320
+      ],
+      "elements": 7864320,
+      "different_bits_elements": 4004187,
+      "nrmse": 0.0004899003530359217,
+      "cosine": 0.9999999375803135,
+      "max_abs": 0.0009765625
+    },
+    "guided_4": {
+      "shape": [
+        12,
+        4,
+        64,
+        64
+      ],
+      "elements": 196608,
+      "different_bits_elements": 120244,
+      "nrmse": 0.002727710001657653,
+      "cosine": 0.9999962799014619,
+      "max_abs": 0.046875
+    },
+    "noise_4": {
+      "shape": [
+        36,
+        4,
+        64,
+        64
+      ],
+      "elements": 589824,
+      "different_bits_elements": 256211,
+      "nrmse": 0.0004850388397378927,
+      "cosine": 0.9999998831555127,
+      "max_abs": 0.0078125
+    }
+  }
+}

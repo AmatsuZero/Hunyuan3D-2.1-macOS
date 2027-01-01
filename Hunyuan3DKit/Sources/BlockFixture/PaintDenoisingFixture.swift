@@ -32,6 +32,16 @@ public enum PaintDenoisingFixture {
         "down_0_0_0.transformer_out", "down_0_0_0.proj_out", "down_0_0_0.residual",
     ]
 
+    private static let firstSpatialReferenceMultiviewKeys: Set<String> = [
+        "down_0_0_0.reference_input", "down_0_0_0.reference_q", "down_0_0_0.reference_k",
+        "down_0_0_0.reference_albedo_v", "down_0_0_0.reference_material_v",
+        "down_0_0_0.reference_albedo_sdpa", "down_0_0_0.reference_material_sdpa",
+        "down_0_0_0.reference_albedo_out", "down_0_0_0.reference_material_out",
+        "down_0_0_0.multiview_q", "down_0_0_0.multiview_k", "down_0_0_0.multiview_v",
+        "down_0_0_0.multiview_q_rotary", "down_0_0_0.multiview_k_rotary",
+        "down_0_0_0.multiview_sdpa", "down_0_0_0.multiview_out",
+    ]
+
     public enum Mode: String {
         case batched
         case bounded = "--bounded-eval"
@@ -51,6 +61,7 @@ public enum PaintDenoisingFixture {
                            diagnosticOutput: URL? = nil, traceFirstResNet: Bool = false,
                            traceFirstSpatial: Bool = false, traceSpatialProjInAll: Bool = false,
                            traceFirstSpatialTransformerBranch: Int? = nil,
+                           traceFirstReferenceMultiview: Bool = false,
                            substituteFirstSpatialProjIn: URL? = nil,
                            substituteFirstSelfAttentionQKV: URL? = nil,
                            recordSelfAttentionQKVDonorSHA256: ((String) -> Void)? = nil,
@@ -79,6 +90,9 @@ public enum PaintDenoisingFixture {
         guard substituteFirstSelfAttentionQKV == nil || traceFirstSpatialTransformerBranch != nil else {
             throw RuntimeError.invalidInput("Paint Q/K/V substitution requires a selected Transformer trace branch")
         }
+        guard !traceFirstReferenceMultiview || traceFirstSpatialTransformerBranch != nil else {
+            throw RuntimeError.invalidInput("Paint Reference/Multiview tracing requires a selected Transformer trace branch")
+        }
         let traceKeys: Set<String>
         let tracePrefix: String
         if traceSpatialProjInAll {
@@ -88,6 +102,9 @@ public enum PaintDenoisingFixture {
             })
             if let branch = traceFirstSpatialTransformerBranch {
                 keys.formUnion(firstSpatialTransformerKeys.map { "branch_\(branch).\($0)" })
+                if traceFirstReferenceMultiview {
+                    keys.formUnion(firstSpatialReferenceMultiviewKeys.map { "branch_\(branch).\($0)" })
+                }
                 if substituteFirstSelfAttentionQKV != nil {
                     for path in ["albedo", "material"] {
                         for operand in ["q", "k", "v"] {
@@ -208,6 +225,8 @@ public enum PaintDenoisingFixture {
                                             bounded: bounded, reuseStages: mode == .reuseStages,
                                             firstSpatialProjIn: donor,
                                             firstSelfAttentionQKV: attentionDonor,
+                                            firstReferenceMultiviewBranch: traceFirstReferenceMultiview
+                                                ? traceFirstSpatialTransformerBranch : nil,
                                             blockCompleted: { branch, block in
                     try progress("step_\(index)_branch_\(branch)_\(block)_end")
                 }, branchCompleted: { branch in

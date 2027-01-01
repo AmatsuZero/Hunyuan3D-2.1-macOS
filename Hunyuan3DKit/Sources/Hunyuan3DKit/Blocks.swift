@@ -293,6 +293,8 @@ public struct PaintTransformerBlock {
         if let rotary {
             qHeads = rotate(qHeads, cos: rotary.cos, sin: rotary.sin)
             kHeads = rotate(kHeads, cos: rotary.cos, sin: rotary.sin)
+            diagnostic?("q_rotary", qHeads)
+            diagnostic?("k_rotary", kHeads)
         }
         let attended = attention(qHeads, kHeads, v)
         diagnostic?("attention", attended)
@@ -333,18 +335,29 @@ public struct PaintTransformerBlock {
     }
 
     private func referenceAttention(_ albedo: MLXArray, reference: MLXArray,
-                                    batch: Int, views: Int, sequence: Int, width: Int) throws -> MLXArray {
+                                    batch: Int, views: Int, sequence: Int, width: Int,
+                                    diagnostic: ((String, MLXArray) -> Void)? = nil) throws -> MLXArray {
         let q = try projection("attn_ref", "q", albedo.reshaped(batch, views * sequence, width))
         let k = try projection("attn_ref", "k", reference)
         let vA = try projection("attn_ref", "v", reference)
         let vM = try projection("attn_ref", "v", reference, suffix: "_mr")
+        diagnostic?("reference_input", reference)
+        diagnostic?("reference_q", q)
+        diagnostic?("reference_k", k)
+        diagnostic?("reference_albedo_v", vA)
+        diagnostic?("reference_material_v", vM)
         let joined = concatenated([vA, vM], axis: -1).reshaped(batch, reference.dim(1), heads, -1)
         let values = MLX.split(joined, parts: 2, axis: -1)
         let outputs = try values.enumerated().map { index, value in
             let output = attention(headLayout(q, heads: heads), headLayout(k, heads: heads),
                                    value.transposed(0, 2, 1, 3))
-            return try projection("attn_ref", "out", output, suffix: index == 0 ? "" : "_mr")
-                .reshaped(batch, 1, views, sequence, width)
+            let projected = try projection("attn_ref", "out", output, suffix: index == 0 ? "" : "_mr")
+            if let diagnostic {
+                let path = index == 0 ? "reference_albedo" : "reference_material"
+                diagnostic(path + "_sdpa", output)
+                diagnostic(path + "_out", projected)
+            }
+            return projected.reshaped(batch, 1, views, sequence, width)
         }
         return concatenated(outputs, axis: 1)
     }
@@ -364,6 +377,7 @@ public struct PaintTransformerBlock {
         referenceScale: Float = 1, multiviewScale: Float = 1,
         rotary: (cos: MLXArray, sin: MLXArray)?, referenceScales: MLXArray?,
         substituteSelfAttentionQKV: PaintSelfAttentionQKV? = nil,
+        traceReferenceMultiview: Bool = false,
         diagnostic: ((String, MLXArray) -> Void)? = nil
     ) throws -> MLXArray {
         guard hidden.ndim == 3, views > 0, heads > 0, hidden.dim(0) % (2 * views) == 0,
@@ -395,7 +409,8 @@ public struct PaintTransformerBlock {
         diagnostic?("self_attention", x)
 
         let refOutput = try referenceAttention(albedo, reference: reference, batch: batch,
-                                               views: views, sequence: seq, width: width)
+                                               views: views, sequence: seq, width: width,
+                                               diagnostic: traceReferenceMultiview ? diagnostic : nil)
         let referenceDelta: MLXArray
         if let referenceScales {
             guard referenceScales.shape == [batch], referenceScales.dtype == hidden.dtype else {
@@ -410,7 +425,13 @@ public struct PaintTransformerBlock {
         diagnostic?("reference_attention", x)
 
         let mv = normalized.reshaped(batch * 2, views * seq, width)
-        let multiviewDelta = try multiviewScale * attend("attn_mv", mv, mv, rotary: rotary).reshaped(hidden.shape)
+        let mvDiagnostic: ((String, MLXArray) -> Void)? = traceReferenceMultiview ? diagnostic.map { callback in
+            { label, value in
+                callback("multiview_" + (label == "attention" ? "sdpa" : label), value)
+            }
+        } : nil
+        let multiviewDelta = try multiviewScale * attend("attn_mv", mv, mv, rotary: rotary,
+                                                        diagnostic: mvDiagnostic).reshaped(hidden.shape)
         diagnostic?("multiview_attention_delta", multiviewDelta)
         x = multiviewDelta + x
         diagnostic?("multiview_attention", x)
