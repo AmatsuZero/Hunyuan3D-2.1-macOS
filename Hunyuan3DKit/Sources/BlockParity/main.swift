@@ -271,7 +271,18 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
         options.removeAll { $0.hasPrefix(substitutionPrefix) }
         let traceFirstResNet = options.last == "--trace-first-resnet"
         let traceFirstSpatial = options.last == "--trace-first-spatial"
-        let traceSpatialProjInAll = options.last == "--trace-spatial-proj-in-all"
+        let transformerTracePrefix = "--trace-first-spatial-transformer="
+        let transformerBranch: Int?
+        if let flag = options.last, flag.hasPrefix(transformerTracePrefix) {
+            guard let branch = Int(flag.dropFirst(transformerTracePrefix.count)), (0..<3).contains(branch),
+                  !substitutionPaths.isEmpty else {
+                throw RuntimeError.invalidInput("Paint Transformer tracing requires one branch (0...2) and a proj_in donor")
+            }
+            transformerBranch = branch
+        } else {
+            transformerBranch = nil
+        }
+        let traceSpatialProjInAll = options.last == "--trace-spatial-proj-in-all" || transformerBranch != nil
         let traceEnabled = traceFirstResNet || traceFirstSpatial || traceSpatialProjInAll
         let pathCount = paths.count - substitutionPaths.count - (traceEnabled ? 1 : 0)
         guard (required ... required + 2).contains(pathCount),
@@ -280,7 +291,7 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
         }
         guard substitutionPaths.isEmpty ||
                 (substitutionPaths.count == 1 && substitutionPaths[0].hasPrefix("/") && traceSpatialProjInAll) else {
-            throw RuntimeError.invalidInput("Paint proj_in substitution requires one absolute donor path and --trace-spatial-proj-in-all")
+            throw RuntimeError.invalidInput("Paint proj_in substitution requires one absolute donor path and a spatial trace")
         }
         let substitutionURL = substitutionPaths.first.map { URL(fileURLWithPath: $0) }
         let stepPrefix = "--step="
@@ -336,6 +347,7 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
                                                   traceFirstResNet: traceFirstResNet,
                                                   traceFirstSpatial: traceFirstSpatial,
                                                   traceSpatialProjInAll: traceSpatialProjInAll,
+                                                  traceFirstSpatialTransformerBranch: transformerBranch,
                                                   substituteFirstSpatialProjIn: substitutionURL,
                                                   weightAccess: mode.streamWeights ? metrics.record : nil,
                                                   stageCacheBytes: budget, cacheAccess: metrics.recordCache,
@@ -462,7 +474,7 @@ default:
     print("BlockParity --paint-spatial-proj-in-frozen PROJ_IN_OPERANDS OUTPUT")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
-    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial|--trace-spatial-proj-in-all] [--substitute-first-spatial-proj-in=/absolute/PATH]")
+    print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial|--trace-spatial-proj-in-all|--trace-first-spatial-transformer=0...2] [--substitute-first-spatial-proj-in=/absolute/PATH]")
     print("  Sequential streaming modes: --stream-inner-weights, --adaptive-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")

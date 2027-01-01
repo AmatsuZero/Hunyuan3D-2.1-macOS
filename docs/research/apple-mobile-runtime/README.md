@@ -92,6 +92,7 @@
 | 88 | [88-paint-spatial-proj-in-isolation-20270101.md](88-paint-spatial-proj-in-isolation-20270101.md) | 隔离首个 spatial proj_in 的 macOS/iPhone dense matmul 差异 |
 | 89 | [89-paint-spatial-proj-in-branches-20270101.md](89-paint-spatial-proj-in-branches-20270101.md) | 三路 CFG branch 的 spatial proj_in 跨设备一致性 |
 | 90 | [90-paint-first-projection-substitution-20270101.md](90-paint-first-projection-substitution-20270101.md) | 真机替换首个投影后，冻结去噪误差未下降 |
+| 91 | [91-paint-first-transformer-boundaries-20270101.md](91-paint-first-transformer-boundaries-20270101.md) | 固定首个 Transformer 输入，定位真机首处差异至自注意力增量 |
 
 ## 实验资产目录
 

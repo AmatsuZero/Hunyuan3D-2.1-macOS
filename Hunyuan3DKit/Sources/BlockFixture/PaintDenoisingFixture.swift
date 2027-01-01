@@ -15,6 +15,16 @@ public enum PaintDenoisingFixture {
         "down_0_resnet_0.output", "down_0_0_0.norm", "down_0_0_0.proj_in",
         "down_0_0_0.transformer_out", "down_0_0_0.proj_out", "down_0_0_0.residual",
     ]
+    private static let firstSpatialTransformerKeys: Set<String> = [
+        "down_0_resnet_0.output",
+        "down_0_0_0.norm1", "down_0_0_0.self_attention_delta", "down_0_0_0.self_attention",
+        "down_0_0_0.reference_attention_delta", "down_0_0_0.reference_attention",
+        "down_0_0_0.multiview_attention_delta", "down_0_0_0.multiview_attention",
+        "down_0_0_0.norm2", "down_0_0_0.text_attention_delta", "down_0_0_0.text_attention",
+        "down_0_0_0.dino_attention_delta", "down_0_0_0.dino_attention",
+        "down_0_0_0.norm3", "down_0_0_0.feed_forward_delta",
+        "down_0_0_0.transformer_out", "down_0_0_0.proj_out", "down_0_0_0.residual",
+    ]
 
     public enum Mode: String {
         case batched
@@ -34,6 +44,7 @@ public enum PaintDenoisingFixture {
                            mode: Mode, frozenTrajectory: URL? = nil, frozenStep: Int? = nil,
                            diagnosticOutput: URL? = nil, traceFirstResNet: Bool = false,
                            traceFirstSpatial: Bool = false, traceSpatialProjInAll: Bool = false,
+                           traceFirstSpatialTransformerBranch: Int? = nil,
                            substituteFirstSpatialProjIn: URL? = nil,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
@@ -52,13 +63,22 @@ public enum PaintDenoisingFixture {
         guard substituteFirstSpatialProjIn == nil || traceSpatialProjInAll else {
             throw RuntimeError.invalidInput("Paint proj_in substitution requires all three projection traces")
         }
+        if let branch = traceFirstSpatialTransformerBranch {
+            guard (0..<3).contains(branch), traceSpatialProjInAll, substituteFirstSpatialProjIn != nil else {
+                throw RuntimeError.invalidInput("Paint Transformer tracing requires one branch (0...2), all projection traces, and a proj_in donor")
+            }
+        }
         let traceKeys: Set<String>
         let tracePrefix: String
         if traceSpatialProjInAll {
             let suffixes = substituteFirstSpatialProjIn == nil ? ["proj_in"] : ["proj_in", "proj_in_consumed"]
-            traceKeys = Set((0..<3).flatMap { branch in
+            var keys = Set((0..<3).flatMap { branch in
                 suffixes.map { "branch_\(branch).down_0_0_0.\($0)" }
             })
+            if let branch = traceFirstSpatialTransformerBranch {
+                keys.formUnion(firstSpatialTransformerKeys.map { "branch_\(branch).\($0)" })
+            }
+            traceKeys = keys
             tracePrefix = "first_spatial_all"
         } else {
             traceKeys = traceFirstSpatial ? firstSpatialKeys : firstResNetKeys
