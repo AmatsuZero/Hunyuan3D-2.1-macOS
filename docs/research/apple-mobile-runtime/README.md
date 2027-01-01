@@ -86,6 +86,7 @@
 | 82 | [82-paint-iphone-conv1-boundary-20270101.md](82-paint-iphone-conv1-boundary-20270101.md) | 冻结双样本确认 iPhone 图像支路首个可见位差在加偏置前的卷积 |
 | 83 | [83-paint-conv1-isolated-replay-20270101.md](83-paint-conv1-isolated-replay-20270101.md) | 相同 FP16 操作数的 macOS/iPhone 冻结 conv1 孤立重放与完整 UNet 边界复核 |
 | 84 | [84-paint-conv1-winograd-parity-20270101.md](84-paint-conv1-winograd-parity-20270101.md) | 真机确认关闭 Winograd 后冻结 conv1 跨平台逐位一致，及完整轨迹对照 |
+| 85 | [85-paint-winograd-frozen-trajectory-20270101.md](85-paint-winograd-frozen-trajectory-20270101.md) | 两例真机冻结去噪验证 Winograd 开关的轨迹、峰值及适用范围 |
 
 ## 实验资产目录
 
