@@ -13,4 +13,6 @@
 
 **Verified**：关闭 Winograd 的 Mac 冻结条件 15 步回放对原 Python Quality 门槛仍不通过：Aloe 73/75（最大 NRMSE 0.01634），Robot 64/75（0.02801）。孤立算子的一致性不足以把关闭 Winograd 当作全局修复。
 
+**Verified**：用同一份 FP16 输入/权重，在卷积输出采样点上以 FP64 直接累加作独立参考。关闭 Winograd 的 Mac 和 iPhone 采样输出逐位一致，且更接近该参考：Aloe 的 NRMSE 为 `0.00020801`，默认路径为 `0.00232285` / `0.00232278`；Robot 为 `0.00020692`，默认路径为 `0.00384903` / `0.00384877`。这证明关闭 Winograd 改变了数值误差形态，但 Python Quality 基准本身来自默认 MLX 路径，因此不能把 FP64 接近度直接转换为项目验收通过。
+
 **Blocked**：#13 仍需两例完整轨迹、最终 latent、PBR 和导出均过门槛；#15/#16 等待对应设备。默认 Paint、q8 opt-in、macOS 默认推理入口、iOS 17.0 下限均未改动。

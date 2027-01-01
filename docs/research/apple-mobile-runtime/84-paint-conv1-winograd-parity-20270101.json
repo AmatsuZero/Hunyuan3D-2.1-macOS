@@ -193,5 +193,82 @@
         "item_count": 75
       }
     }
+  },
+  "sampled_cpu_fp64_reference": {
+    "classification": "Verified",
+    "tool": "Hunyuan3DKit/fixtures/reference_paint_conv1.py",
+    "evidence_directory": "/Users/daubert/Github/Hunyuan3D-2.1-mobile-runtime/experiments/apple-mobile-runtime/evidence/paint-conv1-winograd0-20270101-4A9E47EC-E489-4A72-8893-45378F9E55E8",
+    "samples": {
+      "aloe": {
+        "fixture_sha256": "6917fb726ea5f873020e7c60fdd9f7ac276a9b167e178bbaf9e78589f6d4bc57",
+        "spatial_positions": 3468,
+        "elements": 1109760,
+        "candidates": [
+          {
+            "candidate": "experiments/apple-mobile-runtime/evidence/paint-conv1-isolated-20270101-E74647ED-9F28-496E-84DA-381711393107/mac-aloe-8AC7B224-BC1A-4BE5-A49C-EA6DE1EA3532/conv1.safetensors",
+            "sha256": "ec95616b1ef12fa75306503567c08ccc39c7f0e6e5c9b8db264f3fa5875d1dd5",
+            "different_bits_vs_rounded_fp64": 952958,
+            "nrmse_vs_fp64": 0.0023228520442019197,
+            "max_abs_vs_fp64": 0.07493834180058911
+          },
+          {
+            "candidate": "experiments/apple-mobile-runtime/evidence/paint-conv1-isolated-20270101-E74647ED-9F28-496E-84DA-381711393107/device-aloe-311646E9-1BB7-4103-B481-202E55CBFDF7/result/output/conv1.safetensors",
+            "sha256": "8690209c4aec0941ed97bf02d58f911a8e16b86ec55cecdee79a4b4670f41078",
+            "different_bits_vs_rounded_fp64": 952996,
+            "nrmse_vs_fp64": 0.0023227793630316886,
+            "max_abs_vs_fp64": 0.07493834180058911
+          },
+          {
+            "candidate": "experiments/apple-mobile-runtime/evidence/paint-conv1-isolated-20270101-E74647ED-9F28-496E-84DA-381711393107/mac-no-winograd-8F14A5C1-27FF-4FDF-9D31-21DA06B1FDD0-aloe.safetensors",
+            "sha256": "19012df8906b89bd55ca6a4cf3efc3897aac37f0fb1cdcc341c3766b117f890c",
+            "different_bits_vs_rounded_fp64": 3084,
+            "nrmse_vs_fp64": 0.00020800708377523338,
+            "max_abs_vs_fp64": 0.013045359175521298
+          },
+          {
+            "candidate": "experiments/apple-mobile-runtime/evidence/paint-conv1-winograd0-20270101-4A9E47EC-E489-4A72-8893-45378F9E55E8/device-aloe-31952164-D87C-43CD-8418-01A72E8208F1/result/output/conv1.safetensors",
+            "sha256": "51281d0ef84fe3c3f9a2828dde49689f9965d333e0327ddd6b8ab2bbfd657364",
+            "different_bits_vs_rounded_fp64": 3084,
+            "nrmse_vs_fp64": 0.00020800708377523338,
+            "max_abs_vs_fp64": 0.013045359175521298
+          }
+        ]
+      },
+      "robot": {
+        "fixture_sha256": "e2d00fe032dfcb7b160f23645d5d48c2a4e36212d4e5cfb972ab7e50b1c34b8b",
+        "spatial_positions": 3468,
+        "elements": 1109760,
+        "candidates": [
+          {
+            "candidate": "experiments/apple-mobile-runtime/evidence/paint-conv1-isolated-20270101-E74647ED-9F28-496E-84DA-381711393107/mac-robot-63632962-B136-4CD1-93EC-C94D838610A9/conv1.safetensors",
+            "sha256": "7f8d6951c13b26b3f63881c36f83d17bbe2a6ba5c69f9bbaf84e4642a395fbc1",
+            "different_bits_vs_rounded_fp64": 1014481,
+            "nrmse_vs_fp64": 0.0038490263663922423,
+            "max_abs_vs_fp64": 0.06426660275747054
+          },
+          {
+            "candidate": "experiments/apple-mobile-runtime/evidence/paint-conv1-isolated-20270101-E74647ED-9F28-496E-84DA-381711393107/device-robot-6D4638B1-8B54-4DA1-8B51-D939033BBA08/result/output/conv1.safetensors",
+            "sha256": "f17e675c3833bef0a630cba7b44c847d9c1ae1b899340a2ec76078a9ad217218",
+            "different_bits_vs_rounded_fp64": 1014532,
+            "nrmse_vs_fp64": 0.003848770641300503,
+            "max_abs_vs_fp64": 0.06426660275747054
+          },
+          {
+            "candidate": "experiments/apple-mobile-runtime/evidence/paint-conv1-isolated-20270101-E74647ED-9F28-496E-84DA-381711393107/mac-no-winograd-8F14A5C1-27FF-4FDF-9D31-21DA06B1FDD0-robot.safetensors",
+            "sha256": "c98c6f373983e67ef2f3db1eeb5d63c828bdb6dbc66980defa664cdd2d11a898",
+            "different_bits_vs_rounded_fp64": 3775,
+            "nrmse_vs_fp64": 0.00020692406578418521,
+            "max_abs_vs_fp64": 0.0033396330081814085
+          },
+          {
+            "candidate": "experiments/apple-mobile-runtime/evidence/paint-conv1-winograd0-20270101-4A9E47EC-E489-4A72-8893-45378F9E55E8/device-robot-C1235A37-E0B3-4B6B-B92B-94196FC3FA1D/result/output/conv1.safetensors",
+            "sha256": "5d7469bc6bcceffd7f05e261e37313f97f1d44b59892fa99379a72c675910d47",
+            "different_bits_vs_rounded_fp64": 3775,
+            "nrmse_vs_fp64": 0.00020692406578418521,
+            "max_abs_vs_fp64": 0.0033396330081814085
+          }
+        ]
+      }
+    }
   }
 }
