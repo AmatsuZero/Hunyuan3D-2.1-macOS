@@ -1,0 +1,1360 @@
+{
+  "status": "Verified",
+  "source_sha": "0d60ae1da85e59af0ea1bcd210fe0d0ccddba96f",
+  "app_sha256": "eaf68b0608b3eca22e24e4a8737077fafd09ba6163a26b30444a26102410247a",
+  "device": "iPhone 16 Pro Max",
+  "mode": "dense Quality, Personal Team Increased, iOS 17 deployment target",
+  "device_evidence": "experiments/apple-mobile-runtime/evidence/paint-current-source-device-replay-6aebde0b-aaf4-431d-9d86-940843e1951b",
+  "mac_evidence": "experiments/apple-mobile-runtime/evidence/paint-frozen-two-sample-20270101-d5d98e45-19de-4835-8bea-a6dde598af4c",
+  "gates": {
+    "trajectory_nrmse_max": 0.01,
+    "trajectory_cosine_min": 0.9999,
+    "trajectory_comparisons": 75,
+    "coverage_iou_min": 0.995,
+    "atlas_mae_max": 1.0,
+    "seam_p95_increase_max": 1.0
+  },
+  "runs": {
+    "aloe": {
+      "uuid": "C542731C-F59E-4765-B488-F23B48419329",
+      "fixture_sha256": {
+        "vertices.f32": "c917e51d1ca95bc326401aff4298cb9b91264b6b6e6e175ce52654dd901b308d",
+        "faces.i32": "f0155f61fb7f7f76df0078b5368f08d3039a03264d102002a86cdf4899e52efd",
+        "uv.f32": "027d8ef36435052fddff335e1cb5c26a60e17778cec06a805029b2ca39ada35a",
+        "cameras.json": "76ede00adf122bf21e364e98718886ab5f65e91b35a5f268afd7bd24218f9004",
+        "foreground-size.json": "b3b367b84bb0e376ea217fe44b9c975dddea5f6263d52a2bce8f5db44a222c13",
+        "foreground.rgba8": "da2738ce1082b783dfa69fb7b2f93b36cfd2a3864d015f7017db2140b0411a77",
+        "initial.safetensors": "94291c20ad154fb32399ad6170bbf01d9f1240f6e7196df13ce2503aea1e9604"
+      },
+      "resources": {
+        "reason": "completed",
+        "status": "success",
+        "samples": 22007,
+        "branches": 45,
+        "seconds": 1057.9152130833245,
+        "start_timestamp": 1798771888.5323648,
+        "released_timestamp": 1798772946.433517,
+        "preflight_available_mib": 6126.248268127441,
+        "xnu_peak_mib": 2638.6269149780273,
+        "mlx_peak_mib": 2341.5496940612793,
+        "min_available_mib": 3504.6074600219727,
+        "thermal_states": [
+          "nominal",
+          "fair",
+          "serious"
+        ],
+        "start_thermal_state": "nominal",
+        "end_thermal_state": "serious",
+        "memory_warning": false,
+        "before_release_mib": 435.15846252441406,
+        "released_mib": 425.40846252441406,
+        "before_release_cache_bytes": 10223616,
+        "released_cache_bytes": 0,
+        "before_release_active_bytes": 6,
+        "released_active_bytes": 6,
+        "output_sha256": {
+          "albedo.rgb8": "a999233aad86a211bc88b0886f66b694ac3d67feaf132d5c0e7f1a5dbbbec3f3",
+          "conditions.safetensors": "3b87b566c9bd739784816ddfe027b4894eae62f057e1e8045ef62a658925a548",
+          "coverage.u8": "83887bf7719bce8b25b105a41064403a406a87e4128f4b79406696492f6f5fa8",
+          "diffusion-output.safetensors": "22e8b65d8b6a8c9f9f2b358feecc45e2cc6f08277008f581724ddfe5bbf67ac2",
+          "material.rgb8": "9fc207ea1ee511a0ae09b9c67764a1b55d6de00cd1fd38b9ed41eadee64ee82c",
+          "paint.glb": "86554b790f8e78bb6c9e4be82cf8911c5a35d9cf4398d9df8f63e81d670fc278",
+          "trajectory.safetensors": "b9a6f1c28fa56fa9afdd6cbbcf028db71c2d2f4beb44825f4c3626100cba6e45"
+        }
+      },
+      "export": {
+        "passed": true,
+        "ordered_geometry_exact": true,
+        "ordered_uv_exact": true,
+        "embedded_albedo_exact": true,
+        "embedded_mr_exact": true,
+        "coverage_passed": true,
+        "scope": "structure",
+        "glb_sha256": "86554b790f8e78bb6c9e4be82cf8911c5a35d9cf4398d9df8f63e81d670fc278",
+        "coverage_fraction": 0.5004289150238037,
+        "coverage_iou": 0.9999980942870538
+      },
+      "bitwise_conditions": {
+        "cos_1536": false,
+        "cos_24576": false,
+        "cos_384": false,
+        "cos_6144": false,
+        "down_0_0_0": false,
+        "down_0_1_0": false,
+        "down_1_0_0": false,
+        "down_1_1_0": false,
+        "down_2_0_0": false,
+        "down_2_1_0": false,
+        "mid_0_0": false,
+        "model_input": false,
+        "paint_dino": false,
+        "paint_text": true,
+        "sin_1536": false,
+        "sin_24576": false,
+        "sin_384": false,
+        "sin_6144": false,
+        "up_1_0_0": false,
+        "up_1_1_0": false,
+        "up_1_2_0": false,
+        "up_2_0_0": false,
+        "up_2_1_0": false,
+        "up_2_2_0": false,
+        "up_3_0_0": false,
+        "up_3_1_0": false,
+        "up_3_2_0": false
+      },
+      "final_latent_bitwise": false,
+      "python_trajectory": {
+        "items": 75,
+        "passed": false,
+        "max_nrmse": 0.024846055000261633,
+        "min_cosine": 0.9996913542012009,
+        "failures": [
+          "guided_10",
+          "guided_11",
+          "guided_12",
+          "guided_13",
+          "noise_14/unconditional",
+          "noise_14/reference",
+          "noise_14/reference_dino",
+          "guided_14"
+        ],
+        "final_latent": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.10658772786458333,
+          "max_abs": 0.8525390625,
+          "nrmse": 0.009735294720670971,
+          "cosine": 0.9999526143489481,
+          "passed": true
+        }
+      },
+      "historical_swift_trajectory": {
+        "items": 75,
+        "passed": false,
+        "max_nrmse": 0.024846055000261633,
+        "min_cosine": 0.9996913542012009,
+        "failures": [
+          "guided_10",
+          "guided_11",
+          "guided_12",
+          "guided_13",
+          "noise_14/unconditional",
+          "noise_14/reference",
+          "noise_14/reference_dino",
+          "guided_14"
+        ],
+        "final_latent": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.10658772786458333,
+          "max_abs": 0.8525390625,
+          "nrmse": 0.009735294720670971,
+          "cosine": 0.9999526143489481,
+          "passed": true
+        }
+      },
+      "atlas": {
+        "passed": true,
+        "atlas_metrics": {
+          "albedo": {
+            "mae": 0.5548814137776693,
+            "p95": 2.0,
+            "max": 123
+          },
+          "material": {
+            "mae": 0.5507955551147461,
+            "p95": 2.0,
+            "max": 81
+          }
+        },
+        "seam_p95_change": {
+          "albedo": 0.14310760498053554,
+          "metallic_roughness": -0.8326091766357422
+        },
+        "coverage_iou": 0.9999980942870538,
+        "embedded_pixels_exact": true,
+        "ordered_geometry_exact": true,
+        "ordered_uv_exact": true
+      },
+      "view_worst_ssim": 0.9980186220802123,
+      "view_max_mae": 0.21156946818033853,
+      "view_count": 12,
+      "endpoint_passed": true
+    },
+    "robot": {
+      "uuid": "F2B58BC1-DDD0-4662-BA42-CA5B109B3E59",
+      "fixture_sha256": {
+        "vertices.f32": "fc82e8d9cee932046b95d3a050e2dbfb38634985853a60e0e022d0b18f545609",
+        "faces.i32": "9f07806016d752f176468b543949e221a9b78377ed2cdef7aba822430e19007c",
+        "uv.f32": "5cafa1fd93a65fb4048b4d5c8dfc3e7babcac4d28265944ed976c516d0b21645",
+        "cameras.json": "76ede00adf122bf21e364e98718886ab5f65e91b35a5f268afd7bd24218f9004",
+        "foreground-size.json": "b3b367b84bb0e376ea217fe44b9c975dddea5f6263d52a2bce8f5db44a222c13",
+        "foreground.rgba8": "51715df4125905539cdb07b07cd6c34f7d2d8d54845dd806ef578d54acd98a0c",
+        "initial.safetensors": "94291c20ad154fb32399ad6170bbf01d9f1240f6e7196df13ce2503aea1e9604"
+      },
+      "resources": {
+        "reason": "completed",
+        "status": "success",
+        "samples": 23599,
+        "branches": 45,
+        "seconds": 1137.530489958328,
+        "start_timestamp": 1798773041.565364,
+        "released_timestamp": 1798774179.107764,
+        "preflight_available_mib": 6126.170143127441,
+        "xnu_peak_mib": 2654.4237670898438,
+        "mlx_peak_mib": 2341.5496940612793,
+        "min_available_mib": 3489.5762329101562,
+        "thermal_states": [
+          "serious"
+        ],
+        "start_thermal_state": "serious",
+        "end_thermal_state": "serious",
+        "memory_warning": false,
+        "before_release_mib": 394.0490188598633,
+        "released_mib": 384.2833709716797,
+        "before_release_cache_bytes": 10223616,
+        "released_cache_bytes": 0,
+        "before_release_active_bytes": 6,
+        "released_active_bytes": 6,
+        "output_sha256": {
+          "albedo.rgb8": "91381bc21168e8d98ddf12361d88d164908f8060dbe99a758fcc28b3ff1ad6a6",
+          "conditions.safetensors": "443a663c7d1420971a6ca031763e6575d540d86b7c8858df7ee4e6fa8c516a7e",
+          "coverage.u8": "2eddc389f915ae177f90eae3dd494739a0f25f19a1b4f194d3db82bcd8e3c58e",
+          "diffusion-output.safetensors": "6d6b5cb30a76e37c3ef9902e87e224f1a2579fb22e0d8fd3f382a7626af54379",
+          "material.rgb8": "ecf5a24701bec29b2bec7dddbb3b48fdf59079125af13f7d0897d7dc27291c69",
+          "paint.glb": "269330d64582cba67e6d4d1b2b7ae231ce4fbc0d5bf674975f03cef17a66b1c2",
+          "trajectory.safetensors": "99d46eca34d376e6e5840704de2972b641fc4f3782b64541e7584f801b065de7"
+        }
+      },
+      "export": {
+        "passed": true,
+        "ordered_geometry_exact": true,
+        "ordered_uv_exact": true,
+        "embedded_albedo_exact": true,
+        "embedded_mr_exact": true,
+        "coverage_passed": true,
+        "scope": "structure",
+        "glb_sha256": "269330d64582cba67e6d4d1b2b7ae231ce4fbc0d5bf674975f03cef17a66b1c2",
+        "coverage_fraction": 0.525174617767334,
+        "coverage_iou": 0.9999995460203691
+      },
+      "bitwise_conditions": {
+        "cos_1536": false,
+        "cos_24576": false,
+        "cos_384": false,
+        "cos_6144": false,
+        "down_0_0_0": false,
+        "down_0_1_0": false,
+        "down_1_0_0": false,
+        "down_1_1_0": false,
+        "down_2_0_0": false,
+        "down_2_1_0": false,
+        "mid_0_0": false,
+        "model_input": false,
+        "paint_dino": false,
+        "paint_text": true,
+        "sin_1536": false,
+        "sin_24576": false,
+        "sin_384": false,
+        "sin_6144": false,
+        "up_1_0_0": false,
+        "up_1_1_0": false,
+        "up_1_2_0": false,
+        "up_2_0_0": false,
+        "up_2_1_0": false,
+        "up_2_2_0": false,
+        "up_3_0_0": false,
+        "up_3_1_0": false,
+        "up_3_2_0": false
+      },
+      "final_latent_bitwise": false,
+      "python_trajectory": {
+        "items": 75,
+        "passed": false,
+        "max_nrmse": 0.04671419901699822,
+        "min_cosine": 0.9989088028613182,
+        "failures": [
+          "guided_4",
+          "guided_5",
+          "guided_6",
+          "guided_7",
+          "noise_8/unconditional",
+          "noise_8/reference",
+          "noise_8/reference_dino",
+          "guided_8",
+          "noise_9/unconditional",
+          "guided_9",
+          "guided_10",
+          "guided_11",
+          "noise_12/unconditional",
+          "noise_12/reference",
+          "noise_12/reference_dino",
+          "guided_12",
+          "latent_12",
+          "noise_13/unconditional",
+          "noise_13/reference",
+          "noise_13/reference_dino",
+          "guided_13",
+          "latent_13",
+          "noise_14/unconditional",
+          "noise_14/reference",
+          "noise_14/reference_dino",
+          "guided_14",
+          "latent_14"
+        ],
+        "final_latent": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.09232584635416667,
+          "max_abs": 1.33203125,
+          "nrmse": 0.01763959244737012,
+          "cosine": 0.9998444603191197,
+          "passed": false
+        }
+      },
+      "historical_swift_trajectory": {
+        "items": 75,
+        "passed": false,
+        "max_nrmse": 0.04671419901699822,
+        "min_cosine": 0.9989088028613182,
+        "failures": [
+          "guided_4",
+          "guided_5",
+          "guided_6",
+          "guided_7",
+          "noise_8/unconditional",
+          "noise_8/reference",
+          "noise_8/reference_dino",
+          "guided_8",
+          "noise_9/unconditional",
+          "guided_9",
+          "guided_10",
+          "guided_11",
+          "noise_12/unconditional",
+          "noise_12/reference",
+          "noise_12/reference_dino",
+          "guided_12",
+          "latent_12",
+          "noise_13/unconditional",
+          "noise_13/reference",
+          "noise_13/reference_dino",
+          "guided_13",
+          "latent_13",
+          "noise_14/unconditional",
+          "noise_14/reference",
+          "noise_14/reference_dino",
+          "guided_14",
+          "latent_14"
+        ],
+        "final_latent": {
+          "shape": [
+            12,
+            4,
+            64,
+            64
+          ],
+          "exact_fraction": 0.09232584635416667,
+          "max_abs": 1.33203125,
+          "nrmse": 0.01763959244737012,
+          "cosine": 0.9998444603191197,
+          "passed": false
+        }
+      },
+      "atlas": {
+        "passed": false,
+        "atlas_metrics": {
+          "albedo": {
+            "mae": 1.0803343454996746,
+            "p95": 4.0,
+            "max": 100
+          },
+          "material": {
+            "mae": 1.3348140716552734,
+            "p95": 5.0,
+            "max": 204
+          }
+        },
+        "seam_p95_change": {
+          "albedo": -2.245851516723647,
+          "metallic_roughness": -0.528971672058077
+        },
+        "coverage_iou": 0.9999995460203691,
+        "embedded_pixels_exact": true,
+        "ordered_geometry_exact": true,
+        "ordered_uv_exact": true
+      },
+      "view_worst_ssim": 0.997047854807971,
+      "view_max_mae": 0.4880027770996094,
+      "view_count": 12,
+      "endpoint_passed": false
+    }
+  },
+  "mac_robot_full": {
+    "native": {
+      "items": 75,
+      "passed": false,
+      "max_nrmse": 0.04949260658017409,
+      "min_cosine": 0.9987755762060607,
+      "failures": [
+        "guided_7",
+        "guided_8",
+        "noise_9/unconditional",
+        "guided_9",
+        "guided_10",
+        "guided_11",
+        "guided_12",
+        "noise_13/reference",
+        "noise_13/reference_dino",
+        "guided_13",
+        "latent_13",
+        "noise_14/unconditional",
+        "noise_14/reference",
+        "noise_14/reference_dino",
+        "guided_14",
+        "latent_14"
+      ],
+      "final_latent": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.10630289713541667,
+        "max_abs": 0.4599609375,
+        "nrmse": 0.011784024772604726,
+        "cosine": 0.9999305662627139,
+        "passed": false
+      },
+      "peak_footprint_bytes": 2399684288
+    },
+    "aligned": {
+      "items": 75,
+      "passed": false,
+      "max_nrmse": 0.03071630679328573,
+      "min_cosine": 0.999528188520582,
+      "failures": [
+        "guided_7",
+        "guided_8",
+        "guided_9",
+        "guided_10",
+        "guided_11",
+        "guided_12",
+        "guided_13",
+        "noise_14/unconditional",
+        "noise_14/reference",
+        "noise_14/reference_dino",
+        "guided_14"
+      ],
+      "final_latent": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.10741170247395833,
+        "max_abs": 0.681640625,
+        "nrmse": 0.009544197618920346,
+        "cosine": 0.9999544531428302,
+        "passed": true
+      },
+      "peak_footprint_bytes": 1785317200
+    },
+    "batched": {
+      "items": 75,
+      "passed": false,
+      "max_nrmse": 0.04949260658017409,
+      "min_cosine": 0.9987755762060607,
+      "failures": [
+        "guided_7",
+        "guided_8",
+        "noise_9/unconditional",
+        "guided_9",
+        "guided_10",
+        "guided_11",
+        "guided_12",
+        "noise_13/reference",
+        "noise_13/reference_dino",
+        "guided_13",
+        "latent_13",
+        "noise_14/unconditional",
+        "noise_14/reference",
+        "noise_14/reference_dino",
+        "guided_14",
+        "latent_14"
+      ],
+      "final_latent": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.10630289713541667,
+        "max_abs": 0.4599609375,
+        "nrmse": 0.011784024772604726,
+        "cosine": 0.9999305662627139,
+        "passed": false
+      },
+      "peak_footprint_bytes": 5395860120
+    },
+    "native_batched_bitwise": 47
+  },
+  "mac_frozen_steps": [
+    {
+      "sample": "aloe",
+      "step": 10,
+      "configuration": "native",
+      "key": "guided_10",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.18612162272135416,
+        "max_abs": 0.171875,
+        "nrmse": 0.008208823561341384,
+        "cosine": 0.9999663079912365,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.18612162272135416,
+        "max_abs": 0.171875,
+        "nrmse": 0.008208823561341384,
+        "cosine": 0.9999663079912365,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 10,
+      "configuration": "native",
+      "key": "noise_10",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3455539279513889,
+        "max_abs": 0.0234375,
+        "nrmse": 0.001281545337399894,
+        "cosine": 0.9999991788379899,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3455539279513889,
+        "max_abs": 0.0234375,
+        "nrmse": 0.001281545337399894,
+        "cosine": 0.9999991788379899,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 10,
+      "configuration": "aligned",
+      "key": "guided_10",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.18496195475260416,
+        "max_abs": 0.16015625,
+        "nrmse": 0.008129063438298816,
+        "cosine": 0.9999669587405242,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.18496195475260416,
+        "max_abs": 0.16015625,
+        "nrmse": 0.008129063438298816,
+        "cosine": 0.9999669587405242,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 10,
+      "configuration": "aligned",
+      "key": "noise_10",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3452419704861111,
+        "max_abs": 0.0234375,
+        "nrmse": 0.0012817482926128828,
+        "cosine": 0.9999991785725841,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3452419704861111,
+        "max_abs": 0.0234375,
+        "nrmse": 0.0012817482926128828,
+        "cosine": 0.9999991785725841,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 11,
+      "configuration": "native",
+      "key": "guided_11",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.16438802083333334,
+        "max_abs": 0.1552734375,
+        "nrmse": 0.008858469229508127,
+        "cosine": 0.9999607664224305,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.16438802083333334,
+        "max_abs": 0.1552734375,
+        "nrmse": 0.008858469229508127,
+        "cosine": 0.9999607664224305,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 11,
+      "configuration": "native",
+      "key": "noise_11",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3198293050130208,
+        "max_abs": 0.030792236328125,
+        "nrmse": 0.0013956337696978702,
+        "cosine": 0.9999990261028414,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3198293050130208,
+        "max_abs": 0.030792236328125,
+        "nrmse": 0.0013956337696978702,
+        "cosine": 0.9999990261028414,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 11,
+      "configuration": "aligned",
+      "key": "guided_11",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.16527303059895834,
+        "max_abs": 0.1630859375,
+        "nrmse": 0.00882193428551041,
+        "cosine": 0.9999610897129083,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.16527303059895834,
+        "max_abs": 0.1630859375,
+        "nrmse": 0.00882193428551041,
+        "cosine": 0.9999610897129083,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 11,
+      "configuration": "aligned",
+      "key": "noise_11",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3200514051649306,
+        "max_abs": 0.02734375,
+        "nrmse": 0.0013951133650231913,
+        "cosine": 0.9999990268396952,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3200514051649306,
+        "max_abs": 0.02734375,
+        "nrmse": 0.0013951133650231913,
+        "cosine": 0.9999990268396952,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 14,
+      "configuration": "native",
+      "key": "guided_14",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.07747395833333333,
+        "max_abs": 0.380615234375,
+        "nrmse": 0.014619223997318975,
+        "cosine": 0.9998931427695199,
+        "passed": false,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.07747395833333333,
+        "max_abs": 0.380615234375,
+        "nrmse": 0.014619223997318975,
+        "cosine": 0.9998931427695199,
+        "passed": false,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 14,
+      "configuration": "native",
+      "key": "noise_14",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.20134141710069445,
+        "max_abs": 0.054443359375,
+        "nrmse": 0.0022954148140818856,
+        "cosine": 0.9999973655370088,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.20134141710069445,
+        "max_abs": 0.054443359375,
+        "nrmse": 0.0022954148140818856,
+        "cosine": 0.9999973655370088,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 14,
+      "configuration": "aligned",
+      "key": "guided_14",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.07767232259114583,
+        "max_abs": 0.26416015625,
+        "nrmse": 0.01453504861038545,
+        "cosine": 0.9998943686202677,
+        "passed": false,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.07767232259114583,
+        "max_abs": 0.26416015625,
+        "nrmse": 0.01453504861038545,
+        "cosine": 0.9998943686202677,
+        "passed": false,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "aloe",
+      "step": 14,
+      "configuration": "aligned",
+      "key": "noise_14",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2012413872612847,
+        "max_abs": 0.0419921875,
+        "nrmse": 0.002289623099982944,
+        "cosine": 0.9999973788097132,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2012413872612847,
+        "max_abs": 0.0419921875,
+        "nrmse": 0.002289623099982944,
+        "cosine": 0.9999973788097132,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 10,
+      "configuration": "native",
+      "key": "guided_10",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.1658935546875,
+        "max_abs": 0.15234375,
+        "nrmse": 0.009576513692346649,
+        "cosine": 0.9999541462570108,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.1658935546875,
+        "max_abs": 0.15234375,
+        "nrmse": 0.009576513692346649,
+        "cosine": 0.9999541462570108,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 10,
+      "configuration": "native",
+      "key": "noise_10",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3149634467230903,
+        "max_abs": 0.023193359375,
+        "nrmse": 0.0016576151009849583,
+        "cosine": 0.9999986261618876,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3149634467230903,
+        "max_abs": 0.023193359375,
+        "nrmse": 0.0016576151009849583,
+        "cosine": 0.9999986261618876,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 10,
+      "configuration": "aligned",
+      "key": "guided_10",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.16524759928385416,
+        "max_abs": 0.16796875,
+        "nrmse": 0.009547030536824909,
+        "cosine": 0.9999544262798685,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.16524759928385416,
+        "max_abs": 0.16796875,
+        "nrmse": 0.009547030536824909,
+        "cosine": 0.9999544262798685,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 10,
+      "configuration": "aligned",
+      "key": "noise_10",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3146887885199653,
+        "max_abs": 0.025390625,
+        "nrmse": 0.001651628228139109,
+        "cosine": 0.9999986360650792,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.3146887885199653,
+        "max_abs": 0.025390625,
+        "nrmse": 0.001651628228139109,
+        "cosine": 0.9999986360650792,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 11,
+      "configuration": "native",
+      "key": "guided_11",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.14859517415364584,
+        "max_abs": 0.162109375,
+        "nrmse": 0.010359348040788379,
+        "cosine": 0.9999463511683334,
+        "passed": false,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.14859517415364584,
+        "max_abs": 0.162109375,
+        "nrmse": 0.010359348040788379,
+        "cosine": 0.9999463511683334,
+        "passed": false,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 11,
+      "configuration": "native",
+      "key": "noise_11",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2926788330078125,
+        "max_abs": 0.02587890625,
+        "nrmse": 0.0017724212942243436,
+        "cosine": 0.9999984292650578,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2926788330078125,
+        "max_abs": 0.02587890625,
+        "nrmse": 0.0017724212942243436,
+        "cosine": 0.9999984292650578,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 11,
+      "configuration": "aligned",
+      "key": "guided_11",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.14687093098958334,
+        "max_abs": 0.1474609375,
+        "nrmse": 0.01032068825620043,
+        "cosine": 0.9999467495078697,
+        "passed": false,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.14687093098958334,
+        "max_abs": 0.1474609375,
+        "nrmse": 0.01032068825620043,
+        "cosine": 0.9999467495078697,
+        "passed": false,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 11,
+      "configuration": "aligned",
+      "key": "noise_11",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2921532524956597,
+        "max_abs": 0.02685546875,
+        "nrmse": 0.0017620037140372623,
+        "cosine": 0.9999984476708851,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.2921532524956597,
+        "max_abs": 0.02685546875,
+        "nrmse": 0.0017620037140372623,
+        "cosine": 0.9999984476708851,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 14,
+      "configuration": "native",
+      "key": "guided_14",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.07064310709635417,
+        "max_abs": 0.21875,
+        "nrmse": 0.015918114182300287,
+        "cosine": 0.9998733094336281,
+        "passed": false,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.07064310709635417,
+        "max_abs": 0.21875,
+        "nrmse": 0.015918114182300287,
+        "cosine": 0.9998733094336281,
+        "passed": false,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 14,
+      "configuration": "native",
+      "key": "noise_14",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.182952880859375,
+        "max_abs": 0.0361328125,
+        "nrmse": 0.0026968505412440585,
+        "cosine": 0.9999963635272002,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.182952880859375,
+        "max_abs": 0.0361328125,
+        "nrmse": 0.0026968505412440585,
+        "cosine": 0.9999963635272002,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 14,
+      "configuration": "aligned",
+      "key": "guided_14",
+      "mac": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.06966145833333333,
+        "max_abs": 0.228515625,
+        "nrmse": 0.015866271236417616,
+        "cosine": 0.9998741294071032,
+        "passed": false,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.06966145833333333,
+        "max_abs": 0.228515625,
+        "nrmse": 0.015866271236417616,
+        "cosine": 0.9998741294071032,
+        "passed": false,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    },
+    {
+      "sample": "robot",
+      "step": 14,
+      "configuration": "aligned",
+      "key": "noise_14",
+      "mac": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.18310377332899305,
+        "max_abs": 0.033203125,
+        "nrmse": 0.00268701973635171,
+        "cosine": 0.9999963899578871,
+        "passed": true,
+        "bitwise": false
+      },
+      "python": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.18310377332899305,
+        "max_abs": 0.033203125,
+        "nrmse": 0.00268701973635171,
+        "cosine": 0.9999963899578871,
+        "passed": true,
+        "bitwise": false
+      },
+      "mac_matches_python": true
+    }
+  ],
+  "acceptance": "Blocked"
+}
