@@ -1,0 +1,273 @@
+{
+  "classification": "Verified",
+  "stage": "paint-self-attention-output-projection-20270102",
+  "comparison": {
+    "sha256": {
+      "graph": "034fafdc4e5e6d26b93a2a659244c71a1437ff76917ab13325eaf65642d801be",
+      "mac": "ee7e5ea68aca02e94db117839997cb7e215062e428ba2b8475f679d764a6fa73",
+      "iphone": "d46c57e9edc8329ce577ff68837b9572470f2a9c579ddccd4e73d5347d58c4c9"
+    },
+    "lanes": {
+      "albedo": {
+        "mac_graph_vs_iphone_graph": {
+          "elements": 7864320,
+          "differing_fp16_elements": 16678,
+          "bitwise_equal": false,
+          "nrmse": 1.326988864173655e-05,
+          "cosine": 0.9999999999119646,
+          "max_abs": 0.0009765625
+        },
+        "replay": {
+          "fused_fp16": {
+            "mac_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 0,
+              "bitwise_equal": true,
+              "nrmse": 0.0,
+              "cosine": 1.0,
+              "max_abs": 0.0
+            },
+            "iphone_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 0,
+              "bitwise_equal": true,
+              "nrmse": 0.0,
+              "cosine": 1.0000000000000002,
+              "max_abs": 0.0
+            },
+            "mac_vs_iphone": {
+              "elements": 7864320,
+              "differing_fp16_elements": 16678,
+              "bitwise_equal": false,
+              "nrmse": 1.326988864173655e-05,
+              "cosine": 0.9999999999119646,
+              "max_abs": 0.0009765625
+            }
+          },
+          "split_bias_fp16": {
+            "mac_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 2346529,
+              "bitwise_equal": false,
+              "nrmse": 0.0003380206393901628,
+              "cosine": 0.9999999428800268,
+              "max_abs": 0.0009765625
+            },
+            "iphone_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 2346582,
+              "bitwise_equal": false,
+              "nrmse": 0.0003380441577314101,
+              "cosine": 0.9999999428721246,
+              "max_abs": 0.0009765625
+            },
+            "mac_vs_iphone": {
+              "elements": 7864320,
+              "differing_fp16_elements": 5571,
+              "bitwise_equal": false,
+              "nrmse": 1.386961361031329e-05,
+              "cosine": 0.9999999999038216,
+              "max_abs": 0.0009765625
+            }
+          },
+          "fused_fp32_cast_fp16": {
+            "mac_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 0,
+              "bitwise_equal": true,
+              "nrmse": 0.0,
+              "cosine": 1.0,
+              "max_abs": 0.0
+            },
+            "iphone_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 0,
+              "bitwise_equal": true,
+              "nrmse": 0.0,
+              "cosine": 1.0000000000000002,
+              "max_abs": 0.0
+            },
+            "mac_vs_iphone": {
+              "elements": 7864320,
+              "differing_fp16_elements": 16678,
+              "bitwise_equal": false,
+              "nrmse": 1.326988864173655e-05,
+              "cosine": 0.9999999999119646,
+              "max_abs": 0.0009765625
+            }
+          }
+        }
+      },
+      "material": {
+        "mac_graph_vs_iphone_graph": {
+          "elements": 7864320,
+          "differing_fp16_elements": 11028,
+          "bitwise_equal": false,
+          "nrmse": 1.1911264756392514e-05,
+          "cosine": 0.9999999999290737,
+          "max_abs": 0.00048828125
+        },
+        "replay": {
+          "fused_fp16": {
+            "mac_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 0,
+              "bitwise_equal": true,
+              "nrmse": 0.0,
+              "cosine": 0.9999999999999999,
+              "max_abs": 0.0
+            },
+            "iphone_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 0,
+              "bitwise_equal": true,
+              "nrmse": 0.0,
+              "cosine": 0.9999999999999999,
+              "max_abs": 0.0
+            },
+            "mac_vs_iphone": {
+              "elements": 7864320,
+              "differing_fp16_elements": 11028,
+              "bitwise_equal": false,
+              "nrmse": 1.1911264756392514e-05,
+              "cosine": 0.9999999999290737,
+              "max_abs": 0.00048828125
+            }
+          },
+          "split_bias_fp16": {
+            "mac_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 2340088,
+              "bitwise_equal": false,
+              "nrmse": 0.0003427535794396515,
+              "cosine": 0.9999999412938534,
+              "max_abs": 0.0009765625
+            },
+            "iphone_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 2339973,
+              "bitwise_equal": false,
+              "nrmse": 0.00034275373539727314,
+              "cosine": 0.9999999412937025,
+              "max_abs": 0.0009765625
+            },
+            "mac_vs_iphone": {
+              "elements": 7864320,
+              "differing_fp16_elements": 3922,
+              "bitwise_equal": false,
+              "nrmse": 1.2770440724650213e-05,
+              "cosine": 0.9999999999184604,
+              "max_abs": 0.0009765625
+            }
+          },
+          "fused_fp32_cast_fp16": {
+            "mac_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 0,
+              "bitwise_equal": true,
+              "nrmse": 0.0,
+              "cosine": 0.9999999999999999,
+              "max_abs": 0.0
+            },
+            "iphone_vs_own_graph": {
+              "elements": 7864320,
+              "differing_fp16_elements": 0,
+              "bitwise_equal": true,
+              "nrmse": 0.0,
+              "cosine": 0.9999999999999999,
+              "max_abs": 0.0
+            },
+            "mac_vs_iphone": {
+              "elements": 7864320,
+              "differing_fp16_elements": 11028,
+              "bitwise_equal": false,
+              "nrmse": 1.1911264756392514e-05,
+              "cosine": 0.9999999999290737,
+              "max_abs": 0.00048828125
+            }
+          }
+        }
+      }
+    },
+    "fixture": {
+      "sources": {
+        "mac_regular": {
+          "path": "experiments/apple-mobile-runtime/evidence/paint-sdpa-dispatch-C1B3EFE4-AF3B-4D4A-91D4-93DE4FF30D9C/mac-regular-1B66F7BB-2CFA-4816-9AF3-676C2A6D4522/frozen-step.safetensors",
+          "sha256": "9e83ec56d3421743e1fa79c1ec63ade5f926c601abff18c85b27ee128ae2c0e0"
+        },
+        "iphone": {
+          "path": "experiments/apple-mobile-runtime/evidence/paint-sdpa-dispatch-C1B3EFE4-AF3B-4D4A-91D4-93DE4FF30D9C/device-A716687F-2684-45E7-9819-B3B4ABA7DABE/readback-71D37FC2-247C-4C9B-8BF0-25B539D49E09/output/frozen-step.safetensors",
+          "sha256": "ceacc3753a8e9067897cd7bc5858e8d41d458d857c7820b25057f0020d69df3f"
+        },
+        "weights": {
+          "path": "experiments/apple-mobile-runtime/evidence/paint-engine-current-source-dense-65017C4F-FCC2-4DD6-99E9-9429CBC180E5/device-input/paint-assets/inner_unet.safetensors",
+          "sha256": "1b294fe2deae518100b0d188d5d2f7dfe14c8d04a5ae87f1d4cb53ceff13107e"
+        }
+      },
+      "outputs": {
+        "self-attention-output.safetensors": {
+          "sha256": "ed366d5cf4ddebe9edd4253e90a62e0f92822e76c71588c830636caa97b17c1d",
+          "tensors": {
+            "albedo.attention": "a15b0123e9528aa0c10308046d9479f5b69c22bd682fad6db56db26f3ca620cc",
+            "albedo.weight": "231fc874440657234d497ee77d51352660fc80e3b9a03f58fd77b288b2298343",
+            "albedo.bias": "fe7392d596e8102d18c341250e8936492371ee3b85afdad4302811bdf55d8462",
+            "material.attention": "b10f0c8c6912dbd9dd37778aba68724bbb705bf2076fead150593e57bf41701e",
+            "material.weight": "60ea13198d21847ccf6b3af5d0dd3e7eecaac507b33bd35b66d32ffdad464c07",
+            "material.bias": "f9e396f0cda6955f322490ab0e3203c4db8cd3fac2356d88902b8dbf764ab077"
+          }
+        },
+        "graph-outputs.safetensors": {
+          "sha256": "034fafdc4e5e6d26b93a2a659244c71a1437ff76917ab13325eaf65642d801be",
+          "tensors": {
+            "mac.albedo": "172457cc46ccef5930f41bbda9436d1c80584196f1a58d31877960e6c06e644a",
+            "iphone.albedo": "9bbb5813d03c1ce3083515399f2ae0f635f77974ea05a9aec1729f5a669b2d3f",
+            "mac.material": "197cffbd0315e0954986e1de3ea7be837c20631ee89394c7c09f93c0dd124698",
+            "iphone.material": "13253f13f64e1e5f170515f935b214b7816b5ed49a841fd2c2ed72814d89fe66"
+          }
+        }
+      }
+    }
+  },
+  "device": {
+    "run_id": "C346B2A7-FAC5-4760-8583-828A1D1A208D",
+    "status": "success",
+    "receipt_sha256": "58815db027e99698ffd487b886f36ed94cc66e6a8ee42ac11c5a538ef4946775",
+    "telemetry_sha256": "c137c97546bf04fc288725153a1be1700ed281071029ae6ca919a01455f93ff6",
+    "output_sha256": "d46c57e9edc8329ce577ff68837b9572470f2a9c579ddccd4e73d5347d58c4c9",
+    "signed_binary_sha256": "833d9007487a89cd0cdfd742b3f7b9d1de05a0f79110866b029c68dc4060bf18",
+    "input_readback_sha256": "ed366d5cf4ddebe9edd4253e90a62e0f92822e76c71588c830636caa97b17c1d",
+    "telemetry_summary": {
+      "memory_warning": false,
+      "peak_physical_mib": 241.61133575439453,
+      "peak_mlx_bytes": 205310464,
+      "released_mlx_cache_bytes": 0,
+      "thermal_states": [
+        "nominal"
+      ]
+    }
+  },
+  "metal_gate_sha256": [
+    "c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31  paint-macos.metallib",
+    "4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe  paint-iphoneos.metallib",
+    "8f87378776b1e1edb1863ab82c54eefb95801434e37d7d7d52738b370031baa2  BlockParity-iphoneos"
+  ],
+  "source_files": [
+    "Hunyuan3DKit/Sources/BlockFixture/PaintOperatorFixture.swift",
+    "Hunyuan3DKit/Sources/BlockParity/main.swift",
+    "experiments/apple-mobile-runtime/memory-probe/MemoryProbeApp.swift",
+    "experiments/apple-mobile-runtime/memory-probe/MemoryProbeCore.swift"
+  ],
+  "stage_evidence": "experiments/apple-mobile-runtime/evidence/paint-self-attention-output-FC63EC01-3066-45B8-84F2-58BD71B85CAB.PcGWFW",
+  "build": {
+    "baseline": "6e4d84bb19144a9592d48c53e2afc778fab720f2",
+    "patch_sha256": [
+      "5a7fd6caff70109406608975c67d44fa5ab636c23cd794517fc2473d82b52fa2  ./candidate.patch",
+      "87eae24cfef9cd8df7d9c72dd0931e5ef851cd3b371bd20955a99574bc3c5d2f  ./local-build-overrides.patch"
+    ],
+    "mac_products_sha256": {
+      "BlockParity": "734ba846f56e93607cd7f88dff537ff61e83d987c8579ef0254e09a47a54b13a",
+      "default.metallib": "87f91a71721110c27670ba3635a45173fda8418034af32fa66ca34f1713a4492"
+    },
+    "ios_minimum_os": "17.0"
+  }
+}

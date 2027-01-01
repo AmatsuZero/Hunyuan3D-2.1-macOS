@@ -579,9 +579,10 @@ enum PaintValidationMode: String, Sendable {
     case frozenStep = "paint-frozen-step"
     case conv1 = "paint-conv1-frozen"
     case spatialProjIn = "paint-spatial-proj-in-frozen"
+    case selfAttentionOutput = "paint-self-attention-output-frozen"
     case engine = "paint-engine"
 
-    var isolatedOperator: Bool { self == .conv1 || self == .spatialProjIn }
+    var isolatedOperator: Bool { self == .conv1 || self == .spatialProjIn || self == .selfAttentionOutput }
 }
 
 enum PaintStopTest: String, Sendable {
@@ -789,6 +790,14 @@ private enum PaintValidationRun {
                 try PaintOperatorFixture.runSpatialProjIn(input: input.appendingPathComponent("proj-in.safetensors"),
                                                           output: staging.appendingPathComponent("proj-in.safetensors"))
                 try progress("spatial_proj_in_end")
+            case .selfAttentionOutput:
+                try validateFixtureRoot(input)
+                try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
+                try progress("self_attention_output_start")
+                let name = "self-attention-output.safetensors"
+                try PaintOperatorFixture.runSelfAttentionOutput(input: input.appendingPathComponent(name),
+                                                                output: staging.appendingPathComponent(name))
+                try progress("self_attention_output_end")
             }
         }
         sampler.cancel()
