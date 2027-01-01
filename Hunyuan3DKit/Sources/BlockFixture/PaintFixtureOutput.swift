@@ -14,11 +14,11 @@ struct PaintFixtureOutput {
         self.url = url
     }
 
-    func publish(_ arrays: [String: MLXArray]) throws {
+    func publish(_ arrays: [String: MLXArray], metadata: [String: String] = [:]) throws {
         let manager = FileManager.default
         let temporary = url.deletingLastPathComponent().appendingPathComponent("\(UUID()).safetensors")
         defer { try? manager.removeItem(at: temporary) }
-        try save(arrays: arrays, url: temporary)
+        try save(arrays: arrays, metadata: metadata, url: temporary)
         // Fail if another writer claimed the destination during inference.
         try manager.linkItem(at: temporary, to: url)
     }

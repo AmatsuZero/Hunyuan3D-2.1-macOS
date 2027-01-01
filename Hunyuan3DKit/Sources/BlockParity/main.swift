@@ -263,12 +263,18 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
         let frozen = command == "--paint-denoise-frozen"
         let required = frozen ? 5 : 4
         let substitutionPrefix = "--substitute-first-spatial-proj-in="
+        let qkvSubstitutionPrefix = "--substitute-first-self-attention-qkv="
         var options = Array(args.dropFirst(required + 2))
         let substitutionPaths = options.compactMap { argument -> String? in
             guard argument.hasPrefix(substitutionPrefix) else { return nil }
             return String(argument.dropFirst(substitutionPrefix.count))
         }
         options.removeAll { $0.hasPrefix(substitutionPrefix) }
+        let qkvPaths = options.compactMap { argument -> String? in
+            guard argument.hasPrefix(qkvSubstitutionPrefix) else { return nil }
+            return String(argument.dropFirst(qkvSubstitutionPrefix.count))
+        }
+        options.removeAll { $0.hasPrefix(qkvSubstitutionPrefix) }
         let traceFirstResNet = options.last == "--trace-first-resnet"
         let traceFirstSpatial = options.last == "--trace-first-spatial"
         let transformerTracePrefix = "--trace-first-spatial-transformer="
@@ -284,7 +290,7 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
         }
         let traceSpatialProjInAll = options.last == "--trace-spatial-proj-in-all" || transformerBranch != nil
         let traceEnabled = traceFirstResNet || traceFirstSpatial || traceSpatialProjInAll
-        let pathCount = paths.count - substitutionPaths.count - (traceEnabled ? 1 : 0)
+        let pathCount = paths.count - substitutionPaths.count - qkvPaths.count - (traceEnabled ? 1 : 0)
         guard (required ... required + 2).contains(pathCount),
               !args.dropFirst(2).prefix(required).contains(where: { $0.hasPrefix("--") }) else {
             throw RuntimeError.invalidInput("Expected conditions, weights, config, output, optional trajectory and one mode")
@@ -294,6 +300,10 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
             throw RuntimeError.invalidInput("Paint proj_in substitution requires one absolute donor path and a spatial trace")
         }
         let substitutionURL = substitutionPaths.first.map { URL(fileURLWithPath: $0) }
+        guard qkvPaths.isEmpty || (qkvPaths.count == 1 && qkvPaths[0].hasPrefix("/") && transformerBranch != nil) else {
+            throw RuntimeError.invalidInput("Paint Q/K/V substitution requires one absolute donor path and a selected Transformer trace branch")
+        }
+        let qkvSubstitutionURL = qkvPaths.first.map { URL(fileURLWithPath: $0) }
         let stepPrefix = "--step="
         var modeOptions = traceEnabled ? Array(options.dropLast()) : options
         let frozenStep: Int?
@@ -349,6 +359,7 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
                                                   traceSpatialProjInAll: traceSpatialProjInAll,
                                                   traceFirstSpatialTransformerBranch: transformerBranch,
                                                   substituteFirstSpatialProjIn: substitutionURL,
+                                                  substituteFirstSelfAttentionQKV: qkvSubstitutionURL,
                                                   weightAccess: mode.streamWeights ? metrics.record : nil,
                                                   stageCacheBytes: budget, cacheAccess: metrics.recordCache,
                                                   canRetain: residency?.permits, progress: progress)
@@ -475,6 +486,7 @@ default:
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG OUTPUT [MODE]")
     print("BlockParity --paint-denoise CONDITIONS WEIGHTS CONFIG NEW_DIRECTORY (--stream-inner-weights|--adaptive-inner-weights|--retain-inner-mib=N) --repeat=2...10")
     print("BlockParity --paint-denoise-frozen CONDITIONS WEIGHTS CONFIG OUTPUT PYTHON_TRAJECTORY [MODE] [--step=0...14] [--trace-first-resnet|--trace-first-spatial|--trace-spatial-proj-in-all|--trace-first-spatial-transformer=0...2] [--substitute-first-spatial-proj-in=/absolute/PATH]")
+    print("  Transformer tracing also accepts --substitute-first-self-attention-qkv=/absolute/PATH")
     print("  Sequential streaming modes: --stream-inner-weights, --adaptive-inner-weights, --reuse-inner-stages or --retain-inner-mib=N")
     print("BlockParity --paint-scheduler PYTHON_TRAJECTORY CONFIG OUTPUT")
     print("BlockParity [--shape-bundle-validate|--shape-bundle-validate-q4] BUNDLE")

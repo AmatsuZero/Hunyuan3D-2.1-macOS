@@ -600,6 +600,7 @@ private enum PaintValidationRun {
         let traceSpatialProjInAll: Bool?
         let traceFirstSpatialTransformerBranch: Int?
         let substituteFirstSpatialProjIn: Bool?
+        let substituteFirstSelfAttentionQKV: Bool?
 
         static func read(from input: URL) throws -> Self {
             let options = try JSONDecoder().decode(Self.self,
@@ -622,6 +623,9 @@ private enum PaintValidationRun {
                       options.substituteFirstSpatialProjIn == true else {
                     throw RuntimeError.invalidInput("Paint Transformer tracing requires one branch (0...2), all projection traces, and a proj_in donor")
                 }
+            }
+            guard options.substituteFirstSelfAttentionQKV != true || options.traceFirstSpatialTransformerBranch != nil else {
+                throw RuntimeError.invalidInput("Paint Q/K/V substitution requires a selected Transformer trace branch")
             }
             return options
         }
@@ -750,6 +754,7 @@ private enum PaintValidationRun {
             Memory.cacheLimit = oldCacheLimit
         }
         var frozenStep: FrozenStep?
+        var selfAttentionQKVDonorSHA256: String?
         let outcome = Result {
             try progress("paint_preflight")
             let input = root.appendingPathComponent("fixture", isDirectory: true)
@@ -767,7 +772,9 @@ private enum PaintValidationRun {
                 try validateFixtureRoot(input)
                 let options = try FrozenStep.read(from: input)
                 frozenStep = options
-                try replayDenoising(input: input, output: staging, frozenStep: options, progress: progress)
+                try replayDenoising(input: input, output: staging, frozenStep: options,
+                                    recordSelfAttentionQKVDonorSHA256: { selfAttentionQKVDonorSHA256 = $0 },
+                                    progress: progress)
             case .conv1:
                 try validateFixtureRoot(input)
                 try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
@@ -801,6 +808,10 @@ private enum PaintValidationRun {
                 if frozenStep?.traceSpatialProjInAll == true { fields["traceSpatialProjInAll"] = true }
                 fields["traceFirstSpatialTransformerBranch"] = frozenStep?.traceFirstSpatialTransformerBranch
                 fields["substituteFirstSpatialProjIn"] = frozenStep?.substituteFirstSpatialProjIn ?? false
+                if frozenStep?.substituteFirstSelfAttentionQKV == true {
+                    fields["substituteFirstSelfAttentionQKV"] = true
+                    fields["selfAttentionQKVDonorSHA256"] = selfAttentionQKVDonorSHA256
+                }
             }
             if stop.firstRequestWasInjected { fields["injected"] = testStop?.rawValue }
             fields["status"] = status
@@ -849,6 +860,7 @@ private enum PaintValidationRun {
     }
 
     private static func replayDenoising(input: URL, output: URL, frozenStep: FrozenStep? = nil,
+                                        recordSelfAttentionQKVDonorSHA256: ((String) -> Void)? = nil,
                                         progress: (String) throws -> Void) throws {
         let assets = try JSONDecoder().decode([String: String].self,
                                              from: Data(contentsOf: input.appendingPathComponent("assets.json")))
@@ -875,6 +887,16 @@ private enum PaintValidationRun {
         } else {
             donor = nil
         }
+        let qkvDonor: URL?
+        if frozenStep?.substituteFirstSelfAttentionQKV == true {
+            let candidate = input.appendingPathComponent("self-attention-qkv.safetensors")
+            guard try candidate.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+                throw RuntimeError.invalidInput("Expected a regular first self-attention Q/K/V donor file")
+            }
+            qkvDonor = candidate
+        } else {
+            qkvDonor = nil
+        }
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: false)
         try PaintDenoisingFixture.run(input: input.appendingPathComponent("conditions.safetensors"),
                                       weights: weights, config: scheduler,
@@ -886,6 +908,8 @@ private enum PaintValidationRun {
                                       traceSpatialProjInAll: frozenStep?.traceSpatialProjInAll ?? false,
                                       traceFirstSpatialTransformerBranch: frozenStep?.traceFirstSpatialTransformerBranch,
                                       substituteFirstSpatialProjIn: donor,
+                                      substituteFirstSelfAttentionQKV: qkvDonor,
+                                      recordSelfAttentionQKVDonorSHA256: recordSelfAttentionQKVDonorSHA256,
                                       progress: progress)
     }
 }
