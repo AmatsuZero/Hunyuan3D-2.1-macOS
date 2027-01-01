@@ -1,0 +1,742 @@
+{
+  "status": "Verified",
+  "evidence_path": "experiments/apple-mobile-runtime/evidence/paint-inner-unet-boundary-matrix-20270101-f92f1fde-734f-406f-8117-f09eb0413bb1",
+  "step_index": 14,
+  "input_latent": "latent_13",
+  "execution": "macOS Python MLX 0.32.4 GPU",
+  "guided_nrmse_limit": 0.01,
+  "controls_per_sample": 2,
+  "interventions_per_sample": 8,
+  "single_boundary_targets": [
+    "resnet0.output",
+    "attention0.output",
+    "resnet1.conv1.input",
+    "resnet1.conv1.output",
+    "resnet1.output",
+    "attention1.output",
+    "downsample.output"
+  ],
+  "joint_targets": [
+    "attention0.output",
+    "attention1.output",
+    "downsample.output"
+  ],
+  "sample_verification": {
+    "aloe": {
+      "peak_mac_diagnostic_bytes": 21816659928,
+      "stored_batch_oracle_bitwise": true,
+      "previous_sequential_noise_bitwise": true,
+      "frozen_inputs": {
+        "conditions.safetensors": "299be2527aca4df89d858c3ef0d27a649f60dbd5a9f5a531ed17db7979b368ab",
+        "python-output.safetensors": "8472ae4301c1578204ecb8d240fffe9c92ff7d0e26ef4689963a1f4ed76ba6f1"
+      },
+      "positions": {
+        "position_0.png": "cf5e2287b1dddca48886f5b6149f6a96bb0462d4430e2720d59caa8a10b0bb2a",
+        "position_1.png": "d2f6ff28fbf30cef6bf9509018a2fa337463f022eb14777575119b57f1eb039e",
+        "position_2.png": "869205eaadcd92deda3a06b229516ff81c66300942514d0b6fa94cbaa6b11e00",
+        "position_3.png": "362f486de49c13a00c05bb8cbad7acb03ebd3bb9d577dd23de82135b90fc2dba",
+        "position_4.png": "df5eabe8d9bc688523fe79047ac362f14d408238c1eaa4a6fcb32e94ff502761",
+        "position_5.png": "5171a51dfdb8fc008b30d6225707f86c1b7c66a883e407f732c18211daffee19"
+      }
+    },
+    "robot": {
+      "peak_mac_diagnostic_bytes": 21815857112,
+      "stored_batch_oracle_bitwise": true,
+      "previous_sequential_noise_bitwise": true,
+      "frozen_inputs": {
+        "conditions.safetensors": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+        "python-output.safetensors": "43dd28ce6d8ed1a48595bbd394cdac9d269e12ad8bfd0747608dd69859f70253"
+      },
+      "positions": {
+        "position_0.png": "30df2ae0035e9d3a4d3e98f34916e1097295391d954d2afac0e5bfac1643ca3d",
+        "position_1.png": "744feba40881874bbdeb3df09783f67885d1e5afa6bf0af573466b1d6214a9c4",
+        "position_2.png": "6ed44bea36f68b9f7009729cb3ca3ed46c7cc2a37bd96f3b22fe7266677ffcec",
+        "position_3.png": "f4ee276f5a2fc3635084cf6ea57771a3e76176b062ea13ca112032734a48d6ce",
+        "position_4.png": "fcf6182fda7fcfc11426ba1224d837a0f263436a6ba0b355bef386fda7315bd5",
+        "position_5.png": "0d4eef84515e38a9af922e662195d89e915979af4c82e4ca2680bd56f0155053"
+      }
+    }
+  },
+  "sha256": {
+    "provenance.json": "a3b0584fe135547a6a7356196f7a4b14c3ac586ed67481ccc03428ee203df980",
+    "run.py": "7c36358319ea1c6105eb9376618f62307d19f751477b6664ba34d7b82cb41812",
+    "run.sh": "288047666b6289ea68b93528e0c799d4d2c9a807c1204c38dd286f463fb1eee7",
+    "compare.py": "fde00d885d73e8b8846eafa79a099f31ad1fa9435a4e6635c40ea30eb72b3433",
+    "comparison.json": "5b67a0d3a1f22b56671854c8ba836c6b63322ace1e1797f17deca77eb0092d07",
+    "comparison.log": "6416759eec91651ab429f77323eb721b12eb4ecbf4afca0473b4073c43946007",
+    "aloe/command.txt": "5ac69a97586e35c13bb06a6bee6e42347f725c54bf76bc380382535f48961a56",
+    "aloe/console.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "aloe/exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "aloe/guard.log": "4c21aaacad7e1bc998573af832fe4581104e9195c0f086da17ccb181fe4640ca",
+    "aloe/guard.run.json": "01c18f1232d925cac900e1bdab00a03110f2710002fb5360c9bdb9c5e6ed1087",
+    "aloe/output.safetensors": "d6d1528037c4d1d7d722bd2f4369f0e531a0a02a1f5f44c512d1ae30570f03e4",
+    "aloe/output.sha256": "3b48d68a1236bf8637a86a5c9c79e8cee0506725e8a39f7e6d56ad5351c8b3d4",
+    "robot/command.txt": "61b19672f4badc962a7e3dad4a82436eca3203f16fe13c3ef505f739973e9b67",
+    "robot/console.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "robot/exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "robot/guard.log": "8582ea49a4e423c22c5e552b3ead1698876304f43d11b545090d93418f8f4ad1",
+    "robot/guard.run.json": "b0aa79eae74eae15d90b8080f77935efed02d182d12acc2d3b0dd4d719c5a092",
+    "robot/output.safetensors": "32c6c73dcd4488c3af18c705828390c58329d11640a8da8e14ae27bcbaf6f2d2",
+    "robot/output.sha256": "d5808113058f081c0d1b22ff5e7215a9ae48179f8d834820fa82ea1e8e9f06a1"
+  },
+  "samples": {
+    "aloe": {
+      "outputs_sha256": "d6d1528037c4d1d7d722bd2f4369f0e531a0a02a1f5f44c512d1ae30570f03e4",
+      "observed_boundaries": {
+        "attention0.output": {
+          "bitwise": false,
+          "nrmse": 0.0007020463063595611,
+          "cosine": 0.9999997535658276,
+          "max_abs": 0.015625
+        },
+        "attention1.output": {
+          "bitwise": false,
+          "nrmse": 0.003166415796987835,
+          "cosine": 0.999994986944606,
+          "max_abs": 0.0859375
+        },
+        "downsample.output": {
+          "bitwise": false,
+          "nrmse": 0.0025619050961779907,
+          "cosine": 0.9999967183956447,
+          "max_abs": 0.1328125
+        },
+        "resnet0.output": {
+          "bitwise": false,
+          "nrmse": 0.00015850813638997667,
+          "cosine": 0.99999998743774,
+          "max_abs": 0.0166015625
+        },
+        "resnet1.conv1.input": {
+          "bitwise": false,
+          "nrmse": 0.0008300951712873981,
+          "cosine": 0.9999996554723735,
+          "max_abs": 0.0048828125
+        },
+        "resnet1.conv1.output": {
+          "bitwise": false,
+          "nrmse": 0.00352000753554538,
+          "cosine": 0.999993804761878,
+          "max_abs": 0.092529296875
+        },
+        "resnet1.output": {
+          "bitwise": false,
+          "nrmse": 0.003129130643017918,
+          "cosine": 0.9999951042749978,
+          "max_abs": 0.1064453125
+        }
+      },
+      "interventions": {
+        "attention0.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.013717165008114256,
+            "cosine": 0.9999059223600617,
+            "max_abs": 0.24609375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002146975061722291,
+              "cosine": 0.999997695246982,
+              "max_abs": 0.038330078125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.002177446458695166,
+              "cosine": 0.9999976293607215,
+              "max_abs": 0.03564453125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021805188348239936,
+              "cosine": 0.9999976226705128,
+              "max_abs": 0.033203125
+            }
+          ]
+        },
+        "attention1.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.0138396038915042,
+            "cosine": 0.999904235198705,
+            "max_abs": 0.2958984375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002153847045046883,
+              "cosine": 0.9999976804688379,
+              "max_abs": 0.0404052734375
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021620423768772563,
+              "cosine": 0.9999976629121653,
+              "max_abs": 0.0357666015625
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021732761730209552,
+              "cosine": 0.9999976384328125,
+              "max_abs": 0.0390625
+            }
+          ]
+        },
+        "batch": {
+          "guided": {
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": true,
+              "nrmse": 0.0,
+              "cosine": 1.0,
+              "max_abs": 0.0
+            },
+            {
+              "bitwise": true,
+              "nrmse": 0.0,
+              "cosine": 1.0,
+              "max_abs": 0.0
+            },
+            {
+              "bitwise": true,
+              "nrmse": 0.0,
+              "cosine": 1.0,
+              "max_abs": 0.0
+            }
+          ]
+        },
+        "control": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.013837467218020998,
+            "cosine": 0.9999042600736685,
+            "max_abs": 0.3037109375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.0021452101639370482,
+              "cosine": 0.9999976990340302,
+              "max_abs": 0.0361328125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.002171965463932579,
+              "cosine": 0.9999976413016017,
+              "max_abs": 0.0283203125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.002183225059981904,
+              "cosine": 0.9999976167684129,
+              "max_abs": 0.03759765625
+            }
+          ]
+        },
+        "downsample.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.013862746774004873,
+            "cosine": 0.9999039089282213,
+            "max_abs": 0.287109375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002137190356524649,
+              "cosine": 0.9999977162071699,
+              "max_abs": 0.029296875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021501736759051084,
+              "cosine": 0.9999976883903756,
+              "max_abs": 0.0439453125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021788968137435565,
+              "cosine": 0.999997626212765,
+              "max_abs": 0.037841796875
+            }
+          ]
+        },
+        "full_down1_outputs": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.013717165008114256,
+            "cosine": 0.9999059223600617,
+            "max_abs": 0.24609375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002146975061722291,
+              "cosine": 0.999997695246982,
+              "max_abs": 0.038330078125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.002177446458695166,
+              "cosine": 0.9999976293607215,
+              "max_abs": 0.03564453125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021805188348239936,
+              "cosine": 0.9999976226705128,
+              "max_abs": 0.033203125
+            }
+          ]
+        },
+        "resnet0.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.013717165008114256,
+            "cosine": 0.9999059223600617,
+            "max_abs": 0.24609375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002146975061722291,
+              "cosine": 0.999997695246982,
+              "max_abs": 0.038330078125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.002177446458695166,
+              "cosine": 0.9999976293607215,
+              "max_abs": 0.03564453125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021805188348239936,
+              "cosine": 0.9999976226705128,
+              "max_abs": 0.033203125
+            }
+          ]
+        },
+        "resnet1.conv1.input": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.01406739400570361,
+            "cosine": 0.999901055210702,
+            "max_abs": 0.476806640625
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.0021632428251609874,
+              "cosine": 0.9999976601898233,
+              "max_abs": 0.03466796875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021538665019710224,
+              "cosine": 0.9999976804387654,
+              "max_abs": 0.03076171875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.00220076118790403,
+              "cosine": 0.9999975783259408,
+              "max_abs": 0.05078125
+            }
+          ]
+        },
+        "resnet1.conv1.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.01406739400570361,
+            "cosine": 0.999901055210702,
+            "max_abs": 0.476806640625
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.0021632428251609874,
+              "cosine": 0.9999976601898233,
+              "max_abs": 0.03466796875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021538665019710224,
+              "cosine": 0.9999976804387654,
+              "max_abs": 0.03076171875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.00220076118790403,
+              "cosine": 0.9999975783259408,
+              "max_abs": 0.05078125
+            }
+          ]
+        },
+        "resnet1.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.0138396038915042,
+            "cosine": 0.999904235198705,
+            "max_abs": 0.2958984375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002153847045046883,
+              "cosine": 0.9999976804688379,
+              "max_abs": 0.0404052734375
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021620423768772563,
+              "cosine": 0.9999976629121653,
+              "max_abs": 0.0357666015625
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0021732761730209552,
+              "cosine": 0.9999976384328125,
+              "max_abs": 0.0390625
+            }
+          ]
+        }
+      }
+    },
+    "robot": {
+      "outputs_sha256": "32c6c73dcd4488c3af18c705828390c58329d11640a8da8e14ae27bcbaf6f2d2",
+      "observed_boundaries": {
+        "attention0.output": {
+          "bitwise": false,
+          "nrmse": 0.0006776395431476427,
+          "cosine": 0.9999997704026569,
+          "max_abs": 0.015625
+        },
+        "attention1.output": {
+          "bitwise": false,
+          "nrmse": 0.0030333195210509854,
+          "cosine": 0.9999953994796292,
+          "max_abs": 0.09375
+        },
+        "downsample.output": {
+          "bitwise": false,
+          "nrmse": 0.0024578840670510323,
+          "cosine": 0.9999969793990708,
+          "max_abs": 0.09375
+        },
+        "resnet0.output": {
+          "bitwise": false,
+          "nrmse": 0.00015230047879333646,
+          "cosine": 0.9999999884024414,
+          "max_abs": 0.01953125
+        },
+        "resnet1.conv1.input": {
+          "bitwise": false,
+          "nrmse": 0.0008085859534054512,
+          "cosine": 0.9999996730959609,
+          "max_abs": 0.005859375
+        },
+        "resnet1.conv1.output": {
+          "bitwise": false,
+          "nrmse": 0.003502929551574785,
+          "cosine": 0.9999938647351254,
+          "max_abs": 0.13671875
+        },
+        "resnet1.output": {
+          "bitwise": false,
+          "nrmse": 0.0030354945672204114,
+          "cosine": 0.9999953928803275,
+          "max_abs": 0.09130859375
+        }
+      },
+      "interventions": {
+        "attention0.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.015070082047487969,
+            "cosine": 0.999886447771436,
+            "max_abs": 0.19677734375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002459298754731254,
+              "cosine": 0.9999969759299038,
+              "max_abs": 0.02685546875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025557453144963676,
+              "cosine": 0.9999967340910102,
+              "max_abs": 0.0257568359375
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025493341449695723,
+              "cosine": 0.99999675049046,
+              "max_abs": 0.04052734375
+            }
+          ]
+        },
+        "attention1.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.014854620762383487,
+            "cosine": 0.9998896698612874,
+            "max_abs": 0.225830078125
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.0024669801519963054,
+              "cosine": 0.9999969570040036,
+              "max_abs": 0.024658203125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025431027934069263,
+              "cosine": 0.999996766316818,
+              "max_abs": 0.029296875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025302600807991333,
+              "cosine": 0.9999967989193326,
+              "max_abs": 0.044189453125
+            }
+          ]
+        },
+        "batch": {
+          "guided": {
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": true,
+              "nrmse": 0.0,
+              "cosine": 0.9999999999999998,
+              "max_abs": 0.0
+            },
+            {
+              "bitwise": true,
+              "nrmse": 0.0,
+              "cosine": 1.0,
+              "max_abs": 0.0
+            },
+            {
+              "bitwise": true,
+              "nrmse": 0.0,
+              "cosine": 1.0,
+              "max_abs": 0.0
+            }
+          ]
+        },
+        "control": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.014992374362362108,
+            "cosine": 0.9998876173142383,
+            "max_abs": 0.185546875
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002461843785365589,
+              "cosine": 0.9999969696581771,
+              "max_abs": 0.025390625
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025689299357622582,
+              "cosine": 0.9999967003393782,
+              "max_abs": 0.03564453125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.002558505494889894,
+              "cosine": 0.9999967270220089,
+              "max_abs": 0.044189453125
+            }
+          ]
+        },
+        "downsample.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.014922894897030215,
+            "cosine": 0.99988865539218,
+            "max_abs": 0.1884765625
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.0024518805241056443,
+              "cosine": 0.9999969942076307,
+              "max_abs": 0.02294921875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025390390714000247,
+              "cosine": 0.999996776743663,
+              "max_abs": 0.02880859375
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.002547436716452113,
+              "cosine": 0.9999967553514661,
+              "max_abs": 0.0439453125
+            }
+          ]
+        },
+        "full_down1_outputs": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.015070082047487969,
+            "cosine": 0.999886447771436,
+            "max_abs": 0.19677734375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002459298754731254,
+              "cosine": 0.9999969759299038,
+              "max_abs": 0.02685546875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025557453144963676,
+              "cosine": 0.9999967340910102,
+              "max_abs": 0.0257568359375
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025493341449695723,
+              "cosine": 0.99999675049046,
+              "max_abs": 0.04052734375
+            }
+          ]
+        },
+        "resnet0.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.015070082047487969,
+            "cosine": 0.999886447771436,
+            "max_abs": 0.19677734375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002459298754731254,
+              "cosine": 0.9999969759299038,
+              "max_abs": 0.02685546875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025557453144963676,
+              "cosine": 0.9999967340910102,
+              "max_abs": 0.0257568359375
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025493341449695723,
+              "cosine": 0.99999675049046,
+              "max_abs": 0.04052734375
+            }
+          ]
+        },
+        "resnet1.conv1.input": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.01498921641562271,
+            "cosine": 0.9998876639891899,
+            "max_abs": 0.20068359375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002464792590071469,
+              "cosine": 0.9999969623989741,
+              "max_abs": 0.0244140625
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.002560756086373877,
+              "cosine": 0.9999967213183997,
+              "max_abs": 0.03076171875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025348954078537995,
+              "cosine": 0.9999967871477641,
+              "max_abs": 0.0341796875
+            }
+          ]
+        },
+        "resnet1.conv1.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.01498921641562271,
+            "cosine": 0.9998876639891899,
+            "max_abs": 0.20068359375
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.002464792590071469,
+              "cosine": 0.9999969623989741,
+              "max_abs": 0.0244140625
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.002560756086373877,
+              "cosine": 0.9999967213183997,
+              "max_abs": 0.03076171875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025348954078537995,
+              "cosine": 0.9999967871477641,
+              "max_abs": 0.0341796875
+            }
+          ]
+        },
+        "resnet1.output": {
+          "guided": {
+            "bitwise": false,
+            "nrmse": 0.014854620762383487,
+            "cosine": 0.9998896698612874,
+            "max_abs": 0.225830078125
+          },
+          "noise_by_branch": [
+            {
+              "bitwise": false,
+              "nrmse": 0.0024669801519963054,
+              "cosine": 0.9999969570040036,
+              "max_abs": 0.024658203125
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025431027934069263,
+              "cosine": 0.999996766316818,
+              "max_abs": 0.029296875
+            },
+            {
+              "bitwise": false,
+              "nrmse": 0.0025302600807991333,
+              "cosine": 0.9999967989193326,
+              "max_abs": 0.044189453125
+            }
+          ]
+        }
+      }
+    }
+  }
+}
