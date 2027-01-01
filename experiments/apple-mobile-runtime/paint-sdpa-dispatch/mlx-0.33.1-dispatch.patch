@@ -1,0 +1,42 @@
+--- a/Source/Cmlx/mlx/mlx/backend/metal/scaled_dot_product_attention.cpp
++++ b/Source/Cmlx/mlx/mlx/backend/metal/scaled_dot_product_attention.cpp
+@@ -2,0 +3,3 @@
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
+@@ -19,0 +23,15 @@
++
++// Local diagnostic build: restrict the override to the Paint FP16 replay shape.
++const char* paint_dispatch_probe(
++    const array& q, const array& k, const array& v,
++    bool has_mask, bool do_causal, bool has_sinks, int window_size) {
++  const char* mode = std::getenv("HY3D_PAINT_SDPA_PROBE");
++  if (!mode || (std::strcmp(mode, "auto") && std::strcmp(mode, "regular"))) {
++    return nullptr;
++  }
++  return !has_mask && !do_causal && !has_sinks && window_size < 0 &&
++      q.dtype() == float16 && k.dtype() == float16 && v.dtype() == float16 &&
++      q.shape() == k.shape() && q.shape() == v.shape() &&
++      q.shape(0) == 6 && q.shape(1) == 5 && q.shape(2) == 4096 && q.shape(3) == 64
++      ? mode : nullptr;
++}
+@@ -333,0 +352,6 @@
++  if (const char* probe = paint_dispatch_probe(
++          q, k, v, has_mask, do_causal, has_sinks, window_size)) {
++    std::fprintf(stderr, "HY3D_PAINT_SDPA_DISPATCH mode=%s backend=nax kernel=%s arch_gen=%d\n",
++                 probe, base_name.c_str(), d.get_architecture_gen());
++  }
++
+@@ -450 +474,4 @@
+-  if (metal::is_nax_available() &&
++  const char* paint_probe = paint_dispatch_probe(
++      q, k, v, mask.has_value(), do_causal_, sinks.has_value(), window_size_);
++  const bool force_regular = paint_probe && std::strcmp(paint_probe, "regular") == 0;
++  if (metal::is_nax_available() && !force_regular &&
+@@ -593,0 +621,6 @@
++
++  if (const char* probe = paint_dispatch_probe(
++          q, k, v, has_mask, do_causal, has_sinks, window_size)) {
++    std::fprintf(stderr, "HY3D_PAINT_SDPA_DISPATCH mode=%s backend=regular kernel=%s arch_gen=%d\n",
++                 probe, base_name.c_str(), d.get_architecture_gen());
++  }
