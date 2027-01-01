@@ -63,6 +63,7 @@ struct MemoryProbeApp: App {
                     case "--probe-paint-frozen-step": await probe.runPaintValidation(.frozenStep)
                     case "--probe-paint-conv1-frozen": await probe.runPaintValidation(.conv1)
                     case "--probe-paint-spatial-proj-in-frozen": await probe.runPaintValidation(.spatialProjIn)
+                    case "--probe-paint-self-attention-output-frozen": await probe.runPaintValidation(.selfAttentionOutput)
                     case "--probe-paint-bake": await probe.runPaintValidation(.bake)
                     default: break
                     }

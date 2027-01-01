@@ -167,7 +167,8 @@ if reportsMLX {
     try report("start")
 }
 switch command {
-case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operators-frozen", "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-dino-q8", "--paint-bake",
+case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-self-attention-output-frozen",
+     "--paint-operators-frozen", "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-dino-q8", "--paint-bake",
      "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry", "--paint-reference", "--paint-engine":
     do {
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
@@ -183,6 +184,13 @@ case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-operator
                 throw RuntimeError.invalidInput("Expected frozen first spatial projection operands and new output")
             }
             try PaintOperatorFixture.runSpatialProjIn(input: paths[0], output: paths[1])
+            break
+        }
+        if command == "--paint-self-attention-output-frozen" {
+            guard paths.count == 2, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected frozen self-attention output projection operands and new output")
+            }
+            try PaintOperatorFixture.runSelfAttentionOutput(input: paths[0], output: paths[1])
             break
         }
         if command == "--paint-operators-frozen" {

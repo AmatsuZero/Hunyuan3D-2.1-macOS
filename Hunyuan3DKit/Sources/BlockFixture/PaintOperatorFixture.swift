@@ -29,6 +29,41 @@ public enum PaintOperatorFixture {
                                  "split_bias_fp16": splitBias, "fused_fp32_cast_fp16": float32])
     }
 
+    /// Replays both output projections of the first self-attention layer.
+    public static func runSelfAttentionOutput(input: URL, output: URL) throws {
+        let destination = try PaintFixtureOutput(output)
+        guard Device.defaultDevice() == .gpu else {
+            throw RuntimeError.invalidInput("Frozen Paint self-attention output replay requires MLX GPU")
+        }
+        let inputs = try loadArrays(url: input)
+        let lanes = ["albedo", "material"]
+        guard inputs.count == lanes.count * 3 else {
+            throw RuntimeError.invalidInput("Expected two frozen Paint self-attention projections")
+        }
+        let operands = try lanes.map { lane -> (MLXArray, MLXArray, MLXArray) in
+            guard let attention = inputs["\(lane).attention"], let weight = inputs["\(lane).weight"],
+                  let bias = inputs["\(lane).bias"], attention.shape == [6, 4096, 320],
+                  weight.shape == [320, 320], bias.shape == [320],
+                  attention.dtype == .float16, weight.dtype == .float16, bias.dtype == .float16 else {
+                throw RuntimeError.invalidInput("Invalid FP16 Paint self-attention projection operands for \(lane)")
+            }
+            return (attention, weight, bias)
+        }
+        var values: [String: MLXArray] = [:]
+        for (lane, (attention, weight, bias)) in zip(lanes, operands) {
+            let fused = addMM(bias, attention, weight.T)
+            let product = matmul(attention, weight.T)
+            let split = product + bias
+            let wide = addMM(bias.asType(.float32), attention.asType(.float32),
+                             weight.asType(.float32).T).asType(.float16)
+            eval(fused, split, wide)
+            values["\(lane).fused_fp16"] = fused
+            values["\(lane).split_bias_fp16"] = split
+            values["\(lane).fused_fp32_cast_fp16"] = wide
+        }
+        try destination.publish(values)
+    }
+
     public static func run(time: URL, conv: URL, weights: URL, output: URL) throws {
         let destination = try PaintFixtureOutput(output)
         guard Device.defaultDevice() == .gpu else {
