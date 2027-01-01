@@ -16,3 +16,5 @@
 **Documented**：[逐项 JSON](79-paint-layernorm-metal-precision-20270101.json)。两份隔离对照的原始张量、完整闭环输出、编译日志、SHA-256、命令和守卫回执均保存在本机 `experiments/apple-mobile-runtime/evidence/paint-groupnorm-isolation-20270101-f9d226c9-a9c0-423d-9424-c826e1ed6259/`。资料不包含设备凭据或签名资料。
 
 **Blocked**：该 PR 的通过范围是 Mac 固定条件去噪和两平台编译；仍需同一当前源码候选在 iPhone 16 Pro Max 跑 Aloe／Robot 完整 Paint，验证轨迹、final latent、图集和结构后才能关闭 #13。这个结果没有证明历史 step11 的任意构建都使用同样的 Metal 参数。
+
+**Documented**：后续[研究 #80](80-paint-precise-iphone-pair-20270101.md)已完成 iPhone 双样本回放；完整导出通过，严格轨迹和末步门槛仍未通过。

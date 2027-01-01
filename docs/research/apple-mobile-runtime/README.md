@@ -81,6 +81,7 @@
 | 77 | [77-paint-frozen-operator-parity-20270101.md](77-paint-frozen-operator-parity-20270101.md) | 冻结 timestep/conv2 逐项校验与首个可比 spatial transformer 边界 |
 | 78 | [78-paint-first-resnet-trace-20270101.md](78-paint-first-resnet-trace-20270101.md) | 冻结单步的首个 ResNet 捕获与卷积输入对照 |
 | 79 | [79-paint-layernorm-metal-precision-20270101.md](79-paint-layernorm-metal-precision-20270101.md) | Metal LayerNorm 精度修复，Mac 双样本 15 步去噪逐位对齐 |
+| 80 | [80-paint-precise-iphone-pair-20270101.md](80-paint-precise-iphone-pair-20270101.md) | current-source iPhone 16 Pro Max 精确双样本回放、旧手机 payload 对照与 #13 边界 |
 
 ## 实验资产目录
 
