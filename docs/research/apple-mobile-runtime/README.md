@@ -101,6 +101,7 @@
 | 97 | [97-paint-reference-multiview-delta-substitution-20270102.md](97-paint-reference-multiview-delta-substitution-20270102.md) | 真机对照分别和联合替换两路注意力增量，验证消费路径及整步差异 |
 | 98 | [98-paint-gemm-k-order-20270102.md](98-paint-gemm-k-order-20270102.md) | 固定 K 分块累加筛选与拒绝结果 |
 | 99 | [99-paint-dense-dispatch-20270102.md](99-paint-dense-dispatch-20270102.md) | Mac NAX/Steel dense AddMM 调度与 Robot frozen step 边界 |
+| 100 | [100-paint-matmul-dispatch-20270102.md](100-paint-matmul-dispatch-20270102.md) | 无偏置 matmul、匹配输入 Q/K/V 与联合调度的 Robot 对照 |
 
 ## 实验资产目录
 
