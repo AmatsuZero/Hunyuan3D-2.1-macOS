@@ -1,0 +1,321 @@
+{
+  "classification": "Verified",
+  "base_sha": "03f7ebab2dca206f54f67004057a623144fa204d",
+  "step_index": 14,
+  "thresholds": {
+    "nrmse_max": 0.01,
+    "cosine_min": 0.9999
+  },
+  "isolated_driver": {
+    "aloe": {
+      "sequential": {
+        "guided_vs_python": {
+          "nrmse": 0.014619223997318975,
+          "cosine": 0.9998931427695199,
+          "max_abs": 0.380615234375,
+          "bitwise": false
+        },
+        "guided_pass": false,
+        "guided_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "noise_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "branch_noise_vs_python": [
+          {
+            "nrmse": 0.0022950630070495926,
+            "cosine": 0.9999973663478676,
+            "max_abs": 0.050048828125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0022853542602930235,
+            "cosine": 0.9999973886297071,
+            "max_abs": 0.03466796875,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0023057662192247567,
+            "cosine": 0.9999973417224182,
+            "max_abs": 0.054443359375,
+            "bitwise": false
+          }
+        ],
+        "max_phys_footprint_bytes": 2329478776,
+        "max_mlx_peak_bytes": 2323546912
+      },
+      "sequential-repeat": {
+        "guided_vs_python": {
+          "nrmse": 0.014619223997318975,
+          "cosine": 0.9998931427695199,
+          "max_abs": 0.380615234375,
+          "bitwise": false
+        },
+        "guided_pass": false,
+        "guided_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "noise_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "branch_noise_vs_python": [
+          {
+            "nrmse": 0.0022950630070495926,
+            "cosine": 0.9999973663478676,
+            "max_abs": 0.050048828125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0022853542602930235,
+            "cosine": 0.9999973886297071,
+            "max_abs": 0.03466796875,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0023057662192247567,
+            "cosine": 0.9999973417224182,
+            "max_abs": 0.054443359375,
+            "bitwise": false
+          }
+        ],
+        "max_phys_footprint_bytes": 2107917848,
+        "max_mlx_peak_bytes": 2323579680
+      },
+      "batched": {
+        "guided_vs_python": {
+          "nrmse": 0.014619223997318975,
+          "cosine": 0.9998931427695199,
+          "max_abs": 0.380615234375,
+          "bitwise": false
+        },
+        "guided_pass": false,
+        "guided_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "noise_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "branch_noise_vs_python": [
+          {
+            "nrmse": 0.0022950630070495926,
+            "cosine": 0.9999973663478676,
+            "max_abs": 0.050048828125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0022853542602930235,
+            "cosine": 0.9999973886297071,
+            "max_abs": 0.03466796875,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.0023057662192247567,
+            "cosine": 0.9999973417224182,
+            "max_abs": 0.054443359375,
+            "bitwise": false
+          }
+        ],
+        "max_phys_footprint_bytes": 2895791616,
+        "max_mlx_peak_bytes": 3426678560
+      }
+    },
+    "robot": {
+      "sequential": {
+        "guided_vs_python": {
+          "nrmse": 0.015918114182300287,
+          "cosine": 0.9998733094336281,
+          "max_abs": 0.21875,
+          "bitwise": false
+        },
+        "guided_pass": false,
+        "guided_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "noise_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "branch_noise_vs_python": [
+          {
+            "nrmse": 0.0026586840745447694,
+            "cosine": 0.9999964657364436,
+            "max_abs": 0.0302734375,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002709574880708863,
+            "cosine": 0.9999963291443211,
+            "max_abs": 0.03564453125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002721376655136303,
+            "cosine": 0.9999962970657118,
+            "max_abs": 0.0361328125,
+            "bitwise": false
+          }
+        ],
+        "max_phys_footprint_bytes": 2257470904,
+        "max_mlx_peak_bytes": 2323546912
+      },
+      "sequential-repeat": {
+        "guided_vs_python": {
+          "nrmse": 0.015918114182300287,
+          "cosine": 0.9998733094336281,
+          "max_abs": 0.21875,
+          "bitwise": false
+        },
+        "guided_pass": false,
+        "guided_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "noise_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "branch_noise_vs_python": [
+          {
+            "nrmse": 0.0026586840745447694,
+            "cosine": 0.9999964657364436,
+            "max_abs": 0.0302734375,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002709574880708863,
+            "cosine": 0.9999963291443211,
+            "max_abs": 0.03564453125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002721376655136303,
+            "cosine": 0.9999962970657118,
+            "max_abs": 0.0361328125,
+            "bitwise": false
+          }
+        ],
+        "max_phys_footprint_bytes": 2178696560,
+        "max_mlx_peak_bytes": 2323546912
+      },
+      "batched": {
+        "guided_vs_python": {
+          "nrmse": 0.015918114182300287,
+          "cosine": 0.9998733094336281,
+          "max_abs": 0.21875,
+          "bitwise": false
+        },
+        "guided_pass": false,
+        "guided_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "noise_vs_sequential": {
+          "nrmse": 0.0,
+          "cosine": 1.0,
+          "max_abs": 0.0,
+          "bitwise": true
+        },
+        "branch_noise_vs_python": [
+          {
+            "nrmse": 0.0026586840745447694,
+            "cosine": 0.9999964657364436,
+            "max_abs": 0.0302734375,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002709574880708863,
+            "cosine": 0.9999963291443211,
+            "max_abs": 0.03564453125,
+            "bitwise": false
+          },
+          {
+            "nrmse": 0.002721376655136303,
+            "cosine": 0.9999962970657118,
+            "max_abs": 0.0361328125,
+            "bitwise": false
+          }
+        ],
+        "max_phys_footprint_bytes": 3200058424,
+        "max_mlx_peak_bytes": 3426678560
+      }
+    }
+  },
+  "cli": {
+    "aloe-sequential": {
+      "tensors": [
+        "guided_14",
+        "model_input",
+        "noise_14",
+        "timestep"
+      ],
+      "bitwise_matches_isolated_driver": true,
+      "sha256": "683245b0e89de80a045b27cc5a7737ca7d389316cdceb39551e0cdf0270912b0"
+    },
+    "aloe-batched": {
+      "tensors": [
+        "guided_14",
+        "model_input",
+        "noise_14",
+        "timestep"
+      ],
+      "bitwise_matches_isolated_driver": true,
+      "sha256": "28e33901927e253585c23f08675e54b7ab149a39751768869fedd92931937fc7"
+    },
+    "robot-sequential": {
+      "tensors": [
+        "guided_14",
+        "model_input",
+        "noise_14",
+        "timestep"
+      ],
+      "bitwise_matches_isolated_driver": true,
+      "sha256": "3eb2c9af5554b58b1ed54f23794b8eb58d80c1acbad7cf02c5cad641e808ff5a"
+    },
+    "robot-batched": {
+      "tensors": [
+        "guided_14",
+        "model_input",
+        "noise_14",
+        "timestep"
+      ],
+      "bitwise_matches_isolated_driver": true,
+      "sha256": "873bb6e00bdbb32a43bf90264bdc0392fc3f17d2deb038e33d53398f6e0576ae"
+    }
+  },
+  "negative_cases_rejected": 4,
+  "evidence": {
+    "local_directory": "paint-frozen-cfg-batch-20270101-ea980d03-41d1-4040-95a0-83eecc3676d4",
+    "comparison_sha256": "481d074a12e41daeacd1c0a2c5be18bef0305ae401ceac4aca0acd6a03cb53ea",
+    "cli_sha256_manifest": "e4af4d24859a3ef8648c5587c2b1c1cac9b6457c9dc83889b1fb377e3cc440ba"
+  }
+}

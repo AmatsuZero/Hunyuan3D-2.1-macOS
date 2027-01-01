@@ -1,0 +1,67 @@
+{
+  "source_sha": "32e02b655d73bf2da8a723e698b47d1cb1382dd3",
+  "main_sha": "03f7ebab2dca206f54f67004057a623144fa204d",
+  "samples": {
+    "aloe": {
+      "trajectory_passed": 66,
+      "trajectory_total": 75,
+      "first_failed": "guided_10",
+      "failed_count": 9,
+      "max_nrmse": 0.024658150118440476,
+      "min_cosine": 0.9996959717412639,
+      "final_latent_nrmse": 0.010499183158691139,
+      "final_latent_cosine": 0.9999448874172736,
+      "coverage_iou": 0.9999980942870538,
+      "atlas_passed": true,
+      "albedo_mae": 0.5511010487874349,
+      "material_mae": 0.49747514724731445,
+      "seam_p95_change": {
+        "albedo": 0.26475677490217464,
+        "metallic_roughness": -0.7284412384033203
+      },
+      "engine_passed": false,
+      "seconds": 1074.9172880416736,
+      "xnu_peak_mib": 2624.751983642578,
+      "mlx_peak_mib": 2341.5496940612793,
+      "thermal_states": [
+        "nominal",
+        "fair",
+        "serious"
+      ],
+      "memory_warning": false
+    },
+    "robot": {
+      "trajectory_passed": 38,
+      "trajectory_total": 75,
+      "first_failed": "guided_4",
+      "failed_count": 37,
+      "max_nrmse": 0.0646693287418989,
+      "min_cosine": 0.9979096587153233,
+      "final_latent_nrmse": 0.02150226819919546,
+      "final_latent_cosine": 0.9997688232546266,
+      "coverage_iou": 0.9999995460203691,
+      "atlas_passed": false,
+      "albedo_mae": 1.1265583038330078,
+      "material_mae": 1.4301929473876953,
+      "seam_p95_change": {
+        "albedo": -2.621572875976561,
+        "metallic_roughness": -0.6717422485351321
+      },
+      "engine_passed": false,
+      "seconds": 1129.3908866666607,
+      "xnu_peak_mib": 2586.4237670898438,
+      "mlx_peak_mib": 2341.5496940612793,
+      "thermal_states": [
+        "serious"
+      ],
+      "memory_warning": false
+    }
+  },
+  "strict_gate": {
+    "trajectory_nrmse_max": 0.01,
+    "trajectory_cosine_min": 0.9999,
+    "coverage_iou_min": 0.995,
+    "atlas_mae_max": 1.0,
+    "seam_p95_increase_max": 1.0
+  }
+}
