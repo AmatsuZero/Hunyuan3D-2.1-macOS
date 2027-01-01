@@ -110,6 +110,7 @@ public struct PaintInnerUNet {
     private func predict(samples: [MLXArray], timestep: Int, conditions full: PaintDenoisingCondition,
                          bounded: Bool, firstBranch: Int?,
                          firstSpatialProjIn: MLXArray? = nil,
+                         firstSelfAttentionQKV: (branch: Int, tensors: PaintSelfAttentionQKV)? = nil,
                          checkpoint: (Int, String) throws -> Void,
                          diagnostic: ((Int, String, MLXArray) -> Void)? = nil) throws -> [MLXArray] {
         let branchConditions = try samples.enumerated().map { index, sample in
@@ -151,6 +152,8 @@ public struct PaintInnerUNet {
             var output = try PaintTransformerBlock(weights: weights, heads: width / 64).forward(
                 features, text: inputs.text, reference: reference, dino: inputs.dino,
                 views: views, rotary: rope, referenceScales: inputs.referenceScales,
+                substituteSelfAttentionQKV: key == "down_0_0_0" && firstSelfAttentionQKV?.branch == branch
+                    ? firstSelfAttentionQKV?.tensors : nil,
                 diagnostic: diagnostic.map { callback in { label, value in callback(branch, key + "." + label, value) } })
             if expand {
                 let start = branch * hidden.dim(0)
@@ -170,6 +173,7 @@ public struct PaintInnerUNet {
     package func predictSequential(sample: MLXArray, timestep: Int, conditions: PaintDenoisingCondition,
                                    bounded: Bool = false, reuseStages: Bool = false,
                                    firstSpatialProjIn: MLXArray? = nil,
+                                   firstSelfAttentionQKV: (branch: Int, tensors: PaintSelfAttentionQKV)? = nil,
                                    blockCompleted: (Int, String) throws -> Void = { _, _ in },
                                    branchCompleted: (Int) throws -> Void = { _ in },
                                    diagnostic: ((Int, String, MLXArray) -> Void)? = nil) throws -> MLXArray {
@@ -194,6 +198,7 @@ public struct PaintInnerUNet {
             }
             let predictions = try predict(samples: samples, timestep: timestep, conditions: conditions,
                                           bounded: bounded, firstBranch: first, firstSpatialProjIn: firstSpatialProjIn,
+                                          firstSelfAttentionQKV: firstSelfAttentionQKV,
                                           checkpoint: blockCompleted,
                                           diagnostic: diagnostic)
             for (index, result) in predictions.enumerated() {

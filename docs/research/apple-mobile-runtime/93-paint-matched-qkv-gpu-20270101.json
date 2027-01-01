@@ -1,0 +1,687 @@
+{
+  "classification": "Verified",
+  "scope": "Robot; frozen step 4; full conditioning branch 2",
+  "mac": {
+    "control": "mac-control-55521CC6-4A40-4A62-B7AC-97E9B3E18AAC",
+    "donor": "mac-donor-BF61651C-FD2F-431A-93EC-6851057243CB"
+  },
+  "iphone": {
+    "control": {
+      "uuid": "295ACE83-68B7-42E8-BC1A-4984709CFF74",
+      "completed_branches": [
+        "step_4_branch_0_end",
+        "step_4_branch_1_end",
+        "step_4_branch_2_end"
+      ],
+      "warnings": 0,
+      "cache_bytes_after_release": 0,
+      "sampled_peak_footprint_mib": 2374.3469467163086,
+      "output_receipt_sha256": "15650228cb3b8297f684bf183223acc296fe85cfd335bab52866651f67901b56",
+      "telemetry_sha256": "fa35cf36c0b623772111ce73ea6fd036c8f0c83b95ffffc28a4232e427be681d"
+    },
+    "donor": {
+      "uuid": "6A5C3609-CFBF-4821-9D48-65D118E7AE54",
+      "completed_branches": [
+        "step_4_branch_0_end",
+        "step_4_branch_1_end",
+        "step_4_branch_2_end"
+      ],
+      "warnings": 0,
+      "cache_bytes_after_release": 0,
+      "sampled_peak_footprint_mib": 2373.29988861084,
+      "output_receipt_sha256": "55bfc7f152589e6e6a90dd55b8440aaedcc799d3fb8f5ff21c7ed01cc2ecd3ae",
+      "telemetry_sha256": "1a8d7b2ee37462f0dcdff2af0d8ca73295566df8b572b909ea7755ee3f96aece"
+    },
+    "prior": {
+      "uuid": "45FA066A-6EB3-4C2A-8B7F-B3492427259E",
+      "completed_branches": [
+        "step_4_branch_0_end",
+        "step_4_branch_1_end",
+        "step_4_branch_2_end"
+      ],
+      "warnings": 0,
+      "cache_bytes_after_release": 0,
+      "sampled_peak_footprint_mib": 2374.29988861084,
+      "output_receipt_sha256": "dfe689b156c8a7454e8ae3d0be566d17769d1b2103daacbea731af552b3f60bc",
+      "telemetry_sha256": "551dc6ac2239b8662628ed5a733b94f315e80ebde0d4ed10219a32ddf5bbdbdf"
+    }
+  },
+  "sha256": {
+    "mac_control": "8928536a0d47e5409cebec1d1f7b9c6823143063bff714947b71da314b565d80",
+    "mac_donor": "df50daec3901922598a9d07c8b6ab71982ee90c45cbc9f6d293e019a134f64db",
+    "mac_prior": "737d4e6c64689f9c988139d829a804350736a3b6da0f41cd4e1f5f7345cdae50",
+    "iphone_control": "16594639a0fb3029622b47abdd5d710ebdd4ebc1ca7412c8d090714a17733a25",
+    "iphone_donor": "28bf87566f590a5e3f15cb8d111be3b80cf9bf0fcd396b55c0e22ea111f1459b",
+    "iphone_prior": "2b0015f65beb131e356a0d9c067c82df5fd864ef9601ee51d4c8cf0ff0a2362a",
+    "qkv_donor": "db507e7b91bea292d37ac3d16426dd7b9bbdeeca486b178748cb8c3657def3f5",
+    "proj_in_donor": "d446212023b135f04869419dcf8afdf6f1e712cf752bdcf888e4dab910d9bfb6"
+  },
+  "intervention": {
+    "mac": {
+      "previous_control_exact_tensors": 40,
+      "native_qkv_exact_tensors": 6,
+      "consumed_qkv_exact_tensors": 6,
+      "unselected_noise_branches_exact": [
+        0,
+        1
+      ],
+      "changed_common_keys": [],
+      "guided_4": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      }
+    },
+    "iphone": {
+      "previous_control_exact_tensors": 40,
+      "native_qkv_exact_tensors": 6,
+      "consumed_qkv_exact_tensors": 6,
+      "unselected_noise_branches_exact": [
+        0,
+        1
+      ],
+      "changed_common_keys": [
+        "first_spatial_all.branch_2.down_0_0_0.dino_attention",
+        "first_spatial_all.branch_2.down_0_0_0.dino_attention_delta",
+        "first_spatial_all.branch_2.down_0_0_0.feed_forward_delta",
+        "first_spatial_all.branch_2.down_0_0_0.multiview_attention",
+        "first_spatial_all.branch_2.down_0_0_0.norm2",
+        "first_spatial_all.branch_2.down_0_0_0.norm3",
+        "first_spatial_all.branch_2.down_0_0_0.proj_out",
+        "first_spatial_all.branch_2.down_0_0_0.reference_attention",
+        "first_spatial_all.branch_2.down_0_0_0.residual",
+        "first_spatial_all.branch_2.down_0_0_0.self_albedo_attention",
+        "first_spatial_all.branch_2.down_0_0_0.self_albedo_out",
+        "first_spatial_all.branch_2.down_0_0_0.self_attention",
+        "first_spatial_all.branch_2.down_0_0_0.self_attention_delta",
+        "first_spatial_all.branch_2.down_0_0_0.self_material_attention",
+        "first_spatial_all.branch_2.down_0_0_0.self_material_out",
+        "first_spatial_all.branch_2.down_0_0_0.text_attention",
+        "first_spatial_all.branch_2.down_0_0_0.text_attention_delta",
+        "first_spatial_all.branch_2.down_0_0_0.transformer_out",
+        "guided_4",
+        "noise_4"
+      ],
+      "guided_4": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 82134,
+        "nrmse": 0.0021006749934095116,
+        "cosine": 0.9999977940384241,
+        "max_abs": 0.046875
+      }
+    }
+  },
+  "cross_platform": {
+    "control": {
+      "self_attention_delta": {
+        "shape": [
+          12,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 15728640,
+        "different_bits_elements": 10138946,
+        "nrmse": 0.0005459788308566485,
+        "cosine": 0.9999998970646309,
+        "max_abs": 0.0009765625
+      },
+      "proj_out": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 15728640,
+        "different_bits_elements": 11965764,
+        "nrmse": 0.0008770599554267995,
+        "cosine": 0.9999996192364388,
+        "max_abs": 0.0048828125
+      },
+      "residual": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 15728640,
+        "different_bits_elements": 9696754,
+        "nrmse": 0.0005728382746849783,
+        "cosine": 0.9999998361404071,
+        "max_abs": 0.0078125
+      },
+      "albedo_input": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      },
+      "albedo_q": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 10446,
+        "nrmse": 0.000013170504672143869,
+        "cosine": 0.9999999999132689,
+        "max_abs": 0.00390625
+      },
+      "albedo_k": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 10485,
+        "nrmse": 0.000014198870671598192,
+        "cosine": 0.9999999998991965,
+        "max_abs": 0.00390625
+      },
+      "albedo_v": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 11782,
+        "nrmse": 0.000013422678249461158,
+        "cosine": 0.9999999999099163,
+        "max_abs": 0.001953125
+      },
+      "albedo_attention": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 4011640,
+        "nrmse": 0.0004923842658121546,
+        "cosine": 0.9999999369345709,
+        "max_abs": 0.0009765625
+      },
+      "albedo_out": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 5293615,
+        "nrmse": 0.0005859541030976449,
+        "cosine": 0.9999998722492225,
+        "max_abs": 0.0009765625
+      },
+      "material_input": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      },
+      "material_q": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 10668,
+        "nrmse": 0.000013380891065198916,
+        "cosine": 0.9999999999104761,
+        "max_abs": 0.00390625
+      },
+      "material_k": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 10182,
+        "nrmse": 0.000013383913050789825,
+        "cosine": 0.999999999910436,
+        "max_abs": 0.00390625
+      },
+      "material_v": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 11894,
+        "nrmse": 0.000012983440539326057,
+        "cosine": 0.9999999999157151,
+        "max_abs": 0.0009765625
+      },
+      "material_attention": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 4005528,
+        "nrmse": 0.0004898917643816344,
+        "cosine": 0.9999999375765493,
+        "max_abs": 0.0009765625
+      },
+      "material_out": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 4845331,
+        "nrmse": 0.0005154468353963077,
+        "cosine": 0.9999999148701029,
+        "max_abs": 0.0009765625
+      },
+      "guided_4": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 120412,
+        "nrmse": 0.0027388574688724395,
+        "cosine": 0.9999962504418228,
+        "max_abs": 0.05078125
+      },
+      "noise_4": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 589824,
+        "different_bits_elements": 256476,
+        "nrmse": 0.0004869061909363721,
+        "cosine": 0.9999998823842513,
+        "max_abs": 0.0087890625
+      }
+    },
+    "donor": {
+      "self_attention_delta": {
+        "shape": [
+          12,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 15728640,
+        "different_bits_elements": 10138319,
+        "nrmse": 0.000545960879361339,
+        "cosine": 0.9999998970745123,
+        "max_abs": 0.0009765625
+      },
+      "proj_out": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 15728640,
+        "different_bits_elements": 11966449,
+        "nrmse": 0.0008769094925946169,
+        "cosine": 0.9999996193332752,
+        "max_abs": 0.0048828125
+      },
+      "residual": {
+        "shape": [
+          12,
+          64,
+          64,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 15728640,
+        "different_bits_elements": 9698049,
+        "nrmse": 0.0005727119470968881,
+        "cosine": 0.9999998362081165,
+        "max_abs": 0.0078125
+      },
+      "albedo_input": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      },
+      "albedo_q": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 10446,
+        "nrmse": 0.000013170504672143869,
+        "cosine": 0.9999999999132689,
+        "max_abs": 0.00390625
+      },
+      "albedo_k": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 10485,
+        "nrmse": 0.000014198870671598192,
+        "cosine": 0.9999999998991965,
+        "max_abs": 0.00390625
+      },
+      "albedo_v": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 11782,
+        "nrmse": 0.000013422678249461158,
+        "cosine": 0.9999999999099163,
+        "max_abs": 0.001953125
+      },
+      "albedo_attention": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 4010705,
+        "nrmse": 0.0004923837855737934,
+        "cosine": 0.9999999369355516,
+        "max_abs": 0.0009765625
+      },
+      "albedo_out": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 5293149,
+        "nrmse": 0.0005859080624144198,
+        "cosine": 0.999999872266709,
+        "max_abs": 0.0009765625
+      },
+      "material_input": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 0,
+        "nrmse": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      },
+      "material_q": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 10668,
+        "nrmse": 0.000013380891065198916,
+        "cosine": 0.9999999999104761,
+        "max_abs": 0.00390625
+      },
+      "material_k": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 10182,
+        "nrmse": 0.000013383913050789825,
+        "cosine": 0.999999999910436,
+        "max_abs": 0.00390625
+      },
+      "material_v": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 11894,
+        "nrmse": 0.000012983440539326057,
+        "cosine": 0.9999999999157151,
+        "max_abs": 0.0009765625
+      },
+      "material_attention": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 4004187,
+        "nrmse": 0.0004899003530359217,
+        "cosine": 0.9999999375803135,
+        "max_abs": 0.0009765625
+      },
+      "material_out": {
+        "shape": [
+          6,
+          4096,
+          320
+        ],
+        "dtype": "float16",
+        "elements": 7864320,
+        "different_bits_elements": 4845170,
+        "nrmse": 0.0005154516859379671,
+        "cosine": 0.9999999148748278,
+        "max_abs": 0.0009765625
+      },
+      "guided_4": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 120244,
+        "nrmse": 0.002727710001657653,
+        "cosine": 0.9999962799014619,
+        "max_abs": 0.046875
+      },
+      "noise_4": {
+        "shape": [
+          36,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 589824,
+        "different_bits_elements": 256211,
+        "nrmse": 0.0004850388397378927,
+        "cosine": 0.9999998831555127,
+        "max_abs": 0.0078125
+      }
+    }
+  },
+  "cross_platform_noise_by_branch": {
+    "control": {
+      "0": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 83739,
+        "nrmse": 0.00045886371844398866,
+        "cosine": 0.9999998956693218,
+        "max_abs": 0.0078125
+      },
+      "1": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 86456,
+        "nrmse": 0.0004981233158026974,
+        "cosine": 0.9999998767552467,
+        "max_abs": 0.0078125
+      },
+      "2": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 86281,
+        "nrmse": 0.0005030545947580999,
+        "cosine": 0.9999998744760021,
+        "max_abs": 0.0087890625
+      }
+    },
+    "donor": {
+      "0": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 83739,
+        "nrmse": 0.00045886371844398866,
+        "cosine": 0.9999998956693218,
+        "max_abs": 0.0078125
+      },
+      "1": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 86456,
+        "nrmse": 0.0004981233158026974,
+        "cosine": 0.9999998767552467,
+        "max_abs": 0.0078125
+      },
+      "2": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "dtype": "float16",
+        "elements": 196608,
+        "different_bits_elements": 86016,
+        "nrmse": 0.0004975778219896703,
+        "cosine": 0.9999998768187096,
+        "max_abs": 0.0078125
+      }
+    }
+  },
+  "source_base": "f98228dced1e86af08f7ebdc60771900fc7994ea",
+  "tested_code": "610eb99e8526997a762437957ffc6eea6ed2fea7",
+  "evidence_directory": "paint-matched-qkv-88CE0EB7-23CA-4E81-B3C3-49FA28C61BB7",
+  "build_gates": {
+    "macos_blockparity": "passed",
+    "iphoneos_blockparity": "passed",
+    "paint_metallib_macos": "passed",
+    "paint_metallib_iphoneos": "passed",
+    "memory_probe": "signed and installed; minos 17.0",
+    "paint_fixture_tests": 10
+  }
+}

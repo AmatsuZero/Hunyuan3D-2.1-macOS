@@ -246,6 +246,9 @@ public struct ShapeMoEBlock {
     }
 }
 
+package typealias PaintAttentionQKV = (q: MLXArray, k: MLXArray, v: MLXArray)
+package typealias PaintSelfAttentionQKV = (albedo: PaintAttentionQKV, material: PaintAttentionQKV)
+
 public struct PaintTransformerBlock {
     public let weights: ModelWeights
     public let heads: Int
@@ -265,6 +268,7 @@ public struct PaintTransformerBlock {
 
     private func attend(_ prefix: String, _ q: MLXArray, _ kv: MLXArray, suffix: String = "",
                         rotary: (cos: MLXArray, sin: MLXArray)? = nil,
+                        substituteQKV: PaintAttentionQKV? = nil,
                         diagnostic: ((String, MLXArray) -> Void)? = nil) throws -> MLXArray {
         let qProjected = try projection(prefix, "q", q, suffix: suffix)
         let kProjected = try projection(prefix, "k", kv, suffix: suffix)
@@ -272,9 +276,20 @@ public struct PaintTransformerBlock {
         diagnostic?("q", qProjected)
         diagnostic?("k", kProjected)
         diagnostic?("v", vProjected)
-        var qHeads = headLayout(qProjected, heads: heads)
-        var kHeads = headLayout(kProjected, heads: heads)
-        let v = headLayout(vProjected, heads: heads)
+        let consumed = substituteQKV ?? (q: qProjected, k: kProjected, v: vProjected)
+        if substituteQKV != nil {
+            guard consumed.q.shape == qProjected.shape, consumed.q.dtype == qProjected.dtype,
+                  consumed.k.shape == kProjected.shape, consumed.k.dtype == kProjected.dtype,
+                  consumed.v.shape == vProjected.shape, consumed.v.dtype == vProjected.dtype else {
+                throw RuntimeError.invalidInput("Invalid Paint self-attention Q/K/V donor shape or dtype")
+            }
+            diagnostic?("q_consumed", consumed.q)
+            diagnostic?("k_consumed", consumed.k)
+            diagnostic?("v_consumed", consumed.v)
+        }
+        var qHeads = headLayout(consumed.q, heads: heads)
+        var kHeads = headLayout(consumed.k, heads: heads)
+        let v = headLayout(consumed.v, heads: heads)
         if let rotary {
             qHeads = rotate(qHeads, cos: rotary.cos, sin: rotary.sin)
             kHeads = rotate(kHeads, cos: rotary.cos, sin: rotary.sin)
@@ -348,6 +363,7 @@ public struct PaintTransformerBlock {
         _ hidden: MLXArray, text: MLXArray, reference: MLXArray, dino: MLXArray, views: Int,
         referenceScale: Float = 1, multiviewScale: Float = 1,
         rotary: (cos: MLXArray, sin: MLXArray)?, referenceScales: MLXArray?,
+        substituteSelfAttentionQKV: PaintSelfAttentionQKV? = nil,
         diagnostic: ((String, MLXArray) -> Void)? = nil
     ) throws -> MLXArray {
         guard hidden.ndim == 3, views > 0, heads > 0, hidden.dim(0) % (2 * views) == 0,
@@ -364,10 +380,12 @@ public struct PaintTransformerBlock {
         diagnostic?("self_albedo_input", albedo)
         diagnostic?("self_material_input", mr)
         let selfA = try attend("attn1", albedo, albedo,
+                               substituteQKV: substituteSelfAttentionQKV?.albedo,
                                diagnostic: diagnostic.map { callback in
                                    { label, value in callback("self_albedo_" + label, value) }
                                }).reshaped(batch, 1, views, seq, width)
         let selfM = try attend("attn1", mr, mr, suffix: "_mr",
+                               substituteQKV: substituteSelfAttentionQKV?.material,
                                diagnostic: diagnostic.map { callback in
                                    { label, value in callback("self_material_" + label, value) }
                                }).reshaped(batch, 1, views, seq, width)

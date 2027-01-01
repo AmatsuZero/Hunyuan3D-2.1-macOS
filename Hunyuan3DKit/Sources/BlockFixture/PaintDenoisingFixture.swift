@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Hunyuan3DKit
 import MLX
@@ -51,6 +52,8 @@ public enum PaintDenoisingFixture {
                            traceFirstSpatial: Bool = false, traceSpatialProjInAll: Bool = false,
                            traceFirstSpatialTransformerBranch: Int? = nil,
                            substituteFirstSpatialProjIn: URL? = nil,
+                           substituteFirstSelfAttentionQKV: URL? = nil,
+                           recordSelfAttentionQKVDonorSHA256: ((String) -> Void)? = nil,
                            weightAccess: ((String, Int) -> Void)? = nil,
                            stageCacheBytes: Int = 0, cacheAccess: ((Int, Bool) -> Void)? = nil,
                            canRetain: ((Int) -> Bool)? = nil,
@@ -73,6 +76,9 @@ public enum PaintDenoisingFixture {
                 throw RuntimeError.invalidInput("Paint Transformer tracing requires one branch (0...2), all projection traces, and a proj_in donor")
             }
         }
+        guard substituteFirstSelfAttentionQKV == nil || traceFirstSpatialTransformerBranch != nil else {
+            throw RuntimeError.invalidInput("Paint Q/K/V substitution requires a selected Transformer trace branch")
+        }
         let traceKeys: Set<String>
         let tracePrefix: String
         if traceSpatialProjInAll {
@@ -82,6 +88,13 @@ public enum PaintDenoisingFixture {
             })
             if let branch = traceFirstSpatialTransformerBranch {
                 keys.formUnion(firstSpatialTransformerKeys.map { "branch_\(branch).\($0)" })
+                if substituteFirstSelfAttentionQKV != nil {
+                    for path in ["albedo", "material"] {
+                        for operand in ["q", "k", "v"] {
+                            keys.insert("branch_\(branch).down_0_0_0.self_\(path)_\(operand)_consumed")
+                        }
+                    }
+                }
             }
             traceKeys = keys
             tracePrefix = "first_spatial_all"
@@ -113,6 +126,29 @@ public enum PaintDenoisingFixture {
             donor = projection
         } else {
             donor = nil
+        }
+        let attentionDonor: (branch: Int, tensors: PaintSelfAttentionQKV)?
+        var frozenMetadata: [String: String] = [:]
+        if let url = substituteFirstSelfAttentionQKV, let branch = traceFirstSpatialTransformerBranch {
+            let arrays = try loadArrays(url: url)
+            func operand(_ key: String) throws -> MLXArray {
+                guard let value = arrays[key], value.shape == [6, 4096, 320], value.dtype == .float16 else {
+                    throw RuntimeError.invalidInput("Expected FP16 Paint Q/K/V donor \(key) with shape [6, 4096, 320]")
+                }
+                return value
+            }
+            func qkv(_ path: String) throws -> PaintAttentionQKV {
+                try (operand(path + "_q"), operand(path + "_k"), operand(path + "_v"))
+            }
+            guard arrays.count == 6 else {
+                throw RuntimeError.invalidInput("Expected exactly six Paint Q/K/V donor tensors")
+            }
+            attentionDonor = try (branch, (albedo: qkv("albedo"), material: qkv("material")))
+            let sha256 = try SHA256.hash(data: Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
+            frozenMetadata["self_attention_qkv_donor_sha256"] = sha256
+            recordSelfAttentionQKVDonorSHA256?(sha256)
+        } else {
+            attentionDonor = nil
         }
         let fixture = try loadArrays(url: input)
         func tensor(_ key: String) throws -> MLXArray {
@@ -171,6 +207,7 @@ public enum PaintDenoisingFixture {
                 ? network.predictSequential(sample: frozenInput, timestep: timestep, conditions: condition,
                                             bounded: bounded, reuseStages: mode == .reuseStages,
                                             firstSpatialProjIn: donor,
+                                            firstSelfAttentionQKV: attentionDonor,
                                             blockCompleted: { branch, block in
                     try progress("step_\(index)_branch_\(branch)_\(block)_end")
                 }, branchCompleted: { branch in
@@ -188,7 +225,7 @@ public enum PaintDenoisingFixture {
             var tensors = ["model_input": frozenInput, "timestep": MLXArray([Int32(timestep)]),
                            "noise_\(index)": noise, "guided_\(index)": guided]
             for (key, value) in trace { tensors["\(tracePrefix).\(key)"] = value }
-            try stepOutput.publish(tensors)
+            try stepOutput.publish(tensors, metadata: frozenMetadata)
             try progress("step_\(index)_end")
             return
         }
