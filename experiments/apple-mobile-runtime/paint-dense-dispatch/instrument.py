@@ -3,7 +3,11 @@ from pathlib import Path
 import difflib
 import sys
 
-scratch, evidence = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
+args = sys.argv[1:]
+include_matmul = args[-1:] == ["--include-matmul"]
+if include_matmul:
+    args.pop()
+scratch, evidence = (Path(arg).resolve(strict=True) for arg in args)
 if any((parent / ".git").exists() for parent in (scratch, *scratch.parents)):
     raise SystemExit("Export a disposable source snapshot before instrumenting")
 if not evidence.is_dir() or any((evidence / name).exists() for name in (
@@ -61,6 +65,13 @@ section = replace(section, "  char devc", """  static const bool force_regular_d
     }
   };
   char devc""")
+if include_matmul:
+    section = replace(section, "  if (CHECK_AB && force_regular_dense && a.dtype() == float16) {", """  static const bool force_regular_matmul = std::getenv("HY3D_DIAG_NO_NAX_MATMUL") != nullptr;
+  if ((CHECK_AB ? force_regular_dense : force_regular_matmul) && a.dtype() == float16) {""")
+    section = replace(section, "    if (CHECK_AB && trace_dispatch) {", "    if (trace_dispatch) {")
+    section = replace(section, 'hy3d-addmm route=%s dtype=%s M=%d N=%d K=%d batch=%d\\n",\n                   route,',
+                      'hy3d-%s route=%s dtype=%s M=%d N=%d K=%d batch=%d\\n",\n'
+                      '                   CHECK_AB ? "addmm" : "matmul", route,')
 for anchor, line in (
     ("    return steel_gemm_splitk_axpby<CHECK_AB>(", '    trace("steel-split-k");'),
     ("    int sn = M < 2048 ? 1 : 2, ks = 4 / sn;", '    trace("nax-thin");'),
