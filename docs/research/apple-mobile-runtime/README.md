@@ -74,6 +74,7 @@
 | 70 | [70-paint-inner-unet-conv2-freeze-20270101.md](70-paint-inner-unet-conv2-freeze-20270101.md) | 冻结 conv2 输入，检验该边界能否消除双样本漂移 |
 | 71 | [71-paint-inner-unet-boundary-matrix-20270101.md](71-paint-inner-unet-boundary-matrix-20270101.md) | 冻结双样本，比较七个单点及联合替换对整步 guided 漂移的影响 |
 | 72 | [72-paint-fused-dense-bias-probe-20270101.md](72-paint-fused-dense-bias-probe-20270101.md) | 冻结双样本检验 dense bias 拆分，并复核两平台 Metal 编译门禁 |
+| 73 | [73-paint-groupnorm-precision-probe-20270101.md](73-paint-groupnorm-precision-probe-20270101.md) | 双样本冻结单步对照 Swift GroupNorm 局部及全量 FP32 |
 
 ## 实验资产目录
 
