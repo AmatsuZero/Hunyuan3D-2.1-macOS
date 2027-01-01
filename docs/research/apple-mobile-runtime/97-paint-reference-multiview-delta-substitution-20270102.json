@@ -1,0 +1,230 @@
+{
+  "classification": "Verified",
+  "scope": "Robot frozen step 4, CFG 2, down_0_0_0; numerical comparison, not full Paint acceptance",
+  "prior_mac_capture_sha256": "047058f89ce6ad08b6968f2486c8237caab399c38dd95bff1c3c145c24baec7d",
+  "prior_iphone_capture_sha256": "ff30d287ee7c1f04d43c295f25d8a250256b6f7d23b1c7d9ad2b2a3988ce5ef4",
+  "control_exact_tensors": 62,
+  "runs": {
+    "control": {
+      "run_uuid": "6A7203C4-B087-4490-B0BC-856B02290FC0",
+      "capture_sha256": "29613811ca195d4a27c38954bfd0e9bb8451ca76accdcaa4ca786c81cf2ce5c7",
+      "inputs": {
+        "assets.json": "b3c780cb21ecfb5714f8c2f64dfd0c34090dba1d615883e8e40f47d01aab93ce",
+        "conditions.safetensors": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+        "first-spatial-proj-in.safetensors": "d446212023b135f04869419dcf8afdf6f1e712cf752bdcf888e4dab910d9bfb6",
+        "frozen-trajectory.safetensors": "876a04dd04fb188dbac8578d2f1cac3940385f0460b3641c2e6e7106fe5bb90a",
+        "self-attention-qkv.safetensors": "db507e7b91bea292d37ac3d16426dd7b9bbdeeca486b178748cb8c3657def3f5"
+      },
+      "donor_sha256": null,
+      "consumed_exact": []
+    },
+    "reference": {
+      "run_uuid": "219A80E6-5FF4-4CA6-9778-398E769ADB2E",
+      "capture_sha256": "cf0c440ce805c0fbfcbc60171710fdcab71497a1c394957ee7371fdd7cb12b66",
+      "inputs": {
+        "assets.json": "b3c780cb21ecfb5714f8c2f64dfd0c34090dba1d615883e8e40f47d01aab93ce",
+        "conditions.safetensors": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+        "first-spatial-proj-in.safetensors": "d446212023b135f04869419dcf8afdf6f1e712cf752bdcf888e4dab910d9bfb6",
+        "frozen-trajectory.safetensors": "876a04dd04fb188dbac8578d2f1cac3940385f0460b3641c2e6e7106fe5bb90a",
+        "self-attention-qkv.safetensors": "db507e7b91bea292d37ac3d16426dd7b9bbdeeca486b178748cb8c3657def3f5"
+      },
+      "donor_sha256": "867b371b62a4546a647bdcae26f33a66e5685200ffb3096c1dba393f977f94ee",
+      "consumed_exact": [
+        "reference_attention_delta"
+      ]
+    },
+    "multiview": {
+      "run_uuid": "4CA0AF27-55AB-42EF-A39D-08DEC8A3BE98",
+      "capture_sha256": "7db0b6c726e0104bd72518ee1f8793af5fdb225ed75e4101e1b1a1d92ffcf2df",
+      "inputs": {
+        "assets.json": "b3c780cb21ecfb5714f8c2f64dfd0c34090dba1d615883e8e40f47d01aab93ce",
+        "conditions.safetensors": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+        "first-spatial-proj-in.safetensors": "d446212023b135f04869419dcf8afdf6f1e712cf752bdcf888e4dab910d9bfb6",
+        "frozen-trajectory.safetensors": "876a04dd04fb188dbac8578d2f1cac3940385f0460b3641c2e6e7106fe5bb90a",
+        "self-attention-qkv.safetensors": "db507e7b91bea292d37ac3d16426dd7b9bbdeeca486b178748cb8c3657def3f5"
+      },
+      "donor_sha256": "97c58966d9fcc8deaab96b02591ec0b45235e5475289eb963ee417ce24cac810",
+      "consumed_exact": [
+        "multiview_attention_delta"
+      ]
+    },
+    "both": {
+      "run_uuid": "F4676C5E-B251-4768-BCF0-53972D7B5458",
+      "capture_sha256": "28a003ad0169f47557f8a97944535b01d31581f4ac6b541ce82800264d6ec8f8",
+      "inputs": {
+        "assets.json": "b3c780cb21ecfb5714f8c2f64dfd0c34090dba1d615883e8e40f47d01aab93ce",
+        "conditions.safetensors": "d855bce778f7cdee93e767ab65d587a84cace4dbebf913446b5d66c66d8cb082",
+        "first-spatial-proj-in.safetensors": "d446212023b135f04869419dcf8afdf6f1e712cf752bdcf888e4dab910d9bfb6",
+        "frozen-trajectory.safetensors": "876a04dd04fb188dbac8578d2f1cac3940385f0460b3641c2e6e7106fe5bb90a",
+        "self-attention-qkv.safetensors": "db507e7b91bea292d37ac3d16426dd7b9bbdeeca486b178748cb8c3657def3f5"
+      },
+      "donor_sha256": "4917afcf2cf12e024a9b3bb39a419c8bfdc22a3bc2969e4ff9e386fca94d1a48",
+      "consumed_exact": [
+        "reference_attention_delta",
+        "multiview_attention_delta"
+      ]
+    }
+  },
+  "metrics": {
+    "mac_to_control": {
+      "guided_4": {
+        "nrmse": 0.002727710001657653,
+        "cosine": 0.9999962799014619,
+        "max_abs": 0.046875,
+        "different_bits_elements": 120244,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.00048503883973789286,
+        "cosine": 0.9999998831555135,
+        "max_abs": 0.0078125,
+        "different_bits_elements": 256211,
+        "elements": 589824
+      }
+    },
+    "mac_to_reference": {
+      "guided_4": {
+        "nrmse": 0.002732287243409464,
+        "cosine": 0.9999962683814483,
+        "max_abs": 0.046875,
+        "different_bits_elements": 120217,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.0004865897957260322,
+        "cosine": 0.999999882486334,
+        "max_abs": 0.0078125,
+        "different_bits_elements": 256331,
+        "elements": 589824
+      }
+    },
+    "mac_to_multiview": {
+      "guided_4": {
+        "nrmse": 0.002727018497955139,
+        "cosine": 0.9999962816826549,
+        "max_abs": 0.06640625,
+        "different_bits_elements": 120339,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.00048466935428458785,
+        "cosine": 0.9999998833268436,
+        "max_abs": 0.0087890625,
+        "different_bits_elements": 256256,
+        "elements": 589824
+      }
+    },
+    "mac_to_both": {
+      "guided_4": {
+        "nrmse": 0.0027482252177371234,
+        "cosine": 0.9999962237677612,
+        "max_abs": 0.05078125,
+        "different_bits_elements": 120083,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.0004846626716238562,
+        "cosine": 0.9999998833672413,
+        "max_abs": 0.0078125,
+        "different_bits_elements": 255999,
+        "elements": 589824
+      }
+    },
+    "control_to_reference": {
+      "guided_4": {
+        "nrmse": 0.002105226679998977,
+        "cosine": 0.9999977845860439,
+        "max_abs": 0.046875,
+        "different_bits_elements": 81921,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.00027537337176160043,
+        "cosine": 0.9999999620869745,
+        "max_abs": 0.0078125,
+        "different_bits_elements": 82493,
+        "elements": 589824
+      }
+    },
+    "control_to_multiview": {
+      "guided_4": {
+        "nrmse": 0.0020932973842478306,
+        "cosine": 0.9999978091722617,
+        "max_abs": 0.046875,
+        "different_bits_elements": 82092,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.00027275543673574583,
+        "cosine": 0.9999999628022483,
+        "max_abs": 0.0078125,
+        "different_bits_elements": 82588,
+        "elements": 589824
+      }
+    },
+    "control_to_both": {
+      "guided_4": {
+        "nrmse": 0.0021356610193094625,
+        "cosine": 0.9999977194836015,
+        "max_abs": 0.046875,
+        "different_bits_elements": 82945,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.0002792237760489648,
+        "cosine": 0.999999961017339,
+        "max_abs": 0.0078125,
+        "different_bits_elements": 83424,
+        "elements": 589824
+      }
+    },
+    "reference_to_multiview": {
+      "guided_4": {
+        "nrmse": 0.002111151923548148,
+        "cosine": 0.9999977726372503,
+        "max_abs": 0.046875,
+        "different_bits_elements": 82255,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.0002755274001653834,
+        "cosine": 0.9999999620448108,
+        "max_abs": 0.0078125,
+        "different_bits_elements": 82766,
+        "elements": 589824
+      }
+    },
+    "reference_to_both": {
+      "guided_4": {
+        "nrmse": 0.0021236785286000773,
+        "cosine": 0.9999977453648328,
+        "max_abs": 0.046875,
+        "different_bits_elements": 82646,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.0002776959265740825,
+        "cosine": 0.9999999614433288,
+        "max_abs": 0.0078125,
+        "different_bits_elements": 83151,
+        "elements": 589824
+      }
+    },
+    "multiview_to_both": {
+      "guided_4": {
+        "nrmse": 0.0020759285771135144,
+        "cosine": 0.9999978455038795,
+        "max_abs": 0.046875,
+        "different_bits_elements": 82202,
+        "elements": 196608
+      },
+      "noise_4": {
+        "nrmse": 0.0002724768366068675,
+        "cosine": 0.9999999628786547,
+        "max_abs": 0.0078125,
+        "different_bits_elements": 82711,
+        "elements": 589824
+      }
+    }
+  }
+}

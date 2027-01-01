@@ -248,6 +248,7 @@ public struct ShapeMoEBlock {
 
 package typealias PaintAttentionQKV = (q: MLXArray, k: MLXArray, v: MLXArray)
 package typealias PaintSelfAttentionQKV = (albedo: PaintAttentionQKV, material: PaintAttentionQKV)
+package typealias PaintReferenceMultiviewDeltas = (reference: MLXArray?, multiview: MLXArray?)
 
 public struct PaintTransformerBlock {
     public let weights: ModelWeights
@@ -377,6 +378,7 @@ public struct PaintTransformerBlock {
         referenceScale: Float = 1, multiviewScale: Float = 1,
         rotary: (cos: MLXArray, sin: MLXArray)?, referenceScales: MLXArray?,
         substituteSelfAttentionQKV: PaintSelfAttentionQKV? = nil,
+        substituteReferenceMultiviewDeltas: PaintReferenceMultiviewDeltas? = nil,
         traceReferenceMultiview: Bool = false,
         diagnostic: ((String, MLXArray) -> Void)? = nil
     ) throws -> MLXArray {
@@ -421,7 +423,15 @@ public struct PaintTransformerBlock {
             referenceDelta = referenceScale * refOutput.reshaped(hidden.shape)
         }
         diagnostic?("reference_attention_delta", referenceDelta)
-        x = referenceDelta + x
+        if let donor = substituteReferenceMultiviewDeltas?.reference {
+            guard donor.shape == referenceDelta.shape, donor.dtype == referenceDelta.dtype else {
+                throw RuntimeError.invalidInput("Invalid first Reference attention delta donor shape or dtype")
+            }
+            diagnostic?("reference_attention_delta_consumed", donor)
+            x = donor + x
+        } else {
+            x = referenceDelta + x
+        }
         diagnostic?("reference_attention", x)
 
         let mv = normalized.reshaped(batch * 2, views * seq, width)
@@ -433,7 +443,15 @@ public struct PaintTransformerBlock {
         let multiviewDelta = try multiviewScale * attend("attn_mv", mv, mv, rotary: rotary,
                                                         diagnostic: mvDiagnostic).reshaped(hidden.shape)
         diagnostic?("multiview_attention_delta", multiviewDelta)
-        x = multiviewDelta + x
+        if let donor = substituteReferenceMultiviewDeltas?.multiview {
+            guard donor.shape == multiviewDelta.shape, donor.dtype == multiviewDelta.dtype else {
+                throw RuntimeError.invalidInput("Invalid first Multiview attention delta donor shape or dtype")
+            }
+            diagnostic?("multiview_attention_delta_consumed", donor)
+            x = donor + x
+        } else {
+            x = multiviewDelta + x
+        }
         diagnostic?("multiview_attention", x)
         let normText = try norm(2, x)
         diagnostic?("norm2", normText)

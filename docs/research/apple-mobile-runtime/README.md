@@ -98,6 +98,7 @@
 | 94 | [94-paint-sdpa-dispatch-20270101.md](94-paint-sdpa-dispatch-20270101.md) | 固定 Q/K/V 后切换 Mac 的 Metal SDPA 内核，首个自注意力输出与 iPhone 逐位一致 |
 | 95 | [95-paint-self-attention-output-projection-20270102.md](95-paint-self-attention-output-projection-20270102.md) | 同一 FP16 输入的独立回放复现首个自注意力输出投影的跨端位差 |
 | 96 | [96-paint-reference-multiview-boundary-20270102.md](96-paint-reference-multiview-boundary-20270102.md) | Robot 冻结第 4 步 Reference 与 Multiview 首次投影、RoPE 和 SDPA 的跨端对照 |
+| 97 | [97-paint-reference-multiview-delta-substitution-20270102.md](97-paint-reference-multiview-delta-substitution-20270102.md) | 真机对照分别和联合替换两路注意力增量，验证消费路径及整步差异 |
 
 ## 实验资产目录
 

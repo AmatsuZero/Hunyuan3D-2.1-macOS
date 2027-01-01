@@ -111,6 +111,7 @@ public struct PaintInnerUNet {
                          bounded: Bool, firstBranch: Int?,
                          firstSpatialProjIn: MLXArray? = nil,
                          firstSelfAttentionQKV: (branch: Int, tensors: PaintSelfAttentionQKV)? = nil,
+                         firstReferenceMultiviewDeltas: (branch: Int, tensors: PaintReferenceMultiviewDeltas)? = nil,
                          firstReferenceMultiviewBranch: Int? = nil,
                          checkpoint: (Int, String) throws -> Void,
                          diagnostic: ((Int, String, MLXArray) -> Void)? = nil) throws -> [MLXArray] {
@@ -155,6 +156,8 @@ public struct PaintInnerUNet {
                 views: views, rotary: rope, referenceScales: inputs.referenceScales,
                 substituteSelfAttentionQKV: key == "down_0_0_0" && firstSelfAttentionQKV?.branch == branch
                     ? firstSelfAttentionQKV?.tensors : nil,
+                substituteReferenceMultiviewDeltas: key == "down_0_0_0" && firstReferenceMultiviewDeltas?.branch == branch
+                    ? firstReferenceMultiviewDeltas?.tensors : nil,
                 traceReferenceMultiview: key == "down_0_0_0" && firstReferenceMultiviewBranch == branch,
                 diagnostic: diagnostic.map { callback in { label, value in callback(branch, key + "." + label, value) } })
             if expand {
@@ -176,6 +179,7 @@ public struct PaintInnerUNet {
                                    bounded: Bool = false, reuseStages: Bool = false,
                                    firstSpatialProjIn: MLXArray? = nil,
                                    firstSelfAttentionQKV: (branch: Int, tensors: PaintSelfAttentionQKV)? = nil,
+                                   firstReferenceMultiviewDeltas: (branch: Int, tensors: PaintReferenceMultiviewDeltas)? = nil,
                                    firstReferenceMultiviewBranch: Int? = nil,
                                    blockCompleted: (Int, String) throws -> Void = { _, _ in },
                                    branchCompleted: (Int) throws -> Void = { _ in },
@@ -202,6 +206,7 @@ public struct PaintInnerUNet {
             let predictions = try predict(samples: samples, timestep: timestep, conditions: conditions,
                                           bounded: bounded, firstBranch: first, firstSpatialProjIn: firstSpatialProjIn,
                                           firstSelfAttentionQKV: firstSelfAttentionQKV,
+                                          firstReferenceMultiviewDeltas: firstReferenceMultiviewDeltas,
                                           firstReferenceMultiviewBranch: firstReferenceMultiviewBranch,
                                           checkpoint: blockCompleted,
                                           diagnostic: diagnostic)
