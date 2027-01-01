@@ -1,0 +1,487 @@
+{
+  "classification": "Verified",
+  "title": "Paint fused dense bias probe",
+  "date": "2027-01-01",
+  "source_head": "3b9b655fd18b2ae3f561e0bbbc2574cfd10b9aa5",
+  "candidate": "fusedDenseBias",
+  "production_source_modified": false,
+  "build": "temporary source copy; macOS BlockParity; xcrun Metal 32023.928; MLX Device(gpu, 0), Apple M5 Pro",
+  "input": "Aloe and Robot Python Quality conditions with frozen latent_13 at Inner UNet step index 14",
+  "modes": [
+    "fused",
+    "fused-repeat",
+    "embedding",
+    "resnet",
+    "both"
+  ],
+  "evidence": {
+    "scope": "local experimental evidence",
+    "probe": "experiments/apple-mobile-runtime/evidence/paint-fused-dense-bias-probe-20270101-cd06b37f-3fdf-4dea-8713-2821ce93f861",
+    "comparison": "experiments/apple-mobile-runtime/evidence/paint-fused-dense-bias-probe-20270101-cd06b37f-3fdf-4dea-8713-2821ce93f861/comparison-validated.json",
+    "metal_build_receipt": "experiments/apple-mobile-runtime/evidence/paint-current-metal-gate-20270101-ef3964a5-e3e7-473f-91b1-3c2cf1b729f7/receipt.json"
+  },
+  "comparison": {
+    "classification": "Verified",
+    "candidate": "fusedDenseBias",
+    "stage": "macOS frozen step 14 sequential Paint CFG",
+    "thresholds": {
+      "guided_nrmse": 0.01,
+      "cosine": 0.9999
+    },
+    "samples": {
+      "aloe": {
+        "fused": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.014619223997318975,
+            "cosine": 0.9998931427695199,
+            "max_abs": 0.380615234375
+          },
+          "guided_vs_fused": {
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 4,
+            "all_bitwise": true
+          },
+          "operation_counts": {
+            "fused": 72,
+            "split": 0,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=fused",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2412627720,
+          "max_mlx_peak_bytes": 2323546912
+        },
+        "fused-repeat": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.014619223997318975,
+            "cosine": 0.9998931427695199,
+            "max_abs": 0.380615234375
+          },
+          "guided_vs_fused": {
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 4,
+            "all_bitwise": true
+          },
+          "operation_counts": {
+            "fused": 72,
+            "split": 0,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=fused",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2311882360,
+          "max_mlx_peak_bytes": 2323546912
+        },
+        "embedding": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.014546487853951942,
+            "cosine": 0.9998941972539548,
+            "max_abs": 0.281982421875
+          },
+          "guided_vs_fused": {
+            "bitwise": false,
+            "nrmse": 0.01455159112411578,
+            "cosine": 0.999894121136838,
+            "max_abs": 0.32275390625
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 2,
+            "all_bitwise": false
+          },
+          "operation_counts": {
+            "fused": 66,
+            "split": 6,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=embedding",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2281391712,
+          "max_mlx_peak_bytes": 2323546912
+        },
+        "resnet": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.01459831413362149,
+            "cosine": 0.99989344710751,
+            "max_abs": 0.30224609375
+          },
+          "guided_vs_fused": {
+            "bitwise": false,
+            "nrmse": 0.014539347527144308,
+            "cosine": 0.999894302826234,
+            "max_abs": 0.3037109375
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 2,
+            "all_bitwise": false
+          },
+          "operation_counts": {
+            "fused": 6,
+            "split": 66,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=resnet",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2364229264,
+          "max_mlx_peak_bytes": 2272428828
+        },
+        "both": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.014601845546914164,
+            "cosine": 0.9998933961696582,
+            "max_abs": 0.43994140625
+          },
+          "guided_vs_fused": {
+            "bitwise": false,
+            "nrmse": 0.014466267521332,
+            "cosine": 0.999895363169401,
+            "max_abs": 0.33935546875
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 2,
+            "all_bitwise": false
+          },
+          "operation_counts": {
+            "fused": 0,
+            "split": 72,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=both",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2180924832,
+          "max_mlx_peak_bytes": 2272428828
+        }
+      },
+      "robot": {
+        "fused": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.015918114182300287,
+            "cosine": 0.9998733094336281,
+            "max_abs": 0.21875
+          },
+          "guided_vs_fused": {
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 4,
+            "all_bitwise": true
+          },
+          "operation_counts": {
+            "fused": 72,
+            "split": 0,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=fused",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2281621016,
+          "max_mlx_peak_bytes": 2323546912
+        },
+        "fused-repeat": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.015918114182300287,
+            "cosine": 0.9998733094336281,
+            "max_abs": 0.21875
+          },
+          "guided_vs_fused": {
+            "bitwise": true,
+            "nrmse": 0.0,
+            "cosine": 1.0,
+            "max_abs": 0.0
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 4,
+            "all_bitwise": true
+          },
+          "operation_counts": {
+            "fused": 72,
+            "split": 0,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=fused",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2245560024,
+          "max_mlx_peak_bytes": 2323153696
+        },
+        "embedding": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.01593861834631482,
+            "cosine": 0.9998729758842589,
+            "max_abs": 0.2166748046875
+          },
+          "guided_vs_fused": {
+            "bitwise": false,
+            "nrmse": 0.015929190713987813,
+            "cosine": 0.9998731246400491,
+            "max_abs": 0.22412109375
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 2,
+            "all_bitwise": false
+          },
+          "operation_counts": {
+            "fused": 66,
+            "split": 6,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=embedding",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2092959184,
+          "max_mlx_peak_bytes": 2323546912
+        },
+        "resnet": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.015911325777992088,
+            "cosine": 0.9998734148403159,
+            "max_abs": 0.2119140625
+          },
+          "guided_vs_fused": {
+            "bitwise": false,
+            "nrmse": 0.01591121413485893,
+            "cosine": 0.9998734143756349,
+            "max_abs": 0.2198486328125
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 2,
+            "all_bitwise": false
+          },
+          "operation_counts": {
+            "fused": 6,
+            "split": 66,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=resnet",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2171110912,
+          "max_mlx_peak_bytes": 2272428828
+        },
+        "both": {
+          "guided_vs_python": {
+            "bitwise": false,
+            "nrmse": 0.015904789836079482,
+            "cosine": 0.9998735180701842,
+            "max_abs": 0.2177734375
+          },
+          "guided_vs_fused": {
+            "bitwise": false,
+            "nrmse": 0.015933132957121572,
+            "cosine": 0.999873064742295,
+            "max_abs": 0.204833984375
+          },
+          "trajectory_tensor_summary_vs_python": {
+            "keys": 3,
+            "bitwise_keys": 0,
+            "all_bitwise": false
+          },
+          "trajectory_tensor_summary_vs_fused": {
+            "keys": 4,
+            "bitwise_keys": 2,
+            "all_bitwise": false
+          },
+          "operation_counts": {
+            "fused": 0,
+            "split": 72,
+            "unique_keys": 24,
+            "raw_complete_operation_lines": 71,
+            "recovered_interleaved_lines": 1
+          },
+          "gpu_line": "HY3D_PROBE_GPU name=Apple M5 Pro mlx=Device(gpu, 0) mode=both",
+          "guard_status": "completed",
+          "guard_exit_code": 0,
+          "max_phys_footprint_bytes": 2064156040,
+          "max_mlx_peak_bytes": 2272428828
+        }
+      }
+    }
+  },
+  "conclusion": {
+    "classification": "Verified",
+    "result": "None of the three interventions met the guided NRMSE and cosine thresholds for Aloe or Robot at the frozen step. The experiment does not establish the cause of historical drift. Production remains unchanged.",
+    "best_aloe": "embedding",
+    "best_robot": "both",
+    "next": "Move to the next narrow Swift operator candidate; do not change default Quality or q8 policy."
+  },
+  "metal_build": {
+    "classification": "Verified",
+    "source_sha": "3b9b655fd18b2ae3f561e0bbbc2574cfd10b9aa5",
+    "platforms": {
+      "macos": {
+        "exit_codes": {
+          "paint-metallib": 0,
+          "blockparity": 0,
+          "resource-build": 0
+        },
+        "standalone_sha256": "c73fed6ba16f8f1c4c5f3377b63e2e6cdf3a64f0b423c50ce1777bfce5dfef31",
+        "products": [
+          {
+            "mode": "product",
+            "binary": "macos/product/BlockParity",
+            "sha256": "4932b6cf1be197933ead6cafcce47dd7e949782d7c33fbe82e861cac924efcde",
+            "mach_o_platform": 1,
+            "min_os": "14.0",
+            "bundled_default_metallib_sha256": {
+              "mlx-swift_Cmlx.bundle": "51ac5323d9ecccaab2761d6f06e1016a08e0a3832af30220acbfd00e48f8d09d"
+            }
+          },
+          {
+            "mode": "resource-product",
+            "binary": "macos/resource-product/BlockParity",
+            "sha256": "c6ce8b08bc1ea8bf1a7bfd333b338a42799fb6302f43c712089dd32c9034193b",
+            "mach_o_platform": 1,
+            "min_os": "14.0",
+            "bundled_default_metallib_sha256": {
+              "Hunyuan3DKit_Hunyuan3DKit.bundle": "42dc507a6a65802c43618ad1277ef5c46c6e2dee7ca2363cbf47299116d7e709",
+              "mlx-swift_Cmlx.bundle": "42dc507a6a65802c43618ad1277ef5c46c6e2dee7ca2363cbf47299116d7e709"
+            }
+          }
+        ],
+        "metallib_formats": {
+          "macos/standalone/default.metallib": "MetalLib executable (MacOS), version 1.2.7",
+          "macos/resource-product/Hunyuan3DKit_Hunyuan3DKit.bundle/Contents/Resources/default.metallib": "MetalLib executable (MacOS), version 1.2.7",
+          "macos/resource-product/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib": "MetalLib executable (MacOS), version 1.2.7",
+          "macos/product/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib": "MetalLib executable (MacOS), version 1.2.7"
+        }
+      },
+      "iphoneos": {
+        "exit_codes": {
+          "paint-metallib": 0,
+          "blockparity": 0,
+          "resource-build": 0
+        },
+        "standalone_sha256": "4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe",
+        "products": [
+          {
+            "mode": "product",
+            "binary": "iphoneos/product/BlockParity",
+            "sha256": "54969a9fe688c9924fdcfee7728c48c4c859d7abb508e1b23c9db8ea89f93e55",
+            "mach_o_platform": 2,
+            "min_os": "17.0",
+            "bundled_default_metallib_sha256": {
+              "mlx-swift_Cmlx.bundle": "3c0bf165e09d851496135c07405476cbad4af71810bf4cb817fabd7b99f99aaf"
+            }
+          },
+          {
+            "mode": "resource-product",
+            "binary": "iphoneos/resource-product/BlockParity",
+            "sha256": "cc3ee3a041a7a5661b316b2dcb3f89e781ad81ac7e2f87475b657c0191e25cf3",
+            "mach_o_platform": 2,
+            "min_os": "17.0",
+            "bundled_default_metallib_sha256": {
+              "Hunyuan3DKit_Hunyuan3DKit.bundle": "b37cb4869be64099748ba66c91be07cc905bf8375e76d88640f3862f6c68d4c7",
+              "mlx-swift_Cmlx.bundle": "b37cb4869be64099748ba66c91be07cc905bf8375e76d88640f3862f6c68d4c7"
+            }
+          }
+        ],
+        "metallib_formats": {
+          "iphoneos/standalone/default.metallib": "MetalLib executable, version 1.2.7",
+          "iphoneos/resource-product/mlx-swift_Cmlx.bundle/default.metallib": "MetalLib executable, version 1.2.7",
+          "iphoneos/resource-product/Hunyuan3DKit_Hunyuan3DKit.bundle/default.metallib": "MetalLib executable, version 1.2.7",
+          "iphoneos/product/mlx-swift_Cmlx.bundle/default.metallib": "MetalLib executable, version 1.2.7"
+        }
+      }
+    },
+    "gpu_execution": false,
+    "device_execution": false
+  }
+}
