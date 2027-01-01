@@ -1,0 +1,74 @@
+{
+  "classification": "Verified",
+  "source_commit": "32e02b655d73bf2da8a723e698b47d1cb1382dd3",
+  "platform": {
+    "device": "iPhone 16 Pro Max",
+    "os": "27.3.1",
+    "minimum_os": "17.0"
+  },
+  "package": {
+    "codesign_verified": true,
+    "increased_memory_entitled": true,
+    "binary_sha256": "7026004cf545a8a2bd0f6cc6a746c34e0ac9a7cc046d483c2a9bbd61bef617b8",
+    "paint_metallib_sha256": "4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe"
+  },
+  "install": {
+    "success": true,
+    "documents_entries_retained": 86
+  },
+  "legacy_rasterizer": {
+    "result": "rasterizer_library_not_found",
+    "expected_resource": "Resources/rasterizer-ios.metallib",
+    "in_package": false
+  },
+  "bake": {
+    "run_id": "DC4AEDDC-9076-4BA8-A8FC-353CD1939D72",
+    "fixture": "synthetic tetrahedron and twelve fixed RGB8 views",
+    "status": "success",
+    "elapsed_seconds": 3.138982083328301,
+    "peak_sampled_physical_footprint_mib": 463.3458480834961,
+    "minimum_sampled_headroom_mib": 5680.654151916504,
+    "thermal_states": [
+      "nominal"
+    ],
+    "memory_warning": false,
+    "glb_version": 2,
+    "embedded_images": [
+      {
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "width": 1024,
+        "height": 1024
+      }
+    ],
+    "coverage_nonzero_bytes": 1023538,
+    "outputs": {
+      "albedo.rgb8": {
+        "size_bytes": 3145728,
+        "sha256": "ad32e9792f8074ea6f28353011c9ecef6a81f947936595b4631e7cf8d6a9aaa7"
+      },
+      "coverage.u8": {
+        "size_bytes": 4194304,
+        "sha256": "99ae654f8f745513a8db31fd050ff08d166704667c52cc17670a1e3a4a495973"
+      },
+      "material.rgb8": {
+        "size_bytes": 3145728,
+        "sha256": "1e4bb4ef9899d74a374d532ba80632acf3d24c47751a467bc80f1416696615e5"
+      },
+      "paint.glb": {
+        "size_bytes": 358564,
+        "sha256": "f2ae71ee29ee2e7506e856b891ed469bf6a8eefde42617a8f0840e14793c5ced"
+      }
+    }
+  },
+  "acceptance": {
+    "classification": "Blocked",
+    "issue": 13,
+    "new_full_trajectory_measured": false,
+    "new_paired_image_quality_measured": false,
+    "q8_default_changed": false
+  },
+  "local_evidence_directory": "experiments/apple-mobile-runtime/evidence/paint-device-current-install-20270101-ef8eee8c-ba16-4e3c-b678-60f0dfa0d459"
+}

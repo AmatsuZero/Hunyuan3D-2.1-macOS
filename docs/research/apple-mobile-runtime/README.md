@@ -75,6 +75,7 @@
 | 71 | [71-paint-inner-unet-boundary-matrix-20270101.md](71-paint-inner-unet-boundary-matrix-20270101.md) | 冻结双样本，比较七个单点及联合替换对整步 guided 漂移的影响 |
 | 72 | [72-paint-fused-dense-bias-probe-20270101.md](72-paint-fused-dense-bias-probe-20270101.md) | 冻结双样本检验 dense bias 拆分，并复核两平台 Metal 编译门禁 |
 | 73 | [73-paint-groupnorm-precision-probe-20270101.md](73-paint-groupnorm-precision-probe-20270101.md) | 双样本冻结单步对照 Swift GroupNorm 局部及全量 FP32 |
+| 74 | [74-paint-current-source-device-install-20270101.md](74-paint-current-source-device-install-20270101.md) | 当前源码在 iPhone 16 Pro Max 原地装机和 Paint GPU 烘焙冒烟 |
 
 ## 实验资产目录
 
