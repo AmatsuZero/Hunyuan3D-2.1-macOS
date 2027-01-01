@@ -18,6 +18,11 @@ public enum PaintDenoisingFixture {
     private static let firstSpatialTransformerKeys: Set<String> = [
         "down_0_resnet_0.output",
         "down_0_0_0.norm1", "down_0_0_0.self_attention_delta", "down_0_0_0.self_attention",
+        "down_0_0_0.self_albedo_input", "down_0_0_0.self_material_input",
+        "down_0_0_0.self_albedo_q", "down_0_0_0.self_albedo_k", "down_0_0_0.self_albedo_v",
+        "down_0_0_0.self_albedo_attention", "down_0_0_0.self_albedo_out",
+        "down_0_0_0.self_material_q", "down_0_0_0.self_material_k", "down_0_0_0.self_material_v",
+        "down_0_0_0.self_material_attention", "down_0_0_0.self_material_out",
         "down_0_0_0.reference_attention_delta", "down_0_0_0.reference_attention",
         "down_0_0_0.multiview_attention_delta", "down_0_0_0.multiview_attention",
         "down_0_0_0.norm2", "down_0_0_0.text_attention_delta", "down_0_0_0.text_attention",

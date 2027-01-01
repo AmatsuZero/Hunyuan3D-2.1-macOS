@@ -264,15 +264,26 @@ public struct PaintTransformerBlock {
     }
 
     private func attend(_ prefix: String, _ q: MLXArray, _ kv: MLXArray, suffix: String = "",
-                        rotary: (cos: MLXArray, sin: MLXArray)? = nil) throws -> MLXArray {
-        var qHeads = headLayout(try projection(prefix, "q", q, suffix: suffix), heads: heads)
-        var kHeads = headLayout(try projection(prefix, "k", kv, suffix: suffix), heads: heads)
-        let v = headLayout(try projection(prefix, "v", kv, suffix: suffix), heads: heads)
+                        rotary: (cos: MLXArray, sin: MLXArray)? = nil,
+                        diagnostic: ((String, MLXArray) -> Void)? = nil) throws -> MLXArray {
+        let qProjected = try projection(prefix, "q", q, suffix: suffix)
+        let kProjected = try projection(prefix, "k", kv, suffix: suffix)
+        let vProjected = try projection(prefix, "v", kv, suffix: suffix)
+        diagnostic?("q", qProjected)
+        diagnostic?("k", kProjected)
+        diagnostic?("v", vProjected)
+        var qHeads = headLayout(qProjected, heads: heads)
+        var kHeads = headLayout(kProjected, heads: heads)
+        let v = headLayout(vProjected, heads: heads)
         if let rotary {
             qHeads = rotate(qHeads, cos: rotary.cos, sin: rotary.sin)
             kHeads = rotate(kHeads, cos: rotary.cos, sin: rotary.sin)
         }
-        return try projection(prefix, "out", attention(qHeads, kHeads, v), suffix: suffix)
+        let attended = attention(qHeads, kHeads, v)
+        diagnostic?("attention", attended)
+        let output = try projection(prefix, "out", attended, suffix: suffix)
+        diagnostic?("out", output)
+        return output
     }
 
     private func rotate(_ x: MLXArray, cos: MLXArray, sin: MLXArray) -> MLXArray {
@@ -350,8 +361,16 @@ public struct PaintTransformerBlock {
         let materials = normalized.reshaped(batch, 2, views, seq, width)
         let albedo = materials[0..., 0].reshaped(batch * views, seq, width)
         let mr = materials[0..., 1].reshaped(batch * views, seq, width)
-        let selfA = try attend("attn1", albedo, albedo).reshaped(batch, 1, views, seq, width)
-        let selfM = try attend("attn1", mr, mr, suffix: "_mr").reshaped(batch, 1, views, seq, width)
+        diagnostic?("self_albedo_input", albedo)
+        diagnostic?("self_material_input", mr)
+        let selfA = try attend("attn1", albedo, albedo,
+                               diagnostic: diagnostic.map { callback in
+                                   { label, value in callback("self_albedo_" + label, value) }
+                               }).reshaped(batch, 1, views, seq, width)
+        let selfM = try attend("attn1", mr, mr, suffix: "_mr",
+                               diagnostic: diagnostic.map { callback in
+                                   { label, value in callback("self_material_" + label, value) }
+                               }).reshaped(batch, 1, views, seq, width)
         let selfDelta = concatenated([selfA, selfM], axis: 1).reshaped(hidden.shape)
         diagnostic?("self_attention_delta", selfDelta)
         var x = hidden + selfDelta
