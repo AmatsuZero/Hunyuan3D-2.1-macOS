@@ -82,6 +82,14 @@ class PaintContractTest(unittest.TestCase):
         package = (ROOT / "Package.swift").read_text(encoding="utf-8")
         self.assertIsNone(re.search(r"\.visionOS\(", package))
 
+    def test_model_package_manager_enforces_integrity_space_territory_and_rollback(self):
+        source = (SOURCES / "ModelPackageManager.swift").read_text(encoding="utf-8")
+        self.assertIn("volumeAvailableCapacityForImportantUsageKey", source)
+        self.assertIn("restrictedTerritories", source)
+        self.assertIn("func commitStagedFile(", source)
+        self.assertIn("func rollback(", source)
+        self.assertIn("isSymbolicLink == false", source)
+
     def test_delivery_preflight_fails_closed_when_git_ls_files_fails(self):
         checker = ROOT.parent / "experiments" / "apple-mobile-runtime" / "preflight" / "check_hunyuan3dkit_delivery.py"
         checker = checker.resolve()
