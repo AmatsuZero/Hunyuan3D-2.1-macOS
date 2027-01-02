@@ -1,0 +1,22 @@
+{
+  "schema": "apple-mobile-runtime.paint-reference-norm-eps-fix.v1",
+  "date": "2027-01-02",
+  "classification": "Verified",
+  "evidence_dir": "experiments/apple-mobile-runtime/evidence/paint-ref-eps-fix-A116DCB4-AF5A-4D56-9107-D18F081E067F",
+  "metallib_sha256": {
+    "mlx_swift_cmlx_macos": "c7d244bd9a429408b7743e1ea768cfa9083ed3c31e784a4ed4442e1361985993",
+    "hunyuan3dkit_paint_macos": "b1024e6804f49409bfeac60f4b590b727a993f3edf236ca4617c23a01e2c14a6"
+  },
+  "reference_unet_parity": {
+    "aloe_g16p": {"exact": "16/16", "max_nrmse": 0.0, "max_abs": 0.0},
+    "robot_g16p": {"exact": "16/16", "max_nrmse": 0.0, "max_abs": 0.0},
+    "aloe_g17s": {"exact": "16/16", "max_nrmse": 0.0, "max_abs": 0.0},
+    "robot_g17s": {"exact": "16/16", "max_nrmse": 0.0, "max_abs": 0.0},
+    "combined_exact": "64/64"
+  },
+  "inner_unet_regression_check": {
+    "robot_step_4_g16p": {"noise_4_nrmse": 0.0, "guided_4_nrmse": 0.0},
+    "aloe_step_10_g16p": {"noise_10_nrmse": 0.0, "guided_10_nrmse": 0.0}
+  },
+  "fixture_tests": {"passed": 34, "total": 34}
+}
