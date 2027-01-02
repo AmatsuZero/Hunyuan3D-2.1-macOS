@@ -1,0 +1,228 @@
+{
+  "schema": "apple-mobile-runtime.ipad-air-m4-bringup.v1",
+  "suite_id": "690FE99B-6624-4088-97BE-62FC00506CBD",
+  "device": "iPad Ugreen App (00008132-000A21063645401C, iPad16,8, J707AP, iPad Air 11-inch (M4), arm64e, iPadOS 26.3 23D8128)",
+  "source_commit": "e13cd22674c7e06820fd6f0cc2b50637d3b86bc4",
+  "model_package": {
+    "uuid": "6C29D3CD-680E-4B82-AFCC-74C6CA75139D",
+    "receipt": {
+      "checks": {
+        "atomic_upgrade_and_rollback_ok": true,
+        "corrupt_part_rejected_v1_preserved": true,
+        "disk_available_bytes": 215989208280,
+        "disk_huge_rejected": true,
+        "manifest_valid": true,
+        "real_dit_bytes": 3274439513,
+        "real_dit_bytes_match": true,
+        "real_dit_hash_seconds": 1.9094089999998687,
+        "real_dit_sha256": "c69d36557a7c9dcb43332c1db40e28cc04b2e24a4ed2aef2b6905eaa66c0a070",
+        "real_dit_sha256_match": true,
+        "symlink_rejected": true,
+        "territory_eu_blocked_us_allowed": true
+      },
+      "elapsedSeconds": 1.9489937499997723,
+      "reason": "completed",
+      "status": "success"
+    },
+    "telemetry": {
+      "rows": 4,
+      "elapsed_s": 1.95,
+      "physical_memory_mib": 11869.27,
+      "metal_recommended_working_set_mib": 8192.02,
+      "initial_avail_mib": 12271.03,
+      "peak_phys_mib": 18.75,
+      "peak_mlx_mib": 0.0,
+      "min_avail_mib": 12269.25,
+      "peak_compressed_mib": 0,
+      "final_mlx_cache_bytes": 0,
+      "any_memory_warning": false,
+      "thermal_states": [
+        "nominal"
+      ]
+    }
+  },
+  "paint_aloe": {
+    "uuid": "E096B65F-0ED6-4794-9957-ED906850473E",
+    "receipt": {
+      "reason": "completed",
+      "status": "success"
+    },
+    "telemetry": {
+      "rows": 13284,
+      "elapsed_s": 621.78,
+      "physical_memory_mib": 11869.27,
+      "metal_recommended_working_set_mib": 8192.02,
+      "initial_avail_mib": 12271.09,
+      "peak_phys_mib": 2513.34,
+      "peak_mlx_mib": 2341.55,
+      "min_avail_mib": 9773.53,
+      "peak_compressed_mib": 0,
+      "final_mlx_cache_bytes": 0,
+      "any_memory_warning": false,
+      "thermal_states": [
+        "fair",
+        "nominal"
+      ]
+    },
+    "vs_16pm_g16p": {
+      "conditions_exact": "27/27",
+      "conditions_max_nrmse": 0.0,
+      "trajectory_exact": "47/47",
+      "trajectory_max_nrmse": 0.0
+    },
+    "quality_v2": {
+      "passed": true,
+      "atlas_passed": true,
+      "worst_view_ssim": 0.998446571932031,
+      "max_view_mae": 0.19969050089518228,
+      "latent": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.10643513997395833,
+        "max_abs": 0.364501953125,
+        "nrmse": 0.008645573394569627,
+        "cosine": 0.9999626327021574,
+        "passed": true
+      }
+    },
+    "paint_glb": {
+      "bytes": 2333036,
+      "sha256": "61643dac2c3282310aa0383e70bcb7733db28f21b9008b96429a22ed2c98995d",
+      "vertices": 5512,
+      "faces": 7916,
+      "watertight": false,
+      "winding_consistent": true,
+      "finite": true,
+      "has_uv": true,
+      "has_base_color_texture": true,
+      "has_metallic_roughness_texture": true
+    }
+  },
+  "paint_robot": {
+    "uuid": "E60A91F8-7C17-4556-A8E7-F46E63D107B7",
+    "receipt": {
+      "reason": "completed",
+      "status": "success"
+    },
+    "telemetry": {
+      "rows": 12912,
+      "elapsed_s": 603.18,
+      "physical_memory_mib": 11869.27,
+      "metal_recommended_working_set_mib": 8192.02,
+      "initial_avail_mib": 12270.98,
+      "peak_phys_mib": 2601.63,
+      "peak_mlx_mib": 2341.55,
+      "min_avail_mib": 9685.45,
+      "peak_compressed_mib": 0,
+      "final_mlx_cache_bytes": 0,
+      "any_memory_warning": false,
+      "thermal_states": [
+        "fair",
+        "serious"
+      ]
+    },
+    "vs_16pm_g16p": {
+      "conditions_exact": "27/27",
+      "conditions_max_nrmse": 0.0,
+      "trajectory_exact": "47/47",
+      "trajectory_max_nrmse": 0.0
+    },
+    "quality_v2": {
+      "passed": false,
+      "atlas_passed": false,
+      "worst_view_ssim": 0.9966162036807131,
+      "max_view_mae": 0.5264129638671875,
+      "latent": {
+        "shape": [
+          12,
+          4,
+          64,
+          64
+        ],
+        "exact_fraction": 0.0870513916015625,
+        "max_abs": 1.9208984375,
+        "nrmse": 0.020312611373409038,
+        "cosine": 0.9997937251648538,
+        "passed": false
+      }
+    },
+    "paint_glb": {
+      "bytes": 3388220,
+      "sha256": "d6a29dd4a3957ab725df5710e4440e806b04094e43231b0dd91a3d5014a443af",
+      "vertices": 7730,
+      "faces": 11846,
+      "watertight": false,
+      "winding_consistent": true,
+      "finite": true,
+      "has_uv": true,
+      "has_base_color_texture": true,
+      "has_metallic_roughness_texture": true
+    }
+  },
+  "offline_pipeline_e2e": {
+    "uuid": "850A5CC4-D86A-4407-AB51-A0A4219B7130",
+    "receipt": {
+      "cancelAfterEvent": "",
+      "elapsedSeconds": 1058.5657797499998,
+      "reason": "completed",
+      "status": "success",
+      "stopBeforePaintRequested": false
+    },
+    "summary": {
+      "shape_resolution": 32,
+      "shape_seed": 42,
+      "shape_steps": 15,
+      "status": "completed",
+      "textured_model": "paint.glb",
+      "uv_atlas_height": 1160,
+      "uv_atlas_width": 1104,
+      "uv_chart_count": 183,
+      "white_model": "shape.glb"
+    },
+    "telemetry": {
+      "rows": 1528,
+      "elapsed_s": 1058.57,
+      "physical_memory_mib": 11869.27,
+      "metal_recommended_working_set_mib": 8192.02,
+      "initial_avail_mib": 12270.98,
+      "peak_phys_mib": 2445.39,
+      "peak_mlx_mib": 2341.55,
+      "min_avail_mib": 9842.61,
+      "peak_compressed_mib": 0,
+      "final_mlx_cache_bytes": 0,
+      "any_memory_warning": false,
+      "thermal_states": [
+        "serious"
+      ]
+    },
+    "shape_glb": {
+      "bytes": 141528,
+      "sha256": "ae2fbb2780c4de4453cde607ed7abc1e39ff44953c41be33558fd1efecd44e69",
+      "vertices": 3919,
+      "faces": 7818,
+      "watertight": true,
+      "winding_consistent": true,
+      "finite": true,
+      "has_uv": false,
+      "has_base_color_texture": false,
+      "has_metallic_roughness_texture": false
+    },
+    "paint_glb": {
+      "bytes": 2317584,
+      "sha256": "0d223ac1d30c51b2c3fe79ad7e73484c67e753bf8f254c2a840b04b2455428ac",
+      "vertices": 5471,
+      "faces": 7818,
+      "watertight": false,
+      "winding_consistent": true,
+      "finite": true,
+      "has_uv": true,
+      "has_base_color_texture": true,
+      "has_metallic_roughness_texture": true
+    },
+    "shape_matches_16pm_prefix": true
+  }
+}
