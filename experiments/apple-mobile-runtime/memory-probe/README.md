@@ -4,7 +4,7 @@
 
 ## 构建与签名
 
-使用包含 Metal Toolchain 组件的 Xcode。构建时由 Hunyuan3DKit 将共享 rasterizer 源码编译成 iOS `default.metallib`，并随 SwiftPM 资源包嵌入 App。`--probe-rasterizer-fixture` 通过 Hunyuan3DKit 的加载入口验证同一份库。
+使用包含 Metal Toolchain 组件的 Xcode。Hunyuan3DKit 把 `.metal` 源码作为资源复制，普通无签名构建不保证内含可供完整 Paint 使用的 AOT 库。
 
 ```sh
 probe=experiments/apple-mobile-runtime/memory-probe
@@ -13,6 +13,15 @@ xcodebuild -project "$probe/MemoryProbe.xcodeproj" -scheme MemoryProbeBaseline \
   -configuration Baseline -sdk iphoneos -destination 'generic/platform=iOS' \
   -derivedDataPath "$probe/evidence/baseline-build" CODE_SIGNING_ALLOWED=NO build
 ```
+
+完整 Paint 验收用 `MemoryProbeIncreased` / `Increased` 进行上述无签名构建，再把输出复制到一个新的 App 路径并注入 iPhoneOS Paint 库：
+
+```sh
+"$probe/prepare_paint_app.sh" "$DERIVED_DATA/Build/Products/Increased-iphoneos/MemoryProbe.app" \
+  "$RUN/MemoryProbePaint.app"
+```
+
+`$DERIVED_DATA` 是无签名构建目录，`$RUN` 是已创建的本次验收目录。脚本从当前源码编译 Paint 核函数，检查普通和条件 rasterizer 的入口，再只写入副本的 `Hunyuan3DKit_Hunyuan3DKit.bundle/default.metallib`。它保留 `mlx-swift_Cmlx.bundle/default.metallib` 的原始字节并输出两份哈希；两库同名，内容不能互换。对准备好的副本签名后再安装。
 
 无签名编译通过后，用有该 bundle ID 授权的 Development Team 签名。用 `MemoryProbeBaseline` / `Baseline` 和 `MemoryProbeIncreased` / `Increased` 分别构建，指定设备 destination 和不同的 derived data 目录。Baseline 可通过 `sign_local_baseline.py UNSIGNED_APP FRESH_SIGNED_APP DEVICE_DETAILS_JSON` 复用已有开发签名。Increased 可使用已登录 Xcode 的个人团队自动签名。指定 `DEVELOPMENT_TEAM`、`CODE_SIGN_STYLE=Automatic` 和目标设备，并传 `-allowProvisioningUpdates`；需要注册目标设备时再传 `-allowProvisioningDeviceRegistration`。手动签名时，先准备覆盖该 App ID、目标设备和开发证书并授权 Increased Memory Limit 的 development profile，再将命令中的 `<TEAM_ID>` 和 `<PROFILE_NAME>` 替换为实际配置。
 
