@@ -1,0 +1,97 @@
+{
+  "cancel_recovery": {
+    "paint_glb_absent": true,
+    "receipt": {
+      "cancelAfterEvent": "uv_unwrap_end",
+      "elapsedSeconds": 796.1642795416992,
+      "reason": "userCancelled",
+      "status": "stopped",
+      "stopBeforePaintRequested": false
+    },
+    "shape_glb": {
+      "bytes": 141528,
+      "faces": 7818,
+      "finite": true,
+      "matches_pr154_stop_and_full": true,
+      "sha256": "ae2fbb2780c4de4453cde607ed7abc1e39ff44953c41be33558fd1efecd44e69",
+      "vertices": 3919,
+      "watertight": true,
+      "winding_consistent": true
+    },
+    "telemetry": {
+      "any_memory_warning": false,
+      "elapsed_s": 796.16,
+      "min_available_mib": 5396.54,
+      "peak_mlx_mib": 1169.03,
+      "peak_phys_mib": 747.46,
+      "released_cache_bytes": 0,
+      "rows": 679,
+      "thermal_states": [
+        "fair",
+        "nominal",
+        "serious"
+      ]
+    },
+    "uuid": "20E15765-E033-4BA5-A905-52B47611DAB3"
+  },
+  "device": "iPhone 16 Pro Max (00008140-0008703436D3001C, iPhone17,2, iOS 27.3.1, minos 17.0)",
+  "model_package_after_fix": {
+    "end_phys_mib": 24.05,
+    "min_available_mib": 6119.37,
+    "peak_compressed_mib": 0,
+    "peak_phys_mib": 24.63,
+    "receipt": {
+      "checks": {
+        "atomic_upgrade_and_rollback_ok": true,
+        "corrupt_part_rejected_v1_preserved": true,
+        "disk_available_bytes": 124100060000,
+        "disk_huge_rejected": true,
+        "manifest_valid": true,
+        "real_dit_bytes": 3274439513,
+        "real_dit_bytes_match": true,
+        "real_dit_hash_seconds": 1.997780125006102,
+        "real_dit_sha256": "c69d36557a7c9dcb43332c1db40e28cc04b2e24a4ed2aef2b6905eaa66c0a070",
+        "real_dit_sha256_match": true,
+        "symlink_rejected": true,
+        "territory_eu_blocked_us_allowed": true
+      },
+      "elapsedSeconds": 2.049191541678738,
+      "reason": "completed",
+      "status": "success"
+    },
+    "thermal_states": [
+      "nominal"
+    ],
+    "uuid": "93720B66-6E47-4A2D-8EBF-62881A2141C0"
+  },
+  "model_package_before_fix": {
+    "end_phys_mib": 3159.35,
+    "min_available_mib": 2984.65,
+    "peak_compressed_mib": 2822.5,
+    "peak_phys_mib": 3159.35,
+    "receipt": {
+      "checks": {
+        "atomic_upgrade_and_rollback_ok": true,
+        "corrupt_part_rejected_v1_preserved": true,
+        "disk_available_bytes": 124736060000,
+        "disk_huge_rejected": true,
+        "manifest_valid": true,
+        "real_dit_bytes": 3274439513,
+        "real_dit_bytes_match": true,
+        "real_dit_hash_seconds": 2.4185568333487026,
+        "real_dit_sha256": "c69d36557a7c9dcb43332c1db40e28cc04b2e24a4ed2aef2b6905eaa66c0a070",
+        "real_dit_sha256_match": true,
+        "symlink_rejected": true,
+        "territory_eu_blocked_us_allowed": true
+      },
+      "elapsedSeconds": 2.4938354583573528,
+      "reason": "completed",
+      "status": "success"
+    },
+    "thermal_states": [
+      "serious"
+    ],
+    "uuid": "C154D156-FAD8-4872-AFEE-E12CA823AE91"
+  },
+  "schema": "apple-mobile-runtime.issue25-27-ios-probes.v1"
+}

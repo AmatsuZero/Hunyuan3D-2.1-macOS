@@ -113,6 +113,8 @@
 | 109 | [109-macos-staged-loading-parity-20270102.md](109-macos-staged-loading-parity-20270102.md) | PR #146 macOS `low-memory` 分阶段加载实测：MLX 峰值 `-5,456.70 MiB (-47.7%)`，输出逐位一致 |
 | 110 | [110-swift-offline-pipeline-e2e-20270102.md](110-swift-offline-pipeline-e2e-20270102.md) | 首个纯 Swift `Hunyuan3DKit` 离线端到端（`ShapeOnly → xatlas UV → PaintEngine → PBR GLB`）实测，XNU 峰值 `2,735.69 MiB` |
 | 111 | [111-iphone-offline-pipeline-e2e-20270102.md](111-iphone-offline-pipeline-e2e-20270102.md) | **首个 iPhone 16 Pro Max 纯 Swift 离线端到端 PBR GLB 实测**（`1,914.37 s`、XNU `2,412.60 MiB`、最小可用 `3,731.40 MiB`、双路径白模一致、`paint.glb` `2.32 MB`） |
+| 112 | [112-iphone-model-package-and-cancel-20270102.md](112-iphone-model-package-and-cancel-20270102.md) | iPhone 真机捕获并修复 `ModelPackageManager` 3.16 GiB autorelease 尖峰（`→ 24.05 MiB`），及离线管线取消恢复三次白模一致实测 |
+| 113 | [113-swift-runtime-migration-gate-audit-20270102.md](113-swift-runtime-migration-gate-audit-20270102.md) | 共享 Swift Runtime (`Hunyuan3DKit`) 生产迁移门槛矩阵审计（Issue #26 / Milestone #10，未切换默认入口） |
 
 ## 实验资产目录
 
