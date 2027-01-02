@@ -90,20 +90,22 @@ public struct ModelWeights {
 }
 
 public func loadRasterizer(device: any MTLDevice) throws -> any MTLLibrary {
+    #if os(macOS) || (os(iOS) && !targetEnvironment(simulator))
     #if os(macOS)
     let tag = "macos"
-    #elseif os(iOS) && !targetEnvironment(simulator)
-    let tag = "ios"
-    #elseif os(iOS) && targetEnvironment(simulator)
-    throw RuntimeError.invalidInput("Rasterizer execution requires a physical iOS device")
     #else
-    throw RuntimeError.invalidInput("Rasterizer execution is unavailable on this platform")
+    let tag = "ios"
     #endif
     guard let url = Bundle.module.url(forResource: "rasterizer-" + tag,
                                       withExtension: "metallib", subdirectory: "Resources") else {
         throw RuntimeError.missingRasterizer
     }
     return try device.makeLibrary(URL: url)
+    #elseif os(iOS) && targetEnvironment(simulator)
+    throw RuntimeError.invalidInput("Rasterizer execution requires a physical iOS device")
+    #else
+    throw RuntimeError.invalidInput("Rasterizer execution is unavailable on this platform")
+    #endif
 }
 
 /// Load the AOT library containing Paint condition, GELU, RoPE and raster kernels.
