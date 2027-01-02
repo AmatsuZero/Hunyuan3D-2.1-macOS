@@ -111,6 +111,7 @@
 | 107 | [107-paint-reference-norm-eps-fix-20270102.md](107-paint-reference-norm-eps-fix-20270102.md) | 修复 `PaintReferenceUNet` `transformerNormEps: 1e-6`，双样本双架构 `64/64` 逐位一致且 `InnerUNet` 零回归 |
 | 108 | [108-paint-pr145-unmodified-148of148-20270102.md](108-paint-pr145-unmodified-148of148-20270102.md) | PR #145 真机双样本相对未修改 `g16p` Python **`148/148` 逐位一致（`0.0`）**，及 `g17s`/`g16p` 同口径对照 |
 | 109 | [109-macos-staged-loading-parity-20270102.md](109-macos-staged-loading-parity-20270102.md) | PR #146 macOS `low-memory` 分阶段加载实测：MLX 峰值 `-5,456.70 MiB (-47.7%)`，输出逐位一致 |
+| 110 | [110-swift-offline-pipeline-e2e-20270102.md](110-swift-offline-pipeline-e2e-20270102.md) | 首个纯 Swift `Hunyuan3DKit` 离线端到端（`ShapeOnly → xatlas UV → PaintEngine → PBR GLB`）实测，XNU 峰值 `2,735.69 MiB` |
 
 ## 实验资产目录
 

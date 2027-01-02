@@ -155,7 +155,7 @@ if command != "--paint-denoise", args.dropFirst(2).contains(where: { $0.hasPrefi
     exit(EXIT_FAILURE)
 }
 private let rasterDevice: (any MTLDevice)? = switch command {
-case "--paint-geometry", "--paint-bake", "--paint-engine": MTLCreateSystemDefaultDevice()
+case "--paint-geometry", "--paint-bake", "--paint-engine", "--offline-pipeline": MTLCreateSystemDefaultDevice()
 default: nil
 }
 let reportsMLX = command?.hasPrefix("--") == true
@@ -169,8 +169,43 @@ if reportsMLX {
 switch command {
 case "--paint-conv1-frozen", "--paint-spatial-proj-in-frozen", "--paint-self-attention-output-frozen",
      "--paint-operators-frozen", "--paint-denoise", "--paint-denoise-frozen", "--paint-scheduler", "--paint-dino", "--paint-dino-q8", "--paint-bake",
-     "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry", "--paint-reference", "--paint-engine":
+     "--paint-vae-encode", "--paint-vae-decode", "--paint-geometry", "--paint-reference", "--paint-engine", "--offline-pipeline":
     do {
+        if command == "--offline-pipeline" {
+            let values = Array(args.dropFirst(2))
+            guard values.count >= 5, values.prefix(5).allSatisfy({ !$0.hasPrefix("--") }) else {
+                throw RuntimeError.invalidInput("Expected FOREGROUND REFERENCE_RGB8 INITIAL_LATENTS MANIFEST_JSON NEW_OUTPUT [--stop-before-paint] [--shape-steps=N] [--shape-resolution=N]")
+            }
+            let options = Array(values.dropFirst(5))
+            var stopBeforePaint = false
+            var shapeSteps = 15
+            var shapeResolution = 32
+            for option in options {
+                if option == "--stop-before-paint" {
+                    stopBeforePaint = true
+                } else if option.hasPrefix("--shape-steps="), let n = Int(option.dropFirst("--shape-steps=".count)), (1...50).contains(n) {
+                    shapeSteps = n
+                } else if option.hasPrefix("--shape-resolution="), let n = Int(option.dropFirst("--shape-resolution=".count)), (16...80).contains(n) {
+                    shapeResolution = n
+                } else {
+                    throw RuntimeError.invalidInput("Unknown --offline-pipeline option: \(option)")
+                }
+            }
+            try withFootprintSampling { _ in
+                try OfflinePipelineFixture.run(
+                    foreground: URL(fileURLWithPath: values[0]),
+                    referenceRGBFile: URL(fileURLWithPath: values[1]),
+                    initialLatentsFile: URL(fileURLWithPath: values[2]),
+                    manifestURL: URL(fileURLWithPath: values[3]),
+                    outputDir: URL(fileURLWithPath: values[4]),
+                    shapeSteps: shapeSteps,
+                    shapeResolution: shapeResolution,
+                    stopBeforePaint: stopBeforePaint,
+                    progress: { try report($0) }
+                )
+            }
+            break
+        }
         let paths = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
         if command == "--paint-conv1-frozen" {
             guard paths.count == 2, !args.dropFirst(2).contains(where: { $0.hasPrefix("--") }) else {
@@ -507,6 +542,7 @@ case _ where args.count == 3 && command?.hasPrefix("--") == false:
 default:
     print("BlockParity --paint-bake INPUT OUTPUT")
     print("BlockParity --paint-engine INPUT ASSETS_JSON OUTPUT [--capture-trajectory] [--balanced-q8]")
+    print("BlockParity --offline-pipeline FOREGROUND REFERENCE_RGB8 INITIAL_LATENTS MANIFEST_JSON OUTPUT [--stop-before-paint] [--shape-steps=N] [--shape-resolution=N]")
     print("BlockParity --paint-geometry INPUT OUTPUT")
     print("BlockParity --paint-reference LATENTS WEIGHTS CONDITIONS OUTPUT")
     print("BlockParity --paint-vae-encode INPUT WEIGHTS CONFIG OUTPUT")
