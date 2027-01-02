@@ -4,15 +4,15 @@ import TextureProcessing
 import simd
 
 /// Projects paired Paint views onto a frozen, already-unwrapped triangle mesh.
-package struct PaintTextureBaker {
-    package struct ViewPair {
-        package let albedoRGB: [UInt8]
-        package let materialRGB: [UInt8]
-        package let elevation: Double
-        package let azimuth: Double
-        package let weight: Float
+public struct PaintTextureBaker {
+    public struct ViewPair: Sendable {
+        public let albedoRGB: [UInt8]
+        public let materialRGB: [UInt8]
+        public let elevation: Double
+        public let azimuth: Double
+        public let weight: Float
 
-        package init(albedoRGB: [UInt8], materialRGB: [UInt8], elevation: Double, azimuth: Double, weight: Float) {
+        public init(albedoRGB: [UInt8], materialRGB: [UInt8], elevation: Double, azimuth: Double, weight: Float) {
             self.albedoRGB = albedoRGB
             self.materialRGB = materialRGB
             self.elevation = elevation
@@ -21,19 +21,19 @@ package struct PaintTextureBaker {
         }
     }
 
-    package struct Atlas {
+    public struct Atlas: Sendable {
         /// Width and height of the exported albedo and material textures.
-        package let size: Int
-        package let albedoRGB: [UInt8]
+        public let size: Int
+        public let albedoRGB: [UInt8]
         /// Paint channel order: metallic in R, roughness in G.
-        package let materialRGB: [UInt8]
+        public let materialRGB: [UInt8]
         /// Width and height of the coverage mask in `coverage`.
         ///
         /// Coverage is retained at the rasterization resolution so visibility
         /// diagnostics and IoU checks do not lose thin projected regions. It
         /// therefore does not necessarily equal `size`.
-        package let coverageSize: Int
-        package let coverage: [UInt8]
+        public let coverageSize: Int
+        public let coverage: [UInt8]
     }
 
     private struct Texel {
@@ -53,7 +53,7 @@ package struct PaintTextureBaker {
     private let uvIndices: [Int32]
 
     /// Mesh UVs use the source convention with V measured from the bottom edge.
-    package init(device: any MTLDevice, vertices: [SIMD3<Float>], faces: [Int32],
+    public init(device: any MTLDevice, vertices: [SIMD3<Float>], faces: [Int32],
                 uv: [SIMD2<Float>], uvIndices: [Int32]) throws {
         guard faces.count == uvIndices.count, !uv.isEmpty, uv.count <= Int32.max,
               uvIndices.allSatisfy({ $0 >= 0 && Int($0) < uv.count }),
@@ -67,7 +67,7 @@ package struct PaintTextureBaker {
 
     /// Uses the same cameras and visibility rules for albedo and material maps.
     /// Each camera's projection is released once its contributions have been merged.
-    package func bake(views: [ViewPair], viewSize: Int = 512, renderSize: Int = 1024,
+    public func bake(views: [ViewPair], viewSize: Int = 512, renderSize: Int = 1024,
                      atlasSize: Int = 2048, checkpoint: (String) throws -> Void = { _ in }) throws -> Atlas {
         guard (2...2048).contains(viewSize), (2...2048).contains(renderSize),
               (2...4096).contains(atlasSize), atlasSize.isMultiple(of: 2),

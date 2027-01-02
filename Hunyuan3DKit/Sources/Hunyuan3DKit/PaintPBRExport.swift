@@ -4,13 +4,13 @@ import ImageIO
 import UniformTypeIdentifiers
 import simd
 
-package enum PaintPBRExport {
+public enum PaintPBRExport {
     private struct Corner: Hashable {
         let position: Int
         let uv: Int
     }
 
-    package static func writeGLB(vertices: [SIMD3<Float>], faces: [Int32], uv: [SIMD2<Float>],
+    public static func writeGLB(vertices: [SIMD3<Float>], faces: [Int32], uv: [SIMD2<Float>],
                                 uvIndices: [Int32], atlas: PaintTextureBaker.Atlas, to file: URL) throws {
         guard !faces.isEmpty, faces.count <= UInt32.max, faces.count.isMultiple(of: 3), faces.count == uvIndices.count,
               faces.allSatisfy({ $0 >= 0 && Int($0) < vertices.count }),

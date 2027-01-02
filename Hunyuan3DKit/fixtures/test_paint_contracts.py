@@ -23,7 +23,7 @@ class PaintContractTest(unittest.TestCase):
     def test_atlas_declares_coverage_resolution_and_populates_it(self):
         baker = (SOURCES / "PaintTextureBaker.swift").read_text(encoding="utf-8")
         export = (SOURCES / "PaintPBRExport.swift").read_text(encoding="utf-8")
-        self.assertIn("package let coverageSize: Int", baker)
+        self.assertIn("public let coverageSize: Int", baker)
         self.assertRegex(baker, r"Atlas\(size: atlasSize / 2,.*coverageSize: atlasSize")
         self.assertIn("atlas.coverage.count == atlas.coverageSize * atlas.coverageSize", export)
 
@@ -33,7 +33,7 @@ class PaintContractTest(unittest.TestCase):
         self.assertIn("package struct TrajectoryStep", denoise)
         self.assertIn("trajectoryStep: ((TrajectoryStep) throws -> Void)?", denoise)
         self.assertIn("Choose complete or streaming Paint trajectory capture", denoise)
-        self.assertIn("package struct TrajectoryStep", engine)
+        self.assertIn("public struct TrajectoryStep", engine)
         self.assertIn("trajectoryStep: ((TrajectoryStep) throws -> Void)?", engine)
 
     def test_offline_pipeline_persists_white_model_and_gates_paint(self):
@@ -69,6 +69,20 @@ class PaintContractTest(unittest.TestCase):
         self.assertIn("h3d_uv_unwrap(", wrapper)
         self.assertIn("h3d_uv_unwrap_free(", wrapper)
         self.assertIn("public static func unwrap(surface: ShapeSurface)", wrapper)
+
+    def test_phase2_mesh_simplify_and_paint_bundle_contracts(self):
+        native = ROOT / "Sources" / "NativeGeometry"
+        header = (native / "include" / "NativeGeometry.h").read_text(encoding="utf-8")
+        simplify = (SOURCES / "PaintMeshSimplify.swift").read_text(encoding="utf-8")
+        bundle = (SOURCES / "PaintEngineAPI.swift").read_text(encoding="utf-8")
+        segmenter = (SOURCES / "ForegroundSegmenter.swift").read_text(encoding="utf-8")
+        self.assertIn("int h3d_mesh_simplify(", header)
+        self.assertIn("void h3d_mesh_simplify_free(", header)
+        self.assertTrue((native / "third_party" / "meshoptimizer" / "LICENSE").is_file())
+        self.assertIn("public enum PaintMeshSimplify", simplify)
+        self.assertIn("public static func validate(at directory: URL) throws -> PaintBundle", bundle)
+        self.assertIn("lstat(", bundle)
+        self.assertIn("public static func compositeOnWhite(", segmenter)
 
     def test_reference_unet_uses_1e6_transformer_group_norm_while_default_stays_1e5(self):
         unet = (SOURCES / "PaintUNet.swift").read_text(encoding="utf-8")

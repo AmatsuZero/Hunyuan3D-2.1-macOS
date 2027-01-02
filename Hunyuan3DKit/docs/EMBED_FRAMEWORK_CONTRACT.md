@@ -81,3 +81,11 @@ All three runs recorded `compressed=0`, zero memory warnings, and `final mlxCach
 - **Tencent Hunyuan 3D 2.1 Community License** (`LICENSE`): excludes **EU / UK / KR**; MAU > 1M requires separate commercial license; no training other AI models; requires attribution and no-endorsement disclosure.
 - **CreativeML Open RAIL++-M** (`Notice.txt`): pass-through usage restrictions required for end users.
 - `ReferenceGelu-LICENSE.txt`, DINOv2 (Apache 2.0), OpenCV (Apache 2.0) / Intel BSD, `mlx`/`mlx-swift`/`xatlas` (MIT). **Zero GPL components** on mobile (`pymeshlab` stays macOS-only).
+
+## 7. Phase 2 Public API Surface (Paint + Native Geometry + Offline E2E)
+
+- **Mesh cleanup & simplification (MIT `meshoptimizer` v0.22)**: `PaintMeshSimplify.simplify(surface:targetFaceCount:targetError:)` (C ABI `h3d_mesh_simplify` / `h3d_mesh_simplify_free`, zero GPL). Optional via `OfflinePipeline.Request.targetFaceCount` (skipped by default so low-res `res=32` ~`7.8k`-face parity is unchanged).
+- **UV parameterization (MIT `xatlas`)**: `PaintUVUnwrap.unwrap(surface:)` (`public`, `0.23–0.30 s` on physical devices).
+- **White-background reference composer**: `ForegroundSegmenter.compositeOnWhite(_:size:)` (defaults to `512×512×3` RGB8 matching `PaintEngine`).
+- **Paint bundle validation**: `PaintBundle.validate(at:)` validates all 8 dense Quality files (non-symlink, non-empty regular files) and produces `PaintEngine.Assets(bundle:)`.
+- **Public Paint & E2E APIs**: `PaintEngine` (`ExecutionPolicy.quality` default; `.balancedQ8` opt-in), `PaintTextureBaker` (`ViewPair`, `Atlas`), `PaintPBRExport.writeGLB`, and `OfflinePipeline` (protected by `ShapeEngineGate` + `defer { Memory.clearCache() }`).

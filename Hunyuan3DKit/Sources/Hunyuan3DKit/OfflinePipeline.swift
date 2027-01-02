@@ -5,33 +5,34 @@ import MLX
 /// Staged offline orchestration for Issue #25:
 /// Foreground -> ShapeOnly -> persist white-model GLB -> release Shape ->
 /// MIT xatlas UV unwrap -> budget gate -> PaintEngine -> PBR GLB export.
-package enum OfflinePipeline {
-    package struct ShapeAssets {
-        let conditioner: URL
-        let dit: URL
-        let vae: URL
+public enum OfflinePipeline {
+    public struct ShapeAssets: Sendable {
+        public let conditioner: URL
+        public let dit: URL
+        public let vae: URL
 
-        package init(conditioner: URL, dit: URL, vae: URL) {
+        public init(conditioner: URL, dit: URL, vae: URL) {
             self.conditioner = conditioner
             self.dit = dit
             self.vae = vae
         }
     }
 
-    package struct Request {
-        let foregroundURL: URL
-        let referenceRGB: [UInt8]
-        let shapeAssets: ShapeAssets
-        let paintAssets: PaintEngine.Assets
-        let initialLatents: MLXArray
-        let shapeSteps: Int
-        let shapeResolution: Int
-        let shapeSeed: UInt64
-        let paintPolicy: PaintEngine.ExecutionPolicy
-        let whiteModelGLBURL: URL
-        let texturedGLBURL: URL
+    public struct Request {
+        public let foregroundURL: URL
+        public let referenceRGB: [UInt8]
+        public let shapeAssets: ShapeAssets
+        public let paintAssets: PaintEngine.Assets
+        public let initialLatents: MLXArray
+        public let shapeSteps: Int
+        public let shapeResolution: Int
+        public let shapeSeed: UInt64
+        public let paintPolicy: PaintEngine.ExecutionPolicy
+        public let targetFaceCount: Int?
+        public let whiteModelGLBURL: URL
+        public let texturedGLBURL: URL
 
-        package init(
+        public init(
             foregroundURL: URL,
             referenceRGB: [UInt8],
             shapeAssets: ShapeAssets,
@@ -41,6 +42,7 @@ package enum OfflinePipeline {
             shapeResolution: Int = 32,
             shapeSeed: UInt64 = 42,
             paintPolicy: PaintEngine.ExecutionPolicy = .quality,
+            targetFaceCount: Int? = nil,
             whiteModelGLBURL: URL,
             texturedGLBURL: URL
         ) {
@@ -53,24 +55,33 @@ package enum OfflinePipeline {
             self.shapeResolution = shapeResolution
             self.shapeSeed = shapeSeed
             self.paintPolicy = paintPolicy
+            self.targetFaceCount = targetFaceCount
             self.whiteModelGLBURL = whiteModelGLBURL
             self.texturedGLBURL = texturedGLBURL
         }
     }
 
-    package enum Outcome {
+    public enum Outcome: Sendable {
         case completed(whiteModelURL: URL, texturedModelURL: URL, chartCount: Int, atlasWidth: Int, atlasHeight: Int)
         case stoppedBeforePaint(whiteModelURL: URL, reason: String)
     }
 
     /// Runs the full staged pipeline. The white-model GLB is always persisted
-    /// and MLX cache cleared before UV unwrap or Paint allocation begins.
-    package static func run(
+    /// and MLX cache cleared before mesh simplification, UV unwrap, or Paint allocation begins.
+    public static func run(
         device: any MTLDevice,
         request: Request,
         canStartPaint: () throws -> Bool = { true },
         progress: @escaping (String) throws -> Void
     ) throws -> Outcome {
+        guard ShapeEngineGate.shared.tryEnter() else {
+            throw ShapeEngineError.busy
+        }
+        defer {
+            Memory.clearCache()
+            ShapeEngineGate.shared.leave()
+        }
+
         try progress("shape_start")
         let surface = try ShapeOnly.generate(
             foreground: request.foregroundURL,
@@ -84,10 +95,22 @@ package enum OfflinePipeline {
         )
         try surface.writeGLB(to: request.whiteModelGLBURL)
         try progress("shape_persisted")
-        let rawVertices = surface.points
-        let rawIndices = surface.indices
+        var rawVertices = surface.points
+        var rawIndices = surface.indices
         Memory.clearCache()
         try progress("shape_released")
+
+        if let targetFaces = request.targetFaceCount, targetFaces > 0, targetFaces < rawIndices.count / 3 {
+            try progress("mesh_simplify_start")
+            let simplified = try PaintMeshSimplify.simplify(
+                vertices: rawVertices,
+                indices: rawIndices,
+                targetFaceCount: targetFaces
+            )
+            rawVertices = simplified.vertices
+            rawIndices = simplified.indices
+            try progress("mesh_simplify_end")
+        }
 
         try progress("uv_unwrap_start")
         let unwrapped = try PaintUVUnwrap.unwrap(vertices: rawVertices, faces: rawIndices)

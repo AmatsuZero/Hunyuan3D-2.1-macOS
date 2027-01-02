@@ -3,7 +3,7 @@ import MLX
 
 /// Lean Paint reference forward with FP16 attention caches.
 public enum PaintReferenceUNet {
-    public enum Source {
+    public enum Source: Sendable {
         case quality(URL)
         case fp16Bundle(URL)
     }
