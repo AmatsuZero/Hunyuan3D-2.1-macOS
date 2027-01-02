@@ -26,7 +26,8 @@ public enum PaintReferenceUNet {
               tensors.values.allSatisfy({ $0.dtype == computeType }) else {
             throw RuntimeError.invalidInput("Invalid lean Paint Reference UNet tensor layout or precision")
         }
-        return (try PaintUNet(streaming: tensors, fusedDenseBias: true), computeType)
+        // Diffusers Transformer2D.norm uses 1e-6 while ResNet/conv norms stay at 1e-5.
+        return (try PaintUNet(streaming: tensors, fusedDenseBias: true, transformerNormEps: 1e-6), computeType)
     }
 
     package static func streamCache(
