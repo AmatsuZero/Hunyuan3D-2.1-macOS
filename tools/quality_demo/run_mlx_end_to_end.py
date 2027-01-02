@@ -144,10 +144,16 @@ def main() -> None:
     parser.add_argument("--shape-guidance", type=float, default=5.0)
     parser.add_argument("--octree-resolution", type=int, help="Shape grid resolution (default 256, Ultra 384).")
     parser.add_argument("--paint-steps", type=int, default=15)
-    parser.add_argument(
-        "--execution-policy", choices=("default", "quality"), default="default",
-        help="quality uses a lean FP32 reference UNet and VAE chunks of one with batched CFG.",
+    policy = parser.add_mutually_exclusive_group()
+    policy.add_argument(
+        "--execution-policy", choices=("default", "quality", "ultra", "low-memory", "shape-only"),
+        help="quality reduces Paint memory use. ultra uses quality with a finer Shape grid and larger "
+             "texture atlas. low-memory uses quality and loads Shape models one at a time, "
+             "then loads Paint DINO and both UNets one at a time. "
+             "shape-only exports the untextured mesh and skips Paint.",
     )
+    policy.add_argument("--no-texture", dest="execution_policy", action="store_const", const="shape-only",
+                        help="Alias for --execution-policy shape-only.")
     parser.add_argument("--paint-guidance", type=float, default=3.0)
     parser.add_argument("--render-size", type=int, default=1024)
     parser.add_argument("--texture-size", type=int, help="Texture atlas edge in pixels (default 2048, Ultra 4096).")
@@ -324,7 +330,7 @@ def _run_paint(args: argparse.Namespace, out_dir: Path, shape_glb_path: Path,
     white.paste(foreground_image, mask=foreground_image.getchannel("A"))
     ref_rgb = white.resize((512, 512))
 
-    use_quality_policy = args.execution_policy == "quality"
+    use_quality_policy = args.execution_policy in ("quality", "ultra", "low-memory")
     paint_pipe = MLXPaintPipeline(
         vae_bundle=args.paint_vae_bundle,
         vae_config=args.paint_model_dir / "vae" / "config.json",
@@ -336,6 +342,7 @@ def _run_paint(args: argparse.Namespace, out_dir: Path, shape_glb_path: Path,
         vae_decode_chunk_size=1 if use_quality_policy else 2,
         vae_encode_chunk_size=1 if use_quality_policy else 0,
         lean_reference_unet=use_quality_policy,
+        staged_loading=args.execution_policy == "low-memory",
         rowwise_reference_linear2=True,
         cache_limit_mib=1024,
     )
@@ -385,52 +392,7 @@ def _run_paint(args: argparse.Namespace, out_dir: Path, shape_glb_path: Path,
     preview_path = out_dir / "textured_4view_preview.png"
     render_4view_contact_sheet(mesh, inpainted_alb, preview_path, size=512)
 
-    total_wall_s = time.perf_counter() - t_all0
-    rembg_requested = args.foreground_model in ("u2net", "u2netp")
-    audit = audit_runtime_environment(
-        image_ops_backend=NATIVE_IMAGE_OPS_BACKEND,
-        image_ops_library_path=image_ops.library_path,
-        rembg_compatibility_requested=rembg_requested,
-    )
-    if audit["forbidden_modules_loaded"]:
-        raise RuntimeError(f"Forbidden modules loaded: {audit['forbidden_modules_loaded']}")
-    if audit["forbidden_packages_installed"]:
-        raise RuntimeError(f"Forbidden packages installed in Torch-free runtime: {audit['forbidden_packages_installed']}")
-    if audit["cv2_loaded"] and foreground.get("action") != "rembg":
-        raise RuntimeError("cv2 was unexpectedly loaded on the macos-native path")
-    for name, info in audit["native_extension_audit"].items():
-        if info["links_libtorch"]:
-            raise RuntimeError(f"Native extension links libtorch: {name}")
-
-    report = {
-        "stage": "R7-torch-free-end-to-end",
-        "input_image": str(args.image.resolve()),
-        "input_image_sha256": sha256_file(args.image),
-        "foreground": foreground,
-        "config": {
-            "shape_steps": args.shape_steps,
-            "shape_guidance": args.shape_guidance,
-            "octree_resolution": args.octree_resolution,
-            "paint_steps": args.paint_steps,
-            "execution_policy": args.execution_policy,
-            "paint_guidance": args.paint_guidance,
-            "render_size": args.render_size,
-            "texture_size": args.texture_size,
-            "remesh_faces": args.remesh_faces,
-            "seed": args.seed,
-            "foreground": args.foreground,
-            "foreground_model": args.foreground_model,
-        },
-        "shape": {
-            "load_timings_s": shape_load_s,
-            "timings_s": shape_res["timings_s"],
-            "mlx_peak_mib": shape_peak_mib,
-            "vertices": shape_res["vertices"],
-            "faces": shape_res["faces"],
-            "glb_path": str(shape_glb_path),
-            "glb_bytes": shape_glb_path.stat().st_size,
-            "glb_sha256": sha256_file(shape_glb_path),
-        },
+    return {
         "uv_and_render": {
             "remesh_and_uv_s": t_uv,
             "render_6views_s": t_ren,
