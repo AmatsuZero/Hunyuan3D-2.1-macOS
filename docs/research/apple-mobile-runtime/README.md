@@ -109,6 +109,7 @@
 | 105 | [105-paint-pr141-nofast-device-pair-20270102.md](105-paint-pr141-nofast-device-pair-20270102.md) | PR #141 双样本真机复验：两例 `11/27` 条件逐位一致，Aloe `quality-v2.json` 通过 |
 | 106 | [106-paint-pr141-74of74-eps-audit-20270102.md](106-paint-pr141-74of74-eps-audit-20270102.md) | PR #141 真机双样本 `148/148`（Aloe/Robot 各 `74/74`）逐位对齐与 `transformer_norm_eps` 根因核验 |
 | 107 | [107-paint-reference-norm-eps-fix-20270102.md](107-paint-reference-norm-eps-fix-20270102.md) | 修复 `PaintReferenceUNet` `transformerNormEps: 1e-6`，双样本双架构 `64/64` 逐位一致且 `InnerUNet` 零回归 |
+| 108 | [108-paint-pr145-unmodified-148of148-20270102.md](108-paint-pr145-unmodified-148of148-20270102.md) | PR #145 真机双样本相对未修改 `g16p` Python **`148/148` 逐位一致（`0.0`）**，及 `g17s`/`g16p` 同口径对照 |
 
 ## 实验资产目录
 
