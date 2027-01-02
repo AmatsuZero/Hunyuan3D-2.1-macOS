@@ -136,7 +136,7 @@ func attention(_ q: MLXArray, _ k: MLXArray, _ v: MLXArray) -> MLXArray {
         .transposed(0, 2, 1, 3).reshaped(q.dim(0), q.dim(2), -1)
 }
 
-package enum ShapeExpertRows: String, Sendable {
+public enum ShapeExpertRows: String, Sendable {
     case fixed
     case compact
 }
