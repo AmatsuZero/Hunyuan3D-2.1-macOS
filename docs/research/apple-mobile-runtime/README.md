@@ -116,6 +116,7 @@
 | 112 | [112-iphone-model-package-and-cancel-20270102.md](112-iphone-model-package-and-cancel-20270102.md) | iPhone 真机捕获并修复 `ModelPackageManager` 3.16 GiB autorelease 尖峰（`→ 24.05 MiB`），及离线管线取消恢复三次白模一致实测 |
 | 113 | [113-swift-runtime-migration-gate-audit-20270102.md](113-swift-runtime-migration-gate-audit-20270102.md) | 共享 Swift Runtime (`Hunyuan3DKit`) 生产迁移门槛矩阵审计（Issue #26 / Milestone #10，未切换默认入口） |
 | 114 | [114-macos-python-vs-swift-benchmark-20270102.md](114-macos-python-vs-swift-benchmark-20270102.md) | M5 Pro 同参数 Python MLX vs Swift `Hunyuan3DKit` 对标（Python 快 `1.75×`，Swift MLX 峰值 `-72.7%~-82.3%`） |
+| 115 | [115-iphone-duo-multi-device-validation-20270102.md](115-iphone-duo-multi-device-validation-20270102.md) | **`UGH iPhone Duo`（`iPhone19,4` · 12 GB）全栈验收**：`shape.glb` 与 M5 Pro `g17s` 逐字节一致、`paint_dino` `0.0` 一致、Offline E2E **`8m48s`（`3.63×` 快于 16 PM）** |
 
 ## 实验资产目录
 
