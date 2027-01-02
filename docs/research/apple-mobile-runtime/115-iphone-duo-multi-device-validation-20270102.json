@@ -1,0 +1,177 @@
+{
+  "device": "UGH iPhone Duo (00008160-000C1D591A28000A, iPhone19,4, V68AP, arm64e.x1, iOS 27.2.1 24B91034, 6 cores, 256 GB)",
+  "metal_recommended_working_set_mib": 8192.015625,
+  "model_package": {
+    "receipt": {
+      "checks": {
+        "atomic_upgrade_and_rollback_ok": true,
+        "corrupt_part_rejected_v1_preserved": true,
+        "disk_available_bytes": 207295006124,
+        "disk_huge_rejected": true,
+        "manifest_valid": true,
+        "real_dit_bytes": 3274439513,
+        "real_dit_bytes_match": true,
+        "real_dit_hash_seconds": 1.1303894583252259,
+        "real_dit_sha256": "c69d36557a7c9dcb43332c1db40e28cc04b2e24a4ed2aef2b6905eaa66c0a070",
+        "real_dit_sha256_match": true,
+        "symlink_rejected": true,
+        "territory_eu_blocked_us_allowed": true
+      },
+      "elapsedSeconds": 1.1616462916135788,
+      "reason": "completed",
+      "status": "success"
+    },
+    "telemetry": {
+      "any_memory_warning": false,
+      "elapsed_s": 1.16,
+      "metal_recommended_working_set_mib": 8192.015625,
+      "min_avail_mib": 6120.19,
+      "peak_compressed_mib": 0,
+      "peak_mlx_mib": 0.0,
+      "peak_phys_mib": 23.81,
+      "physical_memory_mib": 11570.03125,
+      "released_cache_bytes": 0,
+      "rows": 4,
+      "thermal_states": [
+        "nominal"
+      ]
+    },
+    "uuid": "7DA4052F-E5C0-4C3F-BBA1-F5E5AC36F944"
+  },
+  "offline_pipeline_e2e": {
+    "paint_glb": {
+      "bytes": 2311152,
+      "faces": 7892,
+      "finite": true,
+      "has_base_color_texture": true,
+      "has_metallic_roughness_texture": true,
+      "has_uv": true,
+      "sha256": "d883c389e853170eef3850a3ad800726ab60c15b863eb57894e2ad8f952f952b",
+      "vertices": 5523,
+      "watertight": false,
+      "winding_consistent": true
+    },
+    "receipt": {
+      "cancelAfterEvent": "",
+      "elapsedSeconds": 528.1461691666627,
+      "reason": "completed",
+      "status": "success",
+      "stopBeforePaintRequested": false
+    },
+    "shape_glb": {
+      "bytes": 142832,
+      "faces": 7892,
+      "finite": true,
+      "has_base_color_texture": false,
+      "has_metallic_roughness_texture": false,
+      "has_uv": false,
+      "sha256": "151a22c7a8c3906fbf278719b715caf0c12a062bfe32f18c9305f8b99e74b378",
+      "vertices": 3954,
+      "watertight": true,
+      "winding_consistent": true
+    },
+    "summary": {
+      "shape_resolution": 32,
+      "shape_seed": 42,
+      "shape_steps": 15,
+      "status": "completed",
+      "textured_model": "paint.glb",
+      "uv_atlas_height": 1126,
+      "uv_atlas_width": 1122,
+      "uv_chart_count": 184,
+      "white_model": "shape.glb"
+    },
+    "telemetry": {
+      "any_memory_warning": false,
+      "elapsed_s": 528.15,
+      "metal_recommended_working_set_mib": 8192.015625,
+      "min_avail_mib": 3570.87,
+      "peak_compressed_mib": 0,
+      "peak_mlx_mib": 2341.55,
+      "peak_phys_mib": 2573.13,
+      "physical_memory_mib": 11570.03125,
+      "released_cache_bytes": 0,
+      "rows": 1528,
+      "thermal_states": [
+        "serious"
+      ]
+    },
+    "uuid": "7D6AC2F1-1C2B-482E-B997-9774C84F9F6B"
+  },
+  "paint_aloe": {
+    "coverage_vs_16pm_iou": 1.0,
+    "paint_dino_vs_g17s_exact": true,
+    "paint_glb": {
+      "bytes": 2332888,
+      "faces": 7916,
+      "finite": true,
+      "has_base_color_texture": true,
+      "has_metallic_roughness_texture": true,
+      "has_uv": true,
+      "sha256": "b5b2621fa9e06c93a29dcadffdf86d16fbe58e9a57be9fcfa9e69006a135d50c",
+      "vertices": 5512,
+      "watertight": false,
+      "winding_consistent": true
+    },
+    "receipt": {
+      "reason": "completed",
+      "status": "success"
+    },
+    "telemetry": {
+      "any_memory_warning": false,
+      "elapsed_s": 313.55,
+      "metal_recommended_working_set_mib": 8192.015625,
+      "min_avail_mib": 3671.87,
+      "peak_compressed_mib": 27.61,
+      "peak_mlx_mib": 2341.55,
+      "peak_phys_mib": 2472.13,
+      "physical_memory_mib": 11570.03125,
+      "released_cache_bytes": 0,
+      "rows": 7119,
+      "thermal_states": [
+        "nominal"
+      ]
+    },
+    "uuid": "3AF46F65-3DAD-4F32-B611-4048BC855FD2"
+  },
+  "paint_robot": {
+    "coverage_vs_16pm_iou": 1.0,
+    "paint_dino_vs_g17s_exact": true,
+    "paint_glb": {
+      "bytes": 3387388,
+      "faces": 11846,
+      "finite": true,
+      "has_base_color_texture": true,
+      "has_metallic_roughness_texture": true,
+      "has_uv": true,
+      "sha256": "9cc01bd97b4d19b127440b14aaca861654d53aef0d086e5d14f5321fe05b4f48",
+      "vertices": 7730,
+      "watertight": false,
+      "winding_consistent": true
+    },
+    "receipt": {
+      "reason": "completed",
+      "status": "success"
+    },
+    "telemetry": {
+      "any_memory_warning": false,
+      "elapsed_s": 268.54,
+      "metal_recommended_working_set_mib": 8192.015625,
+      "min_avail_mib": 3680.29,
+      "peak_compressed_mib": 0,
+      "peak_mlx_mib": 2341.55,
+      "peak_phys_mib": 2463.71,
+      "physical_memory_mib": 11570.03125,
+      "released_cache_bytes": 0,
+      "rows": 6219,
+      "thermal_states": [
+        "fair",
+        "nominal",
+        "serious"
+      ]
+    },
+    "uuid": "37DBD4A5-2C5C-4236-A675-18224C527F9D"
+  },
+  "physical_memory_mib": 11570.03125,
+  "schema": "apple-mobile-runtime.iphone-duo-bringup.v1"
+}
