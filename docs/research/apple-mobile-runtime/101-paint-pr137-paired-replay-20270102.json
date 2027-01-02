@@ -1,0 +1,256 @@
+{
+  "date": "2027-01-02",
+  "classification": {
+    "paired_execution_and_packaging_fix": "Verified",
+    "strict_issue13_acceptance": "Blocked",
+    "policy": "q8 remains opt-in; default macOS Python/MLX entry and iOS 17.0 minimum unchanged"
+  },
+  "evidence_dir": "experiments/apple-mobile-runtime/evidence/paint-issue13-current-source-D5448834-6B14-4EEA-86C7-F315C2138D07",
+  "prior_failed_missing_rasterizer_dir": "experiments/apple-mobile-runtime/evidence/paint-issue13-current-source-7962B619-0B8B-439B-B6F6-5F7D01CB5CF9",
+  "source_commit": "ff77ee1813a2ca2755b2be016e322e78a21a7f4e",
+  "packaging_fix_pr": 137,
+  "packaging_fix_merge_commit": "0d7663f5af2b80049a52b9f9ab3a1321f383fb6c",
+  "candidate_sha256": {
+    "binary": "f0ea632fa321de190a8cd7f0efc2380216346ab2b56630648e129fc5373ffaa7",
+    "paint_metallib": "4d8ae8c5046e27d248e4a706fbc4021a42cd317a682d9ddbd224553aa175b4fe",
+    "mlx_metallib": "34acf28976468aab11688f672c22001e94331645a5b84060ee68e1ff1ce497ba"
+  },
+  "strict_gate": {
+    "trajectory_nrmse_max": 0.01,
+    "trajectory_cosine_min": 0.9999,
+    "pair_passed": false,
+    "issue_13_can_close": false
+  },
+  "samples": {
+    "aloe": {
+      "run_uuid": "B72C08E3-FC82-45A3-AEBB-50E56F9F16FA",
+      "receipt": {
+        "reason": "completed",
+        "status": "success"
+      },
+      "verify_exit": 0,
+      "result_sha256_manifest_sha256": "4f009197261f62589a7cebdbde31620ec303453443b9eddddee3719e5d3fe854",
+      "validation_sha256_manifest_sha256": "7908ad42bf44fef814ccd93c49732aac67448cc6d58bd5a6a321c358671a8590",
+      "resources": {
+        "samples": 21626,
+        "branches": 45,
+        "seconds": 1038.8577001667,
+        "preflight_available_mib": 6125.748176574707,
+        "xnu_peak_mib": 2602.064483642578,
+        "mlx_peak_mib": 2341.5496940612793,
+        "min_available_mib": 3541.935516357422,
+        "thermal_states": [
+          "nominal",
+          "fair",
+          "serious"
+        ],
+        "start_thermal_state": "nominal",
+        "end_thermal_state": "serious",
+        "memory_warning": false,
+        "before_release_mib": 400.29911041259766,
+        "released_mib": 390.54911041259766,
+        "before_release_cache_bytes": 10223616,
+        "released_cache_bytes": 0,
+        "before_release_active_bytes": 6,
+        "released_active_bytes": 6
+      },
+      "output_sha256": {
+        "albedo.rgb8": "ecc89fb364c4fcfb88856f0bb111ad3f9b7884481eea0de9e95f71e18697b33f",
+        "conditions.safetensors": "3817a20032e2d5625283f4e507d5f64fb0850d57b1395c59431f4aaa81d04198",
+        "coverage.u8": "83887bf7719bce8b25b105a41064403a406a87e4128f4b79406696492f6f5fa8",
+        "diffusion-output.safetensors": "0c151fc3f935834292b1e6d25f2f8e08aca4eeac0a3de67935bbb4025c3d270f",
+        "material.rgb8": "dc4deddb6e18054fc9c7230e19da506f5903f195862a459e568b5cadd256d0a6",
+        "paint.glb": "1db187c050aaf4b8e5814d75c0ff70e152d1e0efc6a393f44b6979c815ceba79",
+        "trajectory.safetensors": "95b6c6bb7ddc2754c027c46588d36f7086019b82c5f974397981c08d405fab33"
+      },
+      "python_quality_trajectory": {
+        "passed": false,
+        "passed_count": 66,
+        "total": 75,
+        "first_failed": "guided_10",
+        "max_nrmse": 0.024658150118440476,
+        "min_cosine": 0.9996959717412639,
+        "final_latent_nrmse": 0.010499183158691139,
+        "final_latent_cosine": 0.9999448874172736
+      },
+      "historical_mac_dense_trajectory": {
+        "passed": false,
+        "passed_count": 66,
+        "total": 75,
+        "first_failed": "guided_10",
+        "max_nrmse": 0.024658150118440476,
+        "min_cosine": 0.9996959717412639,
+        "final_latent_nrmse": 0.010499183158691139,
+        "final_latent_cosine": 0.9999448874172736
+      },
+      "quality_v2": {
+        "passed": false,
+        "atlas_passed": true,
+        "latent_passed": false,
+        "latent_nrmse": 0.010499183158691139,
+        "latent_cosine": 0.9999448874172736,
+        "worst_view_ssim": 0.9982680746188786,
+        "max_view_mae": 0.19161224365234375
+      },
+      "atlas": {
+        "passed": true,
+        "coverage_iou": 0.9999980942870538,
+        "atlas_metrics": {
+          "albedo": {
+            "mae": 0.5511010487874349,
+            "p95": 2.0,
+            "max": 123
+          },
+          "material": {
+            "mae": 0.49747514724731445,
+            "p95": 2.0,
+            "max": 97
+          }
+        },
+        "embedded_pixels_exact": true,
+        "ordered_geometry_exact": true,
+        "ordered_uv_exact": true
+      },
+      "vs_study80_device_output": {
+        "prior_dir_name": "device-aloe-76D3E82E-B2C5-4DF3-8617-372A1D1CAA16",
+        "safetensors": {
+          "conditions.safetensors": {
+            "matched": 27,
+            "total": 27,
+            "keys_equal": true
+          },
+          "trajectory.safetensors": {
+            "matched": 47,
+            "total": 47,
+            "keys_equal": true
+          },
+          "diffusion-output.safetensors": {
+            "matched": 2,
+            "total": 2,
+            "keys_equal": true
+          }
+        },
+        "exports_equal": {
+          "albedo.rgb8": true,
+          "material.rgb8": true,
+          "coverage.u8": true,
+          "paint.glb": true
+        }
+      }
+    },
+    "robot": {
+      "run_uuid": "5660A592-EFE1-4D15-BC4C-8F36E1B38D24",
+      "receipt": {
+        "reason": "completed",
+        "status": "success"
+      },
+      "verify_exit": 0,
+      "result_sha256_manifest_sha256": "769a8ca49a2e1bfaee7129d48b021397473b416918349c6af232111f24a06fa6",
+      "validation_sha256_manifest_sha256": "49889b9a018cf317bc22c5e2c9720f66c4fdb787e083a7ea19138a7c4a807547",
+      "resources": {
+        "samples": 23956,
+        "branches": 45,
+        "seconds": 1155.389456541685,
+        "preflight_available_mib": 6126.076393127441,
+        "xnu_peak_mib": 2529.9082565307617,
+        "mlx_peak_mib": 2341.5496940612793,
+        "min_available_mib": 3613.8729934692383,
+        "thermal_states": [
+          "serious"
+        ],
+        "start_thermal_state": "serious",
+        "end_thermal_state": "serious",
+        "memory_warning": false,
+        "before_release_mib": 396.76783752441406,
+        "released_mib": 387.01783752441406,
+        "before_release_cache_bytes": 10223616,
+        "released_cache_bytes": 0,
+        "before_release_active_bytes": 6,
+        "released_active_bytes": 6
+      },
+      "output_sha256": {
+        "albedo.rgb8": "24e9a75d1142313c1165988e1b4eeca1517cbe4e1ed4a267f16b3b81c766097d",
+        "conditions.safetensors": "960c1b2fa9972a748bfeb62e8a64ee2642800e9914c3c58f2a3b5105d3486028",
+        "coverage.u8": "2eddc389f915ae177f90eae3dd494739a0f25f19a1b4f194d3db82bcd8e3c58e",
+        "diffusion-output.safetensors": "ec380c3df9c0da366749223ef214d24f8bf090d1fc21a794cd5ed2473e5e1db1",
+        "material.rgb8": "f730f7beec199e4da3c2b7a21f5c2ea6d1a031dc41c4234235d88cb287ad6b5b",
+        "paint.glb": "e3b63ccf1441c905c90512c1702e031de69c740f6bc20c20f69eeead04ba992a",
+        "trajectory.safetensors": "cfa79879b4e93e8003f6d77597fa0c7f5204177604e9ce084c9abf18c099deda"
+      },
+      "python_quality_trajectory": {
+        "passed": false,
+        "passed_count": 38,
+        "total": 75,
+        "first_failed": "guided_4",
+        "max_nrmse": 0.0646693287418989,
+        "min_cosine": 0.9979096587153233,
+        "final_latent_nrmse": 0.02150226819919546,
+        "final_latent_cosine": 0.9997688232546266
+      },
+      "historical_mac_dense_trajectory": {
+        "passed": false,
+        "passed_count": 38,
+        "total": 75,
+        "first_failed": "guided_4",
+        "max_nrmse": 0.0646693287418989,
+        "min_cosine": 0.9979096587153233,
+        "final_latent_nrmse": 0.02150226819919546,
+        "final_latent_cosine": 0.9997688232546266
+      },
+      "quality_v2": {
+        "passed": false,
+        "atlas_passed": false,
+        "latent_passed": false,
+        "latent_nrmse": 0.02150226819919546,
+        "latent_cosine": 0.9997688232546266,
+        "worst_view_ssim": 0.9951421555215524,
+        "max_view_mae": 0.6469993591308594
+      },
+      "atlas": {
+        "passed": false,
+        "coverage_iou": 0.9999995460203691,
+        "atlas_metrics": {
+          "albedo": {
+            "mae": 1.1265583038330078,
+            "p95": 4.0,
+            "max": 137
+          },
+          "material": {
+            "mae": 1.4301929473876953,
+            "p95": 6.0,
+            "max": 204
+          }
+        },
+        "embedded_pixels_exact": true,
+        "ordered_geometry_exact": true,
+        "ordered_uv_exact": true
+      },
+      "vs_study80_device_output": {
+        "prior_dir_name": "device-robot-F940E5EC-6787-48D8-ACCC-33EFFFAA895A",
+        "safetensors": {
+          "conditions.safetensors": {
+            "matched": 27,
+            "total": 27,
+            "keys_equal": true
+          },
+          "trajectory.safetensors": {
+            "matched": 47,
+            "total": 47,
+            "keys_equal": true
+          },
+          "diffusion-output.safetensors": {
+            "matched": 2,
+            "total": 2,
+            "keys_equal": true
+          }
+        },
+        "exports_equal": {
+          "albedo.rgb8": true,
+          "material.rgb8": true,
+          "coverage.u8": true,
+          "paint.glb": true
+        }
+      }
+    }
+  }
+}
