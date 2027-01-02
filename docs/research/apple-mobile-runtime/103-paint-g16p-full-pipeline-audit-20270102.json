@@ -1,0 +1,185 @@
+{
+  "date": "2027-01-02",
+  "classification": {
+    "dino_and_trajectory_bitwise_parity": "Verified",
+    "vae_decoder_and_reference_unet_comparison": "Verified",
+    "remaining_conditions_residuals": "Documented",
+    "issue_13_acceptance_policy_decision": "Blocked"
+  },
+  "evidence_dirs": {
+    "full_g16p": "experiments/apple-mobile-runtime/evidence/paint-metal-arch-full-C6694078-AAE8-4EB0-BD3F-309C76FC2439",
+    "pr137_cond_trajectory": "experiments/apple-mobile-runtime/evidence/paint-metal-arch-pr137-cond-9F908AAC-4622-4BAD-BE75-7F8A2326E1D1",
+    "iphone_pr137_pair": "experiments/apple-mobile-runtime/evidence/paint-issue13-current-source-D5448834-6B14-4EEA-86C7-F315C2138D07"
+  },
+  "cumulative_exact_trajectory_tensors_vs_iphone": "282/282 (6 full 15-step trajectories)",
+  "vae_decoder_given_exact_iphone_latent": {
+    "g17s_aloe": {
+      "exact_elements": "9153801/9437184",
+      "exact_pct": 96.9972,
+      "mae": 0.030233,
+      "max_abs": 6
+    },
+    "g16p_aloe": {
+      "exact_elements": "9155832/9437184",
+      "exact_pct": 97.0187,
+      "mae": 0.030014,
+      "max_abs": 6
+    },
+    "g17s_robot": {
+      "exact_elements": "8824621/9437184",
+      "exact_pct": 93.509,
+      "mae": 0.068309,
+      "max_abs": 16
+    },
+    "g16p_robot": {
+      "exact_elements": "8825436/9437184",
+      "exact_pct": 93.5177,
+      "mae": 0.06813,
+      "max_abs": 14
+    }
+  },
+  "reference_unet_tf32_screen_aloe_g16p": {
+    "tf32_1": {
+      "down_0_0_0_nrmse": 0.0040070204,
+      "up_2_0_0_nrmse": 0.0050527574
+    },
+    "tf32_0": {
+      "down_0_0_0_nrmse": 0.0040039542,
+      "up_2_0_0_nrmse": 0.0050281905
+    }
+  },
+  "aloe_normal_0_png_diff_paint_baseline_vs_swift_view_comparison": {
+    "pixel_diffs": 27,
+    "max_abs": 2
+  },
+  "samples": {
+    "aloe": {
+      "iphone_run_uuid": "B72C08E3-FC82-45A3-AEBB-50E56F9F16FA",
+      "g16p_trajectory_given_iphone_conditions": {
+        "exact_tensors": "47/47",
+        "max_nrmse": 0.0,
+        "sha256": "62775ef641d9ff03d34dba35aa7c346e8ead1a0115ecdaf27fbb1c1427b07628"
+      },
+      "conditions_comparison_key_tensors": {
+        "paint_text": {
+          "py16_vs_ip_exact": true,
+          "py16_vs_ip_nrmse": 0.0,
+          "py16_vs_hm_nrmse": 0.0,
+          "ip_vs_hm_nrmse": 0.0
+        },
+        "paint_dino": {
+          "py16_vs_ip_exact": true,
+          "py16_vs_ip_nrmse": 0.0,
+          "py16_vs_hm_nrmse": 0.011234190958667624,
+          "ip_vs_hm_nrmse": 0.011234190958667624
+        },
+        "model_input": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 0.0014135170324104634,
+          "py16_vs_hm_nrmse": 0.0013785628854518957,
+          "ip_vs_hm_nrmse": 0.0013574766621483618
+        },
+        "cos_24576": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 8.862364882626038e-07,
+          "py16_vs_hm_nrmse": 0.0,
+          "ip_vs_hm_nrmse": 8.862364821917048e-07
+        },
+        "sin_24576": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 2.892233575547098e-06,
+          "py16_vs_hm_nrmse": 0.0,
+          "ip_vs_hm_nrmse": 2.8922337836831815e-06
+        },
+        "down_0_0_0": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 0.004004784064740531,
+          "py16_vs_hm_nrmse": 0.0057936268597498786,
+          "ip_vs_hm_nrmse": 0.006419304093125911
+        },
+        "up_2_0_0": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 0.005033780416524313,
+          "py16_vs_hm_nrmse": 0.0318924264614933,
+          "ip_vs_hm_nrmse": 0.032509853788273674
+        },
+        "up_3_2_0": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 0.010383387148073523,
+          "py16_vs_hm_nrmse": 0.011677700660076682,
+          "ip_vs_hm_nrmse": 0.012963183913135692
+        }
+      },
+      "model_input_slices": {
+        "latent_0_4_exact": true,
+        "normal_4_8_nrmse": 0.0019742384230944,
+        "position_8_12_nrmse": 0.0011936284971324623
+      },
+      "full_g16p_conditions_sha256": "a2f6d0ec8fe719fabf0c5a20e478ac959c7afa543a4578dac9d39c61c182da13"
+    },
+    "robot": {
+      "iphone_run_uuid": "5660A592-EFE1-4D15-BC4C-8F36E1B38D24",
+      "g16p_trajectory_given_iphone_conditions": {
+        "exact_tensors": "47/47",
+        "max_nrmse": 0.0,
+        "sha256": "61925fe391dbd7aed7133e65d9b862548d0560729654edcdea73ee0a7c444d2d"
+      },
+      "conditions_comparison_key_tensors": {
+        "paint_text": {
+          "py16_vs_ip_exact": true,
+          "py16_vs_ip_nrmse": 0.0,
+          "py16_vs_hm_nrmse": 0.0,
+          "ip_vs_hm_nrmse": 0.0
+        },
+        "paint_dino": {
+          "py16_vs_ip_exact": true,
+          "py16_vs_ip_nrmse": 0.0,
+          "py16_vs_hm_nrmse": 0.0010239789016277994,
+          "ip_vs_hm_nrmse": 0.0010239789016277994
+        },
+        "model_input": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 0.0014716872552106087,
+          "py16_vs_hm_nrmse": 0.001357998163070589,
+          "ip_vs_hm_nrmse": 0.0012713121559910802
+        },
+        "cos_24576": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 9.625410616684353e-07,
+          "py16_vs_hm_nrmse": 0.0,
+          "ip_vs_hm_nrmse": 9.625410549732573e-07
+        },
+        "sin_24576": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 2.6757930604589776e-06,
+          "py16_vs_hm_nrmse": 0.0,
+          "ip_vs_hm_nrmse": 2.675793205925006e-06
+        },
+        "down_0_0_0": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 0.003798758420362235,
+          "py16_vs_hm_nrmse": 0.006730923982891058,
+          "ip_vs_hm_nrmse": 0.006734475846783028
+        },
+        "up_2_0_0": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 0.029455540779226994,
+          "py16_vs_hm_nrmse": 0.027203466159392297,
+          "ip_vs_hm_nrmse": 0.018690794490906812
+        },
+        "up_3_2_0": {
+          "py16_vs_ip_exact": false,
+          "py16_vs_ip_nrmse": 0.008588900575966871,
+          "py16_vs_hm_nrmse": 0.011349627812371008,
+          "ip_vs_hm_nrmse": 0.010888949570556567
+        }
+      },
+      "model_input_slices": {
+        "latent_0_4_exact": true,
+        "normal_4_8_nrmse": 0.002143035742819518,
+        "position_8_12_nrmse": 0.0011337667465773
+      },
+      "full_g16p_conditions_sha256": "2eff88f50ee510e36ad09030f64e898b3fa21291bb692e2285e559e7542628a0"
+    }
+  }
+}
