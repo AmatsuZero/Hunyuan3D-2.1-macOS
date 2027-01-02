@@ -36,6 +36,14 @@ class PaintContractTest(unittest.TestCase):
         self.assertIn("package struct TrajectoryStep", engine)
         self.assertIn("trajectoryStep: ((TrajectoryStep) throws -> Void)?", engine)
 
+    def test_reference_unet_uses_1e6_transformer_group_norm_while_default_stays_1e5(self):
+        unet = (SOURCES / "PaintUNet.swift").read_text(encoding="utf-8")
+        reference = (SOURCES / "PaintReferenceUNet.swift").read_text(encoding="utf-8")
+        self.assertIn("transformerNormEps: Float = 1e-5", unet)
+        self.assertIn('groupNorm(name + ".norm", input, weights: weights, eps: transformerNormEps)', unet)
+        self.assertIn("eps: Float = 1e-5", unet)
+        self.assertIn("transformerNormEps: 1e-6", reference)
+
     def test_current_package_does_not_advertise_unimplemented_visionos(self):
         package = (ROOT / "Package.swift").read_text(encoding="utf-8")
         self.assertIsNone(re.search(r"\.visionOS\(", package))

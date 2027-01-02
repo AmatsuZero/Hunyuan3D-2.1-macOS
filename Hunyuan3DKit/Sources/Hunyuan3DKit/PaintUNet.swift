@@ -44,15 +44,18 @@ final class PaintStageCache {
 struct PaintUNet {
     private let weightsForStage: (String) -> ModelWeights
     private let materializeStages: Bool
+    private let transformerNormEps: Float
     var alignSequentialQuality = false
 
-    init(weights: ModelWeights) {
+    init(weights: ModelWeights, transformerNormEps: Float = 1e-5) {
         weightsForStage = { _ in weights }
         materializeStages = false
+        self.transformerNormEps = transformerNormEps
     }
 
     init(streaming tensors: [String: MLXArray], fusedDenseBias: Bool, affineBits: Int? = nil,
-         stageCache: PaintStageCache? = nil, weightAccess: ((String, Int) -> Void)? = nil) throws {
+         stageCache: PaintStageCache? = nil, transformerNormEps: Float = 1e-5,
+         weightAccess: ((String, Int) -> Void)? = nil) throws {
         var stageWeights: [String: [String: MLXArray]] = [:]
         for (name, tensor) in tensors {
             guard let delimiter = name.firstIndex(of: ".") else {
@@ -69,6 +72,7 @@ struct PaintUNet {
             return ModelWeights(tensors: tensors, affineBits: affineBits, fusedDenseBias: fusedDenseBias)
         }
         materializeStages = true
+        self.transformerNormEps = transformerNormEps
     }
 
     func forward(
@@ -230,7 +234,7 @@ struct PaintUNet {
         diagnostic: ((String, MLXArray) -> Void)? = nil
     ) throws -> MLXArray {
         let block = weights.scoped(to: name)
-        let normalized = try groupNorm(name + ".norm", input, weights: weights)
+        let normalized = try groupNorm(name + ".norm", input, weights: weights, eps: transformerNormEps)
             .reshaped(input.dim(0), input.dim(1) * input.dim(2), input.dim(3))
         diagnostic?("norm", normalized)
         let projected = try block.linear("proj_in", normalized)
@@ -246,13 +250,14 @@ struct PaintUNet {
         return output
     }
 
-    private func groupNorm(_ name: String, _ input: MLXArray, weights: ModelWeights) throws -> MLXArray {
+    private func groupNorm(_ name: String, _ input: MLXArray, weights: ModelWeights,
+                           eps: Float = 1e-5) throws -> MLXArray {
         let batch = input.dim(0)
         let groups = 32
         let groupWidth = input.dim(3) / groups
         let grouped = input.reshaped(batch, -1, groups, groupWidth).transposed(0, 2, 1, 3)
             .reshaped(batch, groups, -1)
-        let normalized = MLXFast.layerNorm(grouped, eps: 1e-5)
+        let normalized = MLXFast.layerNorm(grouped, eps: eps)
             .reshaped(batch, groups, -1, groupWidth).transposed(0, 2, 1, 3).reshaped(input.shape)
         return try weights.tensor(name + ".weight") * normalized + weights.tensor(name + ".bias")
     }
