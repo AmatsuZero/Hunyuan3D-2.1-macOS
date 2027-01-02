@@ -1,0 +1,87 @@
+{
+  "schema": "apple-mobile-runtime.paint-pr145-unmodified-148of148.v1",
+  "date": "2027-01-02",
+  "classification": "Verified",
+  "source_commit": "646b1daaa9e4c346ee2b11c82a8ba782284d6b4a",
+  "candidate_sha256": {
+    "binary": "7ec7c71dc733f150b204f64c8e664e88b36b584d90b9b7161ca622d5213e02a6",
+    "mlx_metallib": "34acf28976468aab11688f672c22001e94331645a5b84060ee68e1ff1ce497ba",
+    "paint_metallib": "7b9d4e591ff87b766397acf3d8e3807ab2d3168760330d78bef15ab8cb7d2801",
+    "minimum_os": "17.0"
+  },
+  "evidence_dirs": {
+    "device_pair": "experiments/apple-mobile-runtime/evidence/paint-issue13-ref-eps1e6-CD79FB56-29ED-4B94-9CA0-68E5478692FA",
+    "g16p_unmodified_ref": "experiments/apple-mobile-runtime/evidence/paint-pr145-g16p-ref-BBBAAC8A-B6FE-45F7-953D-80E907E36D29",
+    "g17s_vs_g16p": "experiments/apple-mobile-runtime/evidence/paint-pr145-g17s-vs-g16p-E7D74AFD-A209-488C-AEC4-191E18774F4F"
+  },
+  "unmodified_g16p_parity": {
+    "combined_exact": "148/148",
+    "max_nrmse": 0.0,
+    "aloe": {
+      "iphone_uuid": "3006452F-1898-47AC-B2A1-B8097430BA85",
+      "conditions_exact": "27/27",
+      "trajectory_exact": "47/47",
+      "diffusion_output_latent_exact": true,
+      "vae_decode_rgb_u8": {"exact_pixels": "9155142/9437184", "exact_pct": 97.0114, "mae": 0.030069, "max_abs": 7},
+      "ip_conditions_sha256": "9d1bd11caa0b8fa18158e3d8a6215058271ace1930fa96e24246718b6e0ee612",
+      "ip_trajectory_sha256": "7dd0972d32237a5dc80f9ab0e620a1a71a7d957bd613182e43d10ac2fb565ef2"
+    },
+    "robot": {
+      "iphone_uuid": "0CE1A786-A756-48A4-9060-B5F7E20D7DEF",
+      "conditions_exact": "27/27",
+      "trajectory_exact": "47/47",
+      "diffusion_output_latent_exact": true,
+      "vae_decode_rgb_u8": {"exact_pixels": "8827820/9437184", "exact_pct": 93.5429, "mae": 0.067844, "max_abs": 30},
+      "ip_conditions_sha256": "491746eb05e03f44e3f77533b9c93660c0eda876f52a47790fe03205fb90500e",
+      "ip_trajectory_sha256": "d2544a1a2484785721d6a6b72161ad886c15cdb24b4f27ebe5f3df030b67dd81"
+    }
+  },
+  "historical_g17s_validation": {
+    "aloe": {
+      "seconds": 1044.77,
+      "xnu_peak_mib": 2560.81,
+      "mlx_peak_mib": 2341.55,
+      "released_cache_bytes": 0,
+      "memory_warning": false,
+      "branches": 45,
+      "trajectory_passed": "67/75",
+      "max_nrmse": 0.0237117,
+      "min_cosine": 0.9997189,
+      "latent_14_nrmse": 0.0086456,
+      "latent_14_max_abs": 0.3645,
+      "latent_passed": true,
+      "quality_v2_passed": true,
+      "atlas_passed": true,
+      "coverage_iou": 0.9999980942870538,
+      "worst_view_ssim": 0.9984466,
+      "max_view_mae": 0.1997,
+      "albedo_mae": 0.5651,
+      "material_mae": 0.5510
+    },
+    "robot": {
+      "seconds": 1048.20,
+      "xnu_peak_mib": 2668.30,
+      "mlx_peak_mib": 2341.55,
+      "released_cache_bytes": 0,
+      "memory_warning": false,
+      "branches": 45,
+      "trajectory_passed": "43/75",
+      "max_nrmse": 0.0464370,
+      "min_cosine": 0.9989215,
+      "latent_14_nrmse": 0.0203126,
+      "latent_14_max_abs": 1.9209,
+      "latent_passed": false,
+      "quality_v2_passed": false,
+      "atlas_passed": false,
+      "coverage_iou": 0.9999995460203691,
+      "worst_view_ssim": 0.9966162,
+      "max_view_mae": 0.5264,
+      "albedo_mae": 1.1566,
+      "material_mae": 1.4332
+    }
+  },
+  "pure_nax_vs_non_nax_eps1e6": {
+    "aloe": {"conditions_exact": "9/27", "trajectory_passed": "67/75", "first_fail": "guided_10", "max_nrmse": 0.0219549, "min_cos": 0.9997590, "latent_14_nrmse": 0.0076415, "latent_14_max_abs": 0.3145},
+    "robot": {"conditions_exact": "9/27", "trajectory_passed": "55/75", "first_fail": "guided_3", "max_nrmse": 0.0369567, "min_cos": 0.9993170, "latent_14_nrmse": 0.0137635, "latent_14_max_abs": 0.6693}
+  }
+}
