@@ -5,7 +5,7 @@ import MLX
 
 /// Independent Quality run from a UV mesh, RGBA foreground and initial noise.
 public enum PaintEngineFixture {
-    private static func models(at url: URL, assetRoot: URL?) throws -> PaintEngine.Assets {
+    static func models(at url: URL, assetRoot: URL?) throws -> PaintEngine.Assets {
         let paths = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: url))
         func file(_ key: String) throws -> URL {
             guard let name = paths[key], !name.isEmpty else {

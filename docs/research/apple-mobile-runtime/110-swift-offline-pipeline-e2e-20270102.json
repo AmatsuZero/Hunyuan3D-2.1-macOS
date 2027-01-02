@@ -1,0 +1,95 @@
+{
+  "schema": "apple-mobile-runtime.issue25-offline-pipeline-e2e.v1",
+  "stop_before_paint": {
+    "summary": {
+      "reason": "insufficient_budget_before_paint",
+      "shape_resolution": 32,
+      "shape_seed": 42,
+      "shape_steps": 15,
+      "status": "stopped_before_paint",
+      "white_model": "shape.glb"
+    },
+    "shape_glb": {
+      "bytes": 142832,
+      "sha256": "151a22c7a8c3906fbf278719b715caf0c12a062bfe32f18c9305f8b99e74b378",
+      "vertices": 3954,
+      "faces": 7892,
+      "watertight": true,
+      "winding_consistent": true,
+      "finite": true,
+      "has_uv": false
+    },
+    "paint_glb_absent": true,
+    "telemetry": {
+      "key_events": [
+        "shape_start",
+        "shape_persisted",
+        "shape_released",
+        "uv_unwrap_start",
+        "uv_unwrap_end",
+        "paint_budget_checked",
+        "released"
+      ],
+      "peak_phys_mib": 1316.24,
+      "peak_mlx_mib": 1245.85,
+      "released_cache_bytes": 0,
+      "elapsed_s": 46.37
+    }
+  },
+  "full_e2e": {
+    "summary": {
+      "shape_resolution": 32,
+      "shape_seed": 42,
+      "shape_steps": 15,
+      "status": "completed",
+      "textured_model": "paint.glb",
+      "uv_atlas_height": 1139,
+      "uv_atlas_width": 1081,
+      "uv_chart_count": 179,
+      "white_model": "shape.glb"
+    },
+    "shape_glb": {
+      "bytes": 142832,
+      "sha256": "151a22c7a8c3906fbf278719b715caf0c12a062bfe32f18c9305f8b99e74b378",
+      "vertices": 3954,
+      "faces": 7892,
+      "watertight": true,
+      "winding_consistent": true,
+      "finite": true,
+      "has_uv": false
+    },
+    "paint_glb": {
+      "bytes": 2324336,
+      "sha256": "9a338098302347bd46133464b22f83d9a671eeaaec0c6c618ce4f7167aa9df92",
+      "vertices": 5520,
+      "faces": 7892,
+      "watertight": false,
+      "winding_consistent": true,
+      "finite": true,
+      "has_uv": true,
+      "has_base_color_texture": true,
+      "has_metallic_roughness_texture": true
+    },
+    "telemetry": {
+      "key_events": [
+        "shape_start",
+        "shape_persisted",
+        "shape_released",
+        "uv_unwrap_start",
+        "uv_unwrap_end",
+        "paint_budget_checked",
+        "paint_start",
+        "paint_end",
+        "pbr_export_start",
+        "pbr_export_end",
+        "offline_pipeline_complete",
+        "released"
+      ],
+      "peak_phys_mib": 2735.69,
+      "peak_mlx_mib": 2526.71,
+      "released_cache_bytes": 0,
+      "elapsed_s": 175.94
+    }
+  },
+  "white_model_identical_across_runs": true
+}

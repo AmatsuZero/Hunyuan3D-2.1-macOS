@@ -38,6 +38,7 @@ class PaintContractTest(unittest.TestCase):
 
     def test_offline_pipeline_persists_white_model_and_gates_paint(self):
         pipeline = (SOURCES / "OfflinePipeline.swift").read_text(encoding="utf-8")
+        fixture = (ROOT / "Sources" / "BlockFixture" / "OfflinePipelineFixture.swift").read_text(encoding="utf-8")
         persisted = pipeline.index("surface.writeGLB(to: request.whiteModelGLBURL)")
         cleared = pipeline.index("Memory.clearCache()", persisted)
         unwrapped = pipeline.index("PaintUVUnwrap.unwrap(", cleared)
@@ -51,6 +52,7 @@ class PaintContractTest(unittest.TestCase):
         self.assertLess(painted, exported)
         self.assertIn("paintPolicy: PaintEngine.ExecutionPolicy = .quality", pipeline)
         self.assertIn("stoppedBeforePaint", pipeline)
+        self.assertIn("OfflinePipeline.run(", fixture)
 
     def test_uv_unwrap_c_abi_and_swift_wrapper_contracts(self):
         native = ROOT / "Sources" / "NativeGeometry"
