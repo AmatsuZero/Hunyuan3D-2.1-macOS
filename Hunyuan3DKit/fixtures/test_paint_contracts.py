@@ -36,6 +36,22 @@ class PaintContractTest(unittest.TestCase):
         self.assertIn("package struct TrajectoryStep", engine)
         self.assertIn("trajectoryStep: ((TrajectoryStep) throws -> Void)?", engine)
 
+    def test_offline_pipeline_persists_white_model_and_gates_paint(self):
+        pipeline = (SOURCES / "OfflinePipeline.swift").read_text(encoding="utf-8")
+        persisted = pipeline.index("surface.writeGLB(to: request.whiteModelGLBURL)")
+        cleared = pipeline.index("Memory.clearCache()", persisted)
+        unwrapped = pipeline.index("PaintUVUnwrap.unwrap(", cleared)
+        gated = pipeline.index("let allowPaint = try canStartPaint()", unwrapped)
+        painted = pipeline.index("PaintEngine.generate(", gated)
+        exported = pipeline.index("PaintPBRExport.writeGLB(", painted)
+        self.assertLess(persisted, cleared)
+        self.assertLess(cleared, unwrapped)
+        self.assertLess(unwrapped, gated)
+        self.assertLess(gated, painted)
+        self.assertLess(painted, exported)
+        self.assertIn("paintPolicy: PaintEngine.ExecutionPolicy = .quality", pipeline)
+        self.assertIn("stoppedBeforePaint", pipeline)
+
     def test_uv_unwrap_c_abi_and_swift_wrapper_contracts(self):
         native = ROOT / "Sources" / "NativeGeometry"
         header = (native / "include" / "NativeGeometry.h").read_text(encoding="utf-8")
