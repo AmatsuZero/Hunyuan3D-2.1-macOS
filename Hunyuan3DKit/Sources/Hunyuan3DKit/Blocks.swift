@@ -109,9 +109,17 @@ public func loadRasterizer(device: any MTLDevice) throws -> any MTLLibrary {
 /// Load the AOT library containing Paint condition, GELU, RoPE and raster kernels.
 /// The generated `default.metallib` is intentionally a build artifact and is not
 /// committed to source control. See Hunyuan3DKit/README.md for the build command.
+///
+/// Check the bundle root directly before `Bundle.module.url(forResource:)` because
+/// CFBundle searches `Resources/` ahead of the root on flat iOS bundles, allowing a
+/// stale ignored `Sources/Hunyuan3DKit/Resources/default.metallib` to shadow the
+/// target-SDK `-fno-fast-math` AOT library injected at the bundle root.
 func loadPaintKernelLibrary(device: any MTLDevice) throws -> any MTLLibrary {
-    let url = Bundle.module.url(forResource: "default", withExtension: "metallib")
-        ?? Bundle.module.url(forResource: "default", withExtension: "metallib", subdirectory: "Resources")
+    let rootURL = Bundle.module.bundleURL.appendingPathComponent("default.metallib")
+    let url = FileManager.default.fileExists(atPath: rootURL.path)
+        ? rootURL
+        : Bundle.module.url(forResource: "default", withExtension: "metallib")
+            ?? Bundle.module.url(forResource: "default", withExtension: "metallib", subdirectory: "Resources")
     guard let url else {
         throw RuntimeError.missingRasterizer
     }

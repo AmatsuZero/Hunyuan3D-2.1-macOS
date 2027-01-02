@@ -35,6 +35,10 @@ done
 
 ditto "$input" "$work/MemoryProbe.app"
 paint_lib="$kit_bundle/default.metallib"
+if [[ -e "$work/MemoryProbe.app/$kit_bundle/Resources/default.metallib" || -L "$work/MemoryProbe.app/$kit_bundle/Resources/default.metallib" ]]; then
+    printf 'Removing stale nested Resources/default.metallib from %s\n' "$kit_bundle" >&2
+    rm -f "$work/MemoryProbe.app/$kit_bundle/Resources/default.metallib"
+fi
 cp -p "$work/paint.metallib" "$work/MemoryProbe.app/$paint_lib"
 cmp "$input/$mlx_lib" "$work/MemoryProbe.app/$mlx_lib"
 if cmp -s "$work/MemoryProbe.app/$paint_lib" "$work/MemoryProbe.app/$mlx_lib"; then
