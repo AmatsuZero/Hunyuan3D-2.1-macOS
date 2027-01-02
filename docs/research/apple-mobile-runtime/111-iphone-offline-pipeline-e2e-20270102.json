@@ -1,0 +1,102 @@
+{
+  "device": "iPhone 16 Pro Max (00008140-0008703436D3001C, iPhone17,2, iOS 27.3.1, minos 17.0)",
+  "full_e2e": {
+    "paint_glb": {
+      "bytes": 2315776,
+      "faces": 7818,
+      "finite": true,
+      "has_base_color_texture": true,
+      "has_metallic_roughness_texture": true,
+      "has_uv": true,
+      "images": 2,
+      "sha256": "8caa9b55fac75d15f6c8b639c6deccac822c38b91caf70dc4f44bd53f0d38594",
+      "textures": 2,
+      "vertices": 5471,
+      "watertight": false,
+      "winding_consistent": true
+    },
+    "receipt": {
+      "elapsedSeconds": 1914.3736065832782,
+      "reason": "completed",
+      "status": "success",
+      "stopBeforePaintRequested": false
+    },
+    "shape_glb": {
+      "bytes": 141528,
+      "faces": 7818,
+      "finite": true,
+      "sha256": "ae2fbb2780c4de4453cde607ed7abc1e39ff44953c41be33558fd1efecd44e69",
+      "vertices": 3919,
+      "watertight": true,
+      "winding_consistent": true
+    },
+    "summary": {
+      "shape_resolution": 32,
+      "shape_seed": 42,
+      "shape_steps": 15,
+      "status": "completed",
+      "textured_model": "paint.glb",
+      "uv_atlas_height": 1160,
+      "uv_atlas_width": 1104,
+      "uv_chart_count": 183,
+      "white_model": "shape.glb"
+    },
+    "telemetry": {
+      "any_memory_warning": false,
+      "elapsed_s": 1914.37,
+      "min_available_mib": 3731.4,
+      "peak_mlx_mib": 2341.55,
+      "peak_phys_mib": 2412.6,
+      "released_cache_bytes": 0,
+      "rows": 1528,
+      "thermal_states": [
+        "serious"
+      ]
+    }
+  },
+  "full_uuid": "0166151C-CE9D-4239-A0C6-539A55A83AC1",
+  "schema": "apple-mobile-runtime.issue25-ios-offline-pipeline-e2e.v1",
+  "source_commit": "302c95528ab58cfc3214480417c87f275f7211cf",
+  "stop_before_paint": {
+    "paint_glb_absent": true,
+    "receipt": {
+      "elapsedSeconds": 746.9285394999897,
+      "reason": "stopped_before_paint",
+      "status": "success",
+      "stopBeforePaintRequested": true
+    },
+    "shape_glb": {
+      "bytes": 141528,
+      "faces": 7818,
+      "finite": true,
+      "sha256": "ae2fbb2780c4de4453cde607ed7abc1e39ff44953c41be33558fd1efecd44e69",
+      "vertices": 3919,
+      "watertight": true,
+      "winding_consistent": true
+    },
+    "summary": {
+      "reason": "insufficient_budget_before_paint",
+      "shape_resolution": 32,
+      "shape_seed": 42,
+      "shape_steps": 15,
+      "status": "stopped_before_paint",
+      "white_model": "shape.glb"
+    },
+    "telemetry": {
+      "any_memory_warning": false,
+      "elapsed_s": 746.93,
+      "min_available_mib": 5396.06,
+      "peak_mlx_mib": 1169.03,
+      "peak_phys_mib": 747.94,
+      "released_cache_bytes": 0,
+      "rows": 680,
+      "thermal_states": [
+        "fair",
+        "nominal",
+        "serious"
+      ]
+    }
+  },
+  "stop_uuid": "D60667B8-265B-4F1A-9C0D-232C45882C16",
+  "white_model_identical_across_runs": true
+}
