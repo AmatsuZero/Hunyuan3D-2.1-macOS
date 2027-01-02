@@ -117,6 +117,7 @@
 | 113 | [113-swift-runtime-migration-gate-audit-20270102.md](113-swift-runtime-migration-gate-audit-20270102.md) | 共享 Swift Runtime (`Hunyuan3DKit`) 生产迁移门槛矩阵审计（Issue #26 / Milestone #10，未切换默认入口） |
 | 114 | [114-macos-python-vs-swift-benchmark-20270102.md](114-macos-python-vs-swift-benchmark-20270102.md) | M5 Pro 同参数 Python MLX vs Swift `Hunyuan3DKit` 对标（Python 快 `1.75×`，Swift MLX 峰值 `-72.7%~-82.3%`） |
 | 115 | [115-iphone-duo-multi-device-validation-20270102.md](115-iphone-duo-multi-device-validation-20270102.md) | **`UGH iPhone Duo`（`iPhone19,4` · 12 GB）全栈验收**：`shape.glb` 与 M5 Pro `g17s` 逐字节一致、`paint_dino` `0.0` 一致、Offline E2E **`8m48s`（`3.63×` 快于 16 PM）** |
+| 116 | [116-iphone-duo-metallib-shadow-fix-and-fp32-audit-20270102.md](116-iphone-duo-metallib-shadow-fix-and-fp32-audit-20270102.md) | **修复 `Resources/default.metallib` 遮蔽漏洞**：Duo 双样本 **11/27 条件输入（`RoPE`/`model_input`/`paint_dino`/`paint_text`）全部 `0.000e+00` 逐位一致**，Robot `up_1_2_0..up_3_2_0` 降 `2.1×–5.2×`；FP32 微探针证实 `applegpu_g19p` 启用 NAX+TF32 并与 `g17s` 存在芯片级舍入差 |
 
 ## 实验资产目录
 
