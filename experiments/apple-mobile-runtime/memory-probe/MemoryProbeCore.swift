@@ -334,6 +334,31 @@ final class MemoryProbeRunner: ObservableObject {
 
     var isGeneratingShape: Bool { isRunning && shapeStop != nil }
 
+    func runOfflinePipeline(stopBeforePaint: Bool = false) async {
+        guard !isRunning, UIApplication.shared.applicationState == .active else { return }
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.count >= 3, let runID = UUID(uuidString: arguments[arguments.count - 2]) else {
+            statusMessage = "Supply one experiment UUID before --probe-offline-pipeline"
+            return
+        }
+        let stop = ShapeAlphaStop()
+        paintStop = stop
+        isRunning = true
+        let previousIdleTimer = UIApplication.shared.isIdleTimerDisabled
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer {
+            UIApplication.shared.isIdleTimerDisabled = previousIdleTimer
+            paintStop = nil
+            isRunning = false
+        }
+        statusMessage = "Running OfflinePipeline (\(runID.uuidString))"
+        let root = URL.documentsDirectory.appendingPathComponent("offline-pipeline-\(runID.uuidString)", isDirectory: true)
+        let outcome = await Task.detached(priority: .userInitiated) {
+            OfflinePipelineDeviceRun.execute(root: root, stop: stop, stopBeforePaint: stopBeforePaint)
+        }.value
+        statusMessage = outcome
+    }
+
     func runPaintValidation(_ mode: PaintValidationMode, testStop: PaintStopTest? = nil) async {
         guard !isRunning, UIApplication.shared.applicationState == .active else { return }
         let stop = ShapeAlphaStop()
@@ -591,6 +616,90 @@ enum PaintStopTest: String, Sendable {
 
     static let prefix = "--probe-paint-engine-test-"
     var argument: String { Self.prefix + rawValue }
+}
+
+private enum OfflinePipelineDeviceRun {
+    static func execute(root: URL, stop: ShapeAlphaStop, stopBeforePaint: Bool) -> String {
+        let logURL = root.appendingPathComponent("telemetry.jsonl")
+        let receiptURL = root.appendingPathComponent("receipt.json")
+        let fixture = root.appendingPathComponent("fixture", isDirectory: true)
+        let output = root.appendingPathComponent("output", isDirectory: true)
+        let start = ProcessInfo.processInfo.systemUptime
+        let device = MTLCreateSystemDefaultDevice()
+        let encoder = JSONEncoder()
+        let oldCacheLimit = Memory.cacheLimit
+        Memory.cacheLimit = 64 * 1024 * 1024
+        Memory.peakMemory = 0
+        defer {
+            Memory.clearCache()
+            Memory.cacheLimit = oldCacheLimit
+        }
+        guard !FileManager.default.fileExists(atPath: receiptURL.path),
+              !FileManager.default.fileExists(atPath: output.path) else {
+            return "OfflinePipeline refused to overwrite existing run"
+        }
+        let log: FileHandle
+        do {
+            try Data().write(to: logURL, options: .withoutOverwriting)
+            log = try FileHandle(forWritingTo: logURL)
+        } catch {
+            return "OfflinePipeline log error: \(error)"
+        }
+        defer { try? log.close() }
+        func record(_ label: String, validate: Bool) throws {
+            let snapshot = MemoryProbeTelemetry.capture(
+                label: label, device: device, cpuAllocatedBytes: 0, metalAllocatedBytes: 0,
+                warningFlag: stop.didReceiveMemoryWarning,
+                elapsedSeconds: ProcessInfo.processInfo.systemUptime - start,
+                iterations: nil, rasterizerFixture: nil)
+            var data = try encoder.encode(snapshot)
+            data.append(0x0a)
+            try log.write(contentsOf: data)
+            try log.synchronize()
+            if validate {
+                if snapshot.osProcAvailableMiB < 512 {
+                    stop.request(.lowMemory)
+                }
+                if label == "uv_unwrap_end", snapshot.osProcAvailableMiB < 3500 {
+                    stop.request(.lowMemory)
+                }
+                try stop.check(availableMiB: snapshot.osProcAvailableMiB, thermalState: snapshot.thermalState)
+            }
+        }
+        var status = "success"
+        var reason = "completed"
+        do {
+            try record("offline_preflight", validate: true)
+            try OfflinePipelineFixture.run(
+                foreground: fixture.appendingPathComponent("foreground.png"),
+                referenceRGBFile: fixture.appendingPathComponent("reference.rgb8"),
+                initialLatentsFile: fixture.appendingPathComponent("initial.safetensors"),
+                manifestURL: fixture.appendingPathComponent("manifest.json"),
+                outputDir: output,
+                stopBeforePaint: stopBeforePaint,
+                progress: { event in try record(event, validate: true) }
+            )
+            if stopBeforePaint { reason = "stopped_before_paint" }
+        } catch let stopReason as ShapeAlphaStop.Reason {
+            status = "stopped"
+            reason = stopReason.rawValue
+        } catch {
+            status = "failed"
+            reason = "\(error)"
+        }
+        Memory.clearCache()
+        try? record("released", validate: false)
+        let receipt: [String: Any] = [
+            "status": status,
+            "reason": reason,
+            "stopBeforePaintRequested": stopBeforePaint,
+            "elapsedSeconds": ProcessInfo.processInfo.systemUptime - start,
+        ]
+        if let json = try? JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted, .sortedKeys]) {
+            try? json.write(to: receiptURL, options: .atomic)
+        }
+        return "OfflinePipeline \(status): \(reason)"
+    }
 }
 
 private enum PaintValidationRun {

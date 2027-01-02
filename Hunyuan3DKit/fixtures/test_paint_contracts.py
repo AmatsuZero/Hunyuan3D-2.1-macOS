@@ -53,6 +53,11 @@ class PaintContractTest(unittest.TestCase):
         self.assertIn("paintPolicy: PaintEngine.ExecutionPolicy = .quality", pipeline)
         self.assertIn("stoppedBeforePaint", pipeline)
         self.assertIn("OfflinePipeline.run(", fixture)
+        app = (ROOT.parent / "experiments" / "apple-mobile-runtime" / "memory-probe" / "MemoryProbeApp.swift").read_text(encoding="utf-8")
+        core = (ROOT.parent / "experiments" / "apple-mobile-runtime" / "memory-probe" / "MemoryProbeCore.swift").read_text(encoding="utf-8")
+        self.assertIn('"--probe-offline-pipeline"', app)
+        self.assertIn('"--probe-offline-pipeline-stop"', app)
+        self.assertIn("OfflinePipelineFixture.run(", core)
 
     def test_uv_unwrap_c_abi_and_swift_wrapper_contracts(self):
         native = ROOT / "Sources" / "NativeGeometry"
