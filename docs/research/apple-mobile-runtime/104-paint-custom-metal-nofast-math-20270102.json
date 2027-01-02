@@ -1,0 +1,48 @@
+{
+  "date": "2027-01-02",
+  "classification": {
+    "script_fix_and_macos_kernel_parity": "Verified",
+    "iphoneos_metallib_build": "Verified",
+    "iphone_full_pair_replay_after_fix": "Blocked (pending repackage/sign/install/replay)",
+    "policy": "q8 remains opt-in; default macOS Python/MLX entry and iOS 17.0 minimum unchanged"
+  },
+  "change": "Add -fno-fast-math for NormPow.metal, RoPE.metal, and ReferenceGelu.metal in Hunyuan3DKit/fixtures/build_paint_metallib.sh",
+  "evidence_dir": "experiments/apple-mobile-runtime/evidence/paint-metal-nofast-4379070B-90D4-43A2-A264-B9C35B5BD31F",
+  "metallib_sha256": {
+    "macos": "b1024e6804f49409bfeac60f4b590b727a993f3edf236ca4617c23a01e2c14a6",
+    "iphoneos": "7b9d4e591ff87b766397acf3d8e3807ab2d3168760330d78bef15ab8cb7d2801"
+  },
+  "required_kernels_verified": [
+    "rasterize_depth",
+    "assign_faces_tiebreak",
+    "compute_barycentric",
+    "condition_rasterize_depth",
+    "condition_assign_faces_tiebreak",
+    "condition_compute_barycentric",
+    "normPow",
+    "rotaryFrequencies",
+    "referenceGelu"
+  ],
+  "kernel_parity_vs_python_mlx": {
+    "rotaryFrequencies": {
+      "elements": 12,
+      "default_fast_math_bit_diffs": 10,
+      "nofast_math_bit_diffs": 0
+    },
+    "normPow": {
+      "elements": 65536,
+      "range": [-8.0, 8.0],
+      "exponent": 2.0,
+      "default_fast_math_bit_diffs": 47846,
+      "nofast_math_bit_diffs": 0
+    },
+    "referenceGelu": {
+      "elements": 65536,
+      "range": [-8.0, 8.0],
+      "default_fast_math_bit_diffs": 2562,
+      "default_fast_math_max_abs": 2.3841858e-7,
+      "nofast_math_bit_diffs": 0,
+      "nofast_math_max_abs": 0.0
+    }
+  }
+}
