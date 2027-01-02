@@ -1,0 +1,69 @@
+{
+  "schema": "apple-mobile-runtime.paint-pr141-74of74-eps-audit.v1",
+  "date": "2027-01-02",
+  "classification": "Verified",
+  "evidence_dir": "experiments/apple-mobile-runtime/evidence/paint-pr141-74of74-g16p-A448D431-66F0-4034-BC29-B52AA264E04B",
+  "source_iphone_run_dir": "experiments/apple-mobile-runtime/evidence/paint-issue13-nofast-math-D5B9F18A-473A-447F-AD99-096C3171F036",
+  "python_env": {
+    "MLX_METAL_GPU_ARCH": "applegpu_g16p",
+    "MLX_ENABLE_TF32": "0",
+    "reference_transformer_norm_eps": 1e-05,
+    "rowwise_time_linear_2": true
+  },
+  "totals": {
+    "conditions_exact": "54/54",
+    "trajectory_exact": "94/94",
+    "combined_exact": "148/148",
+    "max_nrmse": 0.0
+  },
+  "samples": {
+    "aloe": {
+      "iphone_uuid": "5C7B14AA-92A5-4C06-B887-2ACF4B8919C3",
+      "conditions": "27/27",
+      "cond_max_nrmse": 0.0,
+      "trajectory": "47/47",
+      "traj_max_nrmse": 0.0,
+      "diffusion_output_latents_exact": true,
+      "vae_decode_rgb_u8": {
+        "exact_pixels": "9155285/9437184",
+        "exact_pct": 97.0129,
+        "mae": 0.030079,
+        "max_abs": 8
+      },
+      "elapsed_s": 143.4,
+      "py_conditions_sha256": "32c5421583acc2e010d7f233db20eafe30beabf76ee3f288fa93d8064eaed4e0",
+      "py_trajectory_sha256": "5a11ce9f93f172f510d316698c464fdd6f340f91e1e07312d2bfb574999bebde",
+      "ip_conditions_sha256": "7d98507c25fdf84fd7b7c9aa03823ccaaa87aa8dd1e5fd22627c7ee5da39af2d",
+      "ip_trajectory_sha256": "55e257bc2252655b795f082890f925e8a46db60d97a7f4874eeb031e8e4e2e33"
+    },
+    "robot": {
+      "iphone_uuid": "8DB767D1-D704-4E3B-BC81-35CCAB7B7478",
+      "conditions": "27/27",
+      "cond_max_nrmse": 0.0,
+      "trajectory": "47/47",
+      "traj_max_nrmse": 0.0,
+      "diffusion_output_latents_exact": true,
+      "vae_decode_rgb_u8": {
+        "exact_pixels": "8826517/9437184",
+        "exact_pct": 93.5291,
+        "mae": 0.068043,
+        "max_abs": 12
+      },
+      "elapsed_s": 142.6,
+      "py_conditions_sha256": "5c68789a2fe8a849f666c454296e739b37cc521c6980463eab64c66319d79dc4",
+      "py_trajectory_sha256": "b8435242fc32c136f9744b6073becf1c2a4b8dcfd197a709a2d8824d5acb5788",
+      "ip_conditions_sha256": "fbfdbab34f9587f2b2f00136cd7a35ead8a906a78f9cf52ea75329535963e18b",
+      "ip_trajectory_sha256": "a0c45dda51300aa464f42ed1246275b2192ddc79c590841c753e618a8eb18130"
+    }
+  },
+  "eps_contract_audit": {
+    "diffusers_reference_transformer_norm_eps": 1e-06,
+    "current_python_pipeline": "hy3dpaint/mlx_paint_pipeline.py:143 (transformer_norm_eps=1e-6)",
+    "current_python_mlx_utils": "hy3dpaint/mlx_utils.py:919 (transformer_norm_eps=1e-6)",
+    "current_swift_paint_unet": "Hunyuan3DKit/Sources/Hunyuan3DKit/PaintUNet.swift:255 (hardcoded eps=1e-5)",
+    "relevant_commits": [
+      "26f72a0",
+      "6da1908"
+    ]
+  }
+}
