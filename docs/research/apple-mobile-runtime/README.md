@@ -119,6 +119,7 @@
 | 115 | [115-iphone-duo-multi-device-validation-20270102.md](115-iphone-duo-multi-device-validation-20270102.md) | **`UGH iPhone Duo`（`iPhone19,4` · 12 GB）全栈验收**：`shape.glb` 与 M5 Pro `g17s` 逐字节一致、`paint_dino` `0.0` 一致、Offline E2E **`8m48s`（`3.63×` 快于 16 PM）** |
 | 116 | [116-iphone-duo-metallib-shadow-fix-and-fp32-audit-20270102.md](116-iphone-duo-metallib-shadow-fix-and-fp32-audit-20270102.md) | **修复 `Resources/default.metallib` 遮蔽漏洞**：Duo 双样本 **11/27 条件输入（`RoPE`/`model_input`/`paint_dino`/`paint_text`）全部 `0.000e+00` 逐位一致**，Robot `up_1_2_0..up_3_2_0` 降 `2.1×–5.2×`；FP32 微探针证实 `applegpu_g19p` 启用 NAX+TF32 并与 `g17s` 存在芯片级舍入差 |
 | 117 | [117-ipad-air-m4-multi-device-validation-20270102.md](117-ipad-air-m4-multi-device-validation-20270102.md) | **`iPad Air 11-inch (M4)`（`iPad16,8` · 12 GB · iPadOS `26.3`）全栈验收**：**`148/148` 与 16 PM/`g16p` 逐位一致**、`shape.glb` `4/4` 逐字节一致、可用内存 **`9.61 GiB` 余量**、Offline E2E **`17m39s`（`1.81×` 快于 16 PM）**；集齐三台实体移动设备对照矩阵 |
+| 118 | [118-macos-policy-regression-matrix-20270102.md](118-macos-policy-regression-matrix-20270102.md) | **macOS 五档执行策略全入口回归矩阵**（`shape-only`/`default`/`quality`/`low-memory`/`ultra`）：`shape.glb` `4/4` & `textured.glb` `3/3` 逐字节一致，`low-memory` Paint MLX **`-65.8%`**（`5,968.8 MiB`）且最快 |
 
 ## 实验资产目录
 
