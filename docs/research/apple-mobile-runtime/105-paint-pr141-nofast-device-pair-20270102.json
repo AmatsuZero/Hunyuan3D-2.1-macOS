@@ -1,0 +1,280 @@
+{
+  "date": "2027-01-02",
+  "classification": {
+    "pr141_paired_device_verification": "Verified",
+    "condition_parity_fix": "Verified",
+    "strict_issue13_vs_g17s": "Blocked (requires explicit acceptance-policy decision for non-NAX hardware)",
+    "policy": "q8 remains opt-in; default macOS Python/MLX entry and iOS 17.0 minimum unchanged"
+  },
+  "evidence_dir": "experiments/apple-mobile-runtime/evidence/paint-issue13-nofast-math-D5B9F18A-473A-447F-AD99-096C3171F036",
+  "pr141_merge_commit": "f8927a1861662e2c6a99fc2a83cd741cc784df8c",
+  "candidate_sha256": {
+    "binary": "9cda403732e3ec22d7afb05df802aa7b2d6605beff1b21a388d9a610ec0fd8b3",
+    "paint_metallib": "7b9d4e591ff87b766397acf3d8e3807ab2d3168760330d78bef15ab8cb7d2801",
+    "mlx_metallib": "34acf28976468aab11688f672c22001e94331645a5b84060ee68e1ff1ce497ba"
+  },
+  "interrupted_attempts_preserved": [
+    {
+      "sample": "aloe",
+      "uuid": "D705278F-4C4A-4911-ADF8-A490FA389909",
+      "status": "stalled_at_3.75s_encode_start_terminated"
+    },
+    {
+      "sample": "aloe",
+      "uuid": "BFCB92FA-AC59-4950-88DB-E721AD57AD82",
+      "status": "stopped_leftForeground_848.96s_cache_released_0"
+    }
+  ],
+  "samples": {
+    "aloe": {
+      "run_uuid": "5C7B14AA-92A5-4C06-B887-2ACF4B8919C3",
+      "receipt": {
+        "reason": "completed",
+        "status": "success"
+      },
+      "verify_exit": 0,
+      "result_sha256_manifest_sha256": "1b104dc66bb4a8ac3bc568c38b12bafa748f5d34c9e7de83b904e025b0e65d0b",
+      "validation_sha256_manifest_sha256": "5a472bd73f783ecb0a17edc360aee33619097f5ea833a85437f1725716046c76",
+      "resources": {
+        "samples": 21999,
+        "branches": 45,
+        "seconds": 1057.539729958342,
+        "xnu_peak_mib": 2619.611358642578,
+        "mlx_peak_mib": 2341.5496940612793,
+        "thermal_states": [
+          "serious"
+        ],
+        "memory_warning": false,
+        "released_cache_bytes": 0,
+        "released_active_bytes": 6
+      },
+      "output_sha256": {
+        "albedo.rgb8": "334ac0fe7942a5e109e8dc1e7a573a5597067cf1b3bce0a08abec442e3c3c204",
+        "conditions.safetensors": "7d98507c25fdf84fd7b7c9aa03823ccaaa87aa8dd1e5fd22627c7ee5da39af2d",
+        "coverage.u8": "83887bf7719bce8b25b105a41064403a406a87e4128f4b79406696492f6f5fa8",
+        "diffusion-output.safetensors": "5361e21f1fe11b4120278e4c42da2d42c7ac96dca2cfc27bb8a01996bc504c87",
+        "material.rgb8": "2d2a168b5fbb278fa8166dd62fc8a18d5cd25369b1bc342a913cedc0fbd83cf6",
+        "paint.glb": "4f2a187eb8276030921f9de3650a8eb944c2449a311a4227d2fd2f1ec80d1a72",
+        "trajectory.safetensors": "55e257bc2252655b795f082890f925e8a46db60d97a7f4874eeb031e8e4e2e33"
+      },
+      "vs_g17s_python_quality": {
+        "trajectory_passed": "67/75",
+        "max_nrmse": 0.02288928724071565,
+        "min_cosine": 0.9997380513411188,
+        "final_latent_nrmse": 0.00846730779093129,
+        "final_latent_max_abs": 0.385498046875,
+        "final_latent_passed": true,
+        "quality_v2_passed": true,
+        "atlas_passed": true,
+        "coverage_iou": 0.9999980942870538,
+        "worst_view_ssim": 0.9986121443103885,
+        "max_view_mae": 0.18109003702799478,
+        "atlas_metrics": {
+          "albedo": {
+            "mae": 0.5682144165039062,
+            "p95": 2.0,
+            "max": 120
+          },
+          "material": {
+            "mae": 0.4984440803527832,
+            "p95": 2.0,
+            "max": 86
+          }
+        }
+      },
+      "conditions_vs_g16p_python": {
+        "exact_tensors": "11/27",
+        "reference_unet_sample_max_nrmse": 0.00013335200022908836,
+        "key_tensors": {
+          "cos_24576": {
+            "pr137_vs_g16p_nrmse": 8.862364821917048e-07,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "cos_384": {
+            "pr137_vs_g16p_nrmse": 8.601337257232738e-08,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "down_0_0_0": {
+            "pr137_vs_g16p_nrmse": 0.0040047741546833234,
+            "pr141_vs_g16p_nrmse": 0.00013335200022908836,
+            "pr141_exact_vs_g16p": false
+          },
+          "model_input": {
+            "pr137_vs_g16p_nrmse": 0.001413553339797461,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "paint_dino": {
+            "pr137_vs_g16p_nrmse": 0.0,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "paint_text": {
+            "pr137_vs_g16p_nrmse": 0.0,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "sin_24576": {
+            "pr137_vs_g16p_nrmse": 2.8922337836831815e-06,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "sin_384": {
+            "pr137_vs_g16p_nrmse": 2.6533913573099203e-07,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "up_1_2_0": {
+            "pr137_vs_g16p_nrmse": 0.004041626079242858,
+            "pr141_vs_g16p_nrmse": 0.00011701005809095595,
+            "pr141_exact_vs_g16p": false
+          },
+          "up_2_0_0": {
+            "pr137_vs_g16p_nrmse": 0.005033446469549408,
+            "pr141_vs_g16p_nrmse": 0.0001229140181185907,
+            "pr141_exact_vs_g16p": false
+          },
+          "up_3_2_0": {
+            "pr137_vs_g16p_nrmse": 0.010383313694777005,
+            "pr141_vs_g16p_nrmse": 0.00012365114172206037,
+            "pr141_exact_vs_g16p": false
+          }
+        }
+      },
+      "trajectory_vs_g16p_python_full_pipeline": {
+        "passed": 41,
+        "total": 45,
+        "max_nrmse": 0.02161389551637577,
+        "min_cosine": 0.9997664394123066,
+        "first_fail": "guided_12"
+      }
+    },
+    "robot": {
+      "run_uuid": "8DB767D1-D704-4E3B-BC81-35CCAB7B7478",
+      "receipt": {
+        "reason": "completed",
+        "status": "success"
+      },
+      "verify_exit": 0,
+      "result_sha256_manifest_sha256": "f1f1ae99846f11c142e0ee6f1767f57354cbee77d99116bb1172646d737040c2",
+      "validation_sha256_manifest_sha256": "fb7fdbc9c341aa410b402b31db9e25f63792b0ad31f83081a193377c5f5667a3",
+      "resources": {
+        "samples": 22042,
+        "branches": 45,
+        "seconds": 1059.701890083321,
+        "xnu_peak_mib": 2658.2050170898438,
+        "mlx_peak_mib": 2341.5496940612793,
+        "thermal_states": [
+          "serious"
+        ],
+        "memory_warning": false,
+        "released_cache_bytes": 0,
+        "released_active_bytes": 6
+      },
+      "output_sha256": {
+        "albedo.rgb8": "517265403c8185b70a4a39f14e35cd9fb82f42fde8ee7ac3bbd40ba6c8da0943",
+        "conditions.safetensors": "fbfdbab34f9587f2b2f00136cd7a35ead8a906a78f9cf52ea75329535963e18b",
+        "coverage.u8": "2eddc389f915ae177f90eae3dd494739a0f25f19a1b4f194d3db82bcd8e3c58e",
+        "diffusion-output.safetensors": "96c465b4a0a288ae4296b040bc838655135f1d7a72a1433670f5e0854920f9b0",
+        "material.rgb8": "017eea537e54698d8bf8f9ef1e5403547e4e9a04385b2f630f6c338d8ddfe2c1",
+        "paint.glb": "477d970ab3c6c04cdb1de186cfaf304a96cf4a1a717db6825fc64f1c9da9e254",
+        "trajectory.safetensors": "a0c45dda51300aa464f42ed1246275b2192ddc79c590841c753e618a8eb18130"
+      },
+      "vs_g17s_python_quality": {
+        "trajectory_passed": "33/75",
+        "max_nrmse": 0.05403347402670029,
+        "min_cosine": 0.9985397962113736,
+        "final_latent_nrmse": 0.02382609151476594,
+        "final_latent_max_abs": 1.7998046875,
+        "final_latent_passed": false,
+        "quality_v2_passed": false,
+        "atlas_passed": false,
+        "coverage_iou": 0.9999995460203691,
+        "worst_view_ssim": 0.9959306422968343,
+        "max_view_mae": 0.5812606811523438,
+        "atlas_metrics": {
+          "albedo": {
+            "mae": 1.2273629506429036,
+            "p95": 4.0,
+            "max": 150
+          },
+          "material": {
+            "mae": 1.492255687713623,
+            "p95": 6.0,
+            "max": 204
+          }
+        }
+      },
+      "conditions_vs_g16p_python": {
+        "exact_tensors": "11/27",
+        "reference_unet_sample_max_nrmse": 0.00013258294791071448,
+        "key_tensors": {
+          "cos_24576": {
+            "pr137_vs_g16p_nrmse": 9.625410549732573e-07,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "cos_384": {
+            "pr137_vs_g16p_nrmse": 1.0458428213770139e-07,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "down_0_0_0": {
+            "pr137_vs_g16p_nrmse": 0.003798739069642907,
+            "pr141_vs_g16p_nrmse": 0.00012497003322976932,
+            "pr141_exact_vs_g16p": false
+          },
+          "model_input": {
+            "pr137_vs_g16p_nrmse": 0.0014717016823213435,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "paint_dino": {
+            "pr137_vs_g16p_nrmse": 0.0,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "paint_text": {
+            "pr137_vs_g16p_nrmse": 0.0,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "sin_24576": {
+            "pr137_vs_g16p_nrmse": 2.675793205925006e-06,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "sin_384": {
+            "pr137_vs_g16p_nrmse": 2.5874021941252553e-07,
+            "pr141_vs_g16p_nrmse": 0.0,
+            "pr141_exact_vs_g16p": true
+          },
+          "up_1_2_0": {
+            "pr137_vs_g16p_nrmse": 0.011927787633701979,
+            "pr141_vs_g16p_nrmse": 0.00011719884232969583,
+            "pr141_exact_vs_g16p": false
+          },
+          "up_2_0_0": {
+            "pr137_vs_g16p_nrmse": 0.02947585240479553,
+            "pr141_vs_g16p_nrmse": 0.00013258294791071448,
+            "pr141_exact_vs_g16p": false
+          },
+          "up_3_2_0": {
+            "pr137_vs_g16p_nrmse": 0.00858910360421637,
+            "pr141_vs_g16p_nrmse": 0.00012817845272789823,
+            "pr141_exact_vs_g16p": false
+          }
+        }
+      },
+      "trajectory_vs_g16p_python_full_pipeline": {
+        "passed": 32,
+        "total": 45,
+        "max_nrmse": 0.040240847088159996,
+        "min_cosine": 0.9991903785540401,
+        "first_fail": "guided_10"
+      }
+    }
+  }
+}
