@@ -1,0 +1,12 @@
+{
+  "paint_elapsed_s": 69.62,
+  "paint_peak_mlx_mib": 9251.23,
+  "released_cache_bytes": 0,
+  "rss_peak_mib": 6331.61,
+  "shape_elapsed_s": 30.74,
+  "shape_faces": 5046,
+  "shape_peak_mlx_mib": 7026.12,
+  "shape_vertices": 2523,
+  "shape_watertight": true,
+  "total_elapsed_s": 100.42
+}
