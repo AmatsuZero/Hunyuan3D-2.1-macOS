@@ -1,0 +1,65 @@
+{
+  "schema": "apple-mobile-runtime.issue24-pr146-staged-vs-quality.v1",
+  "sample": "aloe",
+  "latents_bitwise_identical": true,
+  "albedo_bitwise_identical": true,
+  "mr_bitwise_identical": true,
+  "mlx_peak_delta_mib": -5456.7,
+  "modes": {
+    "quality_eager": {
+      "staged_loading": false,
+      "elapsed_s": 64.73,
+      "mlx_peak_mib": 11428.16,
+      "reference_cache_layers": 16,
+      "init_state": {
+        "dino_is_none": false,
+        "reference_unet_is_none": false,
+        "inner_unet_is_none": false,
+        "load_timings_s": {
+          "vae": 0.021,
+          "dino": 0.319,
+          "reference_unet": 0.098,
+          "inner_unet": 0.213,
+          "total": 0.651
+        },
+        "reference_transformer_norm_eps": [
+          1e-06
+        ]
+      },
+      "post_state": {
+        "dino_is_none": false,
+        "reference_unet_is_none": false,
+        "inner_unet_is_none": false
+      },
+      "latents_sha256": "de96f16797bc324dfd8deb45b6c3c28e55aa3e252d968b12887bb5f674d902e3",
+      "albedo_sha256": "5d356f499edd5d8981d0e85a522115ae017dd19564b0be0da0addec37b71cc9e",
+      "mr_sha256": "fd6452a0e5d722cb63c9c5405048b8623c091b21a5226b7b80e6bd1e338bf8b7"
+    },
+    "low_memory_staged": {
+      "staged_loading": true,
+      "elapsed_s": 63.09,
+      "mlx_peak_mib": 5971.46,
+      "reference_cache_layers": 16,
+      "init_state": {
+        "dino_is_none": true,
+        "reference_unet_is_none": true,
+        "inner_unet_is_none": true,
+        "load_timings_s": {
+          "vae": 0.017,
+          "dino": 0.0,
+          "reference_unet": 0.002,
+          "inner_unet": 0.0,
+          "total": 0.019
+        }
+      },
+      "post_state": {
+        "dino_is_none": true,
+        "reference_unet_is_none": true,
+        "inner_unet_is_none": true
+      },
+      "latents_sha256": "de96f16797bc324dfd8deb45b6c3c28e55aa3e252d968b12887bb5f674d902e3",
+      "albedo_sha256": "5d356f499edd5d8981d0e85a522115ae017dd19564b0be0da0addec37b71cc9e",
+      "mr_sha256": "fd6452a0e5d722cb63c9c5405048b8623c091b21a5226b7b80e6bd1e338bf8b7"
+    }
+  }
+}
