@@ -89,6 +89,8 @@ class PaintContractTest(unittest.TestCase):
         self.assertIn("func commitStagedFile(", source)
         self.assertIn("func rollback(", source)
         self.assertIn("isSymbolicLink == false", source)
+        self.assertIn("Darwin.read(", source)
+        self.assertNotIn("read(upToCount:", source)
         app = (ROOT.parent / "experiments/apple-mobile-runtime/memory-probe/MemoryProbeApp.swift").read_text(encoding="utf-8")
         self.assertIn("--probe-model-package", app)
         self.assertIn("--probe-offline-pipeline-cancel", app)
