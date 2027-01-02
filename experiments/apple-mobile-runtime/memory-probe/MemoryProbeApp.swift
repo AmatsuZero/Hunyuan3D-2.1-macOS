@@ -53,6 +53,8 @@ struct MemoryProbeApp: App {
                     startedGenerationLaunch = true
                     switch ProcessInfo.processInfo.arguments.last {
                     case "--probe-shape-generate": await probe.runShapeGeneration()
+                    case "--probe-offline-pipeline": await probe.runOfflinePipeline(stopBeforePaint: false)
+                    case "--probe-offline-pipeline-stop": await probe.runOfflinePipeline(stopBeforePaint: true)
                     case "--probe-paint-engine", "--probe-paint-engine-series":
                         await probe.runPaintValidation(.engine)
                     case PaintStopTest.cancel.argument:
