@@ -112,6 +112,7 @@
 | 108 | [108-paint-pr145-unmodified-148of148-20270102.md](108-paint-pr145-unmodified-148of148-20270102.md) | PR #145 真机双样本相对未修改 `g16p` Python **`148/148` 逐位一致（`0.0`）**，及 `g17s`/`g16p` 同口径对照 |
 | 109 | [109-macos-staged-loading-parity-20270102.md](109-macos-staged-loading-parity-20270102.md) | PR #146 macOS `low-memory` 分阶段加载实测：MLX 峰值 `-5,456.70 MiB (-47.7%)`，输出逐位一致 |
 | 110 | [110-swift-offline-pipeline-e2e-20270102.md](110-swift-offline-pipeline-e2e-20270102.md) | 首个纯 Swift `Hunyuan3DKit` 离线端到端（`ShapeOnly → xatlas UV → PaintEngine → PBR GLB`）实测，XNU 峰值 `2,735.69 MiB` |
+| 111 | [111-iphone-offline-pipeline-e2e-20270102.md](111-iphone-offline-pipeline-e2e-20270102.md) | **首个 iPhone 16 Pro Max 纯 Swift 离线端到端 PBR GLB 实测**（`1,914.37 s`、XNU `2,412.60 MiB`、最小可用 `3,731.40 MiB`、双路径白模一致、`paint.glb` `2.32 MB`） |
 
 ## 实验资产目录
 
