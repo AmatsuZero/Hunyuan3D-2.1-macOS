@@ -4,7 +4,7 @@ import Foundation
 
 /// The three offline payloads selected by the Shape Only runtime.
 public struct ShapeBundle: Sendable {
-    package enum DiT: Int, CaseIterable, Sendable {
+    public enum DiT: Int, CaseIterable, Sendable {
         case q4 = 4
         case q8 = 8
 
@@ -20,7 +20,7 @@ public struct ShapeBundle: Sendable {
         try validate(at: directory, dit: .q8)
     }
 
-    package static func validate(at directory: URL, dit: DiT) throws -> ShapeBundle {
+    public static func validate(at directory: URL, dit: DiT) throws -> ShapeBundle {
         try ModelBundle.shape(at: directory, dit: dit)
     }
 }
