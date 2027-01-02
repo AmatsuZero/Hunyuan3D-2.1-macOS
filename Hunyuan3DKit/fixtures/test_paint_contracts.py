@@ -83,6 +83,10 @@ class PaintContractTest(unittest.TestCase):
         self.assertIn("public static func validate(at directory: URL) throws -> PaintBundle", bundle)
         self.assertIn("lstat(", bundle)
         self.assertIn("public static func compositeOnWhite(", segmenter)
+        pipeline = (SOURCES / "OfflinePipeline.swift").read_text(encoding="utf-8")
+        self.assertIn("shapeBundle: ShapeBundle,", pipeline)
+        self.assertIn("paintBundle: PaintBundle,", pipeline)
+        self.assertIn("expertRows: shapeConfig.expertRows,", pipeline)
 
     def test_reference_unet_uses_1e6_transformer_group_norm_while_default_stays_1e5(self):
         unet = (SOURCES / "PaintUNet.swift").read_text(encoding="utf-8")
