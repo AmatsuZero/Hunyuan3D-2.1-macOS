@@ -95,9 +95,11 @@ for source in "${sources[@]}"; do
   for include in "${includes[@]}"; do
     include_args+=("-I" "$include")
   done
-  # Match MLX's upstream arithmetic for its LayerNorm kernel.
-  if [[ -n "${MLX_METAL_ROOT:-}" &&
-        "$source" == "$MLX_METAL_ROOT/layer_norm.metal" ]]; then
+  # Match MLX's upstream arithmetic for LayerNorm and the custom Paint math kernels.
+  if [[ "$source" == "$resources/NormPow.metal" ||
+        "$source" == "$resources/RoPE.metal" ||
+        "$source" == "$resources/ReferenceGelu.metal" ||
+        ( -n "${MLX_METAL_ROOT:-}" && "$source" == "$MLX_METAL_ROOT/layer_norm.metal" ) ]]; then
     include_args+=(-fno-fast-math)
   fi
   "$metal" -c -target "$target" "${include_args[@]}" -isysroot "$(xcrun --sdk "$sdk" --show-sdk-path)" \

@@ -105,6 +105,7 @@
 | 101 | [101-paint-pr137-paired-replay-20270102.md](101-paint-pr137-paired-replay-20270102.md) | PR #137 打包修复后的 Aloe/Robot 双样本真机复验与 #13 阻塞边界 |
 | 102 | [102-paint-metal-arch-nax-parity-20270102.md](102-paint-metal-arch-nax-parity-20270102.md) | `MLX_METAL_GPU_ARCH=applegpu_g16p` 逐位复现 iPhone 双样本 15 步去噪与 FP32 对照 |
 | 103 | [103-paint-g16p-full-pipeline-audit-20270102.md](103-paint-g16p-full-pipeline-audit-20270102.md) | 原生 PR #137 管线下 `g16p` 逐模块核验：DINOv2 与 282/282 去噪张量逐位一致 |
+| 104 | [104-paint-custom-metal-nofast-math-20270102.md](104-paint-custom-metal-nofast-math-20270102.md) | 为 `NormPow.metal` / `RoPE.metal` / `ReferenceGelu.metal` 启用 `-fno-fast-math`，三内核降至 0 位差 |
 
 ## 实验资产目录
 
