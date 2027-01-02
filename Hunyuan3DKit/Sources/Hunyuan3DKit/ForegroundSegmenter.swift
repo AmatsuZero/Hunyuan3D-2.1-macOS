@@ -104,6 +104,44 @@ public enum ForegroundSegmenter {
         #endif
     }
 
+    /// Composite an RGBA `CGImage` onto a square pure-white RGB8 canvas (`size × size × 3`)
+    /// matching `PaintEngine`'s `referenceRGB` contract.
+    public static func compositeOnWhite(_ image: CGImage, size: Int = 512) throws -> [UInt8] {
+        guard (2...2048).contains(size) else {
+            throw ShapeEngineError.invalidInput("compositeOnWhite size must be in 2...2048, got \(size)")
+        }
+        guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) else {
+            throw ShapeEngineError.runtimeFailure("Could not create sRGB color space")
+        }
+        var rgba = [UInt8](repeating: 255, count: size * size * 4)
+        try rgba.withUnsafeMutableBytes { ptr in
+            let bitmapInfo = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
+            guard let ctx = CGContext(
+                data: ptr.baseAddress,
+                width: size,
+                height: size,
+                bitsPerComponent: 8,
+                bytesPerRow: size * 4,
+                space: colorSpace,
+                bitmapInfo: bitmapInfo
+            ) else {
+                throw ShapeEngineError.runtimeFailure("Could not allocate white-composite context")
+            }
+            ctx.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
+            ctx.interpolationQuality = .high
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+        }
+        var rgb = [UInt8]()
+        rgb.reserveCapacity(size * size * 3)
+        for i in stride(from: 0, to: rgba.count, by: 4) {
+            rgb.append(rgba[i])
+            rgb.append(rgba[i + 1])
+            rgb.append(rgba[i + 2])
+        }
+        return rgb
+    }
+
     private static func renderRGBA8(_ image: CGImage) throws -> [UInt8] {
         guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) else {
             throw ShapeEngineError.runtimeFailure("Could not create sRGB color space")

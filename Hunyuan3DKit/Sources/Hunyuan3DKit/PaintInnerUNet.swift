@@ -34,7 +34,7 @@ package struct PaintDenoisingCondition {
 
 /// Paint denoiser with resident or stage-streamed weights.
 public struct PaintInnerUNet {
-    public enum Source {
+    public enum Source: Sendable {
         case dense(URL)
         case q8Bundle(URL)
     }
