@@ -334,7 +334,7 @@ final class MemoryProbeRunner: ObservableObject {
 
     var isGeneratingShape: Bool { isRunning && shapeStop != nil }
 
-    func runOfflinePipeline(stopBeforePaint: Bool = false) async {
+    func runOfflinePipeline(stopBeforePaint: Bool = false, cancelAfterEvent: String? = nil) async {
         guard !isRunning, UIApplication.shared.applicationState == .active else { return }
         let arguments = ProcessInfo.processInfo.arguments
         guard arguments.count >= 3, let runID = UUID(uuidString: arguments[arguments.count - 2]) else {
@@ -354,7 +354,25 @@ final class MemoryProbeRunner: ObservableObject {
         statusMessage = "Running OfflinePipeline (\(runID.uuidString))"
         let root = URL.documentsDirectory.appendingPathComponent("offline-pipeline-\(runID.uuidString)", isDirectory: true)
         let outcome = await Task.detached(priority: .userInitiated) {
-            OfflinePipelineDeviceRun.execute(root: root, stop: stop, stopBeforePaint: stopBeforePaint)
+            OfflinePipelineDeviceRun.execute(root: root, stop: stop, stopBeforePaint: stopBeforePaint, cancelAfterEvent: cancelAfterEvent)
+        }.value
+        statusMessage = outcome
+    }
+
+    func runModelPackageProbe() async {
+        guard !isRunning, UIApplication.shared.applicationState == .active else { return }
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.count >= 3, let runID = UUID(uuidString: arguments[arguments.count - 2]) else {
+            statusMessage = "Supply one experiment UUID before --probe-model-package"
+            return
+        }
+        isRunning = true
+        defer { isRunning = false }
+        statusMessage = "Running ModelPackage probe (\(runID.uuidString))"
+        let root = URL.documentsDirectory.appendingPathComponent("model-package-\(runID.uuidString)", isDirectory: true)
+        let shapeAssets = URL.documentsDirectory.appendingPathComponent("shape-assets", isDirectory: true)
+        let outcome = await Task.detached(priority: .userInitiated) {
+            ModelPackageDeviceRun.execute(root: root, shapeAssetsDir: shapeAssets)
         }.value
         statusMessage = outcome
     }
@@ -618,8 +636,140 @@ enum PaintStopTest: String, Sendable {
     var argument: String { Self.prefix + rawValue }
 }
 
+private enum ModelPackageDeviceRun {
+    static func execute(root: URL, shapeAssetsDir: URL) -> String {
+        let fm = FileManager.default
+        let start = ProcessInfo.processInfo.systemUptime
+        let device = MTLCreateSystemDefaultDevice()
+        let encoder = JSONEncoder()
+        let receiptURL = root.appendingPathComponent("receipt.json")
+        let logURL = root.appendingPathComponent("telemetry.jsonl")
+        guard !fm.fileExists(atPath: receiptURL.path) else {
+            return "ModelPackage refused to overwrite existing run"
+        }
+        try? fm.createDirectory(at: root, withIntermediateDirectories: true)
+        try? Data().write(to: logURL, options: .withoutOverwriting)
+        let log = try? FileHandle(forWritingTo: logURL)
+        defer { try? log?.close() }
+        func record(_ label: String) {
+            guard let log else { return }
+            let snapshot = MemoryProbeTelemetry.capture(
+                label: label, device: device, cpuAllocatedBytes: 0, metalAllocatedBytes: 0,
+                warningFlag: false, elapsedSeconds: ProcessInfo.processInfo.systemUptime - start,
+                iterations: nil, rasterizerFixture: nil)
+            if var data = try? encoder.encode(snapshot) {
+                data.append(0x0a)
+                try? log.write(contentsOf: data)
+                try? log.synchronize()
+            }
+        }
+        var checks: [String: Any] = [:]
+        var status = "success"
+        var reason = "completed"
+        do {
+            record("model_pkg_start")
+            let work = root.appendingPathComponent("sandbox", isDirectory: true)
+            try fm.createDirectory(at: work, withIntermediateDirectories: true)
+            defer { try? fm.removeItem(at: work) }
+
+            let v1 = Data("ios-model-v1-payload".utf8)
+            let v2 = Data("ios-model-v2-payload-upgraded".utf8)
+            let v1URL = work.appendingPathComponent("v1.part")
+            let v2URL = work.appendingPathComponent("v2.part")
+            let dstURL = work.appendingPathComponent("model.safetensors")
+            let bakURL = work.appendingPathComponent("model.safetensors.prev")
+            try v1.write(to: v1URL)
+            try v2.write(to: v2URL)
+            let h1 = try ModelPackageManager.sha256Hex(of: v1URL)
+            let h2 = try ModelPackageManager.sha256Hex(of: v2URL)
+            let a1 = ModelPackageManifest.Artifact(id: "m", stage: "shape.dit", filename: "model.safetensors", bytes: Int64(v1.count), sha256: h1)
+            let a2 = ModelPackageManifest.Artifact(id: "m", stage: "shape.dit", filename: "model.safetensors", bytes: Int64(v2.count), sha256: h2)
+            let manifest = ModelPackageManifest(
+                manifestVersion: "1.0", runtimeMinVersion: "0.1.0", modelFamily: "hunyuan3d-2.1",
+                modelVersion: "0b946776", licenseId: "Tencent-Hunyuan-3D-2.1-Community",
+                restrictedTerritories: ["EU", "GB", "KR"], profiles: ["phone-balanced-12g"], artifacts: [a1]
+            )
+            try ModelPackageManager.validateManifest(manifest)
+            checks["manifest_valid"] = true
+
+            var euBlocked = false
+            do { try ModelPackageManager.checkTerritory(manifest: manifest, regionCode: "EU") }
+            catch ModelPackageError.restrictedTerritory("EU") { euBlocked = true }
+            try ModelPackageManager.checkTerritory(manifest: manifest, regionCode: "US")
+            checks["territory_eu_blocked_us_allowed"] = euBlocked
+
+            let avail = try ModelPackageManager.checkDiskSpace(packageBytes: 1024, at: work, multiplier: 1.5)
+            var hugeRejected = false
+            do { _ = try ModelPackageManager.checkDiskSpace(packageBytes: Int64.max / 2, at: work, multiplier: 1.5) }
+            catch ModelPackageError.insufficientDiskSpace { hugeRejected = true }
+            checks["disk_available_bytes"] = avail
+            checks["disk_huge_rejected"] = hugeRejected
+
+            try ModelPackageManager.commitStagedFile(partURL: v1URL, destinationURL: dstURL, expected: a1)
+            let badPart = work.appendingPathComponent("bad.part")
+            try Data("bad".utf8).write(to: badPart)
+            var badRejected = false
+            do { try ModelPackageManager.commitStagedFile(partURL: badPart, destinationURL: dstURL, expected: a2, previousBackupURL: bakURL) }
+            catch ModelPackageError.byteSizeMismatch { badRejected = true }
+            let afterBad = try ModelPackageManager.sha256Hex(of: dstURL)
+            checks["corrupt_part_rejected_v1_preserved"] = badRejected && (afterBad == h1)
+
+            try ModelPackageManager.commitStagedFile(partURL: v2URL, destinationURL: dstURL, expected: a2, previousBackupURL: bakURL)
+            let h2Installed = try ModelPackageManager.sha256Hex(of: dstURL)
+            try ModelPackageManager.rollback(destinationURL: dstURL, previousBackupURL: bakURL, expected: a1)
+            let h1Restored = try ModelPackageManager.sha256Hex(of: dstURL)
+            checks["atomic_upgrade_and_rollback_ok"] = (h2Installed == h2) && (h1Restored == h1)
+
+            let linkURL = work.appendingPathComponent("link.safetensors")
+            try fm.createSymbolicLink(at: linkURL, withDestinationURL: dstURL)
+            var symlinkRejected = false
+            do { try ModelPackageManager.verifyArtifact(at: linkURL, expected: a1) }
+            catch ModelPackageError.missingOrNonRegularFile { symlinkRejected = true }
+            checks["symlink_rejected"] = symlinkRejected
+
+            let ditURL = shapeAssetsDir.appendingPathComponent("shape-dit-q8-blocks-only.safetensors")
+            let expectedDit = ModelPackageManifest.Artifact(
+                id: "shape-dit-q8-blocks",
+                stage: "shape.dit",
+                filename: "shape-dit-q8-blocks-only.safetensors",
+                bytes: 3_274_439_513,
+                sha256: "c69d36557a7c9dcb43332c1db40e28cc04b2e24a4ed2aef2b6905eaa66c0a070"
+            )
+            record("stream_hash_start")
+            let hashStart = ProcessInfo.processInfo.systemUptime
+            let actualBytes = Int64((try ditURL.resourceValues(forKeys: [.fileSizeKey])).fileSize ?? -1)
+            let actualSHA = try ModelPackageManager.sha256Hex(of: ditURL)
+            let hashElapsed = ProcessInfo.processInfo.systemUptime - hashStart
+            record("stream_hash_end")
+            checks["real_dit_bytes"] = actualBytes
+            checks["real_dit_bytes_match"] = (actualBytes == expectedDit.bytes)
+            checks["real_dit_sha256"] = actualSHA
+            checks["real_dit_sha256_match"] = (actualSHA == expectedDit.sha256)
+            checks["real_dit_hash_seconds"] = hashElapsed
+            if actualBytes != expectedDit.bytes || actualSHA != expectedDit.sha256 {
+                status = "failed"
+                reason = "real_dit_verification_failed"
+            }
+        } catch {
+            status = "failed"
+            reason = "\(error)"
+        }
+        record("model_pkg_end")
+        let receipt: [String: Any] = [
+            "status": status,
+            "reason": reason,
+            "elapsedSeconds": ProcessInfo.processInfo.systemUptime - start,
+            "checks": checks,
+        ]
+        if let json = try? JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted, .sortedKeys]) {
+            try? json.write(to: receiptURL, options: .atomic)
+        }
+        return "ModelPackage \(status): \(reason)"
+    }
+}
+
 private enum OfflinePipelineDeviceRun {
-    static func execute(root: URL, stop: ShapeAlphaStop, stopBeforePaint: Bool) -> String {
+    static func execute(root: URL, stop: ShapeAlphaStop, stopBeforePaint: Bool, cancelAfterEvent: String? = nil) -> String {
         let logURL = root.appendingPathComponent("telemetry.jsonl")
         let receiptURL = root.appendingPathComponent("receipt.json")
         let fixture = root.appendingPathComponent("fixture", isDirectory: true)
@@ -663,6 +813,9 @@ private enum OfflinePipelineDeviceRun {
                 if label == "uv_unwrap_end", snapshot.osProcAvailableMiB < 3500 {
                     stop.request(.lowMemory)
                 }
+                if let cancelAfterEvent, label == cancelAfterEvent {
+                    stop.request(.userCancelled, injected: true)
+                }
                 try stop.check(availableMiB: snapshot.osProcAvailableMiB, thermalState: snapshot.thermalState)
             }
         }
@@ -693,6 +846,7 @@ private enum OfflinePipelineDeviceRun {
             "status": status,
             "reason": reason,
             "stopBeforePaintRequested": stopBeforePaint,
+            "cancelAfterEvent": cancelAfterEvent ?? "",
             "elapsedSeconds": ProcessInfo.processInfo.systemUptime - start,
         ]
         if let json = try? JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted, .sortedKeys]) {

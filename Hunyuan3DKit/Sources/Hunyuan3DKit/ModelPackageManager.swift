@@ -1,4 +1,5 @@
 import CryptoKit
+import Darwin
 import Foundation
 
 /// Schema and local installation/verification primitives for Hunyuan3DKit model packs (Issue #27 / Milestone #11).
@@ -183,7 +184,7 @@ public enum ModelPackageManager {
         return available
     }
 
-    /// Computes lowercase hex SHA-256 in constant memory (1 MiB streaming reads).
+    /// Computes lowercase hex SHA-256 in constant memory (reused 1 MiB buffer, zero autoreleased `Data` chunks).
     public static func sha256Hex(of fileURL: URL) throws -> String {
         let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
         guard values.isSymbolicLink == false, values.isRegularFile == true else {
@@ -192,10 +193,20 @@ public enum ModelPackageManager {
         let handle = try FileHandle(forReadingFrom: fileURL)
         defer { try? handle.close() }
         var hasher = SHA256()
+        var buffer = [UInt8](repeating: 0, count: chunkSize)
+        let fd = handle.fileDescriptor
         while true {
-            let chunk = try handle.read(upToCount: chunkSize) ?? Data()
-            if chunk.isEmpty { break }
-            hasher.update(data: chunk)
+            let count = buffer.withUnsafeMutableBytes { raw in
+                Darwin.read(fd, raw.baseAddress, chunkSize)
+            }
+            if count == 0 { break }
+            if count < 0 {
+                if errno == EINTR { continue }
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+            buffer.withUnsafeBytes { raw in
+                hasher.update(bufferPointer: UnsafeRawBufferPointer(start: raw.baseAddress, count: count))
+            }
         }
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
