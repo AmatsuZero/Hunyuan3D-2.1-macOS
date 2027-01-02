@@ -103,6 +103,7 @@
 | 99 | [99-paint-dense-dispatch-20270102.md](99-paint-dense-dispatch-20270102.md) | Mac NAX/Steel dense AddMM 调度与 Robot frozen step 边界 |
 | 100 | [100-paint-matmul-dispatch-20270102.md](100-paint-matmul-dispatch-20270102.md) | 无偏置 matmul、匹配输入 Q/K/V 与联合调度的 Robot 对照 |
 | 101 | [101-paint-pr137-paired-replay-20270102.md](101-paint-pr137-paired-replay-20270102.md) | PR #137 打包修复后的 Aloe/Robot 双样本真机复验与 #13 阻塞边界 |
+| 102 | [102-paint-metal-arch-nax-parity-20270102.md](102-paint-metal-arch-nax-parity-20270102.md) | `MLX_METAL_GPU_ARCH=applegpu_g16p` 逐位复现 iPhone 双样本 15 步去噪与 FP32 对照 |
 
 ## 实验资产目录
 
