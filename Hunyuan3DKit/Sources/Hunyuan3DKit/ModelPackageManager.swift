@@ -186,8 +186,8 @@ public enum ModelPackageManager {
 
     /// Computes lowercase hex SHA-256 in constant memory (reused 1 MiB buffer, zero autoreleased `Data` chunks).
     public static func sha256Hex(of fileURL: URL) throws -> String {
-        let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-        guard values.isSymbolicLink == false, values.isRegularFile == true else {
+        var info = stat()
+        guard Darwin.lstat(fileURL.path, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG else {
             throw ModelPackageError.missingOrNonRegularFile(fileURL.path)
         }
         let handle = try FileHandle(forReadingFrom: fileURL)
@@ -222,11 +222,14 @@ public enum ModelPackageManager {
         guard fm.fileExists(atPath: fileURL.path) else {
             throw ModelPackageError.missingOrNonRegularFile(fileURL.path)
         }
-        let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
-        guard values.isSymbolicLink == false, values.isRegularFile == true else {
+        var info = stat()
+        guard Darwin.lstat(fileURL.path, &info) == 0 else {
             throw ModelPackageError.missingOrNonRegularFile(fileURL.path)
         }
-        let actualBytes = Int64(values.fileSize ?? -1)
+        guard (info.st_mode & S_IFMT) == S_IFREG else {
+            throw ModelPackageError.missingOrNonRegularFile(fileURL.path)
+        }
+        let actualBytes = Int64(info.st_size)
         guard actualBytes == expected.bytes else {
             throw ModelPackageError.byteSizeMismatch(expected: expected.bytes, actual: actualBytes)
         }
