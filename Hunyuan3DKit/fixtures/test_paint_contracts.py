@@ -36,6 +36,17 @@ class PaintContractTest(unittest.TestCase):
         self.assertIn("package struct TrajectoryStep", engine)
         self.assertIn("trajectoryStep: ((TrajectoryStep) throws -> Void)?", engine)
 
+    def test_uv_unwrap_c_abi_and_swift_wrapper_contracts(self):
+        native = ROOT / "Sources" / "NativeGeometry"
+        header = (native / "include" / "NativeGeometry.h").read_text(encoding="utf-8")
+        wrapper = (SOURCES / "PaintUVUnwrap.swift").read_text(encoding="utf-8")
+        self.assertIn("int h3d_uv_unwrap(", header)
+        self.assertIn("void h3d_uv_unwrap_free(", header)
+        self.assertTrue((native / "third_party" / "xatlas" / "LICENSE").is_file())
+        self.assertIn("h3d_uv_unwrap(", wrapper)
+        self.assertIn("h3d_uv_unwrap_free(", wrapper)
+        self.assertIn("public static func unwrap(surface: ShapeSurface)", wrapper)
+
     def test_reference_unet_uses_1e6_transformer_group_norm_while_default_stays_1e5(self):
         unet = (SOURCES / "PaintUNet.swift").read_text(encoding="utf-8")
         reference = (SOURCES / "PaintReferenceUNet.swift").read_text(encoding="utf-8")
